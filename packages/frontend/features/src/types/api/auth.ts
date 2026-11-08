@@ -24,4 +24,12 @@ export type LoginResponse = {
   refresh_expires_in: number;
 };
 
-export type RefreshResponse = Omit<LoginResponse, "refresh_token">;
+export type RefreshResponse = LoginResponse;
+
+/**
+ * What the app's own `auth` route handlers return to the browser.
+ * The refresh token never leaves the httpOnly cookie.
+ */
+export type SessionResponse = {
+  access_token: string;
+};

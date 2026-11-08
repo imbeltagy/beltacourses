@@ -1,11 +1,5 @@
 import type { Paginated, PaginationQuery } from "./common";
 
-/**
- * Mirrors `UserResponse` in `apps/api/src/users/dto/response/user.dto.ts`.
- * Dates are ISO strings here — they are `Date` on the API side but arrive
- * serialized.
- */
-
 export const ROLES = [
   "student",
   "teacher",
@@ -61,10 +55,6 @@ export type ListUsersQuery = PaginationQuery & {
 
 export type ListUsersResponse = Paginated<User>;
 
-/**
- * Fields of `POST /users`. `avatar` makes the request multipart, so the action
- * turns this into `FormData`; a blank optional field is simply omitted.
- */
 export type CreateUserInput = {
   email: string;
   password: string;
@@ -77,10 +67,6 @@ export type CreateUserInput = {
   avatar?: File;
 };
 
-/**
- * Fields of `PATCH /users/:id`. A nullable field is cleared by sending `null`,
- * which the action sends as a blank form field — multipart has no `null`.
- */
 export type UpdateUserInput = {
   name?: string;
   confirmed?: boolean;
