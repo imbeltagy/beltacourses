@@ -10,12 +10,19 @@ import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
 import type { User } from "../../types/api/users";
 import { useUserForm } from "./use-user-form";
 
-/** Create when `user` is absent, edit when present. */
-export function UserForm({ user }: { user?: User }) {
+export function UserForm({
+  user,
+  onSaved,
+}: {
+  user?: User;
+  onSaved?: () => void;
+}) {
   const t = useTranslations("admin.users.form");
   const tCommon = useTranslations("common");
-  const { form, isEdit, onSubmit, roleOptions, genderOptions } =
-    useUserForm(user);
+  const { form, isEdit, onSubmit, roleOptions, genderOptions } = useUserForm(
+    user,
+    onSaved,
+  );
   const { isSubmitting } = form.formState;
 
   return (
@@ -27,7 +34,6 @@ export function UserForm({ user }: { user?: User }) {
       <RHFInput name="name" label={tCommon("fullName")} type="text" />
 
       {isEdit ? (
-        // Shown for context but not editable: PATCH /users/:id has no email.
         <RHFInput
           name="email"
           label={tCommon("email")}

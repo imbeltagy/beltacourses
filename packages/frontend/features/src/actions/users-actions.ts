@@ -1,5 +1,3 @@
-"use server";
-
 import { ApiClient } from "@repo/frontend/utils/api-client";
 import { endpoints } from "../configs/endpoints";
 import type { ActionResult, DataResult } from "../types/action";
@@ -53,11 +51,8 @@ export async function getUserAction(id: string): Promise<DataResult<User>> {
 
 export async function createUserAction(
   input: CreateUserInput,
-  /** Language of the "your account exists" email the API sends. */
   locale?: string,
 ): Promise<DataResult<User>> {
-  // Multipart, not JSON: the endpoint sits behind a file interceptor for the
-  // optional avatar and will not parse a JSON body.
   const result = await ApiClient.post<User>(
     endpoints.users.list(),
     toFormData({ ...input }),

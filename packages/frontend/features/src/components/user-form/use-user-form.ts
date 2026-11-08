@@ -18,7 +18,6 @@ import {
 } from "../../types/api/users";
 import { localizeError } from "../../utils/localize-error";
 
-// Mirrors the API's CreateUserDto / UpdateUserDto constraints.
 const NAME = { min: 2, max: 100 };
 const PASSWORD = { min: 8, max: 72 };
 const BIO = { max: 1000 };
@@ -35,7 +34,7 @@ const buildSchema = (t: T, isEdit: boolean) =>
       .min(NAME.min, t("nameMin", NAME))
       .max(NAME.max, t("nameMax", NAME))
       .required(t("nameRequired")),
-    // Email, password and role cannot be changed through PATCH /users/:id, so
+    // Email, password and role cannot be edited, so
     // the edit form does not collect them.
     email: isEdit
       ? yup.string().default("")
@@ -57,7 +56,7 @@ const buildSchema = (t: T, isEdit: boolean) =>
 
 export type UserFormInputs = yup.InferType<ReturnType<typeof buildSchema>>;
 
-export function useUserForm(user?: User) {
+export function useUserForm(user?: User, onSaved?: () => void) {
   const isEdit = !!user;
   const router = useRouter();
   const locale = useLocale();
@@ -103,8 +102,8 @@ export function useUserForm(user?: User) {
       }
 
       toast.success(tActions("userUpdated"));
-      // Re-run the server page so the header and avatar show the saved values.
-      router.refresh();
+      // Refetch so the header and avatar show the saved values.
+      onSaved?.();
       return;
     }
 

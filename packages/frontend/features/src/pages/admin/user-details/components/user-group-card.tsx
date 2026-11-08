@@ -13,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@repo/frontend/ui";
-import { useRouter } from "@repo/frontend/i18n/navigation";
 import { assignUserToGroupAction } from "../../../../actions/groups-actions";
 import type { Group } from "../../../../types/api/groups";
 import type { User } from "../../../../types/api/users";
@@ -21,26 +20,21 @@ import { localizeError } from "../../../../utils/localize-error";
 
 const NONE = "none";
 
-/**
- * Only an admin can hold a group, so the page renders this for admins alone.
- * Changing the group ends the user's live sessions on the API side — that is
- * how their permissions refresh — and the card says so up front.
- */
 export function UserGroupCard({
   user,
   groups,
+  onSaved,
 }: {
   user: User;
   groups: Group[];
+  onSaved: () => void;
 }) {
   const t = useTranslations("admin.users.group");
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
-  const router = useRouter();
   const [pending, setPending] = useState(false);
 
   const change = async (next: string) => {
-    // The API has no unassign yet, so "none" only displays the empty state.
     if (next === NONE || next === user.group?.id) return;
 
     setPending(true);
@@ -55,7 +49,7 @@ export function UserGroupCard({
     }
 
     toast.success(tActions("groupAssignmentUpdated"));
-    router.refresh();
+    onSaved();
   };
 
   return (
