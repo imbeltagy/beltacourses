@@ -10,15 +10,13 @@ import type {
   RegisterRequest,
 } from "../types/api/auth";
 
-/**
- * The API returns both tokens in the JSON body (see the "Token transport" open
- * decision in `docs/roadmap.md`). Moving them into httpOnly cookies here is
- * what keeps them out of reach of client-side JS; it also means every
- * authenticated call has to go through a server action.
- */
 async function storeSession(tokens: LoginResponse): Promise<void> {
   await setCookie(Cookies.ACCESS_TOKEN, tokens.access_token, tokens.expires_in);
-  await setCookie(Cookies.REFRESH_TOKEN, tokens.refresh_token);
+  await setCookie(
+    Cookies.REFRESH_TOKEN,
+    tokens.refresh_token,
+    tokens.refresh_expires_in,
+  );
 }
 
 export async function loginAction(data: LoginRequest): Promise<ActionResult> {
