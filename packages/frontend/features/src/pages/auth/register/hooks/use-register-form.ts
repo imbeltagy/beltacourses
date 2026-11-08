@@ -5,12 +5,11 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslations } from "next-intl";
 import * as yup from "yup";
 import { toast } from "sonner";
+import { useRouter } from "@repo/frontend/i18n/navigation";
 import { localizeError } from "../../../../utils/localize-error";
 import { registerAction } from "../../../../actions/auth-actions";
 import type { RegisterableRole } from "../../../../types/api/auth";
 
-// Mirrors the API's RegisterDto constraints so a bad field is caught before
-// the round trip; the API still validates on its own side.
 const NAME = { min: 2, max: 100 };
 const PASSWORD = { min: 8, max: 72 };
 
@@ -41,6 +40,7 @@ const REGISTERABLE_ROLES = [
 ] as const satisfies readonly RegisterableRole[];
 
 export function useRegisterForm() {
+  const router = useRouter();
   const tValidation = useTranslations("validation");
   const tRoles = useTranslations("roles");
   const tErrors = useTranslations("errors");
@@ -66,13 +66,14 @@ export function useRegisterForm() {
     }
 
     toast.success(tActions("accountReady"));
+
+    router.replace("/");
+    router.refresh();
   };
 
   return {
     form,
     onSubmit: form.handleSubmit(submit),
-    // Watched rather than mirrored into `useState`: the radio group is the
-    // single source of truth, so the bio field cannot drift out of sync.
     isTeacher: form.watch("role") === "teacher",
     roleOptions: REGISTERABLE_ROLES.map((value) => ({
       value,
