@@ -1,5 +1,3 @@
-"use server";
-
 import { ApiClient } from "@repo/frontend/utils/api-client";
 import { endpoints } from "../configs/endpoints";
 import type { ActionResult, DataResult } from "../types/action";
@@ -43,11 +41,6 @@ export async function getGroupAction(id: string): Promise<DataResult<Group>> {
   return { success: true, data: result.data };
 }
 
-/**
- * The hardcoded catalog of every assignable permission, as
- * resource -> action -> permission string. Static for the life of a deploy,
- * so it is cached rather than re-fetched per render.
- */
 export async function getPermissionCatalogAction(): Promise<
   DataResult<PermissionCatalog>
 > {
@@ -97,7 +90,6 @@ export async function deleteGroupAction(id: string): Promise<ActionResult> {
   return { success: true };
 }
 
-/** Admins only; the API also ends the user's live sessions so permissions refresh. */
 export async function assignUserToGroupAction(
   groupId: string,
   userId: string,

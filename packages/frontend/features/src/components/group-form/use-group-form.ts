@@ -13,22 +13,18 @@ import {
 import type { Group } from "../../types/api/groups";
 import { localizeError } from "../../utils/localize-error";
 
-// Mirrors the API's CreateGroupDto constraints.
-const NAME = { min: 2, max: 100 };
-const DESCRIPTION = { max: 1000 };
-
 type T = ReturnType<typeof useTranslations<"validation">>;
 
 const buildSchema = (t: T) =>
   yup.object().shape({
     name: yup
       .string()
-      .min(NAME.min, t("nameMin", NAME))
-      .max(NAME.max, t("nameMax", NAME))
+      .min(2, t("nameMin", { min: 2 }))
+      .max(100, t("nameMax", { max: 100 }))
       .required(t("nameRequired")),
     description: yup
       .string()
-      .max(DESCRIPTION.max, t("descriptionMax", DESCRIPTION))
+      .max(1000, t("descriptionMax", { max: 1000 }))
       .default(""),
     permissions: yup
       .array(yup.string().required())
@@ -38,7 +34,7 @@ const buildSchema = (t: T) =>
 
 export type GroupFormInputs = yup.InferType<ReturnType<typeof buildSchema>>;
 
-export function useGroupForm(group?: Group) {
+export function useGroupForm(group?: Group, onSaved?: () => void) {
   const router = useRouter();
   const tValidation = useTranslations("validation");
   const tErrors = useTranslations("errors");
@@ -67,7 +63,7 @@ export function useGroupForm(group?: Group) {
       }
 
       toast.success(tActions("groupUpdated"));
-      router.refresh();
+      onSaved?.();
       return;
     }
 
