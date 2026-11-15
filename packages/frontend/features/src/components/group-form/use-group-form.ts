@@ -4,7 +4,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslations } from "next-intl";
 import * as yup from "yup";
-import { toast } from "sonner";
+import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import {
   createGroupAction,
@@ -58,7 +58,7 @@ export function useGroupForm(group?: Group, onSaved?: () => void) {
       });
 
       if (!result.success) {
-        toast.error(localizeError(tErrors, result.error, "updateGroup"));
+        toast.danger(localizeError(tErrors, result.error, "updateGroup"));
         return;
       }
 
@@ -74,7 +74,7 @@ export function useGroupForm(group?: Group, onSaved?: () => void) {
     });
 
     if (!result.success) {
-      toast.error(localizeError(tErrors, result.error, "createGroup"));
+      toast.danger(localizeError(tErrors, result.error, "createGroup"));
       return;
     }
 

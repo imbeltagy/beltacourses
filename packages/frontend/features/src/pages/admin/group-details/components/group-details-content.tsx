@@ -2,7 +2,7 @@
 
 import { notFound } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Alert, AlertTitle, Badge, Skeleton } from "@repo/frontend/ui";
+import { Alert, Skeleton, StatusBadge } from "@repo/frontend/ui";
 import {
   getGroupAction,
   getPermissionCatalogAction,
@@ -34,8 +34,11 @@ export function GroupDetailsContent({ id }: { id: string }) {
 
     return (
       <PageWrapper title={t("title")}>
-        <Alert variant="destructive">
-          <AlertTitle>{localizeError(tErrors, error, "getGroup")}</AlertTitle>
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>{localizeError(tErrors, error, "getGroup")}</Alert.Title>
+          </Alert.Content>
         </Alert>
       </PageWrapper>
     );
@@ -59,16 +62,19 @@ export function GroupDetailsContent({ id }: { id: string }) {
       action={<DeleteGroupButton groupId={group.id} />}
     >
       <div className="mb-4 flex items-center gap-2">
-        <Badge variant="secondary">
+        <StatusBadge variant="secondary">
           {t("details.members", { count: group.users_count })}
-        </Badge>
+        </StatusBadge>
       </div>
 
       {catalogError ? (
-        <Alert variant="destructive">
-          <AlertTitle>
-            {localizeError(tErrors, catalogError, "permissionCatalog")}
-          </AlertTitle>
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>
+              {localizeError(tErrors, catalogError, "permissionCatalog")}
+            </Alert.Title>
+          </Alert.Content>
         </Alert>
       ) : catalog ? (
         // Keyed by `updated_at` so a save remounts the form on the new values.

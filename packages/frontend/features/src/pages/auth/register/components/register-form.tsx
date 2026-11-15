@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Button, CardContent, CardFooter } from "@repo/frontend/ui";
+import { Button, Card } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { RHFRadioGroup } from "@repo/frontend/components/form/rhf-radio-group";
@@ -16,7 +16,7 @@ export function RegisterForm() {
 
   return (
     <>
-      <CardContent className="p-0">
+      <Card.Content className="p-0">
         <Form
           onSubmit={onSubmit}
           methods={form}
@@ -40,19 +40,20 @@ export function RegisterForm() {
             <RHFInput name="bio" label={t("common.bio")} multiline />
           )}
         </Form>
-      </CardContent>
+      </Card.Content>
 
-      <CardFooter className="flex-col gap-3 p-0">
+      <Card.Footer className="flex-col gap-3 p-0">
         <Button
           type="submit"
           className="w-full cursor-pointer"
           form={FORM_ID}
-          loading={isSubmitting}
+          isPending={isSubmitting}
           size="lg"
+          variant="primary"
         >
           {t("auth.register.submit")}
         </Button>
-      </CardFooter>
+      </Card.Footer>
     </>
   );
 }

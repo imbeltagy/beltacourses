@@ -1,6 +1,6 @@
 # @repo/frontend
 
-Shared shadcn/ui primitives, theme, fonts, form components and browser/server
+Shared HeroUI-based UI, theme, fonts, form components and browser/server
 utilities used by every frontend app in this repo (`apps/client`, and future
 frontend apps).
 
@@ -8,35 +8,44 @@ This package holds only things **more than one app could reuse**. Anything that
 belongs to a single product surface — pages, actions, API types, page
 layouts — lives in [`@repo/frontend-features`](../features/README.md) instead.
 
-## Adding a new shadcn component
+## UI components
 
-Run the shadcn CLI from **this package's directory** so it reads `components.json`
-here and writes into `src/ui`:
+All UI comes from `@repo/frontend/ui`. It re-exports everything in
+[HeroUI](https://www.heroui.com/docs/react/getting-started) v3 (`@heroui/react`) plus the few components
+HeroUI lacks. **Never import `@heroui/*` outside this package** — an ESLint
+`no-restricted-imports` rule (`packages/eslint-config/react.js`) fails the lint if a
+page or app does, so a library swap stays a one-package change.
 
-```sh
-cd packages/frontend/common
-pnpm dlx shadcn@latest add <component>
-```
+Custom components, in `src/ui/`:
 
-The CLI writes a flat `src/ui/<name>.tsx` file, same as any shadcn project — add
-one line for it to `src/ui/index.ts`: `export * from "./<name>.tsx";`.
+- `FileInput` — native file input styled with HeroUI field tokens.
+- `StatusBadge` — pill label (`default | secondary | destructive | outline`) over `Chip`.
+  Not HeroUI's `Badge`, which is an anchored dot or count.
+- `Select` — custom, generic over options: `options`, `identifier`, `onSelect`,
+  `renderListItem`, `renderLabel`, `multiple`, `keepListShown`. It shadows HeroUI's own
+  `Select` (the explicit export in `src/ui/index.ts` wins over `export *`), so
+  `Select` from `@repo/frontend/ui` is always this one.
+- `Toaster` — `Toast.Provider` with the app's default placement; mounted once by `AppTheme`.
 
-Two things it gets wrong here, both of which need fixing by hand afterwards:
+HeroUI differs from the shadcn habits: handlers are `onPress`, not `onClick`
+(`isDisabled`, `isPending`, `isIconOnly`); parts are compound (`Table.Row`,
+`Dropdown.Item`); a link styled as a button is
+`<Link className={buttonVariants({ variant: "primary" })}>` (no `asChild`);
+`toast.danger`, not `toast.error`. HeroUI needs no provider.
 
-- **It rewrites `cn` to an npm package.** It resolves the `utils` alias in
-  `components.json` to a real (unrelated) package called `cn` on npm, writes
-  `import { cn } from "cn"`, and adds it to `dependencies`. Change the import to
-  `from "../utils"` to match every other file here, and drop the dependency.
-- **It needs the aliases to resolve.** The `paths` block in `tsconfig.json`
-  exists only for the CLI — nothing in `src` imports through those aliases,
-  because a path alias inside a package does not survive into the consuming
-  app's bundler. Do not start using them in source.
+Add a component HeroUI lacks as `src/ui/<name>.tsx`, with one line in
+`src/ui/index.ts`: `export * from "./<name>.tsx";`. Import `cn` from `../utils`.
+
+## Theme
+
+`src/styles/theme.css` maps HeroUI's tokens (`--accent`, `--danger`, `--surface`,
+`--field-*`, ...) onto the brand palette; `--primary` (`#653899`) is the source of
+`--accent`. Each app imports `@heroui/styles` and then this file from `globals.css`.
 
 ## Layout
 
-- `src/ui/<name>.tsx` — shadcn primitives (`button`, `card`, `input`, ...), flat
-  files exactly as the CLI generates them, all re-exported from `src/ui/index.ts`
-  and imported as `@repo/frontend/ui`.
+- `src/ui/` — `index.ts` re-exports HeroUI and the custom components
+  (`file-input`, `status-badge`, `toaster`), imported as `@repo/frontend/ui`.
 - Everything else is a directory `<path>/<name>/index.tsx`, reachable through one
   export pattern (`"./*": "./src/*/index.tsx"`), so `@repo/frontend/<path>/<name>`
   resolves to `src/<path>/<name>/index.tsx`:
@@ -76,7 +85,7 @@ a second tsconfig and a second entry in every consumer's `transpilePackages`.
 
 Both are `index.ts`, not `index.tsx`, so each needs an exact key in the
 `package.json` `exports` map — the `./*` wildcard only resolves `.tsx` barrels.
-The same applies to `./ui` (matching shadcn's own file naming) and
+The same applies to `./ui` and
 `./styles/theme.css` (not a JS/TS module at all), imported with
 `@import "@repo/frontend/styles/theme.css";`.
 
@@ -96,7 +105,7 @@ consume it. Built on `next-intl`, with the locale always in the URL
 - `messages/en.json`, `messages/ar.json` — one file per locale. `ar` is checked
   against `en` at compile time, and keys passed to `t()` are typed.
 
-`components/i18n-provider` (messages + Radix direction) and
+`components/i18n-provider` (messages + react-aria locale) and
 `components/locale-switcher` complete the set. Style RTL-safely: logical
 utilities only (`ps-*`, `ms-*`, `start-*`, `text-start`, `border-s`), and
 `rtl:rotate-180` on directional icons.

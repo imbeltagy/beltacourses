@@ -1,5 +1,5 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { Label } from "../../../ui/label";
+import { Checkbox, Label } from "../../../ui";
 import { cn } from "../../../utils";
 
 export function RHFCheckbox({
@@ -19,28 +19,33 @@ export function RHFCheckbox({
     <Controller
       control={control}
       name={name}
-      render={({ field: { value, onChange, ref }, fieldState: { error } }) => (
+      render={({
+        field: { value, onChange, onBlur, ref },
+        fieldState: { error },
+      }) => (
         <div>
-          <div className="flex items-center gap-2">
-            <input
-              ref={ref}
-              type="checkbox"
-              id={name}
-              checked={!!value}
-              disabled={disabled}
-              onChange={(event) => onChange(event.target.checked)}
-              className="border-input text-primary focus:ring-primary h-4 w-4 cursor-pointer rounded focus:ring-2 focus:ring-offset-2"
-            />
-            <Label htmlFor={name} className="cursor-pointer font-normal">
-              {label}
-            </Label>
-          </div>
+          <Checkbox
+            name={name}
+            inputRef={ref}
+            isSelected={!!value}
+            onChange={onChange}
+            onBlur={onBlur}
+            isDisabled={disabled}
+            isInvalid={!!error}
+          >
+            <Checkbox.Control>
+              <Checkbox.Indicator />
+            </Checkbox.Control>
+            <Checkbox.Content>
+              <Label>{label}</Label>
+            </Checkbox.Content>
+          </Checkbox>
 
           {(error?.message || helperText) && (
             <p
               className={cn(
                 "mt-1 ps-6 text-sm",
-                error ? "text-destructive" : "text-muted-foreground",
+                error ? "text-danger" : "text-muted",
               )}
             >
               {error?.message || helperText}

@@ -2,7 +2,7 @@
 
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import { Label } from "@repo/frontend/ui";
+import { Checkbox, Label } from "@repo/frontend/ui";
 import type { PermissionCatalog } from "../../types/api/groups";
 
 /**
@@ -38,8 +38,8 @@ export function PermissionPicker({
             <legend
               className={
                 error
-                  ? "text-destructive mb-1 text-sm font-medium"
-                  : "text-muted-foreground mb-1 text-sm font-medium"
+                  ? "mb-1 text-sm font-medium text-danger"
+                  : "mb-1 text-sm font-medium text-muted"
               }
             >
               {t("permissions")}
@@ -52,39 +52,32 @@ export function PermissionPicker({
                     {resource.toLowerCase()}
                   </div>
                   <div className="flex flex-col gap-2">
-                    {Object.entries(actions).map(([action, permission]) => {
-                      const id = `${name}-${permission}`;
-                      return (
-                        <div
-                          key={permission}
-                          className="flex items-center gap-2"
-                        >
-                          <input
-                            type="checkbox"
-                            id={id}
-                            checked={selected.includes(permission)}
-                            onChange={(event) =>
-                              toggle(permission, event.target.checked)
-                            }
-                            className="border-input text-primary focus:ring-primary h-4 w-4 cursor-pointer rounded focus:ring-2 focus:ring-offset-2"
-                          />
+                    {Object.entries(actions).map(([action, permission]) => (
+                      <Checkbox
+                        key={permission}
+                        isSelected={selected.includes(permission)}
+                        onChange={(checked) => toggle(permission, checked)}
+                      >
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                        <Checkbox.Content>
                           <Label
-                            htmlFor={id}
                             className="cursor-pointer font-mono text-xs font-normal"
                             title={action}
                           >
                             {permission}
                           </Label>
-                        </div>
-                      );
-                    })}
+                        </Checkbox.Content>
+                      </Checkbox>
+                    ))}
                   </div>
                 </div>
               ))}
             </div>
 
             {error?.message && (
-              <p className="text-destructive text-sm">{error.message}</p>
+              <p className="text-sm text-danger">{error.message}</p>
             )}
           </fieldset>
         );

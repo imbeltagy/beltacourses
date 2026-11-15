@@ -4,7 +4,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useLocale, useTranslations } from "next-intl";
 import * as yup from "yup";
-import { toast } from "sonner";
+import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import {
   createUserAction,
@@ -97,7 +97,7 @@ export function useUserForm(user?: User, onSaved?: () => void) {
       });
 
       if (!result.success) {
-        toast.error(localizeError(tErrors, result.error, "updateUser"));
+        toast.danger(localizeError(tErrors, result.error, "updateUser"));
         return;
       }
 
@@ -123,7 +123,7 @@ export function useUserForm(user?: User, onSaved?: () => void) {
     );
 
     if (!result.success) {
-      toast.error(localizeError(tErrors, result.error, "createUser"));
+      toast.danger(localizeError(tErrors, result.error, "createUser"));
       return;
     }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
+import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { deleteGroupAction } from "../../../../actions/groups-actions";
 import { ConfirmDeleteButton } from "../../../../components/confirm-delete-button";
@@ -20,7 +20,7 @@ export function DeleteGroupButton({ groupId }: { groupId: string }) {
         const result = await deleteGroupAction(groupId);
 
         if (!result.success) {
-          toast.error(localizeError(tErrors, result.error, "deleteGroup"));
+          toast.danger(localizeError(tErrors, result.error, "deleteGroup"));
           return;
         }
 

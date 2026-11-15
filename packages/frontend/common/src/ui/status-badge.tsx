@@ -1,0 +1,43 @@
+import { Chip } from "@heroui/react";
+import type { ComponentProps } from "react";
+import { cn } from "../utils";
+
+type StatusBadgeVariant = "default" | "secondary" | "destructive" | "outline";
+
+const VARIANTS: Record<
+  StatusBadgeVariant,
+  Pick<ComponentProps<typeof Chip>, "color" | "variant"> & {
+    className?: string;
+  }
+> = {
+  default: { color: "accent", variant: "primary" },
+  secondary: { color: "default", variant: "secondary" },
+  destructive: { color: "danger", variant: "primary" },
+  outline: {
+    color: "default",
+    variant: "tertiary",
+    className: "border border-border bg-transparent text-foreground",
+  },
+};
+
+export function StatusBadge({
+  variant = "default",
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Chip>, "color" | "variant"> & {
+  variant?: StatusBadgeVariant;
+}) {
+  const { className: variantClassName, ...style } = VARIANTS[variant];
+
+  return (
+    <Chip
+      size="sm"
+      className={cn(variantClassName, className)}
+      {...style}
+      {...props}
+    >
+      {children}
+    </Chip>
+  );
+}

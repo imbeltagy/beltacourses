@@ -4,7 +4,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslations } from "next-intl";
 import * as yup from "yup";
-import { toast } from "sonner";
+import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { localizeError } from "../../../../utils/localize-error";
 import { loginModeratorAction } from "../../../../actions/auth-actions";
@@ -34,7 +34,7 @@ export function useModeratorLoginForm() {
     const result = await loginModeratorAction(data);
 
     if (!result.success) {
-      toast.error(localizeError(tErrors, result.error, "login"));
+      toast.danger(localizeError(tErrors, result.error, "login"));
       return;
     }
 

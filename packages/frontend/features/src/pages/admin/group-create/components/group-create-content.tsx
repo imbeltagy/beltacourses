@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Alert, AlertTitle, Skeleton } from "@repo/frontend/ui";
+import { Alert, Skeleton } from "@repo/frontend/ui";
 import { getPermissionCatalogAction } from "../../../../actions/groups-actions";
 import { GroupForm } from "../../../../components/group-form";
 import { useApi } from "../../../../hooks/use-api";
@@ -13,10 +13,13 @@ export function GroupCreateContent() {
 
   if (error) {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>
-          {localizeError(tErrors, error, "permissionCatalog")}
-        </AlertTitle>
+      <Alert status="danger">
+        <Alert.Indicator />
+        <Alert.Content>
+          <Alert.Title>
+            {localizeError(tErrors, error, "permissionCatalog")}
+          </Alert.Title>
+        </Alert.Content>
       </Alert>
     );
   }

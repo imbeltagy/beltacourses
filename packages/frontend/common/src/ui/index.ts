@@ -1,16 +1,13 @@
-export * from "./alert.tsx";
-export * from "./avatar.tsx";
-export * from "./badge.tsx";
-export * from "./button.tsx";
-export * from "./card.tsx";
-export * from "./dropdown-menu.tsx";
-export * from "./input.tsx";
-export * from "./label.tsx";
-export * from "./select.tsx";
-export * from "./separator.tsx";
-export * from "./sheet.tsx";
-export * from "./skeleton.tsx";
-export * from "./sonner.tsx";
-export * from "./table.tsx";
-export * from "./textarea.tsx";
-export * from "./tooltip.tsx";
+/*
+ * The only door to HeroUI. Apps and `@repo/frontend-features` import UI from
+ * `@repo/frontend/ui`, never from `@heroui/*` (enforced by ESLint).
+ *
+ * Below the re-export: components HeroUI lacks, built from its parts.
+ */
+export * from "@heroui/react";
+
+export * from "./file-input.tsx";
+export * from "./status-badge.tsx";
+export * from "./toaster.tsx";
+// Explicit export wins over the `export *` above: `Select` is the custom one.
+export { Select, type SelectProps } from "./select.tsx";

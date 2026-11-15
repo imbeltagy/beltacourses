@@ -3,11 +3,11 @@
 import { useLocale } from "next-intl";
 import { ThemeProvider } from "next-themes";
 
-import { getDirection } from "../../i18n/routing";
-import { Toaster } from "../../ui/sonner";
+import { I18nProvider } from "../../ui";
+import { Toaster } from "../../ui/toaster";
 
 export function AppTheme({ children }: { children: React.ReactNode }) {
-  const dir = getDirection(useLocale());
+  const locale = useLocale();
 
   return (
     <ThemeProvider
@@ -16,13 +16,12 @@ export function AppTheme({ children }: { children: React.ReactNode }) {
       enableSystem
       disableTransitionOnChange
     >
-      {children}
-      {/* The corner mirrors with the page: top-end, not always top-right. */}
-      <Toaster
-        dir={dir}
-        position={dir === "rtl" ? "top-left" : "top-right"}
-        richColors
-      />
+      {/* Tells React Aria the locale, so popovers and menus open toward the right side in RTL. */}
+      <I18nProvider locale={locale}>
+        {children}
+        {/* The corner is logical (top end), so it mirrors with the page on its own. */}
+        <Toaster />
+      </I18nProvider>
     </ThemeProvider>
   );
 }

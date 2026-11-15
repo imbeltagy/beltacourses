@@ -2,15 +2,7 @@
 
 import { notFound } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import {
-  Alert,
-  AlertTitle,
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
-  Skeleton,
-} from "@repo/frontend/ui";
+import { Alert, Avatar, Skeleton, StatusBadge } from "@repo/frontend/ui";
 import { listGroupsAction } from "../../../../actions/groups-actions";
 import { getUserAction } from "../../../../actions/users-actions";
 import { PageWrapper } from "../../../../components/page-wrapper";
@@ -44,8 +36,11 @@ export function UserDetailsContent({ id }: { id: string }) {
 
     return (
       <PageWrapper title={t("title")}>
-        <Alert variant="destructive">
-          <AlertTitle>{localizeError(tErrors, error, "getUser")}</AlertTitle>
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>{localizeError(tErrors, error, "getUser")}</Alert.Title>
+          </Alert.Content>
         </Alert>
       </PageWrapper>
     );
@@ -69,14 +64,14 @@ export function UserDetailsContent({ id }: { id: string }) {
     >
       <div className="mb-6 flex items-center gap-4">
         <Avatar className="size-16">
-          {user.avatar && <AvatarImage src={user.avatar.url} alt="" />}
-          <AvatarFallback>{user.name.slice(0, 1).toUpperCase()}</AvatarFallback>
+          {user.avatar && <Avatar.Image src={user.avatar.url} alt="" />}
+          <Avatar.Fallback>{user.name.slice(0, 1).toUpperCase()}</Avatar.Fallback>
         </Avatar>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{tRoles(user.role)}</Badge>
-          <Badge variant={user.confirmed ? "default" : "outline"}>
+          <StatusBadge variant="secondary">{tRoles(user.role)}</StatusBadge>
+          <StatusBadge variant={user.confirmed ? "default" : "outline"}>
             {user.confirmed ? t("confirmed") : t("pending")}
-          </Badge>
+          </StatusBadge>
         </div>
       </div>
 
@@ -86,10 +81,13 @@ export function UserDetailsContent({ id }: { id: string }) {
 
         {user.role === "admin" &&
           (groupsError ? (
-            <Alert variant="destructive">
-              <AlertTitle>
-                {localizeError(tErrors, groupsError, "listGroups")}
-              </AlertTitle>
+            <Alert status="danger">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Title>
+                  {localizeError(tErrors, groupsError, "listGroups")}
+                </Alert.Title>
+              </Alert.Content>
             </Alert>
           ) : groups ? (
             <UserGroupCard user={user} groups={groups.data} onSaved={refetch} />

@@ -1,13 +1,5 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { Label } from "../../../ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../../ui/select";
-import { cn } from "../../../utils";
+import { Select } from "../../../ui";
 
 export function RHFSelect({
   name,
@@ -20,7 +12,7 @@ export function RHFSelect({
 }: {
   name: string;
   label?: string;
-  /** Values must be non-empty: Radix reserves `""` for "no selection". */
+  /** Values must be non-empty: `""` is how the form says "no selection". */
   options: { value: string; label: string }[];
   placeholder?: string;
   helperText?: string;
@@ -33,53 +25,31 @@ export function RHFSelect({
     <Controller
       control={control}
       name={name}
-      render={({ field: { value, onChange }, fieldState: { error } }) => {
+      render={({
+        field: { value, onChange, onBlur, ref },
+        fieldState: { error },
+      }) => {
         const errorMessage = error?.message;
 
         return (
-          <div className="group">
-            {label && (
-              <Label
-                className={cn(
-                  "mb-1 inline-block",
-                  errorMessage ? "text-destructive" : "text-muted-foreground",
-                )}
-              >
-                {label}
-              </Label>
-            )}
-
-            <Select
-              value={value ?? ""}
-              onValueChange={onChange}
-              disabled={disabled}
-            >
-              <SelectTrigger
-                className={cn("w-full", className)}
-                aria-invalid={!!errorMessage}
-              >
-                <SelectValue placeholder={placeholder} />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            {(errorMessage || helperText) && (
-              <p
-                className={cn(
-                  "mt-1 ps-2 text-sm",
-                  errorMessage ? "text-destructive" : "text-muted-foreground",
-                )}
-              >
-                {errorMessage || helperText}
-              </p>
-            )}
-          </div>
+          <Select
+            ref={ref}
+            name={name}
+            className={className}
+            label={label}
+            placeholder={placeholder}
+            options={options}
+            identifier={(option) => option.value}
+            value={options.find((option) => option.value === value) ?? null}
+            onSelect={(option) => onChange(option.value)}
+            onBlur={onBlur}
+            renderListItem={(option) => option.label}
+            renderLabel={(option) => option.label}
+            isDisabled={disabled}
+            isInvalid={!!error}
+            errorMessage={errorMessage}
+            description={helperText}
+          />
         );
       }}
     />

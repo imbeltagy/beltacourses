@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
+import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { deleteUserAction } from "../../../../actions/users-actions";
 import { ConfirmDeleteButton } from "../../../../components/confirm-delete-button";
@@ -20,7 +20,7 @@ export function DeleteUserButton({ userId }: { userId: string }) {
         const result = await deleteUserAction(userId);
 
         if (!result.success) {
-          toast.error(localizeError(tErrors, result.error, "deleteUser"));
+          toast.danger(localizeError(tErrors, result.error, "deleteUser"));
           return;
         }
 

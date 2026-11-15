@@ -40,7 +40,7 @@ export function GroupForm({
       <PermissionPicker name="permissions" catalog={catalog} />
 
       <div>
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" isPending={isSubmitting}>
           {isEdit ? t("save") : t("create")}
         </Button>
       </div>

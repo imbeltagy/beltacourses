@@ -3,18 +3,7 @@
 import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { LogOut, UserCircle } from "lucide-react";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@repo/frontend/ui";
+import { Avatar, Dropdown, Label, Separator } from "@repo/frontend/ui";
 import { logoutAction } from "../../../actions/auth-actions";
 import type { User } from "../../../types/api/users";
 
@@ -30,51 +19,50 @@ export function AccountMenu({ user }: { user: User | null }) {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          aria-label={t("accountMenu")}
-        >
-          {user?.avatar ? (
-            <Avatar className="size-8">
-              <AvatarImage src={user.avatar.url} alt="" />
-              <AvatarFallback>{initials(user.name)}</AvatarFallback>
-            </Avatar>
-          ) : (
-            <UserCircle className="size-7" aria-hidden="true" />
-          )}
-        </Button>
-      </DropdownMenuTrigger>
+    <Dropdown>
+      <Dropdown.Trigger
+        aria-label={t("accountMenu")}
+        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full outline-none hover:bg-default focus-visible:ring-[3px] focus-visible:ring-focus/50"
+      >
+        {user?.avatar ? (
+          <Avatar className="size-8">
+            <Avatar.Image src={user.avatar.url} alt="" />
+            <Avatar.Fallback>{initials(user.name)}</Avatar.Fallback>
+          </Avatar>
+        ) : (
+          <UserCircle className="size-7" aria-hidden="true" />
+        )}
+      </Dropdown.Trigger>
 
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="font-normal">
-          <div className="truncate font-medium">
+      <Dropdown.Popover placement="bottom end" className="w-56">
+        <div className="px-3 py-2">
+          <div className="truncate text-sm font-medium">
             {user?.name ?? t("signedIn")}
           </div>
-          <div className="text-muted-foreground truncate text-xs">
-            {user?.email ?? ""}
-          </div>
-        </DropdownMenuLabel>
+          <div className="text-muted truncate text-xs">{user?.email ?? ""}</div>
+        </div>
 
-        <DropdownMenuSeparator />
+        <Separator />
 
-        <DropdownMenuItem
-          variant="destructive"
-          disabled={pending}
-          onSelect={(event) => {
-            // Without this the menu closes and unmounts mid-transition.
-            event.preventDefault();
-            signOut();
+        <Dropdown.Menu
+          // Stay open so the "signing out" label is visible until the reload.
+          shouldCloseOnSelect={false}
+          onAction={(key) => {
+            if (key === "logout") signOut();
           }}
         >
-          <LogOut aria-hidden="true" />
-          {pending ? t("signingOut") : t("logOut")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <Dropdown.Item
+            id="logout"
+            textValue={t("logOut")}
+            variant="danger"
+            isDisabled={pending}
+          >
+            <LogOut aria-hidden="true" className="size-4" />
+            <Label>{pending ? t("signingOut") : t("logOut")}</Label>
+          </Dropdown.Item>
+        </Dropdown.Menu>
+      </Dropdown.Popover>
+    </Dropdown>
   );
 }
 

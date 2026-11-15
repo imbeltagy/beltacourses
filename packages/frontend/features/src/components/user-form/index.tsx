@@ -68,7 +68,7 @@ export function UserForm({
       <RHFCheckbox name="confirmed" label={t("confirmed")} />
 
       <div>
-        <Button type="submit" loading={isSubmitting}>
+        <Button type="submit" isPending={isSubmitting}>
           {isEdit ? t("save") : t("create")}
         </Button>
       </div>

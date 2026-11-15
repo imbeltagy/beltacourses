@@ -30,7 +30,7 @@ export function PageWrapper({
         <div>
           <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>
           {description && (
-            <p className="text-muted-foreground mt-1 text-sm">{description}</p>
+            <p className="text-muted mt-1 text-sm">{description}</p>
           )}
         </div>
         {action}

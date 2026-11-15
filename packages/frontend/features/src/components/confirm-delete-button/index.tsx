@@ -24,7 +24,7 @@ export function ConfirmDeleteButton({
 
   if (!armed) {
     return (
-      <Button variant="outline" onClick={() => setArmed(true)}>
+      <Button variant="outline" onPress={() => setArmed(true)}>
         <Trash2 aria-hidden="true" />
         {label}
       </Button>
@@ -34,9 +34,9 @@ export function ConfirmDeleteButton({
   return (
     <div className="flex items-center gap-2">
       <Button
-        variant="destructive"
-        loading={pending}
-        onClick={async () => {
+        variant="danger"
+        isPending={pending}
+        onPress={async () => {
           setPending(true);
           await onConfirm();
           setPending(false);
@@ -47,8 +47,8 @@ export function ConfirmDeleteButton({
       </Button>
       <Button
         variant="ghost"
-        disabled={pending}
-        onClick={() => setArmed(false)}
+        isDisabled={pending}
+        onPress={() => setArmed(false)}
       >
         {t("cancel")}
       </Button>

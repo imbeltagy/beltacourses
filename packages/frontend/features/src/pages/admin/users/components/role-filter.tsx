@@ -1,13 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@repo/frontend/ui";
+import { Select } from "@repo/frontend/ui";
 import { useQueryState } from "../../../../hooks/use-query-state";
 import { ROLES } from "../../../../types/api/users";
 
@@ -19,27 +14,27 @@ export function RoleFilter() {
   const { searchParams, setQuery } = useQueryState();
   const value = searchParams.get("role") ?? ALL;
 
+  const options = useMemo(
+    () => [
+      { id: ALL, label: t("allRoles") },
+      ...ROLES.map((role) => ({ id: role as string, label: tRoles(role) })),
+    ],
+    [t, tRoles],
+  );
+
   return (
     <Select
-      value={value}
-      onValueChange={(next) =>
-        setQuery({ role: next === ALL ? undefined : next })
+      className="w-full sm:w-[190px]"
+      aria-label={t("filterByRole")}
+      placeholder={t("allRoles")}
+      options={options}
+      identifier={(option) => option.id}
+      value={options.find((option) => option.id === value) ?? null}
+      onSelect={(option) =>
+        setQuery({ role: option.id === ALL ? undefined : option.id })
       }
-    >
-      <SelectTrigger
-        className="w-full sm:w-[190px]"
-        aria-label={t("filterByRole")}
-      >
-        <SelectValue placeholder={t("allRoles")} />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ALL}>{t("allRoles")}</SelectItem>
-        {ROLES.map((role) => (
-          <SelectItem key={role} value={role}>
-            {tRoles(role)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      renderListItem={(option) => option.label}
+      renderLabel={(option) => option.label}
+    />
   );
 }

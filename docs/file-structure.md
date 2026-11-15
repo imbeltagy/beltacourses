@@ -286,9 +286,9 @@ The test is: **would a second app reuse this unchanged?** A `Button`, yes. The l
 
 ```
 packages/frontend/common/src/           @repo/frontend
-├── ui/<name>.tsx        shadcn primitives, flat files, barrelled by index.ts → @repo/frontend/ui
+├── ui/                  re-exports HeroUI + custom components (file-input, select — shadows HeroUI's, status-badge, toaster) → @repo/frontend/ui
 ├── components/          composite components (form/, logo, container)
-├── theme/app-theme/     theme provider + toaster
+├── theme/app-theme/     theme provider + toaster (HeroUI)
 ├── fonts/
 ├── styles/theme.css     design tokens — and the @source roots (see below)
 └── utils/
@@ -435,10 +435,9 @@ the symptom.
 
 ## Related sharp edges
 
-The shadcn CLI needs handling in this layout — it rewrites `cn` to an unrelated npm package of that
-name, and needs a `paths` block in the package tsconfig that nothing else uses. Both are documented
-in [`packages/frontend/common/README.md`](../../packages/frontend/common/README.md); follow that when
-adding a primitive.
+HeroUI is imported only inside `packages/frontend/common` — everything else imports from
+`@repo/frontend/ui`; ESLint enforces it. See [`packages/frontend/common/README.md`](../../packages/frontend/common/README.md)
+for the custom components and the HeroUI API differences (`onPress`, compound parts).
 
 ---
 
@@ -462,7 +461,7 @@ adding a primitive.
 | A cookie-setting endpoint        | `packages/frontend/features/src/route-handlers/<area>/<name>.ts` + a re-export `route.ts` per app    |
 | An API wire type                 | `packages/frontend/features/src/types/api/<area>.ts`                                                 |
 | An API URL                       | `packages/frontend/features/src/configs/endpoints.ts`                                                |
-| A shadcn primitive               | `packages/frontend/common/src/ui/` + a line in `ui/index.ts`                                         |
+| A UI primitive HeroUI lacks      | `packages/frontend/common/src/ui/` + a line in `ui/index.ts`                                         |
 | A reusable component             | `packages/frontend/common/src/components/<name>/index.tsx`                                           |
 | A component used by pages only   | `packages/frontend/features/src/components/<name>/index.tsx`                                         |
 | A page shell                     | `packages/frontend/features/src/layout/<name>/index.tsx`                                             |

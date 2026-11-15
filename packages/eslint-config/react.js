@@ -40,6 +40,19 @@ export const config = [
         "warn",
         { props: "never", children: "never" },
       ],
+      // HeroUI is re-exported by `@repo/frontend/ui`; only that package
+      // (which switches this rule off) may import it directly.
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@heroui/*"],
+              message: "Import UI from `@repo/frontend/ui`, not `@heroui/*`.",
+            },
+          ],
+        },
+      ],
     },
   },
 ];

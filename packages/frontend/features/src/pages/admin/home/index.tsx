@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Shield, Users } from "lucide-react";
-import { Card, CardContent, CardHeader } from "@repo/frontend/ui";
+import { Card } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { WelcomeWrapper } from "./components/welcome-wrapper";
 
@@ -20,14 +20,14 @@ export default async function AdminHomePage() {
       <div className="grid gap-4 sm:grid-cols-2">
         {SECTIONS.map(({ href, icon: Icon, id, body }) => (
           <Link key={href} href={href} className="group">
-            <Card className="hover:border-primary h-full transition-colors">
-              <CardHeader className="flex flex-row items-center gap-3">
-                <Icon className="text-primary size-6" aria-hidden="true" />
+            <Card className="h-full border border-transparent transition-colors hover:border-accent">
+              <Card.Header className="flex flex-row items-center gap-3">
+                <Icon className="size-6 text-accent" aria-hidden="true" />
                 <h2 className="text-lg font-semibold">{tNav(id)}</h2>
-              </CardHeader>
-              <CardContent className="text-muted-foreground text-sm">
+              </Card.Header>
+              <Card.Content className="text-sm text-muted">
                 {t(body)}
-              </CardContent>
+              </Card.Content>
             </Card>
           </Link>
         ))}

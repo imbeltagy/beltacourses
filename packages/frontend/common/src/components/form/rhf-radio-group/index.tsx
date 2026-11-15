@@ -1,5 +1,5 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { Label } from "../../../ui/label";
+import { Description, FieldError, Label, Radio, RadioGroup } from "../../../ui";
 import { cn } from "../../../utils";
 
 export function RHFRadioGroup({
@@ -25,7 +25,7 @@ export function RHFRadioGroup({
       "children" | "htmlFor"
     >;
   };
-} & Omit<React.ComponentProps<"div">, "children">) {
+} & Omit<React.ComponentProps<"div">, "children" | "onChange">) {
   const { control } = useFormContext();
 
   return (
@@ -33,87 +33,57 @@ export function RHFRadioGroup({
       control={control}
       name={name}
       render={({
-        field: { value, onChange, ...field },
+        field: { value, onChange, onBlur, ref },
         fieldState: { error },
       }) => {
         const errorMessage = error?.message;
 
         return (
-          <div className="group">
-            {label && (
-              <Label
-                {...slotProps?.label}
-                className={cn(
-                  "mb-2 inline-block",
-                  errorMessage ? "text-destructive" : "text-muted-foreground",
-                  slotProps?.label?.className,
-                )}
+          <RadioGroup
+            {...(radioGroupProps as object)}
+            ref={ref}
+            name={name}
+            value={value ?? ""}
+            onChange={(next) => {
+              onChange(next);
+              onCustomChange?.(next);
+            }}
+            onBlur={onBlur}
+            isInvalid={!!error}
+            className={cn("space-y-2", radioGroupProps.className)}
+          >
+            {label && <Label {...slotProps?.label}>{label}</Label>}
+
+            {options.map((option) => (
+              <Radio
+                key={option.value}
+                value={option.value}
+                className={slotProps?.radioWrapper?.className}
               >
-                {label}
-              </Label>
-            )}
+                <Radio.Control>
+                  <Radio.Indicator />
+                </Radio.Control>
+                <Radio.Content>
+                  <Label {...slotProps?.radioLabel}>{option.label}</Label>
+                </Radio.Content>
+              </Radio>
+            ))}
 
-            <div
-              {...radioGroupProps}
-              className={cn("space-y-2", radioGroupProps.className)}
-            >
-              {options.map((option) => {
-                const radioId = `${name}-${option.value}`;
-                const isChecked = value === option.value;
-
-                return (
-                  <div
-                    key={option.value}
-                    {...slotProps?.radioWrapper}
-                    className={cn(
-                      "flex items-center gap-2",
-                      slotProps?.radioWrapper?.className,
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      id={radioId}
-                      checked={isChecked}
-                      onChange={() => {
-                        onChange(option.value);
-                        onCustomChange?.(option.value);
-                      }}
-                      {...field}
-                      className={cn(
-                        "border-input text-primary focus:ring-primary h-4 w-4 cursor-pointer focus:ring-2 focus:ring-offset-2",
-                        errorMessage &&
-                          "border-destructive text-destructive focus:ring-destructive",
-                      )}
-                    />
-                    <Label
-                      htmlFor={radioId}
-                      {...slotProps?.radioLabel}
-                      className={cn(
-                        "cursor-pointer text-sm font-normal",
-                        errorMessage ? "text-destructive" : "text-foreground",
-                        slotProps?.radioLabel?.className,
-                      )}
-                    >
-                      {option.label}
-                    </Label>
-                  </div>
-                );
-              })}
-            </div>
-
-            {(errorMessage || helperText) && (
-              <p
-                {...slotProps?.helperText}
-                className={cn(
-                  "mt-1 ps-2 text-sm",
-                  errorMessage ? "text-destructive" : "text-muted-foreground",
-                  slotProps?.helperText?.className,
-                )}
-              >
-                {errorMessage || helperText}
-              </p>
-            )}
-          </div>
+            {(errorMessage || helperText) &&
+              (errorMessage ? (
+                <FieldError
+                  className={cn("ps-2", slotProps?.helperText?.className)}
+                >
+                  {errorMessage}
+                </FieldError>
+              ) : (
+                <Description
+                  className={cn("ps-2", slotProps?.helperText?.className)}
+                >
+                  {helperText}
+                </Description>
+              ))}
+          </RadioGroup>
         );
       }}
     />

@@ -1,6 +1,5 @@
 import { Controller, useFormContext } from "react-hook-form";
-import { Input } from "../../../ui/input";
-import { Label } from "../../../ui/label";
+import { FileInput, Label } from "../../../ui";
 import { cn } from "../../../utils";
 
 /** Holds a single `File` (or `undefined`) in the form, not a `FileList`. */
@@ -25,20 +24,20 @@ export function RHFFileInput({
         <div className="group">
           {label && (
             <Label
-              className={cn(
-                "mb-1 inline-block",
-                error ? "text-destructive" : "text-muted-foreground",
-              )}
+              htmlFor={name}
+              isInvalid={!!error}
+              className="mb-1 inline-block"
             >
               {label}
             </Label>
           )}
 
           {/* Uncontrolled on purpose: a file input's value cannot be set. */}
-          <Input
+          <FileInput
             ref={ref}
-            type="file"
+            id={name}
             accept={accept}
+            aria-invalid={!!error}
             onBlur={onBlur}
             onChange={(event) => onChange(event.target.files?.[0])}
           />
@@ -47,7 +46,7 @@ export function RHFFileInput({
             <p
               className={cn(
                 "mt-1 ps-2 text-sm",
-                error ? "text-destructive" : "text-muted-foreground",
+                error ? "text-danger" : "text-muted",
               )}
             >
               {error?.message || helperText}

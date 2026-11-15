@@ -34,7 +34,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <I18nProvider locale={locale}>
+        <I18nProvider>
           <AppTheme>
             <AuthProvider>{children}</AuthProvider>
           </AppTheme>

@@ -1,13 +1,27 @@
-import { Input } from "../../../ui/input";
-import { Label } from "../../../ui/label";
+import type { Ref } from "react";
+import {
+  Description,
+  FieldError,
+  Input,
+  Label,
+  TextArea,
+  TextField,
+} from "../../../ui";
 import { cn } from "../../../utils";
-import { Textarea } from "../../../ui/textarea";
 
-interface InputType extends React.ComponentProps<"input"> {
+interface InputType extends Omit<
+  React.ComponentProps<"input">,
+  "value" | "onChange" | "ref"
+> {
   multiline?: false;
+  ref?: Ref<HTMLInputElement>;
 }
-interface TextareaType extends React.ComponentProps<"textarea"> {
+interface TextareaType extends Omit<
+  React.ComponentProps<"textarea">,
+  "value" | "onChange" | "ref"
+> {
   multiline: true;
+  ref?: Ref<HTMLTextAreaElement>;
 }
 
 export type FormInputProps = {
@@ -15,6 +29,9 @@ export type FormInputProps = {
   helperText?: string;
   multiline?: boolean;
   error?: boolean;
+  /** Receives the new string, not the DOM event. */
+  value?: string;
+  onChange?: (value: string) => void;
   slotProps?: {
     label?: Omit<React.ComponentProps<typeof Label>, "children">;
     helperText?: Omit<React.ComponentProps<"p">, "children">;
@@ -27,51 +44,56 @@ export function FormInput({
   multiline,
   error,
   slotProps,
+  value,
+  onChange,
+  onBlur,
+  name,
+  disabled,
+  required,
+  autoComplete,
   ...inputProps
 }: FormInputProps) {
-  const Component = multiline ? Textarea : Input;
+  const Component = multiline ? TextArea : Input;
+  // Only `<input>` has a type; the textarea half of the union does not.
+  const { type, ...fieldProps } = inputProps as { type?: string };
 
   return (
-    <div className="group">
-      {label && (
-        <Label
-          {...slotProps?.label}
-          className={cn(
-            "mb-1 inline-block",
-            error
-              ? "text-destructive"
-              : "text-muted-foreground group-has-focus-visible:text-primary",
-            slotProps?.label?.className,
-          )}
-        >
-          {label}
-        </Label>
-      )}
+    <TextField
+      fullWidth
+      name={name}
+      type={type}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur as React.FocusEventHandler<HTMLDivElement> | undefined}
+      isDisabled={disabled}
+      isRequired={required}
+      isInvalid={error}
+      autoComplete={autoComplete}
+    >
+      {label && <Label {...slotProps?.label}>{label}</Label>}
 
       <Component
         // Component is a union of two element types; TS can't narrow a spread onto it.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        {...(inputProps as any)}
-        className={cn(
-          error
-            ? "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/50"
-            : "",
-          inputProps.className,
-        )}
+        {...(fieldProps as any)}
       />
 
-      {helperText && (
-        <p
-          {...slotProps?.helperText}
-          className={cn(
-            "mt-1 ps-2 text-sm",
-            error ? "text-destructive" : "text-muted-foreground",
-            slotProps?.helperText?.className,
-          )}
-        >
-          {helperText}
-        </p>
-      )}
-    </div>
+      {helperText &&
+        (error ? (
+          <FieldError
+            {...(slotProps?.helperText as object)}
+            className={cn("ps-2", slotProps?.helperText?.className)}
+          >
+            {helperText}
+          </FieldError>
+        ) : (
+          <Description
+            {...(slotProps?.helperText as object)}
+            className={cn("ps-2", slotProps?.helperText?.className)}
+          >
+            {helperText}
+          </Description>
+        ))}
+    </TextField>
   );
 }

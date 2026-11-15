@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
-import { Button, CardContent, CardFooter } from "@repo/frontend/ui";
+import { Button, Card, toast } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { useLoginForm } from "../hooks/use-login-form";
@@ -16,7 +15,7 @@ export function LoginForm() {
 
   return (
     <>
-      <CardContent className="p-0">
+      <Card.Content className="p-0">
         <Form
           onSubmit={onSubmit}
           methods={form}
@@ -30,15 +29,16 @@ export function LoginForm() {
             type="password"
           />
         </Form>
-      </CardContent>
+      </Card.Content>
 
-      <CardFooter className="flex-col gap-3 p-0">
+      <Card.Footer className="flex-col gap-3 p-0">
         <Button
           type="submit"
           className="w-full cursor-pointer"
           form={FORM_ID}
-          loading={isSubmitting}
+          isPending={isSubmitting}
           size="lg"
+          variant="primary"
         >
           {t("auth.login.submit")}
         </Button>
@@ -47,11 +47,11 @@ export function LoginForm() {
           size="lg"
           className="w-full cursor-pointer"
           variant="outline"
-          onClick={() => toast.info(t("auth.login.googleStub"))}
+          onPress={() => toast.info(t("auth.login.googleStub"))}
         >
           {t("auth.login.google")}
         </Button>
-      </CardFooter>
+      </Card.Footer>
     </>
   );
 }

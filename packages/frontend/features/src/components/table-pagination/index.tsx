@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@repo/frontend/ui";
+import { Pagination } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
 
 export function TablePagination({
@@ -22,34 +21,38 @@ export function TablePagination({
   const last = Math.min(page * limit, total);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
-      <p className="text-muted-foreground text-sm" aria-live="polite">
-        {total === 0 ? t("noResults") : t("showing", { first, last, total })}
-      </p>
-
-      <div className="flex items-center gap-2">
-        <span className="text-muted-foreground text-sm">
-          {t("pageOf", { page, pageCount })}
+    <Pagination className="flex-wrap gap-3 pt-4">
+      <Pagination.Summary>
+        <span aria-live="polite">
+          {total === 0 ? t("noResults") : t("showing", { first, last, total })}
         </span>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label={t("previous")}
-          disabled={pending || page <= 1}
-          onClick={() => setQuery({ page: page - 1 })}
-        >
-          <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
-        </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label={t("next")}
-          disabled={pending || page >= pageCount}
-          onClick={() => setQuery({ page: page + 1 })}
-        >
-          <ChevronRight className="rtl:rotate-180" aria-hidden="true" />
-        </Button>
-      </div>
-    </div>
+      </Pagination.Summary>
+
+      <Pagination.Content className="items-center gap-2">
+        <Pagination.Item>
+          <span className="text-muted text-sm">
+            {t("pageOf", { page, pageCount })}
+          </span>
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Previous
+            aria-label={t("previous")}
+            isDisabled={pending || page <= 1}
+            onPress={() => setQuery({ page: page - 1 })}
+          >
+            <Pagination.PreviousIcon className="rtl:rotate-180" />
+          </Pagination.Previous>
+        </Pagination.Item>
+        <Pagination.Item>
+          <Pagination.Next
+            aria-label={t("next")}
+            isDisabled={pending || page >= pageCount}
+            onPress={() => setQuery({ page: page + 1 })}
+          >
+            <Pagination.NextIcon className="rtl:rotate-180" />
+          </Pagination.Next>
+        </Pagination.Item>
+      </Pagination.Content>
+    </Pagination>
   );
 }

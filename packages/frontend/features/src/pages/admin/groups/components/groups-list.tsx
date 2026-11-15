@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Alert, AlertTitle, Skeleton } from "@repo/frontend/ui";
+import { Alert, Skeleton } from "@repo/frontend/ui";
 import { listGroupsAction } from "../../../../actions/groups-actions";
 import { TablePagination } from "../../../../components/table-pagination";
 import { useApi } from "../../../../hooks/use-api";
@@ -24,8 +24,11 @@ export function GroupsList({
 
   if (error) {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>{localizeError(tErrors, error, "listGroups")}</AlertTitle>
+      <Alert status="danger">
+        <Alert.Indicator />
+        <Alert.Content>
+          <Alert.Title>{localizeError(tErrors, error, "listGroups")}</Alert.Title>
+        </Alert.Content>
       </Alert>
     );
   }

@@ -1,10 +1,9 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { cn } from "@repo/frontend/utils";
 import { Link } from "@repo/frontend/i18n/navigation";
-import { getDirection } from "@repo/frontend/i18n/routing";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@repo/frontend/ui";
+import { Tooltip } from "@repo/frontend/ui";
 import type { NavItem as NavItemType } from "../nav-config";
 
 /**
@@ -58,31 +57,32 @@ export function MiniNavItem({
   active: boolean;
 }) {
   const t = useTranslations("nav.items");
-  const dir = getDirection(useLocale());
   const Icon = item.icon;
 
   return (
     <li>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Link
-            href={item.path}
-            aria-label={t(item.id)}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex aspect-5/4 items-center justify-center transition-colors",
-              active
-                ? "from-primary/80 to-primary/95 bg-radial text-white"
-                : "text-foreground hover:bg-primary/10",
-            )}
-          >
-            <Icon className="size-6 shrink-0" aria-hidden="true" />
-          </Link>
-        </TooltipTrigger>
-        {/* `side` is physical in Radix, so the rail's outer edge flips with the page. */}
-        <TooltipContent side={dir === "rtl" ? "left" : "right"}>
-          {t(item.id)}
-        </TooltipContent>
+      <Tooltip delay={200}>
+        <Tooltip.Trigger
+          className="block"
+          render={(props) => (
+            <Link
+              {...(props as object)}
+              href={item.path}
+              aria-label={t(item.id)}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex aspect-5/4 items-center justify-center transition-colors",
+                active
+                  ? "from-primary/80 to-primary/95 bg-radial text-white"
+                  : "text-foreground hover:bg-primary/10",
+              )}
+            >
+              <Icon className="size-6 shrink-0" aria-hidden="true" />
+            </Link>
+          )}
+        />
+        {/* Logical placement: the rail's outer edge flips with the page. */}
+        <Tooltip.Content placement="end">{t(item.id)}</Tooltip.Content>
       </Tooltip>
     </li>
   );

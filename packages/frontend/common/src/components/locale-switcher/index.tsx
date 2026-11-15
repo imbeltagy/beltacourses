@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Languages } from "lucide-react";
-import { Button } from "../../ui/button";
+import { Button } from "../../ui";
 import { usePathname, useRouter } from "../../i18n/navigation";
 import { routing, type Locale } from "../../i18n/routing";
 
@@ -40,8 +40,8 @@ export function LocaleSwitcher({ className }: { className?: string }) {
       variant="ghost"
       size="sm"
       className={className}
-      disabled={pending}
-      onClick={switchLocale}
+      isDisabled={pending}
+      onPress={switchLocale}
       aria-label={t("switchTo", { language: t(`names.${target}`) })}
       lang={target}
     >

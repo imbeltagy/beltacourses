@@ -1,189 +1,234 @@
 "use client";
 
-import * as React from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type Key,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { CheckIcon } from "lucide-react";
+import {
+  Description,
+  FieldError,
+  Label,
+  ListBox,
+  Select as HeroSelect,
+} from "@heroui/react";
 import { cn } from "../utils";
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
-import { Select as SelectPrimitive } from "radix-ui";
 
-function Select({
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />;
-}
+type SelectBaseProps<T> = {
+  options: T[];
+  /** Stable, unique id of an option. Also the HeroUI item key. */
+  identifier: (option: T) => string;
+  /**
+   * Called with the clicked option. It never receives the next value: in
+   * `multiple` mode the consumer adds the option to `value` or removes it.
+   */
+  onSelect: (option: T) => void;
+  /** An option inside the menu. */
+  renderListItem: (option: T) => ReactNode;
+  /** An option in the trigger. In `multiple` mode, called once per selected option. */
+  renderLabel: (option: T) => ReactNode;
+  /** Typeahead text of an option. Defaults to `identifier`. */
+  textValue?: (option: T) => string;
+  /** Keep the menu open after a selection. Defaults to `false`. */
+  keepListShown?: boolean;
+  placeholder?: string;
+  label?: ReactNode;
+  description?: ReactNode;
+  /** Shown instead of `description`; pair with `isInvalid`. */
+  errorMessage?: ReactNode;
+  name?: string;
+  onBlur?: () => void;
+  ref?: Ref<HTMLDivElement>;
+  isDisabled?: boolean;
+  isInvalid?: boolean;
+  className?: string;
+  "aria-label"?: string;
+};
 
-function SelectGroup({
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Group>) {
-  return <SelectPrimitive.Group data-slot="select-group" {...props} />;
-}
+type SelectSingleProps<T> = {
+  multiple?: false;
+  /** `null` when nothing is selected. */
+  value: T | null;
+};
 
-function SelectValue({
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  return <SelectPrimitive.Value data-slot="select-value" {...props} />;
-}
+type SelectMultipleProps<T> = {
+  multiple: true;
+  /** `[]` when nothing is selected. Selected options get a check mark. */
+  value: T[];
+};
 
-function SelectTrigger({
-  className,
-  size = "default",
-  children,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
-  size?: "sm" | "default";
-}) {
-  return (
-    <SelectPrimitive.Trigger
-      data-slot="select-trigger"
-      data-size={size}
-      className={cn(
-        "flex w-fit items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
-        className,
+export type SelectProps<T> = SelectBaseProps<T> &
+  (SelectSingleProps<T> | SelectMultipleProps<T>);
+
+/**
+ * Select over arbitrary option objects, controlled by the consumer.
+ *
+ * Built on HeroUI's `Select`: this adds the typed `options` / `identifier`
+ * API, custom item and label rendering, and `keepListShown`. `ui/index.ts`
+ * exports it as `Select`, shadowing HeroUI's own.
+ */
+export function Select<T>(props: SelectProps<T>) {
+  const {
+    options,
+    identifier,
+    onSelect,
+    renderListItem,
+    renderLabel,
+    textValue,
+    keepListShown = false,
+    placeholder,
+    label,
+    description,
+    errorMessage,
+    name,
+    onBlur,
+    ref,
+    isDisabled,
+    isInvalid,
+    className,
+  } = props;
+  const multiple = props.multiple === true;
+
+  const selected = useMemo<T[]>(() => {
+    if (props.multiple === true) return props.value;
+    return props.value === null || props.value === undefined
+      ? []
+      : [props.value];
+  }, [props.multiple, props.value]);
+
+  // Ids once, so every membership check below is a Set lookup, not a scan.
+  const selectedIds = useMemo(
+    () => new Set(selected.map(identifier)),
+    [selected, identifier],
+  );
+  const optionsById = useMemo(
+    () => new Map(options.map((option) => [identifier(option), option])),
+    [options, identifier],
+  );
+
+  const [isOpen, setIsOpen] = useState(false);
+  // Set while a selection is being handled, so the close that React Aria fires
+  // right after it can be told apart from an outside click or Escape.
+  const selectingRef = useRef(false);
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next && selectingRef.current) {
+      selectingRef.current = false;
+      if (keepListShown) return;
+    }
+    setIsOpen(next);
+  };
+
+  const handleChange = (key: Key | Key[] | null) => {
+    selectingRef.current = true;
+    queueMicrotask(() => {
+      selectingRef.current = false;
+    });
+
+    // Multiple mode reports the whole next selection; the clicked option is
+    // the one that differs from what is selected now.
+    const nextIds = (key === null ? [] : Array.isArray(key) ? key : [key]).map(
+      String,
+    );
+    const nextSet = new Set(nextIds);
+    const clickedId =
+      nextIds.find((id) => !selectedIds.has(id)) ??
+      [...selectedIds].find((id) => !nextSet.has(id));
+    const clicked =
+      clickedId === undefined ? undefined : optionsById.get(clickedId);
+    if (clicked !== undefined) onSelect(clicked);
+
+    if (!keepListShown) setIsOpen(false);
+  };
+
+  const selectProps = {
+    className: cn("w-full", className),
+    ref,
+    name,
+    onBlur,
+    placeholder,
+    isDisabled,
+    isInvalid,
+    isOpen,
+    onOpenChange: handleOpenChange,
+    "aria-label": props["aria-label"],
+  };
+
+  const children = (
+    <>
+      {label && <Label>{label}</Label>}
+      <HeroSelect.Trigger>
+        <HeroSelect.Value>
+          {({ isPlaceholder }) =>
+            isPlaceholder ? (
+              placeholder
+            ) : (
+              <span className="flex flex-wrap items-center gap-1.5">
+                {selected.map((option) => (
+                  <span key={identifier(option)} className="inline-flex">
+                    {renderLabel(option)}
+                  </span>
+                ))}
+              </span>
+            )
+          }
+        </HeroSelect.Value>
+        <HeroSelect.Indicator />
+      </HeroSelect.Trigger>
+      <HeroSelect.Popover>
+        <ListBox>
+          {options.map((option) => {
+            const id = identifier(option);
+            return (
+              <ListBox.Item
+                key={id}
+                id={id}
+                textValue={textValue ? textValue(option) : id}
+                className="data-[selected=true]:bg-default"
+              >
+                <div className="flex w-full items-center gap-2">
+                  <div className="min-w-0 flex-1">{renderListItem(option)}</div>
+                  {multiple && selectedIds.has(id) && (
+                    <CheckIcon className="size-4 shrink-0" aria-hidden="true" />
+                  )}
+                </div>
+              </ListBox.Item>
+            );
+          })}
+        </ListBox>
+      </HeroSelect.Popover>
+      {errorMessage ? (
+        <FieldError className="ps-2">{errorMessage}</FieldError>
+      ) : (
+        description && <Description className="ps-2">{description}</Description>
       )}
-      {...props}
+    </>
+  );
+
+  if (multiple) {
+    return (
+      <HeroSelect<object, "multiple">
+        {...selectProps}
+        selectionMode="multiple"
+        value={[...selectedIds]}
+        onChange={(keys) => handleChange(keys)}
+      >
+        {children}
+      </HeroSelect>
+    );
+  }
+
+  return (
+    <HeroSelect<object, "single">
+      {...selectProps}
+      value={[...selectedIds][0] ?? null}
+      onChange={(key) => handleChange(key)}
     >
       {children}
-      <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="size-4 opacity-50" />
-      </SelectPrimitive.Icon>
-    </SelectPrimitive.Trigger>
+    </HeroSelect>
   );
 }
-
-function SelectContent({
-  className,
-  children,
-  position = "item-aligned",
-  align = "center",
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Content>) {
-  return (
-    <SelectPrimitive.Portal>
-      <SelectPrimitive.Content
-        data-slot="select-content"
-        className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover text-popover-foreground shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-          position === "popper" &&
-            "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-          className,
-        )}
-        position={position}
-        align={align}
-        {...props}
-      >
-        <SelectScrollUpButton />
-        <SelectPrimitive.Viewport
-          className={cn(
-            "p-1",
-            position === "popper" &&
-              "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)] scroll-my-1",
-          )}
-        >
-          {children}
-        </SelectPrimitive.Viewport>
-        <SelectScrollDownButton />
-      </SelectPrimitive.Content>
-    </SelectPrimitive.Portal>
-  );
-}
-
-function SelectLabel({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Label>) {
-  return (
-    <SelectPrimitive.Label
-      data-slot="select-label"
-      className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
-      {...props}
-    />
-  );
-}
-
-function SelectItem({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
-  return (
-    <SelectPrimitive.Item
-      data-slot="select-item"
-      className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pe-8 ps-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
-        className,
-      )}
-      {...props}
-    >
-      <span
-        data-slot="select-item-indicator"
-        className="absolute end-2 flex size-3.5 items-center justify-center"
-      >
-        <SelectPrimitive.ItemIndicator>
-          <CheckIcon className="size-4" />
-        </SelectPrimitive.ItemIndicator>
-      </span>
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-    </SelectPrimitive.Item>
-  );
-}
-
-function SelectSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Separator>) {
-  return (
-    <SelectPrimitive.Separator
-      data-slot="select-separator"
-      className={cn("pointer-events-none -mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  );
-}
-
-function SelectScrollUpButton({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
-  return (
-    <SelectPrimitive.ScrollUpButton
-      data-slot="select-scroll-up-button"
-      className={cn(
-        "flex cursor-default items-center justify-center py-1",
-        className,
-      )}
-      {...props}
-    >
-      <ChevronUpIcon className="size-4" />
-    </SelectPrimitive.ScrollUpButton>
-  );
-}
-
-function SelectScrollDownButton({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollDownButton>) {
-  return (
-    <SelectPrimitive.ScrollDownButton
-      data-slot="select-scroll-down-button"
-      className={cn(
-        "flex cursor-default items-center justify-center py-1",
-        className,
-      )}
-      {...props}
-    >
-      <ChevronDownIcon className="size-4" />
-    </SelectPrimitive.ScrollDownButton>
-  );
-}
-
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectScrollDownButton,
-  SelectScrollUpButton,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-};
