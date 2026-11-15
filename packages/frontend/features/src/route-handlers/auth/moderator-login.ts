@@ -1,4 +1,4 @@
-import { endpoints } from "../../configs/endpoints";
+import { postModeratorLoginEndpoint } from "../../configs/endpoints";
 import type { LoginRequest, LoginResponse } from "../../types/api/auth";
 import { apiFetch } from "../shared/api-fetch";
 import {
@@ -11,7 +11,7 @@ import {
 export async function POST(request: Request): Promise<Response> {
   const body = (await request.json()) as LoginRequest;
 
-  const result = await apiFetch(endpoints.auth.moderatorLogin(), {
+  const result = await apiFetch(postModeratorLoginEndpoint(), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email: body.email, password: body.password }),

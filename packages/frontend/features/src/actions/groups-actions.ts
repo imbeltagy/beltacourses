@@ -1,5 +1,13 @@
 import { ApiClient } from "@repo/frontend/utils/api-client";
-import { endpoints } from "../configs/endpoints";
+import {
+  deleteGroupByIdEndpoint,
+  getGroupByIdEndpoint,
+  getGroupPermissionsEndpoint,
+  getGroupsListEndpoint,
+  patchGroupByIdEndpoint,
+  postCreateGroupEndpoint,
+  putUserGroupEndpoint,
+} from "../configs/endpoints";
 import type { ActionResult, DataResult } from "../types/action";
 import type {
   CreateGroupInput,
@@ -15,7 +23,7 @@ export async function listGroupsAction(
   query: ListGroupsQuery = {},
 ): Promise<DataResult<ListGroupsResponse>> {
   const result = await ApiClient.get<ListGroupsResponse>(
-    endpoints.groups.list(),
+    getGroupsListEndpoint(),
     {
       queries: { ...query },
       cache: "no-store",
@@ -30,7 +38,7 @@ export async function listGroupsAction(
 }
 
 export async function getGroupAction(id: string): Promise<DataResult<Group>> {
-  const result = await ApiClient.get<Group>(endpoints.groups.byId(id), {
+  const result = await ApiClient.get<Group>(getGroupByIdEndpoint(id), {
     cache: "no-store",
   });
 
@@ -45,7 +53,7 @@ export async function getPermissionCatalogAction(): Promise<
   DataResult<PermissionCatalog>
 > {
   const result = await ApiClient.get<PermissionCatalog>(
-    endpoints.groups.permissions(),
+    getGroupPermissionsEndpoint(),
   );
 
   if (!result.success) {
@@ -58,7 +66,7 @@ export async function getPermissionCatalogAction(): Promise<
 export async function createGroupAction(
   input: CreateGroupInput,
 ): Promise<DataResult<Group>> {
-  const result = await ApiClient.post<Group>(endpoints.groups.list(), input);
+  const result = await ApiClient.post<Group>(postCreateGroupEndpoint(), input);
 
   if (!result.success) {
     return { success: false, error: result.error };
@@ -71,7 +79,10 @@ export async function updateGroupAction(
   id: string,
   input: UpdateGroupInput,
 ): Promise<DataResult<Group>> {
-  const result = await ApiClient.patch<Group>(endpoints.groups.byId(id), input);
+  const result = await ApiClient.patch<Group>(
+    patchGroupByIdEndpoint(id),
+    input,
+  );
 
   if (!result.success) {
     return { success: false, error: result.error };
@@ -81,7 +92,7 @@ export async function updateGroupAction(
 }
 
 export async function deleteGroupAction(id: string): Promise<ActionResult> {
-  const result = await ApiClient.delete(endpoints.groups.byId(id));
+  const result = await ApiClient.delete(deleteGroupByIdEndpoint(id));
 
   if (!result.success) {
     return { success: false, error: result.error };
@@ -94,7 +105,7 @@ export async function assignUserToGroupAction(
   groupId: string,
   userId: string,
 ): Promise<DataResult<User>> {
-  const result = await ApiClient.put<User>(endpoints.users.group(userId), {
+  const result = await ApiClient.put<User>(putUserGroupEndpoint(userId), {
     group_id: groupId,
   });
 

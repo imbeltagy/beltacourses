@@ -8,7 +8,7 @@ import {
   getCookie,
   setCookie,
 } from "@repo/frontend/utils/cookies";
-import { endpoints } from "../../configs/endpoints";
+import { postLogoutEndpoint } from "../../configs/endpoints";
 import type { LoginResponse, SessionResponse } from "../../types/api/auth";
 import { apiFetch, type ApiFetchResult } from "./api-fetch";
 
@@ -27,7 +27,7 @@ export async function endSession(): Promise<void> {
   const accessToken = await getCookie(Cookies.ACCESS_TOKEN);
 
   if (accessToken) {
-    await apiFetch(endpoints.auth.logout(), {
+    await apiFetch(postLogoutEndpoint(), {
       method: "POST",
       headers: { Authorization: `Bearer ${accessToken}` },
     });

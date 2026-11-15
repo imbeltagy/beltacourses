@@ -9,36 +9,47 @@ if (!apiBaseUrl) {
 }
 
 // Same-origin route handlers
-const session = {
-  login: "/api/auth/login",
-  moderatorLogin: "/api/auth/moderators/login",
-  refresh: "/api/auth/refresh",
-  logout: "/api/auth/logout",
-} as const;
+export const postSessionLoginEndpoint = () => "/api/auth/login";
+export const postSessionModeratorLoginEndpoint = () =>
+  "/api/auth/moderators/login";
+export const postSessionRefreshEndpoint = () => "/api/auth/refresh";
+export const postSessionLogoutEndpoint = () => "/api/auth/logout";
 
 ApiClient.configure({
-  refreshUrl: session.refresh,
-  logoutUrl: session.logout,
+  refreshUrl: postSessionRefreshEndpoint(),
+  logoutUrl: postSessionLogoutEndpoint(),
 });
 
-export const endpoints = {
-  session,
-  auth: {
-    login: () => `${apiBaseUrl}/auth/login`,
-    moderatorLogin: () => `${apiBaseUrl}/auth/moderators/login`,
-    register: () => `${apiBaseUrl}/auth/register`,
-    logout: () => `${apiBaseUrl}/auth/logout`,
-    refresh: () => `${apiBaseUrl}/auth/refresh`,
-  },
-  users: {
-    list: () => `${apiBaseUrl}/users`,
-    me: () => `${apiBaseUrl}/users/me`,
-    byId: (userId: string) => `${apiBaseUrl}/users/${userId}`,
-    group: (userId: string) => `${apiBaseUrl}/users/${userId}/group`,
-  },
-  groups: {
-    list: () => `${apiBaseUrl}/groups`,
-    permissions: () => `${apiBaseUrl}/groups/permissions`,
-    byId: (groupId: string) => `${apiBaseUrl}/groups/${groupId}`,
-  },
-};
+// Auth
+export const postLoginEndpoint = () => `${apiBaseUrl}/auth/login`;
+export const postModeratorLoginEndpoint = () =>
+  `${apiBaseUrl}/auth/moderators/login`;
+export const postRegisterEndpoint = () => `${apiBaseUrl}/auth/register`;
+export const postLogoutEndpoint = () => `${apiBaseUrl}/auth/logout`;
+export const postRefreshEndpoint = () => `${apiBaseUrl}/auth/refresh`;
+
+// Users
+export const getUsersListEndpoint = () => `${apiBaseUrl}/users`;
+export const postCreateUserEndpoint = () => `${apiBaseUrl}/users`;
+export const getMyProfileEndpoint = () => `${apiBaseUrl}/users/me`;
+export const patchMyProfileEndpoint = () => `${apiBaseUrl}/users/me`;
+export const getUserByIdEndpoint = (userId: string) =>
+  `${apiBaseUrl}/users/${userId}`;
+export const patchUserByIdEndpoint = (userId: string) =>
+  `${apiBaseUrl}/users/${userId}`;
+export const deleteUserByIdEndpoint = (userId: string) =>
+  `${apiBaseUrl}/users/${userId}`;
+export const putUserGroupEndpoint = (userId: string) =>
+  `${apiBaseUrl}/users/${userId}/group`;
+
+// Groups
+export const getGroupsListEndpoint = () => `${apiBaseUrl}/groups`;
+export const postCreateGroupEndpoint = () => `${apiBaseUrl}/groups`;
+export const getGroupPermissionsEndpoint = () =>
+  `${apiBaseUrl}/groups/permissions`;
+export const getGroupByIdEndpoint = (groupId: string) =>
+  `${apiBaseUrl}/groups/${groupId}`;
+export const patchGroupByIdEndpoint = (groupId: string) =>
+  `${apiBaseUrl}/groups/${groupId}`;
+export const deleteGroupByIdEndpoint = (groupId: string) =>
+  `${apiBaseUrl}/groups/${groupId}`;

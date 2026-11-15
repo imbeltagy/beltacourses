@@ -1,5 +1,12 @@
 import { ApiClient } from "@repo/frontend/utils/api-client";
-import { endpoints } from "../configs/endpoints";
+import {
+  deleteUserByIdEndpoint,
+  getMyProfileEndpoint,
+  getUserByIdEndpoint,
+  getUsersListEndpoint,
+  patchUserByIdEndpoint,
+  postCreateUserEndpoint,
+} from "../configs/endpoints";
 import type { ActionResult, DataResult } from "../types/action";
 import type {
   CreateUserInput,
@@ -11,7 +18,7 @@ import type {
 import { toFormData } from "../utils/to-form-data";
 
 export async function getCurrentUserAction(): Promise<DataResult<User>> {
-  const result = await ApiClient.get<User>(endpoints.users.me());
+  const result = await ApiClient.get<User>(getMyProfileEndpoint());
 
   if (!result.success) {
     return { success: false, error: result.error };
@@ -24,7 +31,7 @@ export async function listUsersAction(
   query: ListUsersQuery = {},
 ): Promise<DataResult<ListUsersResponse>> {
   const result = await ApiClient.get<ListUsersResponse>(
-    endpoints.users.list(),
+    getUsersListEndpoint(),
     {
       queries: { ...query },
       // Always fresh: this list is the reason the page was opened, and a stale
@@ -41,7 +48,7 @@ export async function listUsersAction(
 }
 
 export async function getUserAction(id: string): Promise<DataResult<User>> {
-  const result = await ApiClient.get<User>(endpoints.users.byId(id), {
+  const result = await ApiClient.get<User>(getUserByIdEndpoint(id), {
     cache: "no-store",
   });
 
@@ -57,7 +64,7 @@ export async function createUserAction(
   locale?: string,
 ): Promise<DataResult<User>> {
   const result = await ApiClient.post<User>(
-    endpoints.users.list(),
+    postCreateUserEndpoint(),
     toFormData({ ...input }),
     locale ? { headers: { "Accept-Language": locale } } : undefined,
   );
@@ -74,7 +81,7 @@ export async function updateUserAction(
   input: UpdateUserInput,
 ): Promise<DataResult<User>> {
   const result = await ApiClient.patch<User>(
-    endpoints.users.byId(id),
+    patchUserByIdEndpoint(id),
     toFormData({ ...input }),
   );
 
@@ -86,7 +93,7 @@ export async function updateUserAction(
 }
 
 export async function deleteUserAction(id: string): Promise<ActionResult> {
-  const result = await ApiClient.delete(endpoints.users.byId(id));
+  const result = await ApiClient.delete(deleteUserByIdEndpoint(id));
 
   if (!result.success) {
     return { success: false, error: result.error };

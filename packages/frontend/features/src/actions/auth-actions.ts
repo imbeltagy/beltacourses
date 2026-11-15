@@ -1,6 +1,10 @@
 import { ApiClient } from "@repo/frontend/utils/api-client";
 import { useAuthStore } from "@repo/frontend/utils/auth-store";
-import { endpoints } from "../configs/endpoints";
+import {
+  postRegisterEndpoint,
+  postSessionLoginEndpoint,
+  postSessionModeratorLoginEndpoint,
+} from "../configs/endpoints";
 import type { ActionResult } from "../types/action";
 import type {
   LoginRequest,
@@ -10,7 +14,7 @@ import type {
 
 export async function loginAction(data: LoginRequest): Promise<ActionResult> {
   const result = await ApiClient.post<SessionResponse>(
-    endpoints.session.login,
+    postSessionLoginEndpoint(),
     data,
     { guest: true },
   );
@@ -31,7 +35,7 @@ export async function registerAction(
   body.set("name", data.name);
   body.set("role", data.role);
 
-  const result = await ApiClient.post(endpoints.auth.register(), body, {
+  const result = await ApiClient.post(postRegisterEndpoint(), body, {
     guest: true,
   });
 
@@ -54,7 +58,7 @@ export async function loginModeratorAction(
   data: LoginRequest,
 ): Promise<ActionResult> {
   const result = await ApiClient.post<SessionResponse>(
-    endpoints.session.moderatorLogin,
+    postSessionModeratorLoginEndpoint(),
     data,
     { guest: true },
   );

@@ -1,6 +1,6 @@
 import { ClientErrorCode } from "@repo/frontend/utils/api-client";
 import { Cookies, getCookie } from "@repo/frontend/utils/cookies";
-import { endpoints } from "../../configs/endpoints";
+import { postRefreshEndpoint } from "../../configs/endpoints";
 import type { RefreshResponse } from "../../types/api/auth";
 import { apiFetch } from "../shared/api-fetch";
 import {
@@ -23,7 +23,7 @@ export async function POST(): Promise<Response> {
     );
   }
 
-  const result = await apiFetch(endpoints.auth.refresh(), {
+  const result = await apiFetch(postRefreshEndpoint(), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ refresh_token: refreshToken }),
