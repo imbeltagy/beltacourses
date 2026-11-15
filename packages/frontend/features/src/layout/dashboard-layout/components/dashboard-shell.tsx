@@ -14,7 +14,7 @@ import {
   NAVBAR_WIDTH,
   type NavbarType,
 } from "../constants";
-import { useCurrentUser } from "../../../hooks/use-current-user";
+import { useGetCurrentUser } from "../../../api/hooks/users/get-current-user-hook";
 import { AccountMenu } from "./account-menu";
 import { Navbar } from "./navbar";
 
@@ -30,7 +30,7 @@ export function DashboardShell({
   const [navbarType, setNavbarType] = useState<NavbarType>(initialNavbarType);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = usePathname();
-  const { user } = useCurrentUser();
+  const { data: user } = useGetCurrentUser();
 
   // The original left the mobile drawer open across navigation, so tapping a
   // link moved the page behind a drawer the user then had to dismiss.
@@ -81,7 +81,7 @@ export function DashboardShell({
           <div className="grow" />
 
           <LocaleSwitcher />
-          <AccountMenu user={user} />
+          <AccountMenu user={user ?? null} />
         </header>
 
         {/* Desktop rail. Full height, beside the header rather than under it. */}

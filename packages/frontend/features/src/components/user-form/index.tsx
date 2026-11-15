@@ -10,19 +10,11 @@ import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
 import type { User } from "../../types/api/users";
 import { useUserForm } from "./use-user-form";
 
-export function UserForm({
-  user,
-  onSaved,
-}: {
-  user?: User;
-  onSaved?: () => void;
-}) {
+export function UserForm({ user }: { user?: User }) {
   const t = useTranslations("admin.users.form");
   const tCommon = useTranslations("common");
-  const { form, isEdit, onSubmit, roleOptions, genderOptions } = useUserForm(
-    user,
-    onSaved,
-  );
+  const { form, isEdit, onSubmit, roleOptions, genderOptions } =
+    useUserForm(user);
   const { isSubmitting } = form.formState;
 
   return (

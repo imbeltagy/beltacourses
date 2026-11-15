@@ -7,7 +7,7 @@ import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { localizeError } from "../../../../utils/localize-error";
-import { registerAction } from "../../../../api/actions/auth/register-action";
+import { useRegister } from "../../../../api/hooks/auth/register-hook";
 import type { RegisterableRole } from "../../../../types/api/auth";
 
 const NAME = { min: 2, max: 100 };
@@ -41,6 +41,7 @@ const REGISTERABLE_ROLES = [
 
 export function useRegisterForm() {
   const router = useRouter();
+  const { mutateAsync: register } = useRegister();
   const tValidation = useTranslations("validation");
   const tRoles = useTranslations("roles");
   const tErrors = useTranslations("errors");
@@ -53,7 +54,7 @@ export function useRegisterForm() {
   // `bio` is collected but not sent: POST /auth/register has no field for it
   // yet. It stays in the form so the teacher flow is already shaped for it.
   const submit: SubmitHandler<RegisterFormInputs> = async (data) => {
-    const result = await registerAction({
+    const result = await register({
       email: data.email,
       password: data.password,
       name: data.name,

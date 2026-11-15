@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { fontVariables } from "@repo/frontend/fonts";
 import { I18nProvider } from "@repo/frontend/components/i18n-provider";
+import { QueryProvider } from "@repo/frontend/components/query-provider";
 import { getDirection, isLocale } from "@repo/frontend/i18n/routing";
 import { AppTheme } from "@repo/frontend/theme/app-theme";
 import { AuthProvider } from "@repo/frontend-features/layout/auth-provider";
@@ -36,7 +37,9 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col">
         <I18nProvider>
           <AppTheme>
-            <AuthProvider>{children}</AuthProvider>
+            <QueryProvider>
+              <AuthProvider>{children}</AuthProvider>
+            </QueryProvider>
           </AppTheme>
         </I18nProvider>
       </body>

@@ -105,6 +105,7 @@ consume it. Built on `next-intl`, with the locale always in the URL
 - `messages/en.json`, `messages/ar.json` — one file per locale. `ar` is checked
   against `en` at compile time, and keys passed to `t()` are typed.
 
+`components/query-provider` (react-query cache, mounted by each app's root layout),
 `components/i18n-provider` (messages + react-aria locale) and
 `components/locale-switcher` complete the set. Style RTL-safely: logical
 utilities only (`ps-*`, `ms-*`, `start-*`, `text-start`, `border-s`), and

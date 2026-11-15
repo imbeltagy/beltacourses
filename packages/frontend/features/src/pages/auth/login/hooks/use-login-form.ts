@@ -7,7 +7,7 @@ import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { localizeError } from "../../../../utils/localize-error";
-import { loginAction } from "../../../../api/actions/auth/login-action";
+import { useLogin } from "../../../../api/hooks/auth/login-hook";
 
 type T = ReturnType<typeof useTranslations<"validation">>;
 
@@ -21,6 +21,7 @@ export type LoginFormInputs = yup.InferType<ReturnType<typeof buildSchema>>;
 
 export function useLoginForm() {
   const router = useRouter();
+  const { mutateAsync: login } = useLogin();
   const t = useTranslations("validation");
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
@@ -29,7 +30,7 @@ export function useLoginForm() {
   });
 
   const submit: SubmitHandler<LoginFormInputs> = async (data) => {
-    const result = await loginAction(data);
+    const result = await login(data);
 
     if (!result.success) {
       toast.danger(localizeError(tErrors, result.error, "login"));

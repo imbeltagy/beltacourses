@@ -3,12 +3,12 @@
 import { notFound } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Alert, Skeleton, StatusBadge } from "@repo/frontend/ui";
-import { getGroupAction } from "../../../../api/actions/groups/get-group-action";
-import { getPermissionCatalogAction } from "../../../../api/actions/groups/get-permission-catalog-action";
+import { useGetGroup } from "../../../../api/hooks/groups/get-group-hook";
+import { useGetPermissionCatalog } from "../../../../api/hooks/groups/get-permission-catalog-hook";
 import { GroupForm } from "../../../../components/group-form";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { DATE_FORMAT } from "../../../../configs/formats";
-import { useApi } from "../../../../hooks/use-api";
+import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
 import { DeleteGroupButton } from "./delete-group-button";
 
@@ -17,15 +17,10 @@ export function GroupDetailsContent({ id }: { id: string }) {
   const tErrors = useTranslations("errors");
   const format = useFormatter();
 
-  const {
-    data: group,
-    error,
-    refetch: refetchGroup,
-  } = useApi(() => getGroupAction(id), [id]);
-  const { data: catalog, error: catalogError } = useApi(
-    getPermissionCatalogAction,
-    [],
-  );
+  const { data: group, error: groupError } = useGetGroup(id);
+  const { data: catalog, error: catalogQueryError } = useGetPermissionCatalog();
+  const error = errorCode(groupError);
+  const catalogError = errorCode(catalogQueryError);
 
   if (error) {
     if (error === "GROUP_NOT_FOUND") notFound();
@@ -78,12 +73,7 @@ export function GroupDetailsContent({ id }: { id: string }) {
         </Alert>
       ) : catalog ? (
         // Keyed by `updated_at` so a save remounts the form on the new values.
-        <GroupForm
-          key={group.updated_at}
-          group={group}
-          catalog={catalog}
-          onSaved={refetchGroup}
-        />
+        <GroupForm key={group.updated_at} group={group} catalog={catalog} />
       ) : (
         <Skeleton className="h-64 max-w-3xl" />
       )}

@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
-import { createGroupAction } from "../../api/actions/groups/create-group-action";
-import { updateGroupAction } from "../../api/actions/groups/update-group-action";
+import { useCreateGroup } from "../../api/hooks/groups/create-group-hook";
+import { useUpdateGroup } from "../../api/hooks/groups/update-group-hook";
 import type { Group } from "../../types/api/groups";
 import { localizeError } from "../../utils/localize-error";
 
@@ -32,8 +32,10 @@ const buildSchema = (t: T) =>
 
 export type GroupFormInputs = yup.InferType<ReturnType<typeof buildSchema>>;
 
-export function useGroupForm(group?: Group, onSaved?: () => void) {
+export function useGroupForm(group?: Group) {
   const router = useRouter();
+  const { mutateAsync: createGroup } = useCreateGroup();
+  const { mutateAsync: updateGroup } = useUpdateGroup();
   const tValidation = useTranslations("validation");
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
@@ -49,10 +51,13 @@ export function useGroupForm(group?: Group, onSaved?: () => void) {
 
   const submit: SubmitHandler<GroupFormInputs> = async (data) => {
     if (group) {
-      const result = await updateGroupAction(group.id, {
-        name: data.name,
-        description: data.description || null,
-        permissions: data.permissions,
+      const result = await updateGroup({
+        id: group.id,
+        input: {
+          name: data.name,
+          description: data.description || null,
+          permissions: data.permissions,
+        },
       });
 
       if (!result.success) {
@@ -61,11 +66,10 @@ export function useGroupForm(group?: Group, onSaved?: () => void) {
       }
 
       toast.success(tActions("groupUpdated"));
-      onSaved?.();
       return;
     }
 
-    const result = await createGroupAction({
+    const result = await createGroup({
       name: data.name,
       description: data.description || null,
       permissions: data.permissions,

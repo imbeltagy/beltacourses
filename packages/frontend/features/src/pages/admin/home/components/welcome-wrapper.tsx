@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { PageWrapper } from "../../../../components/page-wrapper";
-import { useCurrentUser } from "../../../../hooks/use-current-user";
+import { useGetCurrentUser } from "../../../../api/hooks/users/get-current-user-hook";
 
 export function WelcomeWrapper({
   description,
@@ -12,7 +12,7 @@ export function WelcomeWrapper({
   children: React.ReactNode;
 }) {
   const t = useTranslations("admin.home");
-  const { user } = useCurrentUser();
+  const { data: user } = useGetCurrentUser();
 
   return (
     <PageWrapper

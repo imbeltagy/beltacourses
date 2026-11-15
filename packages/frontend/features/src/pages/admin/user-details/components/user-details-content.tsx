@@ -3,12 +3,12 @@
 import { notFound } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Alert, Avatar, Skeleton, StatusBadge } from "@repo/frontend/ui";
-import { listGroupsAction } from "../../../../api/actions/groups/list-groups-action";
-import { getUserAction } from "../../../../api/actions/users/get-user-action";
+import { useListGroups } from "../../../../api/hooks/groups/list-groups-hook";
+import { useGetUser } from "../../../../api/hooks/users/get-user-hook";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { UserForm } from "../../../../components/user-form";
 import { DATE_FORMAT } from "../../../../configs/formats";
-import { useApi } from "../../../../hooks/use-api";
+import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
 import { DeleteUserButton } from "./delete-user-button";
 import { UserGroupCard } from "./user-group-card";
@@ -21,14 +21,15 @@ export function UserDetailsContent({ id }: { id: string }) {
   const tErrors = useTranslations("errors");
   const format = useFormatter();
 
-  const { data: user, error, refetch } = useApi(() => getUserAction(id), [id]);
+  const { data: user, error: userError } = useGetUser(id);
+  const error = errorCode(userError);
 
   // Only an admin can hold a group, so only an admin needs the group list.
-  const { data: groups, error: groupsError } = useApi(
-    () => listGroupsAction({ limit: GROUP_PICKER_LIMIT }),
-    [],
+  const { data: groups, error: groupsQueryError } = useListGroups(
+    { limit: GROUP_PICKER_LIMIT },
     { enabled: user?.role === "admin" },
   );
+  const groupsError = errorCode(groupsQueryError);
 
   if (error) {
     // During render, not in an effect: `notFound()` works by throwing.
@@ -81,7 +82,7 @@ export function UserDetailsContent({ id }: { id: string }) {
 
       <div className="flex flex-col gap-8">
         {/* Keyed by `updated_at` so a save remounts the form on the new values. */}
-        <UserForm key={user.updated_at} user={user} onSaved={refetch} />
+        <UserForm key={user.updated_at} user={user} />
 
         {user.role === "admin" &&
           (groupsError ? (
@@ -94,7 +95,7 @@ export function UserDetailsContent({ id }: { id: string }) {
               </Alert.Content>
             </Alert>
           ) : groups ? (
-            <UserGroupCard user={user} groups={groups.data} onSaved={refetch} />
+            <UserGroupCard user={user} groups={groups.data} />
           ) : (
             <Skeleton className="h-32 max-w-2xl" />
           ))}

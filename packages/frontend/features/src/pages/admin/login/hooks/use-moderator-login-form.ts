@@ -7,7 +7,7 @@ import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { localizeError } from "../../../../utils/localize-error";
-import { loginModeratorAction } from "../../../../api/actions/auth/login-moderator-action";
+import { useLoginModerator } from "../../../../api/hooks/auth/login-moderator-hook";
 
 type T = ReturnType<typeof useTranslations<"validation">>;
 
@@ -23,6 +23,7 @@ export type ModeratorLoginInputs = yup.InferType<
 
 export function useModeratorLoginForm() {
   const router = useRouter();
+  const { mutateAsync: loginModerator } = useLoginModerator();
   const t = useTranslations("validation");
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
@@ -31,7 +32,7 @@ export function useModeratorLoginForm() {
   });
 
   const submit: SubmitHandler<ModeratorLoginInputs> = async (data) => {
-    const result = await loginModeratorAction(data);
+    const result = await loginModerator(data);
 
     if (!result.success) {
       toast.danger(localizeError(tErrors, result.error, "login"));

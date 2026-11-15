@@ -2,11 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { Alert, Skeleton } from "@repo/frontend/ui";
-import { listUsersAction } from "../../../../api/actions/users/list-users-action";
+import { useListUsers } from "../../../../api/hooks/users/list-users-hook";
 import { TablePagination } from "../../../../components/table-pagination";
-import { useApi } from "../../../../hooks/use-api";
 import { DEFAULT_PAGE_SIZE } from "../../../../types/api/common";
 import type { Role } from "../../../../types/api/users";
+import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
 import { UsersTable } from "./users-table";
 
@@ -20,10 +20,13 @@ export function UsersList({
   role?: Role;
 }) {
   const tErrors = useTranslations("errors");
-  const { data, error } = useApi(
-    () => listUsersAction({ page, limit: DEFAULT_PAGE_SIZE, search, role }),
-    [page, search, role],
-  );
+  const { data, error: queryError } = useListUsers({
+    page,
+    limit: DEFAULT_PAGE_SIZE,
+    search,
+    role,
+  });
+  const error = errorCode(queryError);
 
   if (error) {
     return (

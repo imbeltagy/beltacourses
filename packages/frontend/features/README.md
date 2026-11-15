@@ -37,10 +37,12 @@ src/
 ├── layout/<name>/       page shells (auth-layout, dashboard-layout, ...) plus
 │                        auth-provider and auth-guard
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
+├── api/hooks/<area>/    react-query hook per action (login-hook.ts → useLogin)
+├── api/query-keys.ts    every query key
 ├── api/route-handlers/  auth/ (login, moderator-login, refresh, logout), utils/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
-└── hooks/               use-api, use-current-user, use-query-state
+└── hooks/               use-query-state
 ```
 
 ### The page triad
@@ -64,8 +66,11 @@ Actions are plain browser functions (no `"use server"`) grouped by API area
 (`api/actions/auth/`, `api/actions/users/`), one `<purpose>-action.ts` file per function, not by page, because two pages often hit
 the same endpoint. They call `@repo/frontend/utils/api-client` and return its
 discriminated `ApiClientResponse`-shaped result, so a hook branches on `success`.
-Client components load data with `hooks/use-api.ts` (refetches when its `deps`
-change); `hooks/use-current-user.ts` loads the signed-in user.
+Client components use the react-query hooks in `api/hooks/<area>/`, one
+`<purpose>-hook.ts` per action. Queries unwrap the result and throw an `ActionError`
+(`errorCode(error)` gives the code for `localizeError`); mutations resolve to the
+`{ success, error }` result and invalidate the related `api/query-keys.ts` keys.
+`useGetCurrentUser` loads the signed-in user.
 
 `api/route-handlers/` holds the only code that sets or clears the httpOnly auth
 cookies (login, moderator-login, refresh, logout), each exported as `POST` and

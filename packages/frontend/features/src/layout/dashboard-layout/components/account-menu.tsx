@@ -1,22 +1,15 @@
 "use client";
 
-import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { LogOut, UserCircle } from "lucide-react";
 import { Avatar, Dropdown, Label, Separator } from "@repo/frontend/ui";
-import { logoutAction } from "../../../api/actions/auth/logout-action";
+import { useLogout } from "../../../api/hooks/auth/logout-hook";
 import type { User } from "../../../types/api/users";
 
 export function AccountMenu({ user }: { user: User | null }) {
   const t = useTranslations("nav");
-  const [pending, startTransition] = useTransition();
-
-  function signOut() {
-    // Logout reloads the page; the guard then redirects to /login.
-    startTransition(async () => {
-      await logoutAction();
-    });
-  }
+  const { mutate: signOut, isPending: pending } = useLogout();
+  // Logout reloads the page; the guard then redirects to /login.
 
   return (
     <Dropdown>

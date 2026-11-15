@@ -2,14 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { Alert, Skeleton } from "@repo/frontend/ui";
-import { getPermissionCatalogAction } from "../../../../api/actions/groups/get-permission-catalog-action";
+import { useGetPermissionCatalog } from "../../../../api/hooks/groups/get-permission-catalog-hook";
 import { GroupForm } from "../../../../components/group-form";
-import { useApi } from "../../../../hooks/use-api";
+import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
 
 export function GroupCreateContent() {
   const tErrors = useTranslations("errors");
-  const { data: catalog, error } = useApi(getPermissionCatalogAction, []);
+  const { data: catalog, error: queryError } = useGetPermissionCatalog();
+  const error = errorCode(queryError);
 
   if (error) {
     return (

@@ -2,10 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { Alert, Skeleton } from "@repo/frontend/ui";
-import { listGroupsAction } from "../../../../api/actions/groups/list-groups-action";
+import { useListGroups } from "../../../../api/hooks/groups/list-groups-hook";
 import { TablePagination } from "../../../../components/table-pagination";
-import { useApi } from "../../../../hooks/use-api";
 import { DEFAULT_PAGE_SIZE } from "../../../../types/api/common";
+import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
 import { GroupsTable } from "./groups-table";
 
@@ -17,10 +17,12 @@ export function GroupsList({
   search?: string;
 }) {
   const tErrors = useTranslations("errors");
-  const { data, error } = useApi(
-    () => listGroupsAction({ page, limit: DEFAULT_PAGE_SIZE, search }),
-    [page, search],
-  );
+  const { data, error: queryError } = useListGroups({
+    page,
+    limit: DEFAULT_PAGE_SIZE,
+    search,
+  });
+  const error = errorCode(queryError);
 
   if (error) {
     return (

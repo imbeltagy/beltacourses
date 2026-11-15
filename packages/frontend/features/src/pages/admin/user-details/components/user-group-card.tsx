@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Card, Select, toast } from "@repo/frontend/ui";
-import { assignUserToGroupAction } from "../../../../api/actions/groups/assign-user-to-group-action";
+import { useAssignUserToGroup } from "../../../../api/hooks/groups/assign-user-to-group-hook";
 import type { Group } from "../../../../types/api/groups";
 import type { User } from "../../../../types/api/users";
 import { localizeError } from "../../../../utils/localize-error";
@@ -11,25 +10,19 @@ import { localizeError } from "../../../../utils/localize-error";
 export function UserGroupCard({
   user,
   groups,
-  onSaved,
 }: {
   user: User;
   groups: Group[];
-  onSaved: () => void;
 }) {
   const t = useTranslations("admin.users.group");
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
-  const [pending, setPending] = useState(false);
+  const { mutateAsync: assign, isPending: pending } = useAssignUserToGroup();
 
   const change = async (next: string) => {
     if (next === user.group?.id) return;
 
-    setPending(true);
-
-    const result = await assignUserToGroupAction(next, user.id);
-
-    setPending(false);
+    const result = await assign({ groupId: next, userId: user.id });
 
     if (!result.success) {
       toast.danger(localizeError(tErrors, result.error, "assignGroup"));
@@ -37,7 +30,6 @@ export function UserGroupCard({
     }
 
     toast.success(tActions("groupAssignmentUpdated"));
-    onSaved();
   };
 
   return (

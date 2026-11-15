@@ -6,8 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
-import { createUserAction } from "../../api/actions/users/create-user-action";
-import { updateUserAction } from "../../api/actions/users/update-user-action";
+import { useCreateUser } from "../../api/hooks/users/create-user-hook";
+import { useUpdateUser } from "../../api/hooks/users/update-user-hook";
 import {
   ASSIGNABLE_ROLES,
   GENDERS,
@@ -54,9 +54,11 @@ const buildSchema = (t: T, isEdit: boolean) =>
 
 export type UserFormInputs = yup.InferType<ReturnType<typeof buildSchema>>;
 
-export function useUserForm(user?: User, onSaved?: () => void) {
+export function useUserForm(user?: User) {
   const isEdit = !!user;
   const router = useRouter();
+  const { mutateAsync: createUser } = useCreateUser();
+  const { mutateAsync: updateUser } = useUpdateUser();
   const locale = useLocale();
   const tValidation = useTranslations("validation");
   const tErrors = useTranslations("errors");
@@ -84,14 +86,17 @@ export function useUserForm(user?: User, onSaved?: () => void) {
       data.gender === NO_GENDER ? undefined : (data.gender as Gender);
 
     if (user) {
-      const result = await updateUserAction(user.id, {
-        name: data.name,
-        confirmed: data.confirmed,
-        // `null` clears the field; an empty value must not be sent as "".
-        bio: data.bio || null,
-        gender: gender ?? null,
-        date_of_birth: data.date_of_birth || null,
-        avatar: data.avatar,
+      const result = await updateUser({
+        id: user.id,
+        input: {
+          name: data.name,
+          confirmed: data.confirmed,
+          // `null` clears the field; an empty value must not be sent as "".
+          bio: data.bio || null,
+          gender: gender ?? null,
+          date_of_birth: data.date_of_birth || null,
+          avatar: data.avatar,
+        },
       });
 
       if (!result.success) {
@@ -100,13 +105,12 @@ export function useUserForm(user?: User, onSaved?: () => void) {
       }
 
       toast.success(tActions("userUpdated"));
-      // Refetch so the header and avatar show the saved values.
-      onSaved?.();
+      // The mutation invalidated the user queries, so the header and avatar refetch.
       return;
     }
 
-    const result = await createUserAction(
-      {
+    const result = await createUser({
+      input: {
         email: data.email,
         password: data.password,
         name: data.name,
@@ -118,7 +122,7 @@ export function useUserForm(user?: User, onSaved?: () => void) {
         avatar: data.avatar,
       },
       locale,
-    );
+    });
 
     if (!result.success) {
       toast.danger(localizeError(tErrors, result.error, "createUser"));

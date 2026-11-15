@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
-import { deleteGroupAction } from "../../../../api/actions/groups/delete-group-action";
+import { useDeleteGroup } from "../../../../api/hooks/groups/delete-group-hook";
 import { ConfirmDeleteButton } from "../../../../components/confirm-delete-button";
 import { localizeError } from "../../../../utils/localize-error";
 
@@ -12,12 +12,13 @@ export function DeleteGroupButton({ groupId }: { groupId: string }) {
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
   const router = useRouter();
+  const { mutateAsync: deleteGroup } = useDeleteGroup();
 
   return (
     <ConfirmDeleteButton
       label={t("delete")}
       onConfirm={async () => {
-        const result = await deleteGroupAction(groupId);
+        const result = await deleteGroup(groupId);
 
         if (!result.success) {
           toast.danger(localizeError(tErrors, result.error, "deleteGroup"));

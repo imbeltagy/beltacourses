@@ -49,7 +49,7 @@ pattern.
 A page directory splits three ways, so each part changes for one reason: `index.tsx` is a server
 component holding the static half (translations, params), `components/` is the `"use client"` markup,
 and `hooks/` owns the schema, form instance and submit handler. `ApiClient` is browser-only, so a
-server component never fetches: client components load data with `hooks/use-api.ts`. List state
+server component never fetches: client components load data with the react-query hooks in `src/api/hooks/<resource>/` (one `<purpose>-hook.ts` per action, except actions used from server code), which wrap the actions in `src/api/actions/`. Queries unwrap the result and throw an `ActionError`; mutations resolve to the `{ success, error }` result, so callers still use `localizeError`. Query keys live in `src/api/query-keys.ts`. List state
 (page, search, filters) lives in the URL; the server page parses it and passes it down. Only route
 handlers set or clear the httpOnly auth cookies.
 
