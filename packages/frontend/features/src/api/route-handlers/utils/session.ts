@@ -8,8 +8,8 @@ import {
   getCookie,
   setCookie,
 } from "@repo/frontend/utils/cookies";
-import { postLogoutEndpoint } from "../../configs/endpoints";
-import type { LoginResponse, SessionResponse } from "../../types/api/auth";
+import { postLogoutEndpoint } from "../../../configs/endpoints";
+import type { LoginResponse, SessionResponse } from "../../../types/api/auth";
 import { apiFetch, type ApiFetchResult } from "./api-fetch";
 
 export const NO_STORE = { "Cache-Control": "no-store" };

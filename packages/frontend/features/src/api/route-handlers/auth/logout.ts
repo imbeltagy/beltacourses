@@ -1,4 +1,4 @@
-import { NO_STORE, endSession } from "../shared/session";
+import { NO_STORE, endSession } from "../utils/session";
 
 export async function POST(): Promise<Response> {
   await endSession();

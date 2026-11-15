@@ -6,7 +6,7 @@
     "./api/actions/*": "./src/api/actions/*.ts",
     "./types/*": "./src/types/*.ts",
     "./configs/*": "./src/configs/*.ts",
-    "./route-handlers/*": "./src/route-handlers/*.ts",
+    "./api/route-handlers/*": "./src/api/route-handlers/*.ts",
     "./*": "./src/*/index.tsx"
   },
   "scripts": {

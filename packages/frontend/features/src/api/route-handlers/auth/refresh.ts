@@ -1,8 +1,8 @@
 import { ClientErrorCode } from "@repo/frontend/utils/api-client";
 import { Cookies, getCookie } from "@repo/frontend/utils/cookies";
-import { postRefreshEndpoint } from "../../configs/endpoints";
-import type { RefreshResponse } from "../../types/api/auth";
-import { apiFetch } from "../shared/api-fetch";
+import { postRefreshEndpoint } from "../../../configs/endpoints";
+import type { RefreshResponse } from "../../../types/api/auth";
+import { apiFetch } from "../utils/api-fetch";
 import {
   NO_STORE,
   endSession,
@@ -10,7 +10,7 @@ import {
   isSuccess,
   sessionResponse,
   storeSession,
-} from "../shared/session";
+} from "../utils/session";
 
 export async function POST(): Promise<Response> {
   const refreshToken = await getCookie(Cookies.REFRESH_TOKEN);

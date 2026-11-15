@@ -51,7 +51,7 @@ Exact keys beat the wildcard, and exist only where a barrel is `.ts` rather than
 module at all:
 
 - `@repo/frontend`: `./ui`, `./utils/api-client`, `./utils/auth-store`, `./utils/cookies`, `./styles/theme.css`
-- `@repo/frontend-features`: `./api/actions/*`, `./types/*`, `./configs/*`, `./route-handlers/*` — these
+- `@repo/frontend-features`: `./api/actions/*`, `./types/*`, `./configs/*`, `./api/route-handlers/*` — these
   are flat files (`src/api/actions/auth/login-action.ts`), not directories with barrels.
 
 A consequence worth knowing: a directory with no `index.tsx` and no exact key is **private to its
@@ -259,7 +259,7 @@ apps/admin/src/app/
 ├── layout.tsx                 root: fonts, theme, globals.css
 ├── globals.css
 ├── api/auth/                  route handlers: login, moderators/login, refresh, logout
-│   └── <name>/route.ts        → route-handlers/auth/<name> (re-export)
+│   └── <name>/route.ts        → api/route-handlers/auth/<name> (re-export)
 ├── (auth)/
 │   ├── layout.tsx             guest-only guard + AuthLayout
 │   └── login/page.tsx         → pages/admin/login
@@ -276,7 +276,7 @@ group whose layout wraps its children in `AuthGuard`. (Paths above omit the `[lo
 Only what genuinely cannot leave the app stays in it: `middleware.ts`, route handlers,
 `not-found.tsx`, `globals.css`, the root layout, and route-group layouts that guard access. Route
 handlers stay too, but only as a one-line `route.ts` re-exporting the handler from
-`@repo/frontend-features/route-handlers/...`. Because
+`@repo/frontend-features/api/route-handlers/...`. Because
 of this, `apps/admin` mounts the same pages `apps/client` could, and a page can move between URLs
 without its code moving.
 
@@ -308,7 +308,7 @@ packages/frontend/features/src/         @repo/frontend-features
 ├── layout/<name>/        auth-layout, dashboard-layout, auth-provider, auth-guard
 ├── components/<name>/    shared across pages (page-wrapper, table-search, table-pagination)
 ├── api/actions/<area>/   plain browser functions over ApiClient, one file per function (login-action.ts)
-├── route-handlers/       auth/ (login, moderator-login, refresh, logout) + shared/ (session, api-fetch)
+├── api/route-handlers/   auth/ (login, moderator-login, refresh, logout) + utils/ (session, api-fetch)
 ├── types/
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
@@ -350,7 +350,7 @@ They call `@repo/frontend/utils/api-client` and return a discriminated result, s
 on `success` rather than catching. Actions never throw and never leak a status code to the UI.
 
 **The session.** The access token lives in `useAuthStore` (memory only). The httpOnly cookies are set
-and cleared only by the route handlers in `route-handlers/auth/` (mounted at `/api/auth/*`), which
+and cleared only by the route handlers in `api/route-handlers/auth/` (mounted at `/api/auth/*`), which
 proxy to the API and set each cookie's `maxAge` from `expires_in` / `refresh_expires_in`. On a 401
 `ApiClient` makes one single-flight call to the same-origin refresh route and replays the request;
 if refresh fails, or the replay is 401 again, the session ends and the page reloads. `layout/auth-provider`
@@ -458,7 +458,7 @@ for the custom components and the HeroUI API differences (`onPress`, compound pa
 | A page                           | `packages/frontend/features/src/pages/<area>/<page>/`                                                        |
 | A route for that page            | `apps/<app>/src/app/.../page.tsx`, one re-export line                                                        |
 | An API call from a page          | `packages/frontend/features/src/api/actions/<area>/<purpose>-action.ts` (browser function), run via `useApi` |
-| A cookie-setting endpoint        | `packages/frontend/features/src/route-handlers/<area>/<name>.ts` + a re-export `route.ts` per app            |
+| A cookie-setting endpoint        | `packages/frontend/features/src/api/route-handlers/<area>/<name>.ts` + a re-export `route.ts` per app        |
 | An API wire type                 | `packages/frontend/features/src/types/api/<area>.ts`                                                         |
 | An API URL                       | `packages/frontend/features/src/configs/endpoints.ts`                                                        |
 | A UI primitive HeroUI lacks      | `packages/frontend/common/src/ui/` + a line in `ui/index.ts`                                                 |

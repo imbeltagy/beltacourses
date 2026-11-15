@@ -21,7 +21,7 @@ either app owning the implementation, and a page can move between URLs without
 its code moving. Anything that genuinely cannot leave the app — `middleware.ts`,
 `not-found.tsx`, the root layout, a guarding route-group layout — stays in the
 app. A route handler stays only as a one-line `route.ts` re-exporting from
-`route-handlers/`.
+`api/route-handlers/`.
 
 ## Layout
 
@@ -37,7 +37,7 @@ src/
 ├── layout/<name>/       page shells (auth-layout, dashboard-layout, ...) plus
 │                        auth-provider and auth-guard
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
-├── route-handlers/      auth/ (login, moderator-login, refresh, logout), shared/
+├── api/route-handlers/  auth/ (login, moderator-login, refresh, logout), utils/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
 └── hooks/               use-api, use-current-user, use-query-state
@@ -67,7 +67,7 @@ discriminated `ApiClientResponse`-shaped result, so a hook branches on `success`
 Client components load data with `hooks/use-api.ts` (refetches when its `deps`
 change); `hooks/use-current-user.ts` loads the signed-in user.
 
-`route-handlers/` holds the only code that sets or clears the httpOnly auth
+`api/route-handlers/` holds the only code that sets or clears the httpOnly auth
 cookies (login, moderator-login, refresh, logout), each exported as `POST` and
 re-exported by the apps as `app/api/auth/**/route.ts`. Cookies expire with their
 tokens. `layout/auth-provider` hydrates `useAuthStore` from the access cookie;

@@ -1,1 +1,1 @@
-export { POST } from "@repo/frontend-features/route-handlers/auth/logout";
+export { POST } from "@repo/frontend-features/api/route-handlers/auth/logout";

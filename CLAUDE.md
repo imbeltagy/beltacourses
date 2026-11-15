@@ -38,7 +38,7 @@ export { default } from "@repo/frontend-features/pages/auth/login";
 
 Only what cannot leave the app stays in it — `middleware.ts`, route handlers, `not-found.tsx`,
 `globals.css`, the root layout, and route-group layouts that guard access. Route handlers stay as a
-one-line `route.ts` re-exporting the handler from `@repo/frontend-features/route-handlers/...`.
+one-line `route.ts` re-exporting the handler from `@repo/frontend-features/api/route-handlers/...`.
 All UI comes from `@repo/frontend/ui` (HeroUI plus a few custom components; its `Select` is the custom
 generic one, not HeroUI's). Never import `@heroui/*`
 outside `packages/frontend/common` — ESLint fails it. Handlers are `onPress`, not `onClick`.
