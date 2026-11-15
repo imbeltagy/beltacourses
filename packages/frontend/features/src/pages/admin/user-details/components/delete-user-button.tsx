@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
-import { deleteUserAction } from "../../../../actions/users-actions";
+import { deleteUserAction } from "../../../../api/actions/users/delete-user-action";
 import { ConfirmDeleteButton } from "../../../../components/confirm-delete-button";
 import { localizeError } from "../../../../utils/localize-error";
 

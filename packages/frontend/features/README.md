@@ -36,7 +36,7 @@ src/
 │   └── hooks/           this page's state and submit handlers
 ├── layout/<name>/       page shells (auth-layout, dashboard-layout, ...) plus
 │                        auth-provider and auth-guard
-├── actions/             plain browser functions over ApiClient, one file per API area
+├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
 ├── route-handlers/      auth/ (login, moderator-login, refresh, logout), shared/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
@@ -61,7 +61,7 @@ Only `index.tsx` is reachable from outside the package — `components/` and
 ### Actions, data hooks and the session
 
 Actions are plain browser functions (no `"use server"`) grouped by API area
-(`auth-actions.ts`, `users-actions.ts`), not by page, because two pages often hit
+(`api/actions/auth/`, `api/actions/users/`), one `<purpose>-action.ts` file per function, not by page, because two pages often hit
 the same endpoint. They call `@repo/frontend/utils/api-client` and return its
 discriminated `ApiClientResponse`-shaped result, so a hook branches on `success`.
 Client components load data with `hooks/use-api.ts` (refetches when its `deps`

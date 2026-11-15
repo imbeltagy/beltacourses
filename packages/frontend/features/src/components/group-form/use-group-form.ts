@@ -6,10 +6,8 @@ import { useTranslations } from "next-intl";
 import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
-import {
-  createGroupAction,
-  updateGroupAction,
-} from "../../actions/groups-actions";
+import { createGroupAction } from "../../api/actions/groups/create-group-action";
+import { updateGroupAction } from "../../api/actions/groups/update-group-action";
 import type { Group } from "../../types/api/groups";
 import { localizeError } from "../../utils/localize-error";
 

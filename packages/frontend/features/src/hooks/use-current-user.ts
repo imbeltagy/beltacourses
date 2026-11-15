@@ -1,6 +1,6 @@
 "use client";
 
-import { getCurrentUserAction } from "../actions/users-actions";
+import { getCurrentUserAction } from "../api/actions/users/get-current-user-action";
 import type { User } from "../types/api/users";
 import { useApi } from "./use-api";
 

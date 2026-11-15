@@ -6,10 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
-import {
-  createUserAction,
-  updateUserAction,
-} from "../../actions/users-actions";
+import { createUserAction } from "../../api/actions/users/create-user-action";
+import { updateUserAction } from "../../api/actions/users/update-user-action";
 import {
   ASSIGNABLE_ROLES,
   GENDERS,

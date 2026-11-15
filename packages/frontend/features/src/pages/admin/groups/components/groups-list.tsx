@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Alert, Skeleton } from "@repo/frontend/ui";
-import { listGroupsAction } from "../../../../actions/groups-actions";
+import { listGroupsAction } from "../../../../api/actions/groups/list-groups-action";
 import { TablePagination } from "../../../../components/table-pagination";
 import { useApi } from "../../../../hooks/use-api";
 import { DEFAULT_PAGE_SIZE } from "../../../../types/api/common";
@@ -27,7 +27,9 @@ export function GroupsList({
       <Alert status="danger">
         <Alert.Indicator />
         <Alert.Content>
-          <Alert.Title>{localizeError(tErrors, error, "listGroups")}</Alert.Title>
+          <Alert.Title>
+            {localizeError(tErrors, error, "listGroups")}
+          </Alert.Title>
         </Alert.Content>
       </Alert>
     );

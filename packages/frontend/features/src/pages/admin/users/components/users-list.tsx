@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Alert, Skeleton } from "@repo/frontend/ui";
-import { listUsersAction } from "../../../../actions/users-actions";
+import { listUsersAction } from "../../../../api/actions/users/list-users-action";
 import { TablePagination } from "../../../../components/table-pagination";
 import { useApi } from "../../../../hooks/use-api";
 import { DEFAULT_PAGE_SIZE } from "../../../../types/api/common";
@@ -30,7 +30,9 @@ export function UsersList({
       <Alert status="danger">
         <Alert.Indicator />
         <Alert.Content>
-          <Alert.Title>{localizeError(tErrors, error, "listUsers")}</Alert.Title>
+          <Alert.Title>
+            {localizeError(tErrors, error, "listUsers")}
+          </Alert.Title>
         </Alert.Content>
       </Alert>
     );

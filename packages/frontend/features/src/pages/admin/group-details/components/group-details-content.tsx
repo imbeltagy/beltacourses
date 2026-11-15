@@ -3,10 +3,8 @@
 import { notFound } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Alert, Skeleton, StatusBadge } from "@repo/frontend/ui";
-import {
-  getGroupAction,
-  getPermissionCatalogAction,
-} from "../../../../actions/groups-actions";
+import { getGroupAction } from "../../../../api/actions/groups/get-group-action";
+import { getPermissionCatalogAction } from "../../../../api/actions/groups/get-permission-catalog-action";
 import { GroupForm } from "../../../../components/group-form";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { DATE_FORMAT } from "../../../../configs/formats";
@@ -37,7 +35,9 @@ export function GroupDetailsContent({ id }: { id: string }) {
         <Alert status="danger">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>{localizeError(tErrors, error, "getGroup")}</Alert.Title>
+            <Alert.Title>
+              {localizeError(tErrors, error, "getGroup")}
+            </Alert.Title>
           </Alert.Content>
         </Alert>
       </PageWrapper>

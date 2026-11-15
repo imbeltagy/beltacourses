@@ -51,8 +51,8 @@ Exact keys beat the wildcard, and exist only where a barrel is `.ts` rather than
 module at all:
 
 - `@repo/frontend`: `./ui`, `./utils/api-client`, `./utils/auth-store`, `./utils/cookies`, `./styles/theme.css`
-- `@repo/frontend-features`: `./actions/*`, `./types/*`, `./configs/*`, `./route-handlers/*` — these
-  are flat files (`src/actions/auth-actions.ts`), not directories with barrels.
+- `@repo/frontend-features`: `./api/actions/*`, `./types/*`, `./configs/*`, `./route-handlers/*` — these
+  are flat files (`src/api/actions/auth/login-action.ts`), not directories with barrels.
 
 A consequence worth knowing: a directory with no `index.tsx` and no exact key is **private to its
 package**. `src/hooks/use-query-state.ts` in features is internal for exactly this reason, as are
@@ -307,7 +307,7 @@ packages/frontend/features/src/         @repo/frontend-features
 ├── pages/<area>/<page>/  the page triad — see below
 ├── layout/<name>/        auth-layout, dashboard-layout, auth-provider, auth-guard
 ├── components/<name>/    shared across pages (page-wrapper, table-search, table-pagination)
-├── actions/              plain browser functions over ApiClient, one file per API area
+├── api/actions/<area>/   plain browser functions over ApiClient, one file per function (login-action.ts)
 ├── route-handlers/       auth/ (login, moderator-login, refresh, logout) + shared/ (session, api-fetch)
 ├── types/
 │   ├── action.ts         ActionResult / DataResult
@@ -344,8 +344,8 @@ virtue of the export pattern.
 
 ## Actions, types, and list state
 
-Actions are plain browser functions (no `"use server"`) grouped by **API area** (`auth-actions.ts`,
-`users-actions.ts`, `groups-actions.ts`), not by page, because two pages often hit the same endpoint.
+Actions are plain browser functions (no `"use server"`) grouped by **API area** (`api/actions/auth/`,
+`users/`, `groups/`), one `<purpose>-action.ts` file per function, not by page, because two pages often hit the same endpoint.
 They call `@repo/frontend/utils/api-client` and return a discriminated result, so a caller branches
 on `success` rather than catching. Actions never throw and never leak a status code to the UI.
 
@@ -443,28 +443,28 @@ for the custom components and the HeroUI API differences (`onPress`, compound pa
 
 # Where does X go?
 
-| You are adding                   | It goes in                                                                                           |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| An HTTP endpoint                 | `apps/api/src/<feature>/<feature>.controller.ts`; auth/users/groups: `apps/api/src/iam/controllers/` |
-| Business logic used by one app   | `apps/api/src/<feature>/<feature>.service.ts`                                                        |
-| Business logic used by two apps  | `packages/backend/src/<name>/` (+ `index.ts`)                                                        |
-| A Prisma query                   | `<feature>.repository.ts` — never in a service or controller                                         |
-| A third-party SDK call           | `<feature>.adapter.ts` — never alongside Prisma                                                      |
-| A validated request body         | `apps/api/src/<feature>/dto/request/<endpoint>.dto.ts`                                               |
-| A documented response            | `apps/api/src/<feature>/dto/response/<endpoint>.dto.ts`                                              |
-| A compile-time-only shape        | `<feature>.types.ts`                                                                                 |
-| A database model                 | `packages/database/prisma/schema/<domain>.prisma`                                                    |
-| A scheduled job                  | `<feature>.processor.ts`, scheduled in `onModuleInit`                                                |
-| A page                           | `packages/frontend/features/src/pages/<area>/<page>/`                                                |
-| A route for that page            | `apps/<app>/src/app/.../page.tsx`, one re-export line                                                |
-| An API call from a page          | `packages/frontend/features/src/actions/<area>-actions.ts` (browser function), run via `useApi`      |
-| A cookie-setting endpoint        | `packages/frontend/features/src/route-handlers/<area>/<name>.ts` + a re-export `route.ts` per app    |
-| An API wire type                 | `packages/frontend/features/src/types/api/<area>.ts`                                                 |
-| An API URL                       | `packages/frontend/features/src/configs/endpoints.ts`                                                |
-| A UI primitive HeroUI lacks      | `packages/frontend/common/src/ui/` + a line in `ui/index.ts`                                         |
-| A reusable component             | `packages/frontend/common/src/components/<name>/index.tsx`                                           |
-| A component used by pages only   | `packages/frontend/features/src/components/<name>/index.tsx`                                         |
-| A page shell                     | `packages/frontend/features/src/layout/<name>/index.tsx`                                             |
-| An email template                | `packages/frontend/emails/src/templates/<name>.tsx` + both `locales/*.json`                          |
-| An env var (e.g. `CORS_ORIGINS`) | the app's `.env.example` **and** `globalEnv` in `turbo.json`                                         |
-| A unit test                      | `<package-or-app>/test/`, mirroring the path under `src/`                                            |
+| You are adding                   | It goes in                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| An HTTP endpoint                 | `apps/api/src/<feature>/<feature>.controller.ts`; auth/users/groups: `apps/api/src/iam/controllers/`         |
+| Business logic used by one app   | `apps/api/src/<feature>/<feature>.service.ts`                                                                |
+| Business logic used by two apps  | `packages/backend/src/<name>/` (+ `index.ts`)                                                                |
+| A Prisma query                   | `<feature>.repository.ts` — never in a service or controller                                                 |
+| A third-party SDK call           | `<feature>.adapter.ts` — never alongside Prisma                                                              |
+| A validated request body         | `apps/api/src/<feature>/dto/request/<endpoint>.dto.ts`                                                       |
+| A documented response            | `apps/api/src/<feature>/dto/response/<endpoint>.dto.ts`                                                      |
+| A compile-time-only shape        | `<feature>.types.ts`                                                                                         |
+| A database model                 | `packages/database/prisma/schema/<domain>.prisma`                                                            |
+| A scheduled job                  | `<feature>.processor.ts`, scheduled in `onModuleInit`                                                        |
+| A page                           | `packages/frontend/features/src/pages/<area>/<page>/`                                                        |
+| A route for that page            | `apps/<app>/src/app/.../page.tsx`, one re-export line                                                        |
+| An API call from a page          | `packages/frontend/features/src/api/actions/<area>/<purpose>-action.ts` (browser function), run via `useApi` |
+| A cookie-setting endpoint        | `packages/frontend/features/src/route-handlers/<area>/<name>.ts` + a re-export `route.ts` per app            |
+| An API wire type                 | `packages/frontend/features/src/types/api/<area>.ts`                                                         |
+| An API URL                       | `packages/frontend/features/src/configs/endpoints.ts`                                                        |
+| A UI primitive HeroUI lacks      | `packages/frontend/common/src/ui/` + a line in `ui/index.ts`                                                 |
+| A reusable component             | `packages/frontend/common/src/components/<name>/index.tsx`                                                   |
+| A component used by pages only   | `packages/frontend/features/src/components/<name>/index.tsx`                                                 |
+| A page shell                     | `packages/frontend/features/src/layout/<name>/index.tsx`                                                     |
+| An email template                | `packages/frontend/emails/src/templates/<name>.tsx` + both `locales/*.json`                                  |
+| An env var (e.g. `CORS_ORIGINS`) | the app's `.env.example` **and** `globalEnv` in `turbo.json`                                                 |
+| A unit test                      | `<package-or-app>/test/`, mirroring the path under `src/`                                                    |

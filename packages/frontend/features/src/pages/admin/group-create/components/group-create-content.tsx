@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Alert, Skeleton } from "@repo/frontend/ui";
-import { getPermissionCatalogAction } from "../../../../actions/groups-actions";
+import { getPermissionCatalogAction } from "../../../../api/actions/groups/get-permission-catalog-action";
 import { GroupForm } from "../../../../components/group-form";
 import { useApi } from "../../../../hooks/use-api";
 import { localizeError } from "../../../../utils/localize-error";

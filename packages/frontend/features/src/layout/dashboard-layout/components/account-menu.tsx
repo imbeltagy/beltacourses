@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { LogOut, UserCircle } from "lucide-react";
 import { Avatar, Dropdown, Label, Separator } from "@repo/frontend/ui";
-import { logoutAction } from "../../../actions/auth-actions";
+import { logoutAction } from "../../../api/actions/auth/logout-action";
 import type { User } from "../../../types/api/users";
 
 export function AccountMenu({ user }: { user: User | null }) {

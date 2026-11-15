@@ -7,7 +7,7 @@ import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { localizeError } from "../../../../utils/localize-error";
-import { loginAction } from "../../../../actions/auth-actions";
+import { loginAction } from "../../../../api/actions/auth/login-action";
 
 type T = ReturnType<typeof useTranslations<"validation">>;
 

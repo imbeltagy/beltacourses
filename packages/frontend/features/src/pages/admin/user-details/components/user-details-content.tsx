@@ -3,8 +3,8 @@
 import { notFound } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Alert, Avatar, Skeleton, StatusBadge } from "@repo/frontend/ui";
-import { listGroupsAction } from "../../../../actions/groups-actions";
-import { getUserAction } from "../../../../actions/users-actions";
+import { listGroupsAction } from "../../../../api/actions/groups/list-groups-action";
+import { getUserAction } from "../../../../api/actions/users/get-user-action";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { UserForm } from "../../../../components/user-form";
 import { DATE_FORMAT } from "../../../../configs/formats";
@@ -39,7 +39,9 @@ export function UserDetailsContent({ id }: { id: string }) {
         <Alert status="danger">
           <Alert.Indicator />
           <Alert.Content>
-            <Alert.Title>{localizeError(tErrors, error, "getUser")}</Alert.Title>
+            <Alert.Title>
+              {localizeError(tErrors, error, "getUser")}
+            </Alert.Title>
           </Alert.Content>
         </Alert>
       </PageWrapper>
@@ -65,7 +67,9 @@ export function UserDetailsContent({ id }: { id: string }) {
       <div className="mb-6 flex items-center gap-4">
         <Avatar className="size-16">
           {user.avatar && <Avatar.Image src={user.avatar.url} alt="" />}
-          <Avatar.Fallback>{user.name.slice(0, 1).toUpperCase()}</Avatar.Fallback>
+          <Avatar.Fallback>
+            {user.name.slice(0, 1).toUpperCase()}
+          </Avatar.Fallback>
         </Avatar>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge variant="secondary">{tRoles(user.role)}</StatusBadge>

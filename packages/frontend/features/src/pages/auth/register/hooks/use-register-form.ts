@@ -7,7 +7,7 @@ import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { localizeError } from "../../../../utils/localize-error";
-import { registerAction } from "../../../../actions/auth-actions";
+import { registerAction } from "../../../../api/actions/auth/register-action";
 import type { RegisterableRole } from "../../../../types/api/auth";
 
 const NAME = { min: 2, max: 100 };

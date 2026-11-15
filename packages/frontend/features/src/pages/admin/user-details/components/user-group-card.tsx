@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Card, Select, toast } from "@repo/frontend/ui";
-import { assignUserToGroupAction } from "../../../../actions/groups-actions";
+import { assignUserToGroupAction } from "../../../../api/actions/groups/assign-user-to-group-action";
 import type { Group } from "../../../../types/api/groups";
 import type { User } from "../../../../types/api/users";
 import { localizeError } from "../../../../utils/localize-error";
