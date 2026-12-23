@@ -102,7 +102,15 @@ export class ApiClient {
 
   private static refreshSession(): Promise<RefreshResult> {
     if (!ApiClient.refreshPromise) {
-      ApiClient.refreshPromise = ApiClient.performRefresh()
+      const run = () => ApiClient.performRefresh();
+
+      // Refresh tokens are single-use, so tabs must take turns. `locks` needs HTTPS or localhost.
+      const locked = async (): Promise<RefreshResult> =>
+        navigator.locks
+          ? await navigator.locks.request("auth-refresh", run)
+          : run();
+
+      ApiClient.refreshPromise = locked()
         .catch((): RefreshResult => failure(0, ClientErrorCode.NETWORK_ERROR))
         .finally(() => {
           ApiClient.refreshPromise = null;
