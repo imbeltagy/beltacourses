@@ -48,8 +48,9 @@ immediately, so a revoked permission can't keep being used for the rest of a liv
 
 ## Rate limiting
 
-Sign-in and credential refresh are limited to a handful of attempts per minute per caller; every
-other request uses the platform's normal, higher limit.
+Sign-in is limited to 5 attempts per minute per caller and credential refresh to 30; every other
+request uses the platform's normal, higher limit. The web apps sign in on the caller's behalf, so
+they forward the caller's address, and the API believes it only from the hosts in `TRUST_PROXY`.
 
 ## Accepted trade-offs
 

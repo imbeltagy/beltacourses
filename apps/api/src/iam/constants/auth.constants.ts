@@ -9,6 +9,14 @@ export const AUTH_THROTTLE = {
   },
 };
 
+// Higher: every open session refreshes, and users behind one NAT share an IP.
+export const REFRESH_THROTTLE = {
+  default: {
+    limit: 30,
+    ttl: AUTH_THROTTLE_TTL,
+  },
+};
+
 export const REGISTERABLE_ROLES = [Role.student, Role.teacher] as const;
 export const ASSIGNABLE_ROLES = [
   Role.student,

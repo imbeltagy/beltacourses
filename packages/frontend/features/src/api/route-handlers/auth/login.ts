@@ -1,6 +1,7 @@
 import { postLoginEndpoint } from "../../../configs/endpoints";
 import type { LoginRequest, LoginResponse } from "../../../types/api/auth";
 import { apiFetch } from "../utils/api-fetch";
+import { forwardedJsonHeaders } from "../utils/forwarded-headers";
 import {
   errorResponse,
   isSuccess,
@@ -13,7 +14,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const result = await apiFetch(postLoginEndpoint(), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: forwardedJsonHeaders(request),
     body: JSON.stringify({ email: body.email, password: body.password }),
   });
 

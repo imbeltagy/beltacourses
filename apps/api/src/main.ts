@@ -1,12 +1,18 @@
 import 'dotenv/config'; // MUST be first — storage.constants.ts reads process.env on import
 import { ValidationPipe, type ValidationError } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Whose X-Forwarded-For to believe. Never `true`: clients could fake their IP.
+  if (process.env.TRUST_PROXY) {
+    app.set('trust proxy', process.env.TRUST_PROXY);
+  }
 
   app.useGlobalPipes(
     new ValidationPipe({

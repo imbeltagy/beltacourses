@@ -3,6 +3,7 @@ import { Cookies, getCookie } from "@repo/frontend/utils/cookies";
 import { postRefreshEndpoint } from "../../../configs/endpoints";
 import type { RefreshResponse } from "../../../types/api/auth";
 import { apiFetch } from "../utils/api-fetch";
+import { forwardedJsonHeaders } from "../utils/forwarded-headers";
 import {
   NO_STORE,
   endSession,
@@ -12,7 +13,7 @@ import {
   storeSession,
 } from "../utils/session";
 
-export async function POST(): Promise<Response> {
+export async function POST(request: Request): Promise<Response> {
   const refreshToken = await getCookie(Cookies.REFRESH_TOKEN);
 
   if (!refreshToken) {
@@ -25,12 +26,12 @@ export async function POST(): Promise<Response> {
 
   const result = await apiFetch(postRefreshEndpoint(), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: forwardedJsonHeaders(request),
     body: JSON.stringify({ refresh_token: refreshToken }),
   });
 
   if (!isSuccess(result)) {
-    await endSession();
+    if (result.status === 401) await endSession();
     return errorResponse(result);
   }
 

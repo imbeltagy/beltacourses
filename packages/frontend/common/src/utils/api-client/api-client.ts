@@ -70,7 +70,7 @@ export class ApiClient {
       );
     }
 
-    // On failure the route handler has already cleared the cookies.
+    // On a 401 the route handler has already cleared the cookies.
     const res = await fetch(ApiClient.refreshUrl, { method: "POST" });
 
     const isJson = res.headers
@@ -172,7 +172,8 @@ export class ApiClient {
         const refreshResult = await ApiClient.refreshSession();
 
         if (!refreshResult.success) {
-          ApiClient.reload();
+          // Reloading on any other status would loop: the cookies are still there.
+          if (refreshResult.status === 401) ApiClient.reload();
           return ApiClient.fail(
             { method, url: fullUrl, body: options?.body },
             refreshResult,
@@ -235,7 +236,7 @@ export class ApiClient {
           return ApiClient.apiRequest<ResponseType>(url, method, options, true);
         }
 
-        ApiClient.reload();
+        if (refreshResult.status === 401) ApiClient.reload();
         return ApiClient.fail(
           { method, url: fullUrl, body: options?.body },
           refreshResult,

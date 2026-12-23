@@ -23,7 +23,10 @@ import {
 import { CurrentUser } from '../decorators/current-user.decorator';
 import type { RequestUser } from '../types/auth.types';
 import { UserResponseDto } from '../dto/response/user.dto';
-import { AUTH_THROTTLE } from '../constants/auth.constants';
+import {
+  AUTH_THROTTLE,
+  REFRESH_THROTTLE,
+} from '../constants/auth.constants';
 import { UserMapper } from '../mappers/user.mapper';
 import { IamFacade } from '../iam.facade';
 import { Auth } from '../decorators/auth.decorator';
@@ -95,7 +98,7 @@ export class AuthController {
   @Post('refresh')
   @Auth({ public: true })
   @HttpCode(200)
-  @Throttle(AUTH_THROTTLE)
+  @Throttle(REFRESH_THROTTLE)
   @ApiOperation({ summary: 'Exchange a refresh token for a new access token' })
   @ApiOkResponse({ type: RefreshResponseDto })
   @ApiUnauthorizedResponse({
