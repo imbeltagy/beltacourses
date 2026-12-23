@@ -13,6 +13,7 @@ const staticImagesUrl = staticImages?.startsWith("http")
   : undefined;
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   images: {
     // The files app is on localhost in dev; Next blocks private IPs unless told otherwise.
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",

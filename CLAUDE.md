@@ -7,6 +7,64 @@ This file is the rulebook — what to do, in imperative form. The map lives in
 both halves of the repo, a "where does X go?" table, and the Tailwind `@source` trap that fails
 silently. Keep the two in step; do not redraw the tree here.
 
+## Agent behaviour
+
+- Before you change a feature, read its user story and design doc.
+- Commit or push only when asked.
+- Do not add a dependency without asking.
+- Before you call a task done, `lint`, `check-types` and `test` must pass.
+
+## Code quality
+
+- Check a condition before the database write (for example, that an email is free) and throw your own
+  `AppException`. Do not rely on the database error.
+
+### YAGNI
+
+- Build only what the current task needs. No unused parameters, options or hooks for later.
+- Add an abstraction only when a current need requires it. Delete dead code.
+
+### Uncle Bob (Clean Code and SOLID)
+
+Where these pull against YAGNI, YAGNI wins: do not add an interface or layer only to satisfy a
+principle.
+
+- Names say what a thing is or does.
+- A function is small, does one thing, and stays at one level of abstraction.
+- Prefer few parameters. Pass an object when values travel together. Avoid boolean flag parameters.
+- A function either changes state or returns data, not both, unless the caller needs the result of
+  the change.
+- Do not repeat logic.
+- Single responsibility: a class or module has one reason to change.
+- Open/closed: extend behaviour without editing unrelated callers.
+- Liskov substitution: an implementation must work wherever its base type is expected.
+- Interface segregation: do not make a caller depend on members it does not use.
+- Dependency inversion: business logic does not depend on SDK or database details. The layering
+  above (service, repository, adapter) is how this repo does it.
+- Leave the code you touch cleaner than you found it, within the scope of the task.
+
+## Code review
+
+Applies to `/code-review`.
+
+- Standards: this file.
+- Spec: `docs/roadmap.md`, `docs/user-stories/` and `docs/technical-design/`. This repo has no issue
+  tracker.
+- A broken rule must be fixed. A code smell is only a suggestion.
+- Do not report what ESLint or Prettier already catches.
+
+## Comments
+
+- Do not write a comment unless the code alone does not make the logic or its purpose clear.
+- Business rules and their reasons belong in the user stories (`docs/user-stories/`) and the ADRs
+  (`docs/technical-design/`), not in commit messages.
+
+## Next.js
+
+This Next.js version has breaking changes: APIs, conventions and file structure may differ from what
+you know. Before writing frontend code, read the relevant guide in `node_modules/next/dist/docs/`,
+resolved from the app's directory (`apps/client` or `apps/admin`). Heed deprecation notices.
+
 ## Repo shape
 
 pnpm + Turborepo. Workspaces are `apps/*`, `packages/*` and `packages/frontend/*`.
@@ -48,10 +106,13 @@ pattern.
 
 A page directory splits three ways, so each part changes for one reason: `index.tsx` is a server
 component holding the static half (translations, params), `components/` is the `"use client"` markup,
-and `hooks/` owns the schema, form instance and submit handler. `ApiClient` is browser-only, so a
+and `hooks/` owns the schema, form instance and submit handler — the schema and the form setup each in their own file, apart from the submit hook. `ApiClient` is browser-only, so a
 server component never fetches: client components load data with the react-query hooks in `src/api/hooks/<resource>/` (one `<purpose>-hook.ts` per action, except actions used from server code), which wrap the actions in `src/api/actions/`. Queries unwrap the result and throw an `ActionError`; mutations resolve to the `{ success, error }` result, so callers still use `localizeError`. Query keys live in `src/api/query-keys.ts`. List state
 (page, search, filters) lives in the URL; the server page parses it and passes it down. Only route
 handlers set or clear the httpOnly auth cookies.
+
+Tables offer page sizes of 5, 10, 25 and 50, and no list request exceeds 100. Feature constants live
+outside component files.
 
 **Tailwind does not scan `node_modules`.** `@repo/frontend/styles/theme.css` declares the `@source`
 roots for both frontend packages, and every app imports it from `globals.css`. Drop that import and
@@ -253,4 +314,8 @@ pnpm --filter <package> test
 
 ## Commits
 
-Conventional Commits, scoped: `feat(storage): ...`, `chore(deps): ...`, `chore(docs): ...`.
+- Conventional Commits, scoped: `feat(api): ...`, `chore(deps): ...`, `chore(docs): ...`.
+- Scopes: `api`, `client`, `admin`, `files`, `frontend`, `backend`, `db`, `docs`, `config`, `deps`.
+- One logical change per commit. Keep a move or rename apart from a behaviour change.
+- The subject says what changed. No vague subjects.
+- One line only: no body, no footer, no `Co-Authored-By` line.
