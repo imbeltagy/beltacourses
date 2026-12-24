@@ -6,6 +6,7 @@ import type {
 import type { CourseSearchQuery, SearchQuery } from "../types/api/catalogue";
 import type { ListCoursesQuery } from "../types/api/courses";
 import type { ListGroupsQuery } from "../types/api/groups";
+import type { ListPurchasesQuery } from "../types/api/purchases";
 import type { ListUsersQuery } from "../types/api/users";
 
 /**
@@ -80,6 +81,24 @@ export const queryKeys = {
       [...queryKeys.catalogue.all, "academy", id] as const,
     demoLecture: (id: string) =>
       [...queryKeys.catalogue.all, "demo-lecture", id] as const,
+  },
+  purchases: {
+    all: ["purchases"] as const,
+    lists: () => [...queryKeys.purchases.all, "list"] as const,
+    list: (query: ListPurchasesQuery) =>
+      [...queryKeys.purchases.lists(), query] as const,
+    detail: (id: string) => [...queryKeys.purchases.all, "detail", id] as const,
+    pending: (courseId: string) =>
+      [...queryKeys.purchases.all, "pending", courseId] as const,
+  },
+  learning: {
+    all: ["learning"] as const,
+    viewer: (courseId: string) =>
+      [...queryKeys.learning.all, "viewer", courseId] as const,
+    saved: () => [...queryKeys.learning.all, "saved"] as const,
+    owned: () => [...queryKeys.learning.all, "owned"] as const,
+    progress: (courseId: string) =>
+      [...queryKeys.learning.all, "progress", courseId] as const,
   },
   platformFees: ["platform-fees"] as const,
   invitations: {
