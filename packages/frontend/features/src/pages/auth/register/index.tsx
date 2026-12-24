@@ -1,19 +1,22 @@
-import { useTranslations } from "next-intl";
-import { AuthCard } from "../../../components/auth-card";
-import { AuthSwitchLink } from "../../../components/auth-switch-link";
-import { RegisterForm } from "./components/register-form";
+import type { Metadata } from "next";
+import { safeRedirectPath } from "../../../utils/safe-redirect-path";
+import { RegisterContent } from "./components/register-content";
+import { isSignUpRole } from "./constants";
 
-export default function RegisterPage() {
-  const t = useTranslations("auth.register");
+/** `redirect_to` can hold an invitation token, so the URL must not be sent as a Referer. */
+export const metadata: Metadata = { referrer: "no-referrer" };
+
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
 
   return (
-    <AuthCard title={t("title")} subtitle={t("subtitle")}>
-      <RegisterForm />
-      <AuthSwitchLink
-        question={t("haveAccount")}
-        label={t("loginInstead")}
-        href="/login"
-      />
-    </AuthCard>
+    <RegisterContent
+      role={isSignUpRole(params.role) ? params.role : undefined}
+      redirectTo={safeRedirectPath(params.redirect_to)}
+    />
   );
 }

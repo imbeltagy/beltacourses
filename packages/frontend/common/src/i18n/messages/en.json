@@ -31,7 +31,8 @@
     "hidePassword": "Hide password",
     "viewImage": "View image: {name}",
     "goHome": "Go to home page",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "back": "Back"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -83,7 +84,17 @@
     "register": {
       "title": "Create Account",
       "subtitle": "Please complete your registration",
-      "roleLabel": "I'm a...",
+      "chooseSubtitle": "Choose how you will use BeltaCourses.",
+      "roles": {
+        "student": {
+          "title": "Student",
+          "description": "Learn from courses at your own pace."
+        },
+        "teacher": {
+          "title": "Teacher",
+          "description": "Create and share your own courses."
+        }
+      },
       "submit": "Register",
       "haveAccount": "Already have an account?",
       "loginInstead": "Login instead"

@@ -31,7 +31,8 @@
     "hidePassword": "إخفاء كلمة المرور",
     "viewImage": "عرض الصورة: {name}",
     "goHome": "الذهاب إلى الصفحة الرئيسية",
-    "tryAgain": "إعادة المحاولة"
+    "tryAgain": "إعادة المحاولة",
+    "back": "رجوع"
   },
   "validation": {
     "invalidEmail": "البريد الإلكتروني غير صالح",
@@ -83,7 +84,17 @@
     "register": {
       "title": "إنشاء حساب",
       "subtitle": "يرجى إكمال التسجيل",
-      "roleLabel": "أنا...",
+      "chooseSubtitle": "اختر كيف ستستخدم بيلتا كورسز.",
+      "roles": {
+        "student": {
+          "title": "طالب",
+          "description": "تعلّم من الدورات بالوتيرة التي تناسبك."
+        },
+        "teacher": {
+          "title": "معلّم",
+          "description": "أنشئ دوراتك الخاصة وشاركها."
+        }
+      },
       "submit": "إنشاء الحساب",
       "haveAccount": "لديك حساب بالفعل؟",
       "loginInstead": "تسجيل الدخول"
