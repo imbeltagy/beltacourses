@@ -2,14 +2,28 @@
 
 import { useTranslations } from "next-intl";
 import { LogOut, Shield, UserCircle } from "lucide-react";
-import { Avatar, Dropdown, Label, Separator } from "@repo/frontend/ui";
+import {
+  Avatar,
+  Dropdown,
+  Label,
+  Separator,
+  StatusBadge,
+} from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { useLogout } from "../../api/hooks/auth/logout-hook";
 import type { User } from "../../types/api/users";
 import { initials } from "../../utils/initials";
 
-export function AccountMenu({ user }: { user: User | null }) {
+export function AccountMenu({
+  user,
+  children,
+}: {
+  user: User | null;
+  /** The app's own menu items, shown above the shared ones. */
+  children?: React.ReactNode;
+}) {
   const t = useTranslations("nav");
+  const tRoles = useTranslations("roles");
   const router = useRouter();
   const { mutate: signOut, isPending: pending } = useLogout();
   // Logout reloads the page; the guard then redirects to /login.
@@ -20,22 +34,29 @@ export function AccountMenu({ user }: { user: User | null }) {
         aria-label={t("accountMenu")}
         className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full outline-none hover:bg-default focus-visible:ring-[3px] focus-visible:ring-focus/50"
       >
-        {user?.avatar ? (
-          <Avatar className="size-8">
-            <Avatar.Image src={user.avatar.url} alt="" />
-            <Avatar.Fallback>{initials(user.name)}</Avatar.Fallback>
-          </Avatar>
+        {user ? (
+          <AccountAvatar user={user} className="size-8" />
         ) : (
           <UserCircle className="size-7" aria-hidden="true" />
         )}
       </Dropdown.Trigger>
 
-      <Dropdown.Popover placement="bottom end" className="w-59">
-        <div className="px-3 py-2">
-          <div className="truncate text-sm font-medium">
-            {user?.name ?? t("signedIn")}
+      <Dropdown.Popover placement="bottom end" className="w-75">
+        <div className="flex items-center gap-3 px-3 py-2">
+          {user && <AccountAvatar user={user} className="size-10" />}
+          <div className="min-w-0">
+            <div className="truncate text-sm font-medium">
+              {user?.name ?? t("signedIn")}
+            </div>
+            <div className="text-muted truncate text-xs">
+              {user?.email ?? ""}
+            </div>
+            {user && (
+              <StatusBadge variant="secondary" className="mt-1">
+                {tRoles(user.role)}
+              </StatusBadge>
+            )}
           </div>
-          <div className="text-muted truncate text-xs">{user?.email ?? ""}</div>
         </div>
 
         <Separator />
@@ -46,6 +67,7 @@ export function AccountMenu({ user }: { user: User | null }) {
             if (key === "logout") signOut();
           }}
         >
+          {children}
           <Dropdown.Item id="change-password" textValue={t("changePassword")}>
             <Shield aria-hidden="true" className="size-4" />
             <Label>{t("changePassword")}</Label>
@@ -64,5 +86,16 @@ export function AccountMenu({ user }: { user: User | null }) {
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>
+  );
+}
+
+function AccountAvatar({ user, className }: { user: User; className: string }) {
+  return (
+    <Avatar className={className}>
+      {user.avatar && <Avatar.Image src={user.avatar.url} alt="" />}
+      <Avatar.Fallback className="text-xs">
+        {initials(user.name)}
+      </Avatar.Fallback>
+    </Avatar>
   );
 }
