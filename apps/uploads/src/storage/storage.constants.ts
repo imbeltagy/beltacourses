@@ -38,6 +38,10 @@ export const PART_URL_TTL_SECONDS = 60 * 60;
 export const OPEN_UPLOADS_MAX = 10;
 /** Starting an upload, signing and recording a part keep it alive. */
 export const UPLOAD_IDLE_MS = 4 * 60 * 60 * 1000;
+/** When a user has too many open uploads, one that is idle for this long gives way to a new one. */
+export const REPLACEABLE_IDLE_MS = 60 * 60 * 1000;
+/** Uploads read at once by the clean-up, which goes on until every idle one is gone. */
+export const IDLE_UPLOADS_PAGE_SIZE = 100;
 
 /** Room for two uploads at once on a fast connection. */
 export const UPLOAD_PARTS_THROTTLE_LIMIT = 600;

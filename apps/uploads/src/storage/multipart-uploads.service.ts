@@ -6,9 +6,11 @@ import type {
   FileWithUpload,
   OpenUpload,
   PartUrl,
+  UploadToRemove,
 } from './multipart-uploads.types';
 import { type MultipartUploadRef, S3Adapter, type S3Part } from './s3.adapter';
 import {
+  IDLE_UPLOADS_PAGE_SIZE,
   PART_URL_TTL_SECONDS,
   UPLOAD_IDLE_MS,
   UPLOAD_PART_BYTES,
@@ -39,7 +41,7 @@ export class MultipartUploadsService {
     const key = generateKey('private', VIDEO_TYPE);
     const uploadId = await this.s3.startMultipartUpload(key, VIDEO_TYPE);
     try {
-      const file = await this.repository.create({
+      const created = await this.repository.create({
         file: {
           name,
           size: BigInt(size),
@@ -51,8 +53,10 @@ export class MultipartUploadsService {
         s3_upload_id: uploadId,
         part_size: UPLOAD_PART_BYTES,
       });
-      if (!file) throw new AppException(ErrorCode.UPLOAD_LIMIT_REACHED);
-      return { id: file.id, part_size: UPLOAD_PART_BYTES };
+      if (!created) throw new AppException(ErrorCode.UPLOAD_LIMIT_REACHED);
+
+      if (created.replaced) await this.tryErase(created.replaced);
+      return { id: created.id, part_size: UPLOAD_PART_BYTES };
     } catch (error) {
       await this.s3
         .abortMultipartUpload({ key, uploadId })
@@ -82,7 +86,9 @@ export class MultipartUploadsService {
   ): Promise<PartUrl[]> {
     const upload = await this.getOpen(id, userId);
     assertPartsOf(upload, partNumbers);
-    await this.keepAlive(id);
+    if (!(await this.repository.touch(id))) {
+      throw new AppException(ErrorCode.UPLOAD_NOT_FOUND);
+    }
 
     return Promise.all(
       partNumbers.map(async (part_number) => ({
@@ -106,8 +112,9 @@ export class MultipartUploadsService {
       upload,
       parts.map(({ part_number }) => part_number),
     );
-    await this.keepAlive(id);
-    await this.repository.saveParts(id, parts);
+    if (!(await this.repository.saveParts(id, parts))) {
+      throw new AppException(ErrorCode.UPLOAD_NOT_FOUND);
+    }
   }
 
   /** Can be repeated, also at the same time: every call answers with the same file. */
@@ -131,6 +138,8 @@ export class MultipartUploadsService {
       parts,
     );
     if (result === 'invalid_parts') {
+      // S3 does not say which one is wrong. Kept, they would fail every time.
+      await this.repository.forgetParts(id);
       throw new AppException(ErrorCode.UPLOAD_INCOMPLETE);
     }
     await this.verifyObject(upload);
@@ -146,24 +155,37 @@ export class MultipartUploadsService {
   }
 
   async abort(id: string, userId: string): Promise<void> {
-    await this.discard(asOpen(await this.repository.findOfUser(id, userId)));
+    await this.discard(await this.getOpen(id, userId));
   }
 
   /** What fails stays marked, and the next run tries it again. */
   async discardIdle(): Promise<{ removed: number; failed: number }> {
-    const uploads = await this.repository.takeIdle(
-      new Date(Date.now() - UPLOAD_IDLE_MS),
-    );
+    const idleSince = new Date(Date.now() - UPLOAD_IDLE_MS);
+    let removed = 0;
     let failed = 0;
-    for (const upload of uploads) {
-      try {
-        await this.discard(upload);
-      } catch (error) {
-        failed += 1;
-        this.logger.error(`Failed to discard upload ${upload.id}`, error);
+    let after: string | undefined;
+
+    for (;;) {
+      const page = await this.repository.findIdle({
+        idleSince,
+        after,
+        take: IDLE_UPLOADS_PAGE_SIZE,
+      });
+      if (page.length === 0) break;
+
+      let failedInPage = 0;
+      for (const upload of page) {
+        if (!(await this.repository.takeIdle(upload.id, idleSince))) continue;
+        if (await this.tryErase(upload)) removed += 1;
+        else failedInPage += 1;
       }
+
+      failed += failedInPage;
+      // Stops a run in which nothing works instead of going through the whole backlog.
+      if (failedInPage === page.length) break;
+      after = page.at(-1)?.id;
     }
-    return { removed: uploads.length - failed, failed };
+    return { removed, failed };
   }
 
   private async getOpen(id: string, userId: string): Promise<OpenUpload> {
@@ -177,12 +199,6 @@ export class MultipartUploadsService {
   ): Promise<FileMetadata | null> {
     const file = await this.repository.findOfUser(id, userId);
     return file?.status === FileStatus.ready ? file : null;
-  }
-
-  private async keepAlive(id: string): Promise<void> {
-    if (!(await this.repository.touch(id))) {
-      throw new AppException(ErrorCode.UPLOAD_NOT_FOUND);
-    }
   }
 
   /** What the browser said about the file is checked against what arrived. */
@@ -199,12 +215,27 @@ export class MultipartUploadsService {
     }
   }
 
-  /** The rows go last, so that a crash on the way leaves something to clean up. */
   private async discard(upload: OpenUpload): Promise<void> {
     if (!(await this.repository.markAborting(upload.id))) return;
-    await this.s3.abortMultipartUpload(s3RefOf(upload));
-    await this.s3.delete(upload.key);
-    await this.repository.remove(upload.id);
+    await this.erase({ id: upload.id, ...s3RefOf(upload) });
+  }
+
+  /** False when it failed: the upload stays marked, and the clean-up tries it again. */
+  private async tryErase(upload: UploadToRemove): Promise<boolean> {
+    try {
+      await this.erase(upload);
+      return true;
+    } catch (error) {
+      this.logger.error(`Failed to discard upload ${upload.id}`, error);
+      return false;
+    }
+  }
+
+  /** The rows go last, so that a crash on the way leaves something to clean up. */
+  private async erase({ id, key, uploadId }: UploadToRemove): Promise<void> {
+    await this.s3.abortMultipartUpload({ key, uploadId });
+    await this.s3.delete(key);
+    await this.repository.remove(id);
   }
 }
 

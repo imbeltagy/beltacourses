@@ -159,6 +159,64 @@ describe('Multipart uploads (integration)', () => {
     expect(s3.uploads.size).toBe(10);
   });
 
+  it('replaces the longest idle upload when there are 10', async () => {
+    const ids = await Promise.all(Array.from({ length: 10 }, () => start()));
+    const [oldest = '', idle = ''] = ids;
+    await makeIdle(oldest, 3);
+    await makeIdle(idle, 2);
+
+    const both = await Promise.all([start(), start()]);
+
+    await expect(row(oldest)).resolves.toBeNull();
+    await expect(row(idle)).resolves.toBeNull();
+    await expect(row(both[0])).resolves.not.toBeNull();
+    expect(s3.uploads.size).toBe(10);
+    await expect(start()).rejects.toThrow(
+      errorWith(ErrorCode.UPLOAD_LIMIT_REACHED),
+    );
+  });
+
+  it('records the same parts at the same time, and the later ETag wins', async () => {
+    const id = await start();
+    const record = (etag: string, numbers: number[]) =>
+      service.recordParts(
+        id,
+        numbers.map((part_number) => ({ part_number, etag })),
+        user,
+      );
+
+    await Promise.all(
+      Array.from({ length: 8 }, (_, i) =>
+        record(`e${i}`, i % 2 ? [1, 2] : [2, 1]),
+      ),
+    );
+    await record('last', [2]);
+
+    const parts = await prisma.uploadedPart.findMany({
+      where: { file_id: id },
+      orderBy: { part_number: 'asc' },
+    });
+    expect(parts).toHaveLength(2);
+    expect(parts[1]?.etag).toBe('last');
+  });
+
+  it('answers a part of an upload that is cancelled meanwhile', async () => {
+    const id = await start();
+    const parts = [{ part_number: 1, etag: 'e' }];
+
+    const results = await Promise.allSettled([
+      ...Array.from({ length: 5 }, () => service.recordParts(id, parts, user)),
+      service.abort(id, user),
+    ]);
+
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        expect(result.reason).toEqual(errorWith(ErrorCode.UPLOAD_NOT_FOUND));
+      }
+    }
+    await expect(row(id)).resolves.toBeNull();
+  });
+
   it('answers many calls to complete with one file', async () => {
     const id = await startWithParts();
 
@@ -183,6 +241,37 @@ describe('Multipart uploads (integration)', () => {
     await expect(row(active)).resolves.not.toBeNull();
     expect(s3.uploads.size).toBe(1);
     await expect(service.discardIdle()).resolves.toMatchObject({ removed: 0 });
+  });
+
+  it('discards more idle uploads than fit in one page', async () => {
+    const at = new Date(Date.now() - 5 * HOUR);
+    const ids = Array.from({ length: 250 }, () => randomUUID());
+    await prisma.fileMetadata.createMany({
+      data: ids.map((id) => ({
+        id,
+        name: 'a.mp4',
+        size: 1n,
+        key: `private/${id}.mp4`,
+        bucket: 'bucket',
+        mime_type: 'video/mp4',
+        visibility: 'private' as const,
+        status: 'uploading' as const,
+        uploaded_by: user,
+      })),
+    });
+    await prisma.multiPartUpload.createMany({
+      data: ids.map((id) => ({
+        file_id: id,
+        s3_upload_id: id,
+        part_size: 8 * MB,
+        last_activity_at: at,
+      })),
+    });
+
+    await expect(service.discardIdle()).resolves.toEqual({
+      removed: 250,
+      failed: 0,
+    });
   });
 
   it('refuses to go on with an idle upload before the job ran', async () => {

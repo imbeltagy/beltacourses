@@ -48,6 +48,8 @@ describe('MultipartUploadsService', () => {
     saveParts: jest.fn(),
     markReady: jest.fn(),
     markAborting: jest.fn(),
+    forgetParts: jest.fn(),
+    findIdle: jest.fn(),
     takeIdle: jest.fn(),
     remove: jest.fn(),
   };
@@ -74,6 +76,8 @@ describe('MultipartUploadsService', () => {
     repository.create.mockResolvedValue({ id: 'file-1' });
     repository.findOfUser.mockResolvedValue(upload());
     repository.touch.mockResolvedValue(true);
+    repository.takeIdle.mockResolvedValue(true);
+    repository.saveParts.mockResolvedValue(true);
     repository.markReady.mockResolvedValue(ready);
     repository.markAborting.mockResolvedValue(true);
     service = new MultipartUploadsService(
@@ -115,6 +119,19 @@ describe('MultipartUploadsService', () => {
         service.start({ name: 'a.mp4', size: 1 }, 'user-1'),
       ).rejects.toThrow(errorWith(ErrorCode.UPLOAD_LIMIT_REACHED));
       expect(s3.abortMultipartUpload).toHaveBeenCalledTimes(1);
+    });
+
+    it('removes the upload that gave way, and starts also when that fails', async () => {
+      const replaced = { id: 'old', key: 'private/old.mp4', uploadId: 's3-0' };
+      repository.create.mockResolvedValue({ id: 'file-1', replaced });
+      const start = () => service.start({ name: 'a.mp4', size: 1 }, 'user-1');
+
+      await expect(start()).resolves.toMatchObject({ id: 'file-1' });
+      expect(s3.delete).toHaveBeenCalledWith(replaced.key);
+      expect(repository.remove).toHaveBeenCalledWith('old');
+
+      s3.abortMultipartUpload.mockRejectedValueOnce(new Error('s3 down'));
+      await expect(start()).resolves.toMatchObject({ id: 'file-1' });
     });
 
     it('leaves nothing on S3 when the database fails', async () => {
@@ -174,6 +191,7 @@ describe('MultipartUploadsService', () => {
 
     it('neither signs nor records once the upload ran out', async () => {
       repository.touch.mockResolvedValue(false);
+      repository.saveParts.mockResolvedValue(false);
 
       await expect(service.signParts('file-1', [1], 'user-1')).rejects.toThrow(
         errorWith(ErrorCode.UPLOAD_NOT_FOUND),
@@ -181,7 +199,6 @@ describe('MultipartUploadsService', () => {
       await expect(
         service.recordParts('file-1', [{ part_number: 1, etag: 'e' }], 'u'),
       ).rejects.toThrow(errorWith(ErrorCode.UPLOAD_NOT_FOUND));
-      expect(repository.saveParts).not.toHaveBeenCalled();
     });
   });
 
@@ -211,6 +228,14 @@ describe('MultipartUploadsService', () => {
         errorWith(ErrorCode.UPLOAD_INCOMPLETE),
       );
       expect(repository.remove).not.toHaveBeenCalled();
+    });
+
+    it('forgets the parts when S3 does not take them, so they can be sent again', async () => {
+      s3.completeMultipartUpload.mockResolvedValue('invalid_parts');
+      await expect(complete()).rejects.toThrow(
+        errorWith(ErrorCode.UPLOAD_INCOMPLETE),
+      );
+      expect(repository.forgetParts).toHaveBeenCalledWith('file-1');
     });
 
     it('goes on when S3 had completed it before a crash', async () => {
@@ -274,14 +299,47 @@ describe('MultipartUploadsService', () => {
     });
   });
 
-  it('discards the idle uploads, also when one fails', async () => {
-    repository.takeIdle.mockResolvedValue([upload(), upload()]);
-    s3.abortMultipartUpload.mockRejectedValueOnce(new Error('s3 down'));
+  describe('discardIdle', () => {
+    const removal = (id: string) => ({ id, ...REF });
 
-    await expect(service.discardIdle()).resolves.toEqual({
-      removed: 1,
-      failed: 1,
+    it('goes through every page, also when one upload fails', async () => {
+      repository.findIdle
+        .mockResolvedValueOnce([removal('a'), removal('b')])
+        .mockResolvedValueOnce([removal('c')])
+        .mockResolvedValueOnce([]);
+      s3.abortMultipartUpload.mockRejectedValueOnce(new Error('s3 down'));
+
+      await expect(service.discardIdle()).resolves.toEqual({
+        removed: 2,
+        failed: 1,
+      });
+      expect(repository.findIdle).toHaveBeenLastCalledWith(
+        expect.objectContaining({ after: 'c' }),
+      );
+      expect(repository.remove.mock.calls).toEqual([['b'], ['c']]);
     });
-    expect(repository.remove).toHaveBeenCalledTimes(1);
+
+    it('leaves an upload that went on meanwhile', async () => {
+      repository.findIdle
+        .mockResolvedValueOnce([removal('a')])
+        .mockResolvedValueOnce([]);
+      repository.takeIdle.mockResolvedValue(false);
+
+      await expect(service.discardIdle()).resolves.toEqual({
+        removed: 0,
+        failed: 0,
+      });
+      expect(s3.delete).not.toHaveBeenCalled();
+    });
+
+    it('stops when nothing works', async () => {
+      repository.findIdle.mockResolvedValue([removal('a')]);
+      s3.abortMultipartUpload.mockRejectedValue(new Error('s3 down'));
+
+      await expect(service.discardIdle()).resolves.toEqual({
+        removed: 0,
+        failed: 1,
+      });
+    });
   });
 });
