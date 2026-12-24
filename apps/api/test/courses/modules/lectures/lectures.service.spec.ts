@@ -16,8 +16,9 @@ describe('LecturesService', () => {
     update: jest.fn(),
     delete: jest.fn(),
   };
-  const files = { assertVideo: jest.fn(), readImages: jest.fn() };
-  const storage = { signPlaybackUrl: jest.fn() };
+  const files = { readImages: jest.fn() };
+  const claims = { video: jest.fn() };
+  const storage = { signPlaybackUrl: jest.fn(), saving: jest.fn() };
   const outbox = { deliver: jest.fn() };
   const service = new LecturesService(
     repository as unknown as LecturesRepository,
@@ -28,6 +29,9 @@ describe('LecturesService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    storage.saving.mockImplementation((save: (c: unknown) => unknown) =>
+      save(claims),
+    );
     files.readImages.mockImplementation((text?: string) =>
       Promise.resolve(text === undefined ? undefined : images),
     );
@@ -44,8 +48,15 @@ describe('LecturesService', () => {
       { title: 'L', content: 'text', video_id: 'video-2' },
     );
 
-    expect(files.assertVideo).toHaveBeenCalledWith('video-2', 'user-1');
-    expect(files.readImages).toHaveBeenCalledWith('text', 'user-1');
+    expect(claims.video).toHaveBeenCalledWith(
+      { userId: 'user-1', purpose: 'course' },
+      'video-2',
+    );
+    expect(files.readImages).toHaveBeenCalledWith('text', {
+      claims,
+      userId: 'user-1',
+      courseId: 'course-1',
+    });
     expect(repository.create).toHaveBeenCalledWith('course-1', 'module-1', {
       title: 'L',
       content: 'text',
@@ -58,7 +69,7 @@ describe('LecturesService', () => {
   it('does not touch the video and the images that were not sent', async () => {
     await service.update('lecture-1', 'user-1', { title: 'L' });
 
-    expect(files.assertVideo).not.toHaveBeenCalled();
+    expect(claims.video).not.toHaveBeenCalled();
     expect(repository.update).toHaveBeenCalledWith('course-1', 'lecture-1', {
       title: 'L',
       video_id: undefined,
@@ -73,7 +84,7 @@ describe('LecturesService', () => {
   ])('updates with %s', async (_, sent, saved, checks) => {
     await service.update('lecture-1', 'user-1', { video_id: sent });
 
-    expect(files.assertVideo).toHaveBeenCalledTimes(checks);
+    expect(claims.video).toHaveBeenCalledTimes(checks);
     expect(repository.update).toHaveBeenCalledWith(
       'course-1',
       'lecture-1',

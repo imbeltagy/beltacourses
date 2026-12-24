@@ -7,7 +7,6 @@ import {
   type Academy,
   type Lecture,
 } from '@repo/db';
-import type { StoredFile } from '@repo/backend/uploads-contract';
 import type {
   AcademyMemberWithUser,
   InvitationWithAcademy,
@@ -61,19 +60,6 @@ export const groupRow = (
   _count: { users: 2 },
   created_at: DATE,
   updated_at: DATE,
-  ...overrides,
-});
-
-/** A file as the upload service describes it. */
-export const storedFile = (
-  overrides: Partial<StoredFile> = {},
-): StoredFile => ({
-  id: 'file-1',
-  url: 'https://cdn/x.png',
-  visibility: 'public',
-  mime_type: 'image/png',
-  uploaded_by: null,
-  linked_at: DATE,
   ...overrides,
 });
 

@@ -1,28 +1,33 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { AppException, ErrorCode } from "@repo/backend/errors";
-import type { FileToUpload } from "@repo/backend/multipart";
-import type { FileLink, PlaybackUrl } from "@repo/backend/uploads-contract";
-import { randomUUID } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { open, unlink } from "node:fs/promises";
-import type { Readable } from "node:stream";
+import { Injectable, Logger } from '@nestjs/common';
+import { AppException, ErrorCode } from '@repo/backend/errors';
+import type { FileToUpload } from '@repo/backend/multipart';
+import type {
+  ClaimedFile,
+  ClaimRequest,
+  FileLink,
+  PlaybackUrl,
+} from '@repo/backend/uploads-contract';
+import { randomUUID } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { open, unlink } from 'node:fs/promises';
+import type { Readable } from 'node:stream';
 import {
   FileVisibility,
   type FileMetadata,
-} from "../../generated/prisma/client";
-import { S3Adapter } from "./s3.adapter";
+} from '../../generated/prisma/client';
+import { S3Adapter } from './s3.adapter';
 import {
   DEFAULT_VIDEO_URL_TTL_SECONDS,
   VIDEO_URL_TTL_SECONDS,
-} from "./storage.constants";
-import { StorageRepository } from "./storage.repository";
-import type { FileOnDisk } from "./storage.types";
+} from './storage.constants';
+import { StorageRepository } from './storage.repository';
+import type { FileOnDisk } from './storage.types';
 import {
   detectFileType,
   extensionOf,
   FILE_TYPE_BYTES,
   type FileType,
-} from "./utils/file-type.util";
+} from './utils/file-type.util';
 
 type NewFile = {
   id?: string;
@@ -48,7 +53,7 @@ export class StorageService {
     );
     if (!Number.isInteger(this.videoUrlTtl) || this.videoUrlTtl <= 0) {
       throw new Error(
-        "StorageService: VIDEO_URL_TTL_SECONDS must be a positive whole number",
+        'StorageService: VIDEO_URL_TTL_SECONDS must be a positive whole number',
       );
     }
   }
@@ -99,7 +104,7 @@ export class StorageService {
     let body: Readable | undefined;
     try {
       const type = detectFileType(await readHead(file.path));
-      if (type !== "video/mp4") {
+      if (type !== 'video/mp4') {
         throw new AppException(ErrorCode.UNSUPPORTED_FILE_TYPE);
       }
       body = createReadStream(file.path);
@@ -124,30 +129,66 @@ export class StorageService {
     const file = await this.repository.findById(id);
     const visible =
       file?.visibility === FileVisibility.public ||
-      file?.uploaded_by === callerId;
+      file?.uploaded_by === callerId ||
+      file?.claimed_by === callerId;
     if (!file || !visible) throw new AppException(ErrorCode.FILE_NOT_FOUND);
     return file;
   }
 
-  /** Unknown and deleted files are left out. */
-  async find({
+  /**
+   * By id, a file that cannot be claimed is an error. By url it is left out: the caller says
+   * which text holds an image that is not allowed.
+   */
+  async claim({
+    user_id,
+    purpose,
+    type,
+    at,
     ids = [],
     urls = [],
-  }: {
-    ids?: string[];
-    urls?: string[];
-  }): Promise<FileMetadata[]> {
-    const found = await Promise.all([
-      ids.length > 0 ? this.repository.findByIds(ids) : [],
-      urls.length > 0 ? this.repository.findByUrls(urls) : [],
-    ]);
-    return found.flat();
+  }: ClaimRequest): Promise<ClaimedFile[]> {
+    const found = await this.repository.findClaimable(ids, urls);
+    const isOwn = (file: FileMetadata) =>
+      file.claimed_by === user_id ||
+      (file.uploaded_by === user_id && !file.deleted_at);
+
+    const byId = ids.map((id) => {
+      const file = found.find((row) => row.id === id);
+      if (!file || !isOwn(file)) {
+        throw new AppException(ErrorCode.FILE_NOT_FOUND);
+      }
+      if (!isOfType(file, type)) {
+        throw new AppException(ErrorCode.UNSUPPORTED_FILE_TYPE);
+      }
+      return file;
+    });
+    const byUrl = found.filter(
+      (file) =>
+        file.url !== null &&
+        urls.includes(file.url) &&
+        isOwn(file) &&
+        isOfType(file, type) &&
+        (!file.linked_at ||
+          (file.claimed_by === user_id && file.claimed_for === purpose) ||
+          (purpose === 'course' && file.uploaded_by === user_id)),
+    );
+
+    const files = new Map([...byId, ...byUrl].map((file) => [file.id, file]));
+    if (files.size === 0) return [];
+    const claimed = await this.repository.claim([...files.keys()], {
+      userId: user_id,
+      purpose,
+      at: new Date(at),
+    });
+    return claimed.map(({ id, fresh }) => ({
+      id,
+      fresh,
+      url: files.get(id)?.url ?? null,
+    }));
   }
 
-  /** `soleUse`: the files are used in one place, so their uploader cannot use them again. */
-  async link(ids: string[], at: Date, soleUse = false): Promise<void> {
-    await this.repository.link(ids, at);
-    if (soleUse) await this.repository.clearUploader(ids);
+  link(ids: string[], at: Date): Promise<void> {
+    return this.repository.link(ids, at);
   }
 
   release(ids: string[], at: Date): Promise<void> {
@@ -170,7 +211,7 @@ export class StorageService {
 
   private toImage({ buffer, originalname, size }: FileToUpload) {
     const type = detectFileType(buffer);
-    if (!type?.startsWith("image/")) {
+    if (!type?.startsWith('image/')) {
       throw new AppException(ErrorCode.UNSUPPORTED_FILE_TYPE);
     }
     return {
@@ -218,9 +259,21 @@ export class StorageService {
   private generateKey(visibility: FileVisibility, type: FileType): string {
     const now = new Date();
     const year = now.getUTCFullYear();
-    const month = String(now.getUTCMonth() + 1).padStart(2, "0");
+    const month = String(now.getUTCMonth() + 1).padStart(2, '0');
     return `${visibility}/${year}/${month}/${randomUUID()}${extensionOf(type)}`;
   }
+}
+
+function isOfType(
+  { mime_type, visibility }: FileMetadata,
+  type: 'image' | 'video',
+): boolean {
+  if (type === 'image') {
+    return (
+      visibility === FileVisibility.public && mime_type.startsWith('image/')
+    );
+  }
+  return visibility === FileVisibility.private && mime_type === 'video/mp4';
 }
 
 function toFileLink({ id, url }: FileMetadata): FileLink {

@@ -1,8 +1,8 @@
-import { DatabaseService } from "../../src/database/database.service";
-import { RedisService } from "@repo/backend/redis";
-import { HealthCheckService } from "../../src/health-check/health-check.service";
+import { DatabaseService } from '../../src/database/database.service';
+import { RedisService } from '@repo/backend/redis';
+import { HealthCheckService } from '../../src/health-check/health-check.service';
 
-describe("HealthCheckService", () => {
+describe('HealthCheckService', () => {
   let service: HealthCheckService;
   let prisma: { client: { $queryRaw: jest.Mock } };
   let redis: { ping: jest.Mock };
@@ -16,33 +16,33 @@ describe("HealthCheckService", () => {
     );
   });
 
-  it("reports both services as running when reachable", async () => {
-    prisma.client.$queryRaw.mockResolvedValue([{ "?column?": 1 }]);
+  it('reports both services as running when reachable', async () => {
+    prisma.client.$queryRaw.mockResolvedValue([{ '?column?': 1 }]);
     redis.ping.mockResolvedValue(true);
 
     await expect(service.getStatus()).resolves.toEqual({
-      postgres: "running",
-      redis: "running",
+      postgres: 'running',
+      redis: 'running',
     });
   });
 
-  it("reports postgres as down when the query fails", async () => {
-    prisma.client.$queryRaw.mockRejectedValue(new Error("connection refused"));
+  it('reports postgres as down when the query fails', async () => {
+    prisma.client.$queryRaw.mockRejectedValue(new Error('connection refused'));
     redis.ping.mockResolvedValue(true);
 
     await expect(service.getStatus()).resolves.toEqual({
-      postgres: "down",
-      redis: "running",
+      postgres: 'down',
+      redis: 'running',
     });
   });
 
-  it("reports redis as down when ping() is false", async () => {
-    prisma.client.$queryRaw.mockResolvedValue([{ "?column?": 1 }]);
+  it('reports redis as down when ping() is false', async () => {
+    prisma.client.$queryRaw.mockResolvedValue([{ '?column?': 1 }]);
     redis.ping.mockResolvedValue(false);
 
     await expect(service.getStatus()).resolves.toEqual({
-      postgres: "running",
-      redis: "down",
+      postgres: 'running',
+      redis: 'down',
     });
   });
 });

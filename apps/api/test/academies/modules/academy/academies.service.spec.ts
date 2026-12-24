@@ -9,7 +9,7 @@ import { academyRow } from '../../../helpers/rows';
 const image = { id: 'new-logo', url: 'url' };
 const linked = {
   name: 'files.linked',
-  payload: { file_ids: ['new-logo'], sole_use: true },
+  payload: { file_ids: ['new-logo'] },
 };
 
 describe('AcademiesService', () => {
@@ -17,7 +17,8 @@ describe('AcademiesService', () => {
     'create' | 'findMany' | 'update' | 'findPublic' | 'findById',
     jest.Mock
   >;
-  let storage: { findNewImage: jest.Mock };
+  let claims: { image: jest.Mock };
+  let storage: { saving: jest.Mock };
   let outbox: { deliver: jest.Mock };
   let service: AcademiesService;
 
@@ -31,7 +32,10 @@ describe('AcademiesService', () => {
       findById: jest.fn().mockResolvedValue(academyRow()),
       update: jest.fn().mockResolvedValue(academyRow()),
     };
-    storage = { findNewImage: jest.fn().mockResolvedValue(image) };
+    claims = { image: jest.fn().mockResolvedValue(image) };
+    storage = {
+      saving: jest.fn((save: (c: unknown) => unknown) => save(claims)),
+    };
     outbox = { deliver: jest.fn() };
     service = new AcademiesService(
       repository as unknown as AcademiesRepository,
@@ -49,13 +53,16 @@ describe('AcademiesService', () => {
         { name: 'A', description: 'About' },
         [],
       );
-      expect(storage.findNewImage).not.toHaveBeenCalled();
+      expect(claims.image).not.toHaveBeenCalled();
     });
 
     it('attaches the logo the caller uploaded, and links it', async () => {
       await service.create('user-1', { name: 'A', logo_id: 'new-logo' });
 
-      expect(storage.findNewImage).toHaveBeenCalledWith('new-logo', 'user-1');
+      expect(claims.image).toHaveBeenCalledWith(
+        { userId: 'user-1', purpose: 'logo' },
+        'new-logo',
+      );
       expect(repository.create).toHaveBeenCalledWith(
         'user-1',
         expect.objectContaining({ logo_id: 'new-logo', logo_url: 'url' }),
@@ -65,7 +72,7 @@ describe('AcademiesService', () => {
     });
 
     it('writes nothing when the logo cannot be checked', async () => {
-      storage.findNewImage.mockRejectedValue(new Error('down'));
+      claims.image.mockRejectedValue(new Error('down'));
 
       await expect(
         service.create('user-1', { name: 'A', logo_id: 'new-logo' }),
@@ -106,7 +113,7 @@ describe('AcademiesService', () => {
           { description: null },
           [],
         );
-        expect(storage.findNewImage).not.toHaveBeenCalled();
+        expect(claims.image).not.toHaveBeenCalled();
       },
     );
 

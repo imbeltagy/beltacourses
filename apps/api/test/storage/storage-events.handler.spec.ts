@@ -2,10 +2,7 @@ import type { OutboxService } from '../../src/events/outbox.service';
 import { StorageEventsHandler } from '../../src/storage/storage-events.handler';
 import type { UploadsAdapter } from '../../src/storage/uploads.adapter';
 
-type Handler = (
-  payload: { file_ids: string[]; sole_use?: boolean },
-  at: Date,
-) => Promise<void>;
+type Handler = (payload: { file_ids: string[] }, at: Date) => Promise<void>;
 
 describe('StorageEventsHandler', () => {
   const handlers = new Map<string, Handler>();
@@ -19,13 +16,10 @@ describe('StorageEventsHandler', () => {
   );
   const at = new Date();
 
-  it.each([
-    [undefined, false],
-    [true, true],
-  ])('links with sole_use %s', async (sole_use, expected) => {
-    await handlers.get('files.linked')?.({ file_ids: ['a'], sole_use }, at);
+  it('links with the time it happened', async () => {
+    await handlers.get('files.linked')?.({ file_ids: ['a'] }, at);
 
-    expect(uploads.link).toHaveBeenLastCalledWith(['a'], at, expected);
+    expect(uploads.link).toHaveBeenCalledWith(['a'], at);
   });
 
   it('releases with the time it happened', async () => {

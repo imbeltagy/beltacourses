@@ -1,26 +1,28 @@
-import { Test, TestingModule } from "@nestjs/testing";
-import { StorageRepository } from "../../src/storage/storage.repository";
+import { Test, TestingModule } from '@nestjs/testing';
+import { StorageRepository } from '../../src/storage/storage.repository';
 import {
   FileVisibility,
   type FileMetadata,
-} from "../../generated/prisma/client";
-import { DatabaseService } from "../../src/database/database.service";
+} from '../../generated/prisma/client';
+import { DatabaseService } from '../../src/database/database.service';
+import { ErrorCode } from '@repo/backend/errors';
+import { errorWith } from '../helpers/error-with';
 
 const file = (overrides: Partial<FileMetadata> = {}): FileMetadata =>
   ({
-    id: "file-id",
-    key: "2026/08/abc.png",
-    url: "https://my-bucket.s3.eu-central-1.amazonaws.com/2026/08/abc.png",
-    name: "abc.png",
+    id: 'file-id',
+    key: '2026/08/abc.png',
+    url: 'https://my-bucket.s3.eu-central-1.amazonaws.com/2026/08/abc.png',
+    name: 'abc.png',
     size: 1024,
-    mime_type: "image/png",
-    bucket: "my-bucket",
-    created_at: new Date("2026-08-01T00:00:00.000Z"),
+    mime_type: 'image/png',
+    bucket: 'my-bucket',
+    created_at: new Date('2026-08-01T00:00:00.000Z'),
     deleted_at: null,
     ...overrides,
   }) as FileMetadata;
 
-describe("StorageRepository", () => {
+describe('StorageRepository', () => {
   let repository: StorageRepository;
   let prisma: {
     client: {
@@ -33,6 +35,7 @@ describe("StorageRepository", () => {
         updateManyAndReturn: jest.Mock;
         deleteMany: jest.Mock;
       };
+      $transaction: jest.Mock;
     };
   };
 
@@ -48,6 +51,9 @@ describe("StorageRepository", () => {
           updateManyAndReturn: jest.fn(),
           deleteMany: jest.fn(),
         },
+        $transaction: jest.fn((work: (tx: unknown) => unknown) =>
+          work(prisma.client),
+        ),
       },
     };
 
@@ -61,20 +67,20 @@ describe("StorageRepository", () => {
     repository = module.get(StorageRepository);
   });
 
-  describe("create", () => {
-    it("passes the snake_case payload straight through", async () => {
+  describe('create', () => {
+    it('passes the snake_case payload straight through', async () => {
       const row = file();
       prisma.client.fileMetadata.create.mockResolvedValue(row);
 
       const data = {
-        key: "2026/08/abc.png",
-        url: "https://my-bucket.s3.eu-central-1.amazonaws.com/2026/08/abc.png",
-        name: "abc.png",
+        key: '2026/08/abc.png',
+        url: 'https://my-bucket.s3.eu-central-1.amazonaws.com/2026/08/abc.png',
+        name: 'abc.png',
         size: 1024,
-        mime_type: "image/png",
-        bucket: "my-bucket",
+        mime_type: 'image/png',
+        bucket: 'my-bucket',
         visibility: FileVisibility.public,
-        uploaded_by: "user-1",
+        uploaded_by: 'user-1',
         linked_at: null,
       };
 
@@ -83,45 +89,117 @@ describe("StorageRepository", () => {
     });
   });
 
-  describe("findById", () => {
-    it("filters out soft-deleted rows", async () => {
+  describe('findById', () => {
+    it('filters out soft-deleted rows', async () => {
       prisma.client.fileMetadata.findFirst.mockResolvedValue(null);
 
-      await repository.findById("file-id");
+      await repository.findById('file-id');
 
       expect(prisma.client.fileMetadata.findFirst).toHaveBeenCalledWith({
-        where: { id: "file-id", deleted_at: null },
+        where: { id: 'file-id', deleted_at: null },
       });
     });
 
-    it("returns null when nothing live matches", async () => {
+    it('returns null when nothing live matches', async () => {
       prisma.client.fileMetadata.findFirst.mockResolvedValue(null);
 
-      await expect(repository.findById("file-id")).resolves.toBeNull();
+      await expect(repository.findById('file-id')).resolves.toBeNull();
     });
   });
 
-  it.each([
-    ["findByIds", "id"],
-    ["findByUrls", "url"],
-  ] as const)("%s leaves deleted files out", async (method, field) => {
+  it('finds what may be claimed, the released files too', async () => {
     prisma.client.fileMetadata.findMany.mockResolvedValue([]);
 
-    await repository[method](["a", "b"]);
+    await repository.findClaimable(['a'], ['u']);
 
     expect(prisma.client.fileMetadata.findMany).toHaveBeenCalledWith({
-      where: { [field]: { in: ["a", "b"] }, deleted_at: null },
+      where: {
+        purge_claimed_at: null,
+        OR: [{ id: { in: ['a'] } }, { url: { in: ['u'] } }],
+      },
     });
   });
 
-  it("link loses against a later release, and against itself", async () => {
+  describe('claim', () => {
+    const at = new Date();
+    const claim = (purpose: 'avatar' | 'course') =>
+      repository.claim(['b', 'a'], { userId: 'user-1', purpose, at });
+    const calls = () =>
+      prisma.client.fileMetadata.updateMany.mock.calls as [
+        { where: Record<string, unknown>; data: unknown },
+      ][];
+
+    it('takes unused files, in one order', async () => {
+      prisma.client.fileMetadata.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(claim('avatar')).resolves.toEqual([
+        { id: 'a', fresh: true },
+        { id: 'b', fresh: true },
+      ]);
+      expect(calls()[0]?.[0]).toEqual({
+        where: {
+          id: 'a',
+          uploaded_by: 'user-1',
+          linked_at: null,
+          deleted_at: null,
+          purge_claimed_at: null,
+        },
+        data: {
+          uploaded_by: null,
+          claimed_by: 'user-1',
+          claimed_for: 'avatar',
+          linked_at: at,
+          deleted_at: null,
+        },
+      });
+    });
+
+    it('takes again what the same user took for the same purpose', async () => {
+      prisma.client.fileMetadata.updateMany
+        .mockResolvedValueOnce({ count: 0 })
+        .mockResolvedValue({ count: 1 });
+
+      await expect(claim('avatar')).resolves.toEqual([
+        { id: 'a', fresh: false },
+        { id: 'b', fresh: true },
+      ]);
+      expect(calls()[1]?.[0].where).toEqual({
+        id: 'a',
+        purge_claimed_at: null,
+        OR: [{ claimed_by: 'user-1', claimed_for: 'avatar' }],
+      });
+    });
+
+    it('lets a course take its file from before the claims', async () => {
+      prisma.client.fileMetadata.updateMany
+        .mockResolvedValueOnce({ count: 0 })
+        .mockResolvedValue({ count: 1 });
+
+      await claim('course');
+
+      expect(calls()[1]?.[0].where.OR).toContainEqual({
+        uploaded_by: 'user-1',
+        linked_at: { not: null },
+      });
+    });
+
+    it('takes none when one is in use', async () => {
+      prisma.client.fileMetadata.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(claim('avatar')).rejects.toThrow(
+        errorWith(ErrorCode.FILE_ALREADY_USED),
+      );
+    });
+  });
+
+  it('link loses against a later release, and against itself', async () => {
     const at = new Date();
 
-    await repository.link(["a"], at);
+    await repository.link(['a'], at);
 
     expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
       where: {
-        id: { in: ["a"] },
+        id: { in: ['a'] },
         purge_claimed_at: null,
         AND: [
           { OR: [{ linked_at: null }, { linked_at: { lt: at } }] },
@@ -132,14 +210,14 @@ describe("StorageRepository", () => {
     });
   });
 
-  it("release loses against a later link", async () => {
+  it('release loses against a later link', async () => {
     const at = new Date();
 
-    await repository.release(["a"], at);
+    await repository.release(['a'], at);
 
     expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
       where: {
-        id: { in: ["a"] },
+        id: { in: ['a'] },
         deleted_at: null,
         OR: [{ linked_at: null }, { linked_at: { lte: at } }],
       },
@@ -147,7 +225,7 @@ describe("StorageRepository", () => {
     });
   });
 
-  it("softDeleteUnlinked takes only old files that nothing uses", async () => {
+  it('softDeleteUnlinked takes only old files that nothing uses', async () => {
     const uploadedBefore = new Date();
 
     await repository.softDeleteUnlinked(uploadedBefore);
@@ -162,47 +240,38 @@ describe("StorageRepository", () => {
     });
   });
 
-  it("clearUploader takes the uploader of linked files only", async () => {
-    await repository.clearUploader(["a"]);
-
-    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: ["a"] }, linked_at: { not: null } },
-      data: { uploaded_by: null },
-    });
-  });
-
-  describe("softDeleteMany", () => {
-    it("matches on the id list and the deleted_at guard together", async () => {
+  describe('softDeleteMany', () => {
+    it('matches on the id list and the deleted_at guard together', async () => {
       prisma.client.fileMetadata.updateManyAndReturn.mockResolvedValue([]);
 
-      await repository.softDeleteMany(["a", "b"]);
+      await repository.softDeleteMany(['a', 'b']);
 
       expect(
         prisma.client.fileMetadata.updateManyAndReturn,
       ).toHaveBeenCalledWith({
-        where: { id: { in: ["a", "b"] }, deleted_at: null },
+        where: { id: { in: ['a', 'b'] }, deleted_at: null },
         data: { deleted_at: expect.any(Date) as Date },
       });
     });
 
-    it("returns only the rows that actually transitioned", async () => {
-      const row = file({ id: "a" });
+    it('returns only the rows that actually transitioned', async () => {
+      const row = file({ id: 'a' });
       prisma.client.fileMetadata.updateManyAndReturn.mockResolvedValue([row]);
 
-      await expect(repository.softDeleteMany(["a", "b"])).resolves.toEqual([
+      await expect(repository.softDeleteMany(['a', 'b'])).resolves.toEqual([
         row,
       ]);
     });
   });
 
-  describe("hardDelete", () => {
-    it("removes the row, and accepts that another run did", async () => {
+  describe('hardDelete', () => {
+    it('removes the row, and accepts that another run did', async () => {
       prisma.client.fileMetadata.deleteMany.mockResolvedValue({ count: 0 });
 
-      await repository.hardDelete("file-id");
+      await repository.hardDelete('file-id');
 
       expect(prisma.client.fileMetadata.deleteMany).toHaveBeenCalledWith({
-        where: { id: "file-id" },
+        where: { id: 'file-id' },
       });
     });
   });
@@ -210,19 +279,19 @@ describe("StorageRepository", () => {
   it.each([
     [1, true],
     [0, false],
-  ])("claimForPurge with %i row changed is %s", async (count, claimed) => {
+  ])('claimForPurge with %i row changed is %s', async (count, claimed) => {
     prisma.client.fileMetadata.updateMany.mockResolvedValue({ count });
     const before = new Date();
 
-    await expect(repository.claimForPurge("a", before)).resolves.toBe(claimed);
+    await expect(repository.claimForPurge('a', before)).resolves.toBe(claimed);
     expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
-      where: { id: "a", deleted_at: { lt: before } },
+      where: { id: 'a', deleted_at: { lt: before } },
       data: { purge_claimed_at: expect.any(Date) as Date },
     });
   });
 
-  describe("findSoftDeleted", () => {
-    it("selects rows deleted before the time, oldest first, one page", async () => {
+  describe('findSoftDeleted', () => {
+    it('selects rows deleted before the time, oldest first, one page', async () => {
       prisma.client.fileMetadata.findMany.mockResolvedValue([]);
       const deletedBefore = new Date();
 
@@ -230,7 +299,7 @@ describe("StorageRepository", () => {
 
       expect(prisma.client.fileMetadata.findMany).toHaveBeenCalledWith({
         where: { deleted_at: { lt: deletedBefore } },
-        orderBy: [{ deleted_at: "asc" }, { id: "asc" }],
+        orderBy: [{ deleted_at: 'asc' }, { id: 'asc' }],
         take: 100,
         skip: 0,
       });

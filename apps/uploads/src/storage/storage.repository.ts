@@ -1,11 +1,20 @@
-import { Injectable } from "@nestjs/common";
-import type { FileMetadata } from "../../generated/prisma/client";
-import { DatabaseService } from "../database/database.service";
+import { Injectable } from '@nestjs/common';
+import { AppException, ErrorCode } from '@repo/backend/errors';
+import type { ClaimPurpose } from '@repo/backend/uploads-contract';
+import type { FileMetadata } from '../../generated/prisma/client';
+import { DatabaseService } from '../database/database.service';
 
 export type CreateFileData = Omit<
   FileMetadata,
-  "id" | "created_at" | "deleted_at" | "purge_claimed_at"
+  | 'id'
+  | 'created_at'
+  | 'deleted_at'
+  | 'purge_claimed_at'
+  | 'claimed_by'
+  | 'claimed_for'
 > & { id?: string };
+
+export type Claim = { userId: string; purpose: ClaimPurpose; at: Date };
 
 @Injectable()
 export class StorageRepository {
@@ -21,15 +30,70 @@ export class StorageRepository {
     });
   }
 
-  findByIds(ids: string[]): Promise<FileMetadata[]> {
+  /** By id or url, the released ones too. A file the clean-up took is gone. */
+  findClaimable(ids: string[], urls: string[]): Promise<FileMetadata[]> {
     return this.database.client.fileMetadata.findMany({
-      where: { id: { in: ids }, deleted_at: null },
+      where: {
+        purge_claimed_at: null,
+        OR: [{ id: { in: ids } }, { url: { in: urls } }],
+      },
     });
   }
 
-  findByUrls(urls: string[]): Promise<FileMetadata[]> {
-    return this.database.client.fileMetadata.findMany({
-      where: { url: { in: urls }, deleted_at: null },
+  /**
+   * All or none: each file is taken in one statement that applies only while it is unused, or
+   * was taken by the same user for the same purpose. Says which were unused until now.
+   */
+  claim(
+    ids: string[],
+    { userId, purpose, at }: Claim,
+  ): Promise<{ id: string; fresh: boolean }[]> {
+    const data = {
+      uploaded_by: null,
+      claimed_by: userId,
+      claimed_for: purpose,
+      linked_at: at,
+      deleted_at: null,
+    };
+    // The same order everywhere, so two claims never wait for each other.
+    const ordered = [...ids].sort();
+    return this.database.client.$transaction(async (tx) => {
+      const claimed: { id: string; fresh: boolean }[] = [];
+      for (const id of ordered) {
+        const unused = await tx.fileMetadata.updateMany({
+          where: {
+            id,
+            uploaded_by: userId,
+            linked_at: null,
+            deleted_at: null,
+            purge_claimed_at: null,
+          },
+          data,
+        });
+        if (unused.count === 1) {
+          claimed.push({ id, fresh: true });
+          continue;
+        }
+        const again = await tx.fileMetadata.updateMany({
+          where: {
+            id,
+            purge_claimed_at: null,
+            OR: [
+              { claimed_by: userId, claimed_for: purpose },
+              // Course files from before claims kept their uploader.
+              ...(purpose === 'course'
+                ? [{ uploaded_by: userId, linked_at: { not: null } }]
+                : []),
+            ],
+          },
+          data,
+        });
+        if (again.count === 0) {
+          throw new AppException(ErrorCode.FILE_ALREADY_USED);
+        }
+        claimed.push({ id, fresh: false });
+      }
+      return claimed;
     });
   }
 
@@ -56,13 +120,6 @@ export class StorageRepository {
         OR: [{ linked_at: null }, { linked_at: { lte: at } }],
       },
       data: { deleted_at: at },
-    });
-  }
-
-  async clearUploader(ids: string[]): Promise<void> {
-    await this.database.client.fileMetadata.updateMany({
-      where: { id: { in: ids }, linked_at: { not: null } },
-      data: { uploaded_by: null },
     });
   }
 
@@ -96,7 +153,7 @@ export class StorageRepository {
   }): Promise<FileMetadata[]> {
     return this.database.client.fileMetadata.findMany({
       where: { deleted_at: { lt: deletedBefore } },
-      orderBy: [{ deleted_at: "asc" }, { id: "asc" }],
+      orderBy: [{ deleted_at: 'asc' }, { id: 'asc' }],
       take,
       skip,
     });

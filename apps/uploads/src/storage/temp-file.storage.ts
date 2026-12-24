@@ -1,10 +1,10 @@
-import { randomBytes } from "node:crypto";
-import { createWriteStream } from "node:fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { pipeline } from "node:stream";
-import type { StorageEngine } from "multer";
+import { randomBytes } from 'node:crypto';
+import { createWriteStream } from 'node:fs';
+import { rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pipeline } from 'node:stream';
+import type { StorageEngine } from 'multer';
 
 /**
  * Multer's own disk storage only `pipe`s: an aborted upload leaves its file open, so the
@@ -12,7 +12,7 @@ import type { StorageEngine } from "multer";
  */
 export const tempFileStorage: StorageEngine = {
   _handleFile(_req, file, done) {
-    const path = join(tmpdir(), randomBytes(16).toString("hex"));
+    const path = join(tmpdir(), randomBytes(16).toString('hex'));
     // Multer removes a file of a failed request by this path.
     file.path = path;
     const target = createWriteStream(path);

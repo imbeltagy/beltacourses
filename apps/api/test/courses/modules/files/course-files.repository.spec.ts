@@ -2,11 +2,11 @@ import { ErrorCode } from '@repo/backend/errors';
 import type { Prisma } from '@repo/db';
 import {
   assertUnused,
-  lockFiles,
   replaceFile,
   replaceImages,
   saveFileEvents,
 } from '../../../../src/courses/modules/files/course-files.repository';
+import { lockFiles } from '../../../../src/utils/lock-files.util';
 import { errorWith } from '../../../helpers/error-with';
 
 describe('course files', () => {

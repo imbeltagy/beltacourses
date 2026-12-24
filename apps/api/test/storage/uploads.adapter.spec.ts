@@ -13,6 +13,13 @@ describe('UploadsAdapter', () => {
     UploadsAdapter: typeof import('../../src/storage/uploads.adapter').UploadsAdapter;
   };
   const adapter = new UploadsAdapter(tokens as unknown as ApiAppTokens);
+  const request = {
+    user_id: 'user-1',
+    purpose: 'avatar' as const,
+    type: 'image' as const,
+    at: new Date(),
+    ids: ['a'],
+  };
 
   const answer = (status: number, body?: unknown) =>
     fetchMock.mockResolvedValue(
@@ -70,16 +77,15 @@ describe('UploadsAdapter', () => {
     });
   });
 
-  it.each([ErrorCode.UNSUPPORTED_FILE_TYPE, ErrorCode.FILE_NOT_FOUND])(
-    'passes %s on',
-    async (error) => {
-      answer(400, { error });
+  it.each([
+    ErrorCode.UNSUPPORTED_FILE_TYPE,
+    ErrorCode.FILE_NOT_FOUND,
+    ErrorCode.FILE_ALREADY_USED,
+  ])('passes %s on', async (error) => {
+    answer(400, { error });
 
-      await expect(adapter.find({ ids: ['a'] })).rejects.toThrow(
-        errorWith(error),
-      );
-    },
-  );
+    await expect(adapter.claim(request)).rejects.toThrow(errorWith(error));
+  });
 
   it.each([
     [401, { error: ErrorCode.UNAUTHORIZED }],
@@ -88,7 +94,7 @@ describe('UploadsAdapter', () => {
   ])('answers that it is unavailable for a %i', async (status, body) => {
     answer(status, body);
 
-    await expect(adapter.find({ ids: ['a'] })).rejects.toThrow(
+    await expect(adapter.claim(request)).rejects.toThrow(
       errorWith(ErrorCode.UPLOAD_SERVICE_UNAVAILABLE),
     );
   });
@@ -96,7 +102,7 @@ describe('UploadsAdapter', () => {
   it('answers that it is unavailable when the call fails or times out', async () => {
     fetchMock.mockRejectedValue(new Error('timeout'));
 
-    await expect(adapter.find({ ids: ['a'] })).rejects.toThrow(
+    await expect(adapter.claim(request)).rejects.toThrow(
       errorWith(ErrorCode.UPLOAD_SERVICE_UNAVAILABLE),
     );
   });

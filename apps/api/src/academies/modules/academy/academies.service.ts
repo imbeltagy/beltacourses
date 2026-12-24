@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
 import { StorageFacade } from '../../../storage/storage.facade';
-import { imageEvents } from '../../../storage/utils/image-events.util';
+import { imageEvents } from '../../../events/image-events.util';
 import { OutboxService } from '../../../events/outbox.service';
 import type { Academy } from '@repo/db';
 import type {
@@ -26,14 +26,17 @@ export class AcademiesService {
     ownerId: string,
     { name, description, logo_id }: CreateAcademyDto,
   ): Promise<Academy> {
-    const logo = logo_id
-      ? await this.storage.findNewImage(logo_id, ownerId)
-      : undefined;
-    const academy = await this.academiesRepository.create(
-      ownerId,
-      { name, description, logo_id: logo?.id, logo_url: logo?.url },
-      imageEvents({ linked: [logo?.id] }),
-    );
+    const { academy, logo } = await this.storage.saving(async (claims) => {
+      const logo = logo_id
+        ? await claims.image({ userId: ownerId, purpose: 'logo' }, logo_id)
+        : undefined;
+      const academy = await this.academiesRepository.create(
+        ownerId,
+        { name, description, logo_id: logo?.id, logo_url: logo?.url },
+        imageEvents({ linked: [logo?.id] }),
+      );
+      return { academy, logo };
+    });
     if (!academy) throw new AppException(ErrorCode.USER_NOT_FOUND);
     if (logo) this.outbox.deliver();
     return academy;
@@ -76,17 +79,20 @@ export class AcademiesService {
     callerId: string,
   ): Promise<Academy> {
     // A form may send back the logo it did not change.
-    const logo =
-      logo_id && logo_id !== academy.logo_id
-        ? await this.storage.findNewImage(logo_id, callerId)
+    const logoId = logo_id === academy.logo_id ? undefined : logo_id;
+    const { updated, logo } = await this.storage.saving(async (claims) => {
+      const logo = logoId
+        ? await claims.image({ userId: callerId, purpose: 'logo' }, logoId)
         : undefined;
-    const updated = await this.academiesRepository.update(
-      academy.id,
-      { name, description, logo_id: logo?.id, logo_url: logo?.url },
-      logo
-        ? imageEvents({ linked: [logo.id], released: [academy.logo_id] })
-        : [],
-    );
+      const updated = await this.academiesRepository.update(
+        academy.id,
+        { name, description, logo_id: logo?.id, logo_url: logo?.url },
+        logo
+          ? imageEvents({ linked: [logo.id], released: [academy.logo_id] })
+          : [],
+      );
+      return { updated, logo };
+    });
     if (logo) this.outbox.deliver();
     return updated;
   }

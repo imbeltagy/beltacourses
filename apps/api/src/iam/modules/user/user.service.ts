@@ -2,8 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { AcademyRole, Role, type User } from '@repo/db';
 import { OutboxService } from '../../../events/outbox.service';
-import { StorageFacade } from '../../../storage/storage.facade';
-import { imageEvents } from '../../../storage/utils/image-events.util';
+import {
+  StorageFacade,
+  type FileClaims,
+} from '../../../storage/storage.facade';
+import { imageEvents } from '../../../events/image-events.util';
 import type { AppEvent } from '../../../events/events.types';
 import type { FileLink } from '@repo/backend/uploads-contract';
 import { UserRepository } from './user.repository';
@@ -118,21 +121,19 @@ export class UserService {
   private async createAccount(account: NewAccount): Promise<UserWithRelations> {
     const { input, avatar, academy, invitation } = account;
     const existing = await this.findDeletedByEmail(input.email);
-    const uploadedIds: string[] = [];
-    const resolve = async (image?: NewImage): Promise<FileLink | undefined> => {
+    const resolve = async (
+      claims: FileClaims,
+      purpose: 'avatar' | 'logo',
+      image?: NewImage,
+    ): Promise<FileLink | undefined> => {
       if (!image) return undefined;
-      if ('id' in image) {
-        return this.storage.findNewImage(image.id, image.uploaderId);
-      }
-      const uploaded = await this.storage.uploadImage(image.file);
-      uploadedIds.push(uploaded.id);
-      return uploaded;
+      if ('file' in image) return claims.upload(image.file);
+      return claims.image({ userId: image.uploaderId, purpose }, image.id);
     };
 
-    let entity: UserWithRelations;
-    try {
-      const picture = await resolve(avatar);
-      const logo = await resolve(academy?.logo);
+    const entity = await this.storage.saving(async (claims) => {
+      const picture = await resolve(claims, 'avatar', avatar);
+      const logo = await resolve(claims, 'logo', academy?.logo);
       const fields = {
         ...accountFields(account),
         avatar_id: picture?.id ?? null,
@@ -142,7 +143,7 @@ export class UserService {
           : {}),
       };
 
-      entity = await this.saveAccount(
+      return this.saveAccount(
         { email: input.email, ...fields },
         imageEvents({
           linked: [picture?.id, logo?.id],
@@ -151,10 +152,7 @@ export class UserService {
         existing?.id,
         invitation,
       );
-    } catch (error) {
-      await this.storage.discard(uploadedIds);
-      throw error;
-    }
+    });
 
     this.outbox.deliver();
     return entity;
@@ -252,33 +250,37 @@ export class UserService {
     }
 
     // A form may send back the avatar it did not change.
-    const avatar =
-      input.avatar_id && input.avatar_id !== existing.avatar_id
-        ? await this.storage.findNewImage(input.avatar_id, callerId)
+    const avatarId =
+      input.avatar_id === existing.avatar_id ? undefined : input.avatar_id;
+    const { saved, events } = await this.storage.saving(async (claims) => {
+      const avatar = avatarId
+        ? await claims.image({ userId: callerId, purpose: 'avatar' }, avatarId)
         : undefined;
-    const fields = {
-      ...(input.name !== undefined ? { name: input.name } : {}),
-      ...(input.bio !== undefined ? { bio: input.bio } : {}),
-      ...(input.gender !== undefined ? { gender: input.gender } : {}),
-      ...(input.date_of_birth !== undefined
-        ? {
-            date_of_birth: input.date_of_birth
-              ? new Date(input.date_of_birth)
-              : null,
-          }
-        : {}),
-      ...(avatar ? { avatar_id: avatar.id, avatar_url: avatar.url } : {}),
-    };
-    const events = avatar
-      ? imageEvents({ linked: [avatar.id], released: [existing.avatar_id] })
-      : [];
-    const saved = input.role
-      ? await this.usersRepository.changeRole(
-          id,
-          { ...fields, role: input.role },
-          events,
-        )
-      : await this.usersRepository.update(id, fields, events);
+      const fields = {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.bio !== undefined ? { bio: input.bio } : {}),
+        ...(input.gender !== undefined ? { gender: input.gender } : {}),
+        ...(input.date_of_birth !== undefined
+          ? {
+              date_of_birth: input.date_of_birth
+                ? new Date(input.date_of_birth)
+                : null,
+            }
+          : {}),
+        ...(avatar ? { avatar_id: avatar.id, avatar_url: avatar.url } : {}),
+      };
+      const events = avatar
+        ? imageEvents({ linked: [avatar.id], released: [existing.avatar_id] })
+        : [];
+      const saved = input.role
+        ? await this.usersRepository.changeRole(
+            id,
+            { ...fields, role: input.role },
+            events,
+          )
+        : await this.usersRepository.update(id, fields, events);
+      return { saved, events };
+    });
     // Another request changed the role since it was read.
     if (!saved) throw new AppException(ErrorCode.ROLE_CANNOT_BE_CHANGED);
 

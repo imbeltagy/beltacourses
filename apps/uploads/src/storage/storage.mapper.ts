@@ -1,11 +1,15 @@
-import type { FileLink, PlaybackUrl } from "@repo/backend/uploads-contract";
-import { plainToInstance } from "class-transformer";
-import type { FileMetadata } from "../../generated/prisma/client";
-import { PlaybackUrlResponseDto } from "./dto/response/playback-url.dto";
-import { StoredFileResponseDto } from "./dto/response/stored-file.dto";
-import { FileMetadataResponseDto } from "./dto/response/file-metadata.dto";
-import { UploadedFileResponseDto } from "./dto/response/uploaded-file.dto";
-import { UploadedVideoResponseDto } from "./dto/response/uploaded-video.dto";
+import type {
+  ClaimedFile,
+  FileLink,
+  PlaybackUrl,
+} from '@repo/backend/uploads-contract';
+import { plainToInstance } from 'class-transformer';
+import type { FileMetadata } from '../../generated/prisma/client';
+import { PlaybackUrlResponseDto } from './dto/response/playback-url.dto';
+import { ClaimedFileResponseDto } from './dto/response/claimed-file.dto';
+import { FileMetadataResponseDto } from './dto/response/file-metadata.dto';
+import { UploadedFileResponseDto } from './dto/response/uploaded-file.dto';
+import { UploadedVideoResponseDto } from './dto/response/uploaded-video.dto';
 
 export class StorageMapper {
   static toMetadataDto(file: FileMetadata): FileMetadataResponseDto {
@@ -26,8 +30,8 @@ export class StorageMapper {
     });
   }
 
-  static toStoredDtos(files: FileMetadata[]): StoredFileResponseDto[] {
-    return plainToInstance(StoredFileResponseDto, files, {
+  static toClaimedDtos(files: ClaimedFile[]): ClaimedFileResponseDto[] {
+    return plainToInstance(ClaimedFileResponseDto, files, {
       excludeExtraneousValues: true,
     });
   }

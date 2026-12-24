@@ -1,12 +1,12 @@
-import type { Request } from "express";
+import type { Request } from 'express';
 
 export type AuthOptions =
-  | { caller: "anyone" }
+  | { caller: 'anyone' }
   /** The API, with an app token. */
-  | { caller: "api" }
+  | { caller: 'api' }
   | {
-      caller: "user";
-      role?: "super_admin";
+      caller: 'user';
+      role?: 'super_admin';
       /** Roles let in before their email is confirmed. */
       unconfirmed?: readonly string[];
     };

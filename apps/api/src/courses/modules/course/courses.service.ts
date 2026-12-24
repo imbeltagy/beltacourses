@@ -43,24 +43,25 @@ export class CoursesService {
     dto: CreateCourseDto,
     access: AcademyAccess | null,
   ): Promise<CourseWithNames> {
-    const thumbnail = await this.files.findThumbnail(
-      dto.thumbnail_id,
-      callerId,
-    );
-    if (dto.intro_video_id) {
-      await this.files.assertVideo(dto.intro_video_id, callerId);
-    }
-
+    const owner = { userId: callerId, purpose: 'course' } as const;
     const isWriter = !access || access.role === AcademyRole.teacher;
-    const course = await this.coursesRepository.create({
-      title: dto.title,
-      description: dto.description,
-      introduction: dto.introduction,
-      intro_video_id: dto.intro_video_id,
-      thumbnail,
-      images: await this.files.readImages(dto.introduction, callerId),
-      author_id: isWriter ? callerId : null,
-      academy_id: access?.academy.id ?? null,
+    const course = await this.storage.saving(async (claims) => {
+      const thumbnail = await claims.image(owner, dto.thumbnail_id);
+      if (dto.intro_video_id) await claims.video(owner, dto.intro_video_id);
+
+      return this.coursesRepository.create({
+        title: dto.title,
+        description: dto.description,
+        introduction: dto.introduction,
+        intro_video_id: dto.intro_video_id,
+        thumbnail,
+        images: await this.files.readImages(dto.introduction, {
+          claims,
+          userId: callerId,
+        }),
+        author_id: isWriter ? callerId : null,
+        academy_id: access?.academy.id ?? null,
+      });
     });
     this.outbox.deliver();
     return this.addNames(course);
@@ -104,22 +105,31 @@ export class CoursesService {
     callerId: string,
     { thumbnail_id, ...dto }: UpdateCourseDto,
   ): Promise<CourseWithNames> {
+    const owner = { userId: callerId, purpose: 'course' } as const;
     // A form sends back what it did not change, which may be another person's upload.
-    const thumbnail =
-      thumbnail_id && thumbnail_id !== course.thumbnail_id
-        ? await this.files.findThumbnail(thumbnail_id, callerId)
-        : undefined;
+    const newThumbnail =
+      thumbnail_id === course.thumbnail_id ? undefined : thumbnail_id;
     const intro_video_id =
       dto.intro_video_id === course.intro_video_id
         ? undefined
         : dto.intro_video_id;
-    if (intro_video_id) await this.files.assertVideo(intro_video_id, callerId);
 
-    const updated = await this.coursesRepository.update(course.id, {
-      ...dto,
-      intro_video_id,
-      thumbnail,
-      images: await this.files.readImages(dto.introduction, callerId),
+    const updated = await this.storage.saving(async (claims) => {
+      const thumbnail = newThumbnail
+        ? await claims.image(owner, newThumbnail)
+        : undefined;
+      if (intro_video_id) await claims.video(owner, intro_video_id);
+
+      return this.coursesRepository.update(course.id, {
+        ...dto,
+        intro_video_id,
+        thumbnail,
+        images: await this.files.readImages(dto.introduction, {
+          claims,
+          userId: callerId,
+          courseId: course.id,
+        }),
+      });
     });
     this.outbox.deliver();
     return this.addNames(updated);

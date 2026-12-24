@@ -2,9 +2,9 @@ import {
   FORM_FIELD_MAX_BYTES,
   IMAGE_MAX_BYTES,
   multipartLimits,
-} from "@repo/backend/multipart";
-import { IMAGES_MAX_COUNT, VIDEO_MAX_BYTES } from "./storage.constants";
-import { tempFileStorage } from "./temp-file.storage";
+} from '@repo/backend/multipart';
+import { IMAGES_MAX_COUNT, VIDEO_MAX_BYTES } from './storage.constants';
+import { tempFileStorage } from './temp-file.storage';
 
 export const AVATAR_UPLOAD = {
   limits: { ...multipartLimits(1, 0), fileSize: IMAGE_MAX_BYTES },

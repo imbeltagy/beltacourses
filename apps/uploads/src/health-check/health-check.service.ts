@@ -1,8 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 
-import { DatabaseService } from "../database/database.service";
-import { RedisService } from "@repo/backend/redis";
-import { HealthStatus, ServiceStatus } from "./health-check.types";
+import { DatabaseService } from '../database/database.service';
+import { RedisService } from '@repo/backend/redis';
+import { HealthStatus, ServiceStatus } from './health-check.types';
 
 @Injectable()
 export class HealthCheckService {
@@ -22,13 +22,13 @@ export class HealthCheckService {
   private async checkPostgres(): Promise<ServiceStatus> {
     try {
       await this.database.client.$queryRaw`SELECT 1`;
-      return "running";
+      return 'running';
     } catch {
-      return "down";
+      return 'down';
     }
   }
 
   private async checkRedis(): Promise<ServiceStatus> {
-    return (await this.redis.ping()) ? "running" : "down";
+    return (await this.redis.ping()) ? 'running' : 'down';
   }
 }

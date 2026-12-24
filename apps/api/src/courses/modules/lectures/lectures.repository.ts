@@ -6,11 +6,11 @@ import type { LectureChanges, NewLecture } from '../../types/courses.types';
 import {
   assertUnused,
   findTextFiles,
-  lockFiles,
   replaceFile,
   replaceImages,
   saveFileEvents,
 } from '../files/course-files.repository';
+import { lockFiles } from '../../../utils/lock-files.util';
 import { lockCourse } from '../../utils/lock-course.util';
 import { assertStillPublishable } from '../publishing/lecture-state.queries';
 

@@ -1,23 +1,25 @@
 import {
   FileVisibility,
   type FileMetadata,
-} from "../../generated/prisma/client";
+} from '../../generated/prisma/client';
 
-const DATE = new Date("2026-08-01T00:00:00.000Z");
+const DATE = new Date('2026-08-01T00:00:00.000Z');
 
 /** A file row as the repository returns it. */
 export const fileRow = (
   overrides: Partial<FileMetadata> = {},
 ): FileMetadata => ({
-  id: "file-1",
-  key: "public/2026/08/x.png",
-  url: "https://cdn/x.png",
-  name: "x.png",
+  id: 'file-1',
+  key: 'public/2026/08/x.png',
+  url: 'https://cdn/x.png',
+  name: 'x.png',
   size: 1,
-  mime_type: "image/png",
-  bucket: "bucket",
+  mime_type: 'image/png',
+  bucket: 'bucket',
   visibility: FileVisibility.public,
   uploaded_by: null,
+  claimed_by: null,
+  claimed_for: null,
   linked_at: DATE,
   created_at: DATE,
   deleted_at: null,

@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@repo/backend/errors";
+import type { ErrorCode } from '@repo/backend/errors';
 
 /**
  * For `toThrow(errorWith(ErrorCode.X))`: matches an `AppException` by its

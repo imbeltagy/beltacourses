@@ -2,9 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { FileToUpload } from '@repo/backend/multipart';
 import type {
+  ClaimedFile,
+  ClaimRequest,
   FileLink,
   PlaybackUrl,
-  StoredFile,
 } from '@repo/backend/uploads-contract';
 import { ApiAppTokens } from './app-tokens';
 import {
@@ -14,7 +15,11 @@ import {
 } from './storage.constants';
 
 /** What is wrong with what the user sent. Anything else is a failure of the service. */
-const PASSED_ON = [ErrorCode.UNSUPPORTED_FILE_TYPE, ErrorCode.FILE_NOT_FOUND];
+const PASSED_ON = [
+  ErrorCode.UNSUPPORTED_FILE_TYPE,
+  ErrorCode.FILE_NOT_FOUND,
+  ErrorCode.FILE_ALREADY_USED,
+];
 
 /** The upload service. */
 @Injectable()
@@ -46,16 +51,13 @@ export class UploadsAdapter {
     return (await response.json()) as FileLink;
   }
 
-  async find(query: {
-    ids?: string[];
-    urls?: string[];
-  }): Promise<StoredFile[]> {
-    const response = await this.send('/find', query);
-    return (await response.json()) as StoredFile[];
+  async claim(request: ClaimRequest): Promise<ClaimedFile[]> {
+    const response = await this.send('/claim', request);
+    return (await response.json()) as ClaimedFile[];
   }
 
-  async link(ids: string[], at: Date, soleUse: boolean): Promise<void> {
-    await this.send('/link', { ids, at, sole_use: soleUse });
+  async link(ids: string[], at: Date): Promise<void> {
+    await this.send('/link', { ids, at });
   }
 
   async release(ids: string[], at: Date): Promise<void> {

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
 import { AcademyRole, type Academy, type Prisma } from '@repo/db';
 import { saveEvents } from '../../../events/save-events.util';
+import { assertSoleImage } from '../../../utils/assert-sole-image.util';
 import type { AppEvent } from '../../../events/events.types';
 import { lockLiveUser } from '../../../iam/utils/lock-user.util';
 import { escapeLike } from '../../../utils/escape-like.util';
@@ -10,6 +11,17 @@ import type {
   PublicAcademiesQuery,
 } from '../../types/academies.types';
 import type { ListAcademiesQueryDto } from '../../dto/request/list-academies.dto';
+
+async function saveLogoChange(
+  tx: Prisma.TransactionClient,
+  logoId: unknown,
+  events: AppEvent[],
+): Promise<void> {
+  await assertSoleImage(tx, logoId, (logo_id) =>
+    tx.academy.count({ where: { logo_id } }),
+  );
+  await saveEvents(tx, events);
+}
 
 @Injectable()
 export class AcademiesRepository {
@@ -29,13 +41,14 @@ export class AcademiesRepository {
     return this.prisma.client.$transaction(async (tx) => {
       if (!(await lockLiveUser(tx, ownerId))) return null;
 
-      await saveEvents(tx, events);
-      return tx.academy.create({
+      const academy = await tx.academy.create({
         data: {
           ...data,
           members: { create: { user_id: ownerId, role: AcademyRole.owner } },
         },
       });
+      await saveLogoChange(tx, data.logo_id, events);
+      return academy;
     });
   }
 
@@ -102,7 +115,7 @@ export class AcademiesRepository {
   ): Promise<Academy> {
     return this.prisma.client.$transaction(async (tx) => {
       const academy = await tx.academy.update({ where: { id }, data });
-      await saveEvents(tx, events);
+      await saveLogoChange(tx, data.logo_id, events);
       return academy;
     });
   }

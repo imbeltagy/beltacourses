@@ -3,6 +3,7 @@ import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { AcademyRole, Role, type Prisma, type User } from '@repo/db';
 import { saveEvents } from '../../../events/save-events.util';
+import { assertSoleImage } from '../../../utils/assert-sole-image.util';
 import type { AppEvent } from '../../../events/events.types';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
@@ -33,7 +34,7 @@ export class UserRepository {
   create(data: NewUser, events: AppEvent[]): Promise<UserWithRelations | null> {
     return this.prisma.client.$transaction(async (tx) => {
       const user = await this.insert(tx, data);
-      if (user) await saveEvents(tx, events);
+      if (user) await saveAccountChange(tx, data.avatar_id, events);
       return user;
     });
   }
@@ -154,7 +155,7 @@ export class UserRepository {
         data,
         include: USER_INCLUDE,
       });
-      await saveEvents(tx, events);
+      await saveAccountChange(tx, data.avatar_id, events);
       return user;
     });
   }
@@ -172,8 +173,13 @@ export class UserRepository {
       });
       if (claimed.count === 0) return null;
 
-      await saveEvents(tx, events);
-      return tx.user.update({ where: { id }, data, include: USER_INCLUDE });
+      const user = await tx.user.update({
+        where: { id },
+        data,
+        include: USER_INCLUDE,
+      });
+      await saveAccountChange(tx, data.avatar_id, events);
+      return user;
     });
   }
 
@@ -185,7 +191,7 @@ export class UserRepository {
   ): Promise<UserWithRelations | null> {
     return this.prisma.client.$transaction(async (tx) => {
       const user = await this.revive(tx, id, data);
-      if (user) await saveEvents(tx, events);
+      if (user) await saveAccountChange(tx, data.avatar_id, events);
       return user;
     });
   }
@@ -210,7 +216,7 @@ export class UserRepository {
       }
 
       await joinInvitedMember(tx, user.id, invitation);
-      await saveEvents(tx, events);
+      await saveAccountChange(tx, data.avatar_id, events);
       return user;
     });
   }
@@ -303,6 +309,17 @@ export class UserRepository {
       return users.count;
     });
   }
+}
+
+async function saveAccountChange(
+  tx: Prisma.TransactionClient,
+  avatarId: unknown,
+  events: AppEvent[],
+): Promise<void> {
+  await assertSoleImage(tx, avatarId, (avatar_id) =>
+    tx.user.count({ where: { avatar_id } }),
+  );
+  await saveEvents(tx, events);
 }
 
 function wherePublic(ids: string[], search?: string): Prisma.UserWhereInput {

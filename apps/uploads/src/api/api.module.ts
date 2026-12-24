@@ -1,5 +1,5 @@
-import { Module } from "@nestjs/common";
-import { ApiAdapter } from "./api.adapter";
+import { Module } from '@nestjs/common';
+import { ApiAdapter } from './api.adapter';
 
 @Module({
   providers: [ApiAdapter],

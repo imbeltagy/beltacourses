@@ -2,12 +2,26 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { FileToUpload } from '@repo/backend/multipart';
 import type {
+  ClaimPurpose,
+  ClaimRequest,
   FileLink,
   PlaybackUrl,
-  StoredFile,
 } from '@repo/backend/uploads-contract';
 import { randomUUID } from 'node:crypto';
 import { UploadsAdapter } from './uploads.adapter';
+
+export type FileOwner = { userId: string; purpose: ClaimPurpose };
+
+/** The files one save takes. Claim before the write, so that no file is used twice. */
+export type FileClaims = {
+  /** For an image that arrived inside the request. Save a `files.linked` event with it. */
+  upload(file: FileToUpload): Promise<FileLink>;
+  /** An image the user uploaded that nothing else uses. */
+  image(owner: FileOwner, id: string): Promise<FileLink>;
+  video(owner: FileOwner, id: string): Promise<void>;
+  /** Those of `urls` that are such images. The others are left out. */
+  imagesByUrl(owner: FileOwner, urls: string[]): Promise<FileLink[]>;
+};
 
 /** The only class other modules use. Files are kept by the upload service. */
 @Injectable()
@@ -16,52 +30,74 @@ export class StorageFacade {
 
   constructor(private readonly uploads: UploadsAdapter) {}
 
-  /**
-   * For an image that arrives inside another request. It is removed unless a
-   * `files.linked` event follows, and `discard` removes it at once.
-   */
-  uploadImage(file: FileToUpload): Promise<FileLink> {
-    return this.uploads.uploadImage(randomUUID(), file);
-  }
-
-  /** Never throws: an unlinked file runs out by itself. */
-  async discard(ids: string[]): Promise<void> {
-    if (ids.length === 0) return;
+  /** Runs a save that uses files. When it fails, what it took is released. */
+  async saving<T>(save: (claims: FileClaims) => Promise<T>): Promise<T> {
+    const at = new Date();
+    const taken: string[] = [];
     try {
-      await this.uploads.release(ids, new Date());
+      return await save(this.claimsAt(at, taken));
     } catch (error) {
-      this.logger.warn(`Left ${ids.join()} to run out: ${String(error)}`);
+      await this.discard(taken, at);
+      throw error;
     }
-  }
-
-  /**
-   * An image `uploaderId` uploaded and nothing uses yet. For an avatar or a logo: link it
-   * with `sole_use`.
-   */
-  async findNewImage(id: string, uploaderId: string): Promise<FileLink> {
-    const [file] = await this.findByIds([id]);
-    if (file?.uploaded_by !== uploaderId) {
-      throw new AppException(ErrorCode.FILE_NOT_FOUND);
-    }
-    if (!file.url || !file.mime_type.startsWith('image/')) {
-      throw new AppException(ErrorCode.UNSUPPORTED_FILE_TYPE);
-    }
-    if (file.linked_at) throw new AppException(ErrorCode.FILE_ALREADY_USED);
-    return { id: file.id, url: file.url };
-  }
-
-  /** Unknown and deleted ids are left out. */
-  findByIds(ids: string[]): Promise<StoredFile[]> {
-    return this.uploads.find({ ids });
-  }
-
-  /** Unknown and deleted urls are left out. */
-  findByUrls(urls: string[]): Promise<StoredFile[]> {
-    return this.uploads.find({ urls });
   }
 
   /** Check that the caller may watch the video before calling it. */
   signPlaybackUrl(id: string): Promise<PlaybackUrl> {
     return this.uploads.signPlaybackUrl(id);
   }
+
+  private claimsAt(at: Date, taken: string[]): FileClaims {
+    const claim = async (
+      { userId, purpose }: FileOwner,
+      type: ClaimRequest['type'],
+      files: Pick<ClaimRequest, 'ids' | 'urls'>,
+    ) => {
+      const claimed = await this.uploads.claim({
+        user_id: userId,
+        purpose,
+        type,
+        at,
+        ...files,
+      });
+      // One claimed by an earlier try may be in use.
+      taken.push(...claimed.filter(({ fresh }) => fresh).map(({ id }) => id));
+      return claimed;
+    };
+
+    return {
+      upload: (file) => {
+        // Known before the call, so that one that times out is released too.
+        const id = randomUUID();
+        taken.push(id);
+        return this.uploads.uploadImage(id, file);
+      },
+      image: async (owner, id) => {
+        const [file] = await claim(owner, 'image', { ids: [id] });
+        return toFileLink(file);
+      },
+      video: async (owner, id) => {
+        await claim(owner, 'video', { ids: [id] });
+      },
+      imagesByUrl: async (owner, urls) => {
+        const files = await claim(owner, 'image', { urls });
+        return files.map(toFileLink);
+      },
+    };
+  }
+
+  /** Never throws: an unlinked file runs out by itself. */
+  private async discard(ids: string[], at: Date): Promise<void> {
+    if (ids.length === 0) return;
+    try {
+      await this.uploads.release(ids, at);
+    } catch (error) {
+      this.logger.warn(`Could not release ${ids.join()}: ${String(error)}`);
+    }
+  }
+}
+
+function toFileLink(file?: { id: string; url: string | null }): FileLink {
+  if (!file?.url) throw new AppException(ErrorCode.FILE_NOT_FOUND);
+  return { id: file.id, url: file.url };
 }

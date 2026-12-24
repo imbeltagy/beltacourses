@@ -1,18 +1,18 @@
-import { Injectable } from "@nestjs/common";
-import type { Readable } from "node:stream";
+import { Injectable } from '@nestjs/common';
+import type { Readable } from 'node:stream';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
-} from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+} from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
   S3_ACCESS_KEY_ID,
   S3_BUCKET,
   S3_REGION,
   S3_SECRET_ACCESS_KEY,
-} from "./s3.constants";
+} from './s3.constants';
 
 type ObjectToUpload = {
   key: string;
@@ -31,10 +31,10 @@ export class S3Adapter {
 
   constructor() {
     const missing = [
-      ["S3_REGION", S3_REGION],
-      ["S3_BUCKET", S3_BUCKET],
-      ["S3_ACCESS_KEY_ID", S3_ACCESS_KEY_ID],
-      ["S3_SECRET_ACCESS_KEY", S3_SECRET_ACCESS_KEY],
+      ['S3_REGION', S3_REGION],
+      ['S3_BUCKET', S3_BUCKET],
+      ['S3_ACCESS_KEY_ID', S3_ACCESS_KEY_ID],
+      ['S3_SECRET_ACCESS_KEY', S3_SECRET_ACCESS_KEY],
     ]
       .filter(([, value]) => !value)
       .map(([name]) => name);
@@ -47,7 +47,7 @@ export class S3Adapter {
       !S3_SECRET_ACCESS_KEY
     ) {
       throw new Error(
-        `S3Adapter: missing required environment variables: ${missing.join(", ")}`,
+        `S3Adapter: missing required environment variables: ${missing.join(', ')}`,
       );
     }
 

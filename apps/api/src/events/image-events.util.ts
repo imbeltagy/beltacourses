@@ -1,9 +1,6 @@
-import type { AppEvent } from '../../events/events.types';
+import type { AppEvent } from './events.types';
 
-/**
- * The events of a saved change to an avatar or a logo. A linked one is used here only, so
- * nobody can use it a second time.
- */
+/** The events of a saved change to an avatar or a logo. */
 export function imageEvents({
   linked = [],
   released = [],
@@ -15,12 +12,7 @@ export function imageEvents({
   const dropped = released.filter((id) => !!id) as string[];
   return [
     ...(added.length > 0
-      ? [
-          {
-            name: 'files.linked' as const,
-            payload: { file_ids: added, sole_use: true },
-          },
-        ]
+      ? [{ name: 'files.linked' as const, payload: { file_ids: added } }]
       : []),
     ...(dropped.length > 0
       ? [{ name: 'files.released' as const, payload: { file_ids: dropped } }]

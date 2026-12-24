@@ -1,12 +1,22 @@
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { FileToUpload } from '@repo/backend/multipart';
 import type {
+  ClaimedFile,
+  ClaimRequest,
   FileLink,
   PlaybackUrl,
-  StoredFile,
 } from '@repo/backend/uploads-contract';
 import { randomUUID } from 'node:crypto';
 
-type FakeFile = StoredFile & { name: string; released: boolean };
+type FakeFile = {
+  id: string;
+  url: string;
+  name: string;
+  uploaded_by: string | null;
+  claimed_by?: string;
+  linked_at: Date | null;
+  released: boolean;
+};
 
 /** The upload service as the API sees it, in memory. Stands in for `UploadsAdapter`. */
 export class FakeUploads {
@@ -20,8 +30,6 @@ export class FakeUploads {
       id,
       url,
       name: id,
-      visibility: 'public',
-      mime_type: 'image/png',
       uploaded_by: null,
       linked_at: null,
       released: false,
@@ -38,27 +46,27 @@ export class FakeUploads {
     return Promise.resolve(this.add({ id, name: file.originalname }));
   }
 
-  find({
-    ids = [],
-    urls = [],
-  }: {
-    ids?: string[];
-    urls?: string[];
-  }): Promise<StoredFile[]> {
+  claim({ user_id, at, ids = [] }: ClaimRequest): Promise<ClaimedFile[]> {
     return Promise.resolve(
-      [...this.files.values()].filter(
-        (file) =>
-          !file.released &&
-          (ids.includes(file.id) || urls.includes(file.url ?? '')),
-      ),
+      this.of(ids).map((file) => {
+        const fresh = file.uploaded_by === user_id && !file.linked_at;
+        if (!fresh && file.claimed_by !== user_id) {
+          throw new AppException(ErrorCode.FILE_ALREADY_USED);
+        }
+        Object.assign(file, {
+          uploaded_by: null,
+          claimed_by: user_id,
+          linked_at: new Date(at),
+        });
+        return { id: file.id, url: file.url, fresh };
+      }),
     );
   }
 
-  link(ids: string[], at: Date, soleUse: boolean): Promise<void> {
+  link(ids: string[], at: Date): Promise<void> {
     for (const file of this.of(ids)) {
       file.linked_at = at;
       file.released = false;
-      if (soleUse) file.uploaded_by = null;
     }
     return Promise.resolve();
   }

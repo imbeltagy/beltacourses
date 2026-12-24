@@ -36,8 +36,9 @@ describe('CoursesService', () => {
     | 'softDelete',
     jest.Mock
   >;
-  let files: Record<'findThumbnail' | 'assertVideo' | 'readImages', jest.Mock>;
-  let storage: { signPlaybackUrl: jest.Mock };
+  let files: Record<'readImages', jest.Mock>;
+  let claims: Record<'image' | 'video', jest.Mock>;
+  let storage: { signPlaybackUrl: jest.Mock; saving: jest.Mock };
   let outbox: { deliver: jest.Mock };
   let academies: { findRoles: jest.Mock };
   let purchases: { hasSales: jest.Mock };
@@ -53,13 +54,18 @@ describe('CoursesService', () => {
       softDelete: jest.fn(),
     };
     files = {
-      findThumbnail: jest.fn().mockResolvedValue(thumbnail),
-      assertVideo: jest.fn().mockResolvedValue(undefined),
       readImages: jest.fn((text?: string | null) =>
         Promise.resolve(text === undefined ? undefined : images),
       ),
     };
-    storage = { signPlaybackUrl: jest.fn() };
+    claims = {
+      image: jest.fn().mockResolvedValue(thumbnail),
+      video: jest.fn().mockResolvedValue(undefined),
+    };
+    storage = {
+      signPlaybackUrl: jest.fn(),
+      saving: jest.fn((save: (c: unknown) => unknown) => save(claims)),
+    };
     outbox = { deliver: jest.fn() };
     academies = { findRoles: jest.fn().mockResolvedValue([]) };
     purchases = { hasSales: jest.fn().mockResolvedValue(false) };
@@ -100,9 +106,9 @@ describe('CoursesService', () => {
         author_id: 'user-1',
         academy_id: null,
       });
-      expect(files.findThumbnail).toHaveBeenCalledWith(
+      expect(claims.image).toHaveBeenCalledWith(
+        { userId: 'user-1', purpose: 'course' },
         'new-thumbnail',
-        'user-1',
       );
       expect(outbox.deliver).toHaveBeenCalled();
     });
@@ -126,8 +132,14 @@ describe('CoursesService', () => {
         null,
       );
 
-      expect(files.assertVideo).toHaveBeenCalledWith('video-1', 'user-1');
-      expect(files.readImages).toHaveBeenCalledWith('Hi', 'user-1');
+      expect(claims.video).toHaveBeenCalledWith(
+        { userId: 'user-1', purpose: 'course' },
+        'video-1',
+      );
+      expect(files.readImages).toHaveBeenCalledWith(
+        'Hi',
+        expect.objectContaining({ userId: 'user-1' }),
+      );
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({ images, intro_video_id: 'video-1' }),
       );
@@ -143,8 +155,8 @@ describe('CoursesService', () => {
         intro_video_id: 'video-1',
       });
 
-      expect(files.findThumbnail).not.toHaveBeenCalled();
-      expect(files.assertVideo).not.toHaveBeenCalled();
+      expect(claims.image).not.toHaveBeenCalled();
+      expect(claims.video).not.toHaveBeenCalled();
       expect(repository.update).toHaveBeenCalledWith('course-1', {
         thumbnail: undefined,
         intro_video_id: undefined,
@@ -159,11 +171,14 @@ describe('CoursesService', () => {
         intro_video_id: 'video-2',
       });
 
-      expect(files.findThumbnail).toHaveBeenCalledWith(
+      expect(claims.image).toHaveBeenCalledWith(
+        { userId: 'user-2', purpose: 'course' },
         'new-thumbnail',
-        'user-2',
       );
-      expect(files.assertVideo).toHaveBeenCalledWith('video-2', 'user-2');
+      expect(claims.video).toHaveBeenCalledWith(
+        { userId: 'user-2', purpose: 'course' },
+        'video-2',
+      );
       expect(repository.update).toHaveBeenCalledWith(
         'course-1',
         expect.objectContaining({ thumbnail, intro_video_id: 'video-2' }),
@@ -173,7 +188,10 @@ describe('CoursesService', () => {
     it('drops the images of a cleared introduction', async () => {
       await service.update(current, 'user-1', { introduction: null });
 
-      expect(files.readImages).toHaveBeenCalledWith(null, 'user-1');
+      expect(files.readImages).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ userId: 'user-1' }),
+      );
       expect(repository.update).toHaveBeenCalledWith(
         'course-1',
         expect.objectContaining({ introduction: null, images }),
@@ -183,7 +201,7 @@ describe('CoursesService', () => {
     it('removes the intro video', async () => {
       await service.update(current, 'user-1', { intro_video_id: null });
 
-      expect(files.assertVideo).not.toHaveBeenCalled();
+      expect(claims.video).not.toHaveBeenCalled();
       expect(repository.update).toHaveBeenCalledWith(
         'course-1',
         expect.objectContaining({ intro_video_id: null }),
