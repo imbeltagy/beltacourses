@@ -21,7 +21,8 @@
     "db:generate": "for m in iam courses purchases; do prisma generate --config src/$m/prisma/prisma.config.ts || exit 1; done",
     "db:deploy": "for m in iam courses purchases; do prisma migrate deploy --config src/$m/prisma/prisma.config.ts || exit 1; done",
     "db:migrate": "sh -c 'm=$1; shift; prisma migrate dev --config src/$m/prisma/prisma.config.ts \"$@\"' --",
-    "db:preview": "sh -c 'm=$1; shift; prisma studio --config src/$m/prisma/prisma.config.ts \"$@\"' --"
+    "db:preview": "sh -c 'm=$1; shift; prisma studio --config src/$m/prisma/prisma.config.ts \"$@\"' --",
+    "ledger:create": "ts-node scripts/create-ledger.ts"
   },
   "dependencies": {
     "@bull-board/api": "^8.6.1",
