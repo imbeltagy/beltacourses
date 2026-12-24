@@ -7,8 +7,8 @@ import { CourseStatusBadge } from "../../../components/course-status";
 import { NewCourseLink } from "../../../components/new-course-link";
 import { PROFILE_ROW_LIMIT } from "../../../configs/profile";
 import { useOwnerLabel } from "../../../hooks/use-owner-label";
+import { CourseCardFrame } from "../../../components/course-card/course-card-frame";
 import { CourseRow } from "./course-row";
-import { RowCard } from "./row-card";
 
 /** The courses that the person writes, drafts too. */
 export function TeachingRow() {
@@ -22,13 +22,15 @@ export function TeachingRow() {
       href="/teaching"
       list={list}
       renderCard={(course) => (
-        <RowCard
+        <CourseCardFrame
           course={course}
           href={`/teaching/${course.id}`}
           subtitle={ownerLabel(course)}
         >
-          <CourseStatusBadge status={course.status} />
-        </RowCard>
+          <div className="mt-auto pt-2 text-sm">
+            <CourseStatusBadge status={course.status} />
+          </div>
+        </CourseCardFrame>
       )}
       empty={{
         icon: BookOpen,

@@ -5,8 +5,8 @@ import { Heart } from "lucide-react";
 import { useListSavedRow } from "../../../api/hooks/learning/list-saved-row-hook";
 import { useByline } from "../../../hooks/use-byline";
 import { usePriceLabel } from "../../../hooks/use-price-label";
+import { CourseCardFrame } from "../../../components/course-card/course-card-frame";
 import { CourseRow } from "./course-row";
-import { RowCard } from "./row-card";
 
 export function SavedRow() {
   const t = useTranslations("profile.courses");
@@ -20,15 +20,17 @@ export function SavedRow() {
       href="/my-courses?tab=saved"
       list={list}
       renderCard={(course) => (
-        <RowCard
+        <CourseCardFrame
           course={course}
           href={`/courses/${course.id}`}
           subtitle={byline(course)}
         >
-          <span className="font-semibold">
-            {priceLabel(course.price_cents)}
-          </span>
-        </RowCard>
+          <div className="mt-auto pt-2 text-sm">
+            <span className="font-semibold">
+              {priceLabel(course.price_cents)}
+            </span>
+          </div>
+        </CourseCardFrame>
       )}
       empty={{
         icon: Heart,

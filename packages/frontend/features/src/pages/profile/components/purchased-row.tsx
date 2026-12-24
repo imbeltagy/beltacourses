@@ -7,8 +7,8 @@ import { Link } from "@repo/frontend/i18n/navigation";
 import { useListOwnedRow } from "../../../api/hooks/learning/list-owned-row-hook";
 import { useByline } from "../../../hooks/use-byline";
 import { searchPath } from "../../../utils/search-query";
+import { CourseCardFrame } from "../../../components/course-card/course-card-frame";
 import { CourseRow } from "./course-row";
-import { RowCard } from "./row-card";
 
 export function PurchasedRow() {
   const t = useTranslations("profile.courses");
@@ -21,15 +21,17 @@ export function PurchasedRow() {
       href="/my-courses"
       list={list}
       renderCard={(course) => (
-        <RowCard
+        <CourseCardFrame
           course={course}
           href={`/courses/${course.id}`}
           subtitle={byline(course)}
         >
-          {course.progress_percent === 0
-            ? t("notStarted")
-            : t("percentComplete", { percent: course.progress_percent })}
-        </RowCard>
+          <div className="mt-auto pt-2 text-sm">
+            {course.progress_percent === 0
+              ? t("notStarted")
+              : t("percentComplete", { percent: course.progress_percent })}
+          </div>
+        </CourseCardFrame>
       )}
       empty={{
         icon: BookOpen,

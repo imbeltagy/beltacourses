@@ -48,7 +48,13 @@ export function CoursesTable({
             {courses.map((course) => (
               <Table.Row key={course.id} id={course.id}>
                 <Table.Cell>
-                  <CourseCell course={course} />
+                  <CourseCell
+                    thumbnail={course.thumbnail}
+                    title={course.title}
+                    subtitle={t("lectureCount", {
+                      count: course.lecture_count,
+                    })}
+                  />
                 </Table.Cell>
                 <Table.Cell className="text-muted">
                   {second.render(course)}

@@ -39,7 +39,15 @@ export function AdminCourseTable({
     {
       id: "course",
       title: tTable("course"),
-      render: (course) => <CourseCell course={course} />,
+      render: (course) => (
+        <CourseCell
+          thumbnail={course.thumbnail}
+          title={course.title}
+          subtitle={tTable("lectureCount", {
+            count: course.lecture_count,
+          })}
+        />
+      ),
     },
     {
       id: "teacher",

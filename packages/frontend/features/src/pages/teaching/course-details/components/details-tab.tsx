@@ -11,7 +11,7 @@ import { DetailsCard } from "../../../../components/details-card";
 import { useOwnerLabel } from "../../../../hooks/use-owner-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import type { CourseDetails } from "../../../../types/api/courses";
-import { DeleteCourseButton } from "../../../../components/delete-course-button";
+import { DeleteCourseButton } from "./delete-course-button";
 import { EditCourseForm } from "./edit-course-form";
 
 export function DetailsTab({ course }: { course: CourseDetails }) {
@@ -71,9 +71,7 @@ export function DetailsTab({ course }: { course: CourseDetails }) {
 
       <CourseIntroduction course={course} />
 
-      {can("courses:delete") && (
-        <DeleteCourseButton course={course} returnTo="/teaching" />
-      )}
+      {can("courses:delete") && <DeleteCourseButton course={course} />}
     </div>
   );
 }

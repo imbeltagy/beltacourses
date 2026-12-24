@@ -1,9 +1,10 @@
 import Image from "next/image";
 import { Card } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
-import type { Course } from "../../../types/api/courses";
+import type { Course } from "../../types/api/courses";
 
-export function RowCard({
+/** The thumbnail, the title and who it is by. Its children say the rest. */
+export function CourseCardFrame({
   course,
   href,
   subtitle,
@@ -12,7 +13,6 @@ export function RowCard({
   course: Pick<Course, "title" | "thumbnail">;
   href: string;
   subtitle: string;
-  /** The last line: a price, a status or the progress. */
   children: React.ReactNode;
 }) {
   return (
@@ -32,7 +32,7 @@ export function RowCard({
           </Link>
         </h3>
         <p className="text-muted text-xs wrap-anywhere">{subtitle}</p>
-        <div className="mt-auto pt-2 text-sm">{children}</div>
+        {children}
       </div>
     </Card>
   );
