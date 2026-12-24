@@ -19,6 +19,8 @@ const NOT_FOUND: ApiErrorCode[] = [
   "USER_NOT_FOUND",
   "ACADEMY_NOT_FOUND",
   "BAD_REQUEST",
+  // A closed course, for someone who does not own it.
+  "FORBIDDEN",
 ];
 
 /** The loading, missing and failed states of a public page. */

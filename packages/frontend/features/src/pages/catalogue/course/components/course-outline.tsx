@@ -2,32 +2,47 @@
 
 import { useTranslations } from "next-intl";
 import { Accordion } from "@repo/frontend/ui";
-import type { CatalogueCourseDetails } from "../../../../types/api/catalogue";
+import type { LearnCourse } from "../../../../types/api/learn-course";
+import type { CourseProgress } from "../../../../types/api/learning";
+import { lectureState } from "../../../../utils/course-lectures";
 import { LectureRow } from "./lecture-row";
 
 export function CourseOutline({
+  courseId,
   modules,
+  progress,
 }: {
-  modules: CatalogueCourseDetails["modules"];
+  courseId: string;
+  modules: LearnCourse["modules"];
+  /** Given to the owner: what is done, what is next and what is still locked. */
+  progress?: CourseProgress;
 }) {
   const t = useTranslations("catalogue");
-  const lectureCount = modules.reduce(
-    (sum, { lectures }) => sum + lectures.length,
-    0,
-  );
+  const lectures = modules.flatMap((module) => module.lectures);
+  const done = (of: LearnCourse["modules"][number]["lectures"]) =>
+    of.filter(({ id }) => progress?.completed_lecture_ids.includes(id)).length;
+  const openModule =
+    modules.find((module) =>
+      module.lectures.some(({ id }) => id === progress?.next_lecture?.id),
+    ) ?? modules[0];
 
   return (
     <section>
       <h2 className="text-xl font-semibold">{t("content")}</h2>
       <p className="text-muted mb-3 text-sm">
-        {t("outlineCounts", {
-          modules: modules.length,
-          lectures: lectureCount,
-        })}
+        {progress
+          ? t("completedCounts", {
+              done: done(lectures),
+              total: lectures.length,
+            })
+          : t("outlineCounts", {
+              modules: modules.length,
+              lectures: lectures.length,
+            })}
       </p>
       <Accordion
         allowsMultipleExpanded
-        defaultExpandedKeys={modules.slice(0, 1).map(({ id }) => id)}
+        defaultExpandedKeys={openModule ? [openModule.id] : []}
         variant="surface"
         className="border"
       >
@@ -42,7 +57,12 @@ export function CourseOutline({
                   })}
                 </span>
                 <span className="text-muted text-xs whitespace-nowrap">
-                  {t("lectures", { count: module.lectures.length })}
+                  {progress
+                    ? t("completedOf", {
+                        done: done(module.lectures),
+                        total: module.lectures.length,
+                      })
+                    : t("lectures", { count: module.lectures.length })}
                 </span>
                 <Accordion.Indicator />
               </Accordion.Trigger>
@@ -56,7 +76,12 @@ export function CourseOutline({
                 )}
                 <ul className="divide-separator divide-y">
                   {module.lectures.map((lecture) => (
-                    <LectureRow key={lecture.id} lecture={lecture} />
+                    <LectureRow
+                      key={lecture.id}
+                      courseId={courseId}
+                      lecture={lecture}
+                      state={progress && lectureState(lecture, progress)}
+                    />
                   ))}
                 </ul>
               </Accordion.Body>

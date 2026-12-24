@@ -1,39 +1,26 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ChevronRight } from "lucide-react";
 import { MarkdownView } from "@repo/frontend/components/markdown-view";
-import { Link } from "@repo/frontend/i18n/navigation";
 import type { CatalogueCourseDetails } from "../../../../types/api/catalogue";
-import { searchPath } from "../../../../utils/search-query";
+import { CourseCrumbs } from "./course-crumbs";
 import { CourseSummary } from "./course-summary";
 import { CourseOutline } from "./course-outline";
 import { CourseOwner } from "./course-owner";
 
-export function CoursePage({ course }: { course: CatalogueCourseDetails }) {
+export function CoursePage({
+  course,
+  canWatch,
+}: {
+  course: CatalogueCourseDetails;
+  /** Wrote it or runs its academy, so there is nothing to buy. */
+  canWatch: boolean;
+}) {
   const t = useTranslations("catalogue");
-  const crumbs = [
-    { href: "/", label: t("home") },
-    { href: searchPath({ types: ["courses"] }), label: t("courses") },
-  ];
 
   return (
     <>
-      <nav aria-label={t("breadcrumb")}>
-        <ol className="text-muted flex flex-wrap items-center gap-2 text-sm">
-          {crumbs.map(({ href, label }) => (
-            <li key={href} className="flex items-center gap-2">
-              <Link href={href} className="hover:text-foreground">
-                {label}
-              </Link>
-              <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
-            </li>
-          ))}
-          <li aria-current="page" className="text-foreground wrap-anywhere">
-            {course.title}
-          </li>
-        </ol>
-      </nav>
+      <CourseCrumbs title={course.title} />
 
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -50,9 +37,9 @@ export function CoursePage({ course }: { course: CatalogueCourseDetails }) {
               <MarkdownView>{course.introduction}</MarkdownView>
             </section>
           )}
-          <CourseOutline modules={course.modules} />
+          <CourseOutline courseId={course.id} modules={course.modules} />
         </div>
-        <CourseSummary course={course} />
+        <CourseSummary course={course} canWatch={canWatch} />
       </div>
     </>
   );
