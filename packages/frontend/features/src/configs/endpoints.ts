@@ -192,6 +192,8 @@ export const postRefundRequestEndpoint = (purchaseId: string) =>
 export const getCourseViewerEndpoint = (courseId: string) =>
   `${apiBaseUrl}/courses/${courseId}/viewer`;
 export const getSavedCoursesEndpoint = () => `${apiBaseUrl}/saved-courses`;
+export const getSavedCourseIdsEndpoint = () =>
+  `${apiBaseUrl}/saved-courses/ids`;
 export const putSavedCourseEndpoint = (courseId: string) =>
   `${apiBaseUrl}/saved-courses/${courseId}`;
 export const deleteSavedCourseEndpoint = (courseId: string) =>

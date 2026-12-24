@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Tabs } from "@repo/frontend/ui";
 import { useListOwnedCourses } from "../../../../api/hooks/learning/list-owned-courses-hook";
-import { useListSavedCourses } from "../../../../api/hooks/learning/list-saved-courses-hook";
+import { useGetSavedCourseIds } from "../../../../api/hooks/learning/get-saved-course-ids-hook";
 import { useGetCurrentUser } from "../../../../api/hooks/users/get-current-user-hook";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { RequireConfirmedEmail } from "../../../../components/require-confirmed-email";
@@ -32,13 +32,13 @@ function CourseTabs({ tab }: { tab: Tab }) {
   const t = useTranslations("myCourses");
   const { setQuery } = useQueryState();
   const { data: user } = useGetCurrentUser();
-  const saved = useListSavedCourses();
+  const { data: savedIds } = useGetSavedCourseIds();
   const owned = useListOwnedCourses({ enabled: user?.confirmed === true });
   const counted = (label: string, count: number | undefined) =>
     count === undefined ? label : t("counted", { label, count });
   const tabs = [
     { id: "purchased", label: counted(t("purchased"), owned.data?.total) },
-    { id: "saved", label: counted(t("saved"), saved.data?.length) },
+    { id: "saved", label: counted(t("saved"), savedIds?.length) },
   ];
 
   return (
@@ -67,7 +67,7 @@ function CourseTabs({ tab }: { tab: Tab }) {
         )}
       </Tabs.Panel>
       <Tabs.Panel id="saved" className="px-0 pt-4">
-        <SavedTab list={saved} />
+        <SavedTab savedIds={savedIds} />
       </Tabs.Panel>
     </Tabs>
   );

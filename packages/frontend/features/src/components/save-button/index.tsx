@@ -6,7 +6,7 @@ import { Heart } from "lucide-react";
 import { Button, buttonVariants, toast } from "@repo/frontend/ui";
 import { Link, usePathname } from "@repo/frontend/i18n/navigation";
 import { cn } from "@repo/frontend/utils";
-import { useListSavedCourses } from "../../api/hooks/learning/list-saved-courses-hook";
+import { useGetSavedCourseIds } from "../../api/hooks/learning/get-saved-course-ids-hook";
 import { useToggleSavedCourse } from "../../api/hooks/learning/toggle-saved-course-hook";
 import type { CatalogueCourse } from "../../types/api/catalogue";
 import { localizeError } from "../../utils/localize-error";
@@ -52,9 +52,9 @@ function LogInToSave({ course, iconOnly }: Props) {
 function Toggle({ course, iconOnly }: Props) {
   const t = useTranslations("learning");
   const tErrors = useTranslations("errors");
-  const { data } = useListSavedCourses();
-  const { toggle } = useToggleSavedCourse(course);
-  const isSaved = !!data?.some(({ id }) => id === course.id);
+  const { data } = useGetSavedCourseIds();
+  const { toggle } = useToggleSavedCourse(course.id);
+  const isSaved = !!data?.includes(course.id);
 
   async function press() {
     const result = await toggle();

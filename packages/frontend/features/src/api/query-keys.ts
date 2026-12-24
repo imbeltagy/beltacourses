@@ -96,6 +96,8 @@ export const queryKeys = {
     viewer: (courseId: string) =>
       [...queryKeys.learning.all, "viewer", courseId] as const,
     saved: () => [...queryKeys.learning.all, "saved"] as const,
+    savedIds: () => [...queryKeys.learning.saved(), "ids"] as const,
+    savedList: () => [...queryKeys.learning.saved(), "list"] as const,
     owned: () => [...queryKeys.learning.all, "owned"] as const,
     progress: (courseId: string) =>
       [...queryKeys.learning.all, "progress", courseId] as const,
