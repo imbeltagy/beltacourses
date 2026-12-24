@@ -18,7 +18,7 @@
 | `POST /auth/resend-confirmation` | signed in, any main role | —       | `204`   |
 
 - Confirm works without a session. A bad token is `400` `INVALID_CONFIRMATION_TOKEN`.
-- Resend answers `429` `TOO_MANY_REQUESTS` within a minute of the previous email. For a confirmed user it
+- Resend answers `409` `EMAIL_ALREADY_SENT` within a minute of the previous email. For a confirmed user it
   sends nothing and still answers `204`.
 - `POST /auth/register` sends the email after the account is saved. A failed email never fails sign-up.
 
@@ -63,8 +63,9 @@
 - The alert sits in both apps' signed-in layout, above the main content. Closing it writes a flag for that
   user to `sessionStorage`. The full page replaces the whole layout, header included, for the other roles. It
   only sends the email or, away from the home page, loads the home page again.
-- When the API answers `429` to a resend, the alert says that an email was already sent and keeps only its close
-  button. The full page changes its text and keeps the send button.
+- When a resend answers `EMAIL_ALREADY_SENT`, the alert says that an email was already sent and keeps only its close
+  button. The full page changes its text and keeps the send button. A `429` is the
+  general rate limit, and shows an error toast.
 - `layout/email-confirmation-gate` decides from the token's claims when they are enough, so a confirmed user
   waits for nothing. Otherwise it keeps the page unmounted until `GET /users/me` answers, so no other
   request runs.

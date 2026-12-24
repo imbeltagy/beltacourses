@@ -380,7 +380,7 @@ describe('IamFacade', () => {
       emailConfirmationService.startEmailCooldown.mockResolvedValue(false);
 
       await expect(facade.resendConfirmation(caller, 'en')).rejects.toThrow(
-        errorWith(ErrorCode.TOO_MANY_REQUESTS),
+        errorWith(ErrorCode.EMAIL_ALREADY_SENT),
       );
       expect(emailConfirmationService.issueToken).not.toHaveBeenCalled();
     });

@@ -138,7 +138,7 @@ export class IamFacade {
     if (user.confirmed) return;
 
     const sent = await this.sendConfirmationLink(user, locale);
-    if (!sent) throw new AppException(ErrorCode.TOO_MANY_REQUESTS);
+    if (!sent) throw new AppException(ErrorCode.EMAIL_ALREADY_SENT);
   }
 
   /** Never throws: the account exists, and the user can ask for a new link. */

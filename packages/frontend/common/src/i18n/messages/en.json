@@ -519,6 +519,7 @@
       "PASSWORD_UNCHANGED": "The new password must be different from the current one.",
       "EMAIL_NOT_CONFIRMED": "Please confirm your email to continue.",
       "INVALID_CONFIRMATION_TOKEN": "This link no longer works. Please request a new one.",
+      "EMAIL_ALREADY_SENT": "An email has already been sent. If you can't find it, check your spam folder.",
       "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
       "USER_NOT_FOUND": "That user doesn't exist.",
       "ONLY_ADMIN_CAN_HAVE_GROUP": "Only an admin can be assigned a permission group.",

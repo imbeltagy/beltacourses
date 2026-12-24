@@ -246,9 +246,10 @@ export class AuthController {
   @ApiNoContentResponse({
     description: 'Sent, or the email was already confirmed.',
   })
-  @ApiTooManyRequestsResponse({
+  @ApiConflictResponse({
     type: ErrorResponseDto,
-    description: 'A confirmation email was sent less than a minute ago.',
+    description:
+      '`EMAIL_ALREADY_SENT`: a confirmation email was sent less than a minute ago.',
   })
   resendConfirmation(
     @CurrentUser() user: RequestUser,

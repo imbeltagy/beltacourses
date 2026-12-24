@@ -7,7 +7,7 @@ import { useResendConfirmation } from "../api/hooks/auth/resend-confirmation-hoo
 import type { ApiErrorCode } from "../types/api/errors";
 import { localizeError } from "../utils/localize-error";
 
-const TOO_MANY_REQUESTS: ApiErrorCode = "TOO_MANY_REQUESTS";
+const EMAIL_ALREADY_SENT: ApiErrorCode = "EMAIL_ALREADY_SENT";
 
 type Status = "notSent" | "sent" | "alreadySent";
 
@@ -22,7 +22,7 @@ export function useSendConfirmationEmail() {
 
     if (result.success) {
       setStatus("sent");
-    } else if (result.error === TOO_MANY_REQUESTS) {
+    } else if (result.error === EMAIL_ALREADY_SENT) {
       setStatus("alreadySent");
     } else {
       toast.danger(localizeError(tErrors, result.error, "resendConfirmation"));
