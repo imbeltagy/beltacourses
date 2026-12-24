@@ -91,7 +91,7 @@ describe('AuthGuard', () => {
       sessions as unknown as SessionService,
       new ResourceAccessService(
         resolver as unknown as AcademyAccessResolver,
-        {} as CourseAccessResolver,
+        resolver as unknown as CourseAccessResolver,
       ),
     );
   });
@@ -451,6 +451,78 @@ describe('AuthGuard', () => {
 
       await expect(activated).rejects.toThrow(/needs `access`/);
       await expect(activated).rejects.not.toHaveProperty('error');
+    });
+  });
+
+  describe('a route open to guests', () => {
+    const openRoute: AuthOptions = {
+      public: true,
+      permissions: 'courses:read_content',
+      access: { courses: { param: 'lectureId', of: 'lecture' } },
+    };
+    const id = '3f1c1b0e-6a3f-4b9e-9c58-1a2b3c4d5e6f';
+    const lectureOf = (is_preview: boolean) => ({
+      course: { academy_id: null },
+      is_author: false,
+      role: null,
+      is_preview,
+    });
+    const run = (header?: string) => {
+      const { context, request } = contextFor(header, { lectureId: id });
+      return { request, result: guard.canActivate(context) };
+    };
+
+    beforeEach(() => {
+      options = openRoute;
+    });
+
+    it('lets a guest in when the resource is open, without reading the token', async () => {
+      resolver.resolve.mockResolvedValue(lectureOf(true));
+      const { request, result } = run('Bearer broken');
+
+      await expect(result).resolves.toBe(true);
+      expect(request.user).toBeNull();
+      expect(resolver.resolve).toHaveBeenCalledWith(id, null, 'lecture');
+      expect(tokens.verifyAccess).not.toHaveBeenCalled();
+    });
+
+    it('asks a guest to sign in for anything else', async () => {
+      resolver.resolve.mockResolvedValue(lectureOf(false));
+
+      await expect(run().result).rejects.toThrow(
+        errorWith(ErrorCode.UNAUTHORIZED),
+      );
+    });
+
+    it('refuses a bad token there, so that the app refreshes it', async () => {
+      resolver.resolve.mockResolvedValue(lectureOf(false));
+      tokens.verifyAccess.mockImplementation(() => {
+        throw new AppException(ErrorCode.INVALID_ACCESS_TOKEN);
+      });
+
+      await expect(run('Bearer old').result).rejects.toThrow(
+        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+      );
+    });
+
+    it('still needs a confirmed email of a signed-in caller', async () => {
+      resolver.resolve.mockResolvedValue(lectureOf(false));
+      tokens.verifyAccess.mockReturnValue(
+        claims(Role.teacher, { email_confirmed: false }),
+      );
+      sessions.get.mockResolvedValue(session({ role: Role.teacher }));
+
+      await expect(run('Bearer ok').result).rejects.toThrow(
+        errorWith(ErrorCode.EMAIL_NOT_CONFIRMED),
+      );
+    });
+
+    it('404s an unknown lecture', async () => {
+      resolver.resolve.mockResolvedValue(null);
+
+      await expect(run().result).rejects.toThrow(
+        errorWith(ErrorCode.LECTURE_NOT_FOUND),
+      );
     });
   });
 });

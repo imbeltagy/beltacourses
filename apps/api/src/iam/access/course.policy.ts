@@ -19,13 +19,22 @@ const ALL = [
   PERMISSIONS.COURSES_DELETE,
 ];
 
-export function coursePolicy({
+type PolicyInput = {
+  course: Pick<CourseAccess['course'], 'academy_id'>;
+} & Pick<CourseAccess, 'is_author' | 'role' | 'is_preview'>;
+
+export function coursePolicy(access: PolicyInput): readonly Permission[] {
+  const held = heldAsMember(access);
+  return access.is_preview && !held.includes(PERMISSIONS.COURSES_READ_CONTENT)
+    ? [...held, PERMISSIONS.COURSES_READ_CONTENT]
+    : held;
+}
+
+function heldAsMember({
   course,
   is_author,
   role,
-}: {
-  course: Pick<CourseAccess['course'], 'academy_id'>;
-} & Pick<CourseAccess, 'is_author' | 'role'>): readonly Permission[] {
+}: PolicyInput): readonly Permission[] {
   if (role === AcademyRole.owner || role === AcademyRole.academy_moderator) {
     return ALL;
   }
@@ -34,12 +43,15 @@ export function coursePolicy({
   return role === AcademyRole.teacher ? WRITE : WATCH;
 }
 
-/** What the caller may do with the course, for the page to hide the rest. */
+/**
+ * What the caller may do with the course, for the page to hide the rest. What anyone may
+ * watch is left out.
+ */
 export function heldCoursePermissions(
-  access: CourseAccess,
+  access: PolicyInput,
   user: RequestUser,
 ): Permission[] {
-  const granted = coursePolicy(access);
+  const granted = heldAsMember(access);
   return ALL.filter(
     (permission) =>
       granted.includes(permission) || hasGlobalPermission(user, permission),

@@ -30,6 +30,8 @@ export type CourseAccess = {
   is_author: boolean;
   /** The caller's own role in the course's academy; `null` when they are not an active member. */
   role: AcademyRole | null;
+  /** The route asks for something of a published course that anyone may watch. */
+  is_preview: boolean;
 };
 
 /** The loaded shape of every resource `access` in `@Auth()` can name. */

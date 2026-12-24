@@ -58,9 +58,24 @@ export class AuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AuthorizedRequest>();
 
+    if (options.public && options.access) {
+      const granted = await this.resourceAccess.authorizeGuest(
+        options.access.courses,
+        required,
+        request.params,
+      );
+      if (granted) {
+        request.access = granted;
+        request.user = null;
+        return true;
+      }
+    }
+    // What a guest may not have needs the same as on a private route.
+    const isOpen = options.public === true && !options.access;
+
     const token = this.extractToken(request);
     if (!token) {
-      if (!options.public) throw new AppException(ErrorCode.UNAUTHORIZED);
+      if (!isOpen) throw new AppException(ErrorCode.UNAUTHORIZED);
 
       request.user = null;
       return true;
@@ -70,7 +85,7 @@ export class AuthGuard implements CanActivate {
     try {
       claims = this.tokensUtil.verifyAccess(token);
     } catch (err) {
-      if (!options.public) throw err;
+      if (!isOpen) throw err;
 
       request.user = null;
       return true;
@@ -106,7 +121,7 @@ export class AuthGuard implements CanActivate {
 
     const emailConfirmed = claims.email_confirmed === true;
     if (
-      !options.public &&
+      !isOpen &&
       !emailConfirmed &&
       !allowsUnconfirmed(options, claims.role)
     ) {

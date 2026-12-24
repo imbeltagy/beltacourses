@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
-import type { AcademyRole, Prisma } from '@repo/db';
+import { CourseStatus, type AcademyRole, type Prisma } from '@repo/db';
 import {
   COURSE_OMIT,
   type AccessSources,
@@ -14,7 +14,7 @@ export class CourseAccessResolver {
 
   async resolve(
     id: string,
-    userId: string,
+    userId: string | null,
     of: AccessSources['courses']['of'],
   ): Promise<CourseAccess | null> {
     const course = await this.prisma.client.course.findFirst({
@@ -25,9 +25,27 @@ export class CourseAccessResolver {
 
     return {
       course,
-      is_author: course.author_id === userId,
-      role: await this.findRole(course.academy_id, userId),
+      // A course of an academy's staff has no author, which is not "written by a guest".
+      is_author: userId !== null && course.author_id === userId,
+      role: userId ? await this.findRole(course.academy_id, userId) : null,
+      is_preview:
+        course.status === CourseStatus.published && (await this.isOpen(id, of)),
     };
+  }
+
+  /** Of a published course: the intro video (the course itself) and the demo lectures. */
+  private async isOpen(
+    id: string,
+    of: AccessSources['courses']['of'],
+  ): Promise<boolean> {
+    if (of === 'module') return false;
+    if (of !== 'lecture') return true;
+
+    const demo = await this.prisma.client.lecture.findFirst({
+      where: { id, is_demo: true },
+      select: { id: true },
+    });
+    return demo !== null;
   }
 
   private async findRole(
