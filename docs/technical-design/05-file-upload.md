@@ -20,8 +20,8 @@ API     ──app token───▶ internal controller ┴▶ StorageService �
   signs one.
 - Its database URL is `UPLOADS_DATABASE_URL`. In development that is the API's database with `?schema=uploads`;
   in production another database. No join, key or query crosses the two.
-- It has the API's error shape, throttling, Swagger (`/docs`), BullBoard (`/queues`), health check, CORS list and
-  trust-proxy setting.
+- It has the API's error shape, throttling, Swagger (`/docs`), health check, CORS list and
+  trust-proxy setting, but no BullBoard: it has no sign-in, and it could start the clean-up.
 
 ## Endpoints
 
@@ -34,13 +34,13 @@ API     ──app token───▶ internal controller ┴▶ StorageService �
 | `DELETE /storage/soft`   | `super_admin`                                        |
 | `POST /internal/files/*` | the API, with an app token                           |
 
-| Internal route     | Body                           | Does                                             |
-| ------------------ | ------------------------------ | ------------------------------------------------ |
-| `images`           | multipart `file`, `id`, `name` | stores an image of a sign-up; a repeat is a noop |
-| `find`             | `ids?`, `urls?`                | what is known about live files                   |
-| `link`             | `ids`, `at`, `sole_use?`       | something saved uses them                        |
-| `release`          | `ids`, `at`                    | nothing uses them any more                       |
-| `:id/playback-url` |                                | a short-lived link to a private file             |
+| Internal route     | Body                                                | Does                                             |
+| ------------------ | --------------------------------------------------- | ------------------------------------------------ |
+| `images`           | multipart `file`, `id`, `name`                      | stores an image of a sign-up; a repeat is a noop |
+| `claim`            | `user_id`, `purpose`, `type`, `at`, `ids?`, `urls?` | takes a user's files for a save                  |
+| `link`             | `ids`, `at`                                         | something saved uses them                        |
+| `release`          | `ids`, `at`                                         | nothing uses them any more                       |
+| `:id/playback-url` |                                                     | a short-lived link to a private file             |
 
 ## Upload
 
@@ -60,16 +60,16 @@ The API keeps the file id, and for a public image a copy of its URL (`users.avat
 `courses.thumbnail_url`), so no list calls the upload service. A private video keeps only the id.
 
 - **Signed in:** the browser uploads first and sends the id (`avatar_id`, `logo_id`, `thumbnail_id`, …). The API
-  accepts a new file only from its uploader. An avatar or logo must also be an image that nothing uses yet, and is
-  linked with `sole_use`, which clears its uploader, so it cannot be used a second time.
+  **claims** the file before it saves (below).
 - **Sign-up** (register, register an academy, register from an invitation) is the one case where the API takes the
   image and forwards it, because the person has no token yet. The file is stored unlinked and without an uploader,
   and the `files.linked` event is saved in the same transaction as the account.
 - **Failures.** A call times out after 5 seconds, 30 for a forwarded image. When the service is down, slow or
   answers wrongly, the API answers `503` `UPLOAD_SERVICE_UNAVAILABLE` and writes nothing. A sign-up without an
   image does not call it and works. A sign-up with an image fails as a whole: no account is made, and the person
-  can sign up again, with or without the image. A file that was stored before the failure is released at once, or,
-  when even that call fails, is never linked and runs out after 7 days.
+  can sign up again, with or without the image. The API chooses the file's id before it sends it, so it releases
+  the file even when the call timed out. When that release fails too, the file is never linked and runs out after
+  7 days.
 
 ## Delete
 
@@ -79,18 +79,36 @@ The API keeps the file id, and for a public image a copy of its URL (`users.avat
   The `where` includes `deleted_at: null` so the original timestamp is never overwritten.
 - **Hard delete** (object + row) has no HTTP endpoint and no service method. Only the cleanup worker does it.
 
-## Links
+## Claims and links
 
 `files.linked_at` says that something saved uses the file. It is stored on the file because this service has its
 own database and cannot look for references elsewhere.
 
-- An upload starts unlinked. The feature that saves the file id links it, and releases (soft-deletes) it when it
-  is no longer used.
-- `uploaded_by` holds the uploader. A feature accepts a new file id only from its uploader, so nobody can use
-  another person's private video by guessing or copying its id.
+An upload starts unlinked, with `uploaded_by`. A feature that saves a new file id first **claims** it, so that one
+upload cannot be used twice. It is one rule for avatars, logos, thumbnails, intro and lecture videos and new images
+in a text:
 
-The API reports links and releases with the `files.linked` and `files.released` outbox events
-([12](./12-services-and-modules.md)). Their handler calls this service, so a call that fails is retried.
+- Only the uploader can claim an unused file, so nobody can use another person's private video by guessing or
+  copying its id.
+- A claim is one conditional update. It sets `linked_at`, empties `uploaded_by` and records `claimed_by` and
+  `claimed_for` (`avatar`, `logo` or `course`). A claim of several files takes all or none.
+- The same user can claim the file again for the same purpose, so a save whose answer was lost can be tried again.
+  Anything else gets `409` `FILE_ALREADY_USED`.
+- Within a purpose the API keeps a file in one place: an avatar or a logo is held by one row, checked in the
+  transaction that saves it, and a thumbnail or a video by one course or lecture. Images in texts can be shared by
+  the courses that hold them. A text asks the upload service only about images its course does not hold yet.
+- When the save fails, the API releases what it claimed for the first time, with the time of the claim: a later
+  claim of the same file is not undone.
+
+**Accepted:** if the API stops between a claim and its save, or the answer of a claim is lost and the save is never
+tried again, the file stays linked and nothing uses it. This needs a crash or a timeout at that moment and costs one
+object. Such a file is a row with `claimed_by` whose id no column of the API holds.
+
+The API reports releases, and links of saved files, with the `files.released` and `files.linked` outbox events
+([12](./12-services-and-modules.md)). Their handler calls this service, so a call that fails is retried. A link
+also takes back a release that another save made while this one was under way.
+
+`GET /storage/:id` shows a private file to who uploaded or claimed it.
 
 ## Cleanup worker
 
@@ -98,8 +116,8 @@ BullMQ `StorageProcessor`, schedule registered with `upsertJobScheduler` in `onM
 00:00). One run does three steps, in this order:
 
 1. **Ask the API to deliver** its waiting outbox events (`POST /internal/events/deliver`, with an app token), so
-   that a link that is already saved wins. If the API cannot be reached or an event fails, the run stops and
-   removes nothing.
+   that a link that is already saved wins. If the API cannot be reached, or an event about files (`files.*`) still
+   waits, the run stops, removes nothing and logs why. Other events that fail do not stop it.
 2. **Remove** the files that were soft-deleted more than an hour before. The hour lets a save that was already
    under way link its file again. For each file it first **claims** the row (`purge_claimed_at`), in one
    statement that applies only while the row is still soft-deleted, then deletes the object, then the row.

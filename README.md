@@ -84,7 +84,7 @@ session, language and menu cookie, so signing in to one app does not sign you in
 | http://localhost:3000/docs         | Swagger UI — every endpoint, with a request runner.                                      |
 | http://localhost:3000/queues       | BullBoard — BullMQ queue monitor: scheduled jobs, run history, logs, and manual re-runs. |
 
-The upload service has the same three under http://localhost:3005.
+The upload service has the first two under http://localhost:3005. It has no BullBoard.
 
 `/docs` and `/queues` are **unauthenticated**. Gate both before exposing the API
 outside local development — BullBoard can trigger and remove jobs.

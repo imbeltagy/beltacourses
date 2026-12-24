@@ -55,12 +55,15 @@ same database with another Postgres schema, so a query across the two fails ther
 - A caller signs a short JWT (`@repo/backend/app-token`): `iss` (caller), `aud` (receiver), `exp` in a minute,
   header `typ` `app+jwt`.
 - One secret per pair of apps: `UPLOADS_APP_TOKEN_SECRET` for the API and the upload service, both ways.
+- The receiver allows the two clocks to differ by 10 seconds.
 - The receiver checks it with an app guard, apart from the user guard. A user token is refused there, and an app
   token on a user route.
 - When a call is made for a user, the API has checked the user first. The app token proves who calls, never who
   the user is.
-- Every write can be repeated: a forwarded upload is keyed by the id the caller gives the file, a link and a
-  release by the time it happened.
+- Every write can be repeated: a forwarded upload is keyed by the id the caller gives the file, a claim by the
+  user and the purpose, a link and a release by the time it happened.
+- What another service must refuse at once, such as a file already used, is a call before the save, undone when
+  the save fails. What only has to arrive is an event.
 - Every call has a time limit.
 
 ## Open
