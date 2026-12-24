@@ -14,7 +14,7 @@ import {
 /**
  * One section per catalog resource, one checkbox per permission. The form
  * value is the flat list of selected permission strings, which is what the API
- * takes. The catalog is passed in rather than fetched: the page already has it.
+ * takes.
  */
 export function PermissionPicker({
   name,
@@ -58,6 +58,9 @@ export function PermissionPicker({
             <p id={hintId} className="text-muted text-sm">
               {t("permissionsHint")}
             </p>
+            {error?.message && (
+              <p className="text-sm text-danger">{error.message}</p>
+            )}
 
             <div className="grid gap-3 sm:grid-cols-2">
               {Object.entries(catalog).map(([resource, actions]) => (
@@ -90,10 +93,6 @@ export function PermissionPicker({
                 </div>
               ))}
             </div>
-
-            {error?.message && (
-              <p className="text-sm text-danger">{error.message}</p>
-            )}
           </fieldset>
         );
       }}

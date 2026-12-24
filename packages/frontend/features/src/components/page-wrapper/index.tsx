@@ -7,6 +7,7 @@ import { cn } from "@repo/frontend/utils";
  */
 export function PageWrapper({
   title,
+  badge,
   description,
   image,
   action,
@@ -14,6 +15,8 @@ export function PageWrapper({
   className,
 }: {
   title: string;
+  /** Shown after the title, such as a role. */
+  badge?: React.ReactNode;
   description?: string;
   /** Shown beside the title, such as a logo. */
   image?: React.ReactNode;
@@ -33,11 +36,16 @@ export function PageWrapper({
         <div className="flex min-w-0 items-center gap-4">
           {image}
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold wrap-anywhere md:text-3xl">
-              {title}
-            </h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="text-2xl font-bold wrap-anywhere md:text-3xl">
+                {title}
+              </h1>
+              {badge}
+            </div>
             {description && (
-              <p className="text-muted mt-1 text-sm">{description}</p>
+              <p className="text-muted mt-1 text-sm wrap-anywhere">
+                {description}
+              </p>
             )}
           </div>
         </div>
