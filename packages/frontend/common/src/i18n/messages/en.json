@@ -69,7 +69,9 @@
     "memberRemoved": "Member removed.",
     "invitationSent": "Invitation sent.",
     "invitationResent": "Invitation sent again.",
-    "invitationCancelled": "Invitation cancelled."
+    "invitationCancelled": "Invitation cancelled.",
+    "academyUpdated": "Academy saved.",
+    "academyLeft": "You left the academy."
   },
   "roles": {
     "student": "Student",
@@ -278,7 +280,8 @@
       "edit": "Edit",
       "details": "Details",
       "members": "Members",
-      "invitations": "Invitations"
+      "invitations": "Invitations",
+      "label": "Academy sections"
     },
     "members": {
       "searchPlaceholder": "Search name or email…",
@@ -331,6 +334,30 @@
       "cancelBody": "The link sent to {email} stops working. You can send a new invitation later.",
       "keep": "Keep invitation",
       "cancelConfirm": "Yes, cancel it"
+    },
+    "yourRole": "Your role: {role}",
+    "details": {
+      "name": "Academy name",
+      "description": "Description",
+      "created": "Created"
+    },
+    "leave": {
+      "action": "Leave academy",
+      "title": "Leave {academy}?",
+      "body": "You lose access to this academy, and we email you a confirmation. You can come back only with a new invitation.",
+      "confirm": "Yes, leave"
+    },
+    "notFound": {
+      "title": "Academy not found",
+      "subtitle": "This academy does not exist, or the link is wrong."
+    },
+    "forbidden": {
+      "title": "You can't open this academy",
+      "subtitle": "Only its members can open it. Ask the academy to invite you."
+    },
+    "failed": {
+      "title": "We couldn't load this academy",
+      "subtitle": "This may be a temporary problem. Try again."
     }
   },
   "nav": {

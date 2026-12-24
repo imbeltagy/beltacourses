@@ -13,7 +13,7 @@ export function ConfirmEmailFirst({ email }: { email: string }) {
     useSendConfirmationEmail();
 
   return (
-    <div aria-live="polite">
+    <div className="flex justify-center py-6" aria-live="polite">
       <AuthCard
         icon={
           <IconBox>
