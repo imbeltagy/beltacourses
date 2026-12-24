@@ -52,27 +52,29 @@ export function OpenInvitation({
         {isMember ? (
           <GoToAcademyLink academyId={invitation.academy.id} />
         ) : (
-          <Button
-            className="w-full cursor-pointer"
-            isPending={pending === "accept"}
-            isDisabled={pending === "decline"}
-            onPress={onAccept}
-            size="lg"
-            variant="primary"
-          >
-            {t("accept.submit")}
-          </Button>
+          <>
+            <Button
+              className="w-full cursor-pointer"
+              isPending={pending === "accept"}
+              isDisabled={pending === "decline"}
+              onPress={onAccept}
+              size="lg"
+              variant="primary"
+            >
+              {t("accept.submit")}
+            </Button>
+            <Button
+              className="w-full cursor-pointer"
+              isPending={pending === "decline"}
+              isDisabled={pending === "accept"}
+              onPress={onDecline}
+              size="lg"
+              variant="outline"
+            >
+              {t("accept.decline")}
+            </Button>
+          </>
         )}
-        <Button
-          className="w-full cursor-pointer"
-          isPending={pending === "decline"}
-          isDisabled={pending === "accept"}
-          onPress={onDecline}
-          size="lg"
-          variant="outline"
-        >
-          {t("accept.decline")}
-        </Button>
       </Card.Footer>
     </AuthCard>
   );
