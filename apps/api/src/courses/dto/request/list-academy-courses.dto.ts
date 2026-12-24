@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@repo/backend/pagination';
-import { toCleanText, trim } from '@repo/backend/transforms';
+import { blankToUndefined, toCleanText, trim } from '@repo/backend/transforms';
 import { CourseStatus } from '@repo/db';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
@@ -15,6 +15,7 @@ export class ListAcademyCoursesQueryDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({ enum: CourseStatus })
   @IsOptional()
+  @Transform(blankToUndefined)
   @IsIn(Object.values(CourseStatus))
   status?: CourseStatus;
 
@@ -23,6 +24,7 @@ export class ListAcademyCoursesQueryDto extends PaginationQueryDto {
     description: 'Only courses this teacher wrote.',
   })
   @IsOptional()
+  @Transform(blankToUndefined)
   @IsUUID()
   author_id?: string;
 }

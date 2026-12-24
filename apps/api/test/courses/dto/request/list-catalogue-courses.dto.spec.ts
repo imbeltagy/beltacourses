@@ -35,3 +35,20 @@ describe('ListCatalogueCoursesQueryDto', () => {
     expect(invalid(query)).toEqual([property]);
   });
 });
+
+it('reads a blank filter as not given', () => {
+  const blank = {
+    price_min: '',
+    price_max: '',
+    published_from: '',
+    published_to: '',
+    author_id: '',
+    academy_id: '',
+  };
+  const query = plainToInstance(ListCatalogueCoursesQueryDto, blank);
+
+  expect(validateSync(query)).toEqual([]);
+  expect(Object.values({ ...query, page: undefined, limit: undefined })).toEqual(
+    Array(8).fill(undefined),
+  );
+});

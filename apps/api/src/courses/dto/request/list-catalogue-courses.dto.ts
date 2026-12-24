@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { blankToUndefined, toOptionalNumber } from '@repo/backend/transforms';
+import { Transform } from 'class-transformer';
 import {
   IsInt,
   IsISO8601,
@@ -18,7 +19,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export class ListCatalogueCoursesQueryDto extends ListCatalogueQueryDto {
   @ApiPropertyOptional({ type: 'integer', description: 'US cents.' })
   @IsOptional()
-  @Type(() => Number)
+  @Transform(toOptionalNumber)
   @IsInt()
   @Min(0)
   @Max(PRICE_MAX_CENTS)
@@ -26,7 +27,7 @@ export class ListCatalogueCoursesQueryDto extends ListCatalogueQueryDto {
 
   @ApiPropertyOptional({ type: 'integer', description: 'US cents.' })
   @IsOptional()
-  @Type(() => Number)
+  @Transform(toOptionalNumber)
   @IsInt()
   @Min(0)
   @Max(PRICE_MAX_CENTS)
@@ -35,12 +36,14 @@ export class ListCatalogueCoursesQueryDto extends ListCatalogueQueryDto {
 
   @ApiPropertyOptional({ format: 'date', description: 'UTC.' })
   @IsOptional()
+  @Transform(blankToUndefined)
   @Matches(DAY)
   @IsISO8601({ strict: true })
   published_from?: string;
 
   @ApiPropertyOptional({ format: 'date', description: 'UTC, that day too.' })
   @IsOptional()
+  @Transform(blankToUndefined)
   @Matches(DAY)
   @IsISO8601({ strict: true })
   @IsNotBefore('published_from')
@@ -48,11 +51,13 @@ export class ListCatalogueCoursesQueryDto extends ListCatalogueQueryDto {
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(blankToUndefined)
   @IsUUID()
   author_id?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
+  @Transform(blankToUndefined)
   @IsUUID()
   academy_id?: string;
 }
