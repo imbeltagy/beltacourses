@@ -1,0 +1,97 @@
+// Ids of users, academies and files are plain columns: other modules own those rows.
+model Course {
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  introduction String? // Markdown
+  status       CourseStatus @default(draft)
+  price_cents  Int?
+
+  thumbnail_id   String  @unique
+  thumbnail_url  String
+  intro_video_id String? @unique
+
+  author_id  String?
+  academy_id String?
+
+  modules  CourseModule[]
+  lectures Lecture[]
+  files    CourseFile[]
+
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  @@index([author_id])
+  @@index([academy_id])
+  @@map("courses")
+}
+
+model CourseModule {
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+  position    Int
+
+  course_id String
+  course    Course @relation(fields: [course_id], references: [id], onDelete: Cascade)
+
+  lectures Lecture[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([course_id])
+  @@map("course_modules")
+}
+
+model Lecture {
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+  content     String  @default("") // Markdown
+  is_demo     Boolean @default(false)
+  position    Int
+
+  video_id String? @unique
+
+  // Always the course of the module: access is decided with one lookup.
+  course_id String
+  course    Course @relation(fields: [course_id], references: [id], onDelete: Cascade)
+
+  module_id String
+  module    CourseModule @relation(fields: [module_id], references: [id], onDelete: Cascade)
+
+  files CourseFile[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([course_id])
+  @@index([module_id])
+  @@map("lectures")
+}
+
+// An image used by a text: the introduction of the course, or the content of a lecture.
+model CourseFile {
+  id      String @id @default(uuid())
+  file_id String
+  url     String
+
+  course_id String
+  course    Course @relation(fields: [course_id], references: [id], onDelete: Cascade)
+
+  lecture_id String?
+  lecture    Lecture? @relation(fields: [lecture_id], references: [id], onDelete: Cascade)
+
+  @@index([course_id])
+  @@index([lecture_id])
+  @@index([file_id])
+  @@map("course_files")
+}
+
+enum CourseStatus {
+  draft
+  published
+  closed
+}
