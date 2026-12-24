@@ -13,6 +13,7 @@ import { lockLiveUser } from '../../utils/lock-user.util';
 import {
   USER_DETAILS_INCLUDE,
   type NewUser,
+  type UserName,
   type UserWithAcademies,
 } from '../../types/user.types';
 
@@ -36,6 +37,13 @@ export class UserRepository {
     return this.prisma.client.user.findFirst({
       where: { id, deleted_at: null },
       include: USER_DETAILS_INCLUDE,
+    });
+  }
+
+  findNames(ids: string[]): Promise<UserName[]> {
+    return this.prisma.client.user.findMany({
+      where: { id: { in: ids }, deleted_at: null },
+      select: { id: true, name: true },
     });
   }
 

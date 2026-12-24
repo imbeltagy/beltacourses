@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AcademiesFacade } from './academies.facade';
 import { AcademiesController } from './controllers/academies.controller';
 import { AcademyInvitationsController } from './controllers/academy-invitations.controller';
 import { AcademyMembersController } from './controllers/academy-members.controller';
@@ -17,5 +18,7 @@ import { MembersModule } from './modules/members/members.module';
     InvitationsController,
     InvitationRegistrationController,
   ],
+  providers: [AcademiesFacade],
+  exports: [AcademiesFacade],
 })
 export class AcademiesModule {}

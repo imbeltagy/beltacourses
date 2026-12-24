@@ -54,4 +54,13 @@ describe('AcademiesRepository', () => {
     );
     expect(academy.count).toHaveBeenCalledWith({ where });
   });
+
+  it('reads only the names it was asked for', async () => {
+    await repository.findNames(['academy-1']);
+
+    expect(academy.findMany).toHaveBeenCalledWith({
+      where: { id: { in: ['academy-1'] } },
+      select: { id: true, name: true },
+    });
+  });
 });

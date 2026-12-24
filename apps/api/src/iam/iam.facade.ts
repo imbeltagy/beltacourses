@@ -37,7 +37,7 @@ import type {
   RequestUser,
   UserWithRelations,
 } from './types/auth.types';
-import type { UserDetails } from './types/user.types';
+import type { UserDetails, UserName } from './types/user.types';
 import type { InvitationToAnswer } from './utils/invitation.util';
 import { EmailConfirmationService } from './modules/auth/email-confirmation.service';
 import { PasswordResetService } from './modules/auth/password-reset.service';
@@ -395,6 +395,11 @@ export class IamFacade {
     return this.canSeeAcademies(caller)
       ? user
       : { ...user, academy_memberships: null };
+  }
+
+  /** For lists of another module. Unknown and deleted users are left out. */
+  findUserNames(ids: string[]): Promise<UserName[]> {
+    return this.userService.findNames(ids);
   }
 
   /** A client only ever asks about themselves. */

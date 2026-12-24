@@ -13,6 +13,7 @@ import type { InvitationToAnswer } from '../../utils/invitation.util';
 import type {
   NewAcademy,
   NewUser,
+  UserName,
   UserWithAcademies,
 } from '../../types/user.types';
 
@@ -182,6 +183,10 @@ export class UserService {
     const user = await this.usersRepository.findDetails(id);
     if (!user) throw new AppException(ErrorCode.USER_NOT_FOUND);
     return user;
+  }
+
+  findNames(ids: string[]): Promise<UserName[]> {
+    return this.usersRepository.findNames(ids);
   }
 
   async list(query: ListUsersQueryDto): Promise<Paginated<UserWithRelations>> {

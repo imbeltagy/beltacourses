@@ -247,4 +247,13 @@ describe('UserRepository', () => {
       expect(user.updateMany).not.toHaveBeenCalled();
     });
   });
+
+  it('leaves deleted users out of the names', async () => {
+    await repository.findNames(['user-1']);
+
+    expect(user.findMany).toHaveBeenCalledWith({
+      where: { id: { in: ['user-1'] }, deleted_at: null },
+      select: { id: true, name: true },
+    });
+  });
 });

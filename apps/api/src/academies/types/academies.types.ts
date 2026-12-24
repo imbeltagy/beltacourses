@@ -1,10 +1,13 @@
 import {
   AcademyInvitationStatus,
+  type Academy,
   type AcademyInvitation,
   type Prisma,
 } from '@repo/db';
 import { ACADEMY_INCLUDE } from '../../iam/access/access.types';
 import type { InvitableRole } from '../constants/academies.constants';
+
+export type AcademyName = Pick<Academy, 'id' | 'name'>;
 
 export const ACADEMY_MEMBER_INCLUDE = {
   user: { include: { avatar: true } },
