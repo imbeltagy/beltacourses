@@ -33,7 +33,8 @@
     "goHome": "الذهاب إلى الصفحة الرئيسية",
     "tryAgain": "إعادة المحاولة",
     "back": "رجوع",
-    "continue": "متابعة"
+    "continue": "متابعة",
+    "saveChanges": "حفظ التغييرات"
   },
   "validation": {
     "invalidEmail": "البريد الإلكتروني غير صالح",
@@ -71,7 +72,8 @@
     "invitationResent": "تمت إعادة إرسال الدعوة.",
     "invitationCancelled": "تم إلغاء الدعوة.",
     "academyUpdated": "تم حفظ الأكاديمية.",
-    "academyLeft": "لقد غادرت الأكاديمية."
+    "academyLeft": "لقد غادرت الأكاديمية.",
+    "profileUpdated": "تم حفظ الملف الشخصي."
   },
   "roles": {
     "student": "طالب",
@@ -388,7 +390,8 @@
     "createAcademy": "إنشاء أكاديمية",
     "createAccount": "إنشاء حساب طالب أو معلّم",
     "logIn": "تسجيل الدخول",
-    "signUp": "إنشاء حساب"
+    "signUp": "إنشاء حساب",
+    "profile": "الملف الشخصي"
   },
   "table": {
     "search": "بحث…",
@@ -594,7 +597,11 @@
     "gender": "الجنس",
     "dateOfBirth": "تاريخ الميلاد",
     "avatar": "الصورة الشخصية",
-    "avatarReplaceHint": "اختيار ملف يستبدل الصورة الحالية."
+    "avatarReplaceHint": "اختيار ملف يستبدل الصورة الحالية.",
+    "title": "الملف الشخصي",
+    "description": "{email} · انضم في {joined}",
+    "edit": "تعديل الملف الشخصي",
+    "emailLocked": "لا يمكن تغيير البريد الإلكتروني."
   },
   "changeRole": {
     "title": "إنشاء حساب طالب أو معلّم",

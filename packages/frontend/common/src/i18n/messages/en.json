@@ -33,7 +33,8 @@
     "goHome": "Go to home page",
     "tryAgain": "Try again",
     "back": "Back",
-    "continue": "Continue"
+    "continue": "Continue",
+    "saveChanges": "Save changes"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -71,7 +72,8 @@
     "invitationResent": "Invitation sent again.",
     "invitationCancelled": "Invitation cancelled.",
     "academyUpdated": "Academy saved.",
-    "academyLeft": "You left the academy."
+    "academyLeft": "You left the academy.",
+    "profileUpdated": "Profile saved."
   },
   "roles": {
     "student": "Student",
@@ -388,7 +390,8 @@
     "createAcademy": "Create academy",
     "createAccount": "Create student or teacher account",
     "logIn": "Log in",
-    "signUp": "Sign up"
+    "signUp": "Sign up",
+    "profile": "Profile"
   },
   "table": {
     "search": "Search…",
@@ -594,7 +597,11 @@
     "gender": "Gender",
     "dateOfBirth": "Date of birth",
     "avatar": "Avatar",
-    "avatarReplaceHint": "Choosing a file replaces the current avatar."
+    "avatarReplaceHint": "Choosing a file replaces the current avatar.",
+    "title": "Profile",
+    "description": "{email} · Joined {joined}",
+    "edit": "Edit profile",
+    "emailLocked": "The email cannot be changed."
   },
   "changeRole": {
     "title": "Create student or teacher account",
