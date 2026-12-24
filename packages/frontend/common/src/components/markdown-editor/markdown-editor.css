@@ -30,11 +30,6 @@
       border-color: var(--danger);
     }
 
-    &[aria-disabled="true"] {
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
-
     /* Images and code blocks. */
     > div[data-lexical-decorator="true"] {
       margin-bottom: 1rem;
@@ -100,11 +95,6 @@
     border-radius: 1rem;
     background: var(--surface);
     padding: 0.25rem;
-
-    > fieldset:disabled button {
-      cursor: not-allowed;
-      opacity: 0.4;
-    }
 
     > fieldset > div,
     > fieldset > div > div {

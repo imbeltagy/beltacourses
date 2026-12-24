@@ -7,7 +7,6 @@ import {
   type CodeBlockEditorProps,
 } from "@mdxeditor/editor";
 import { Button } from "../../ui";
-import { useEditorContext } from "./editor-context";
 
 export const codeBlockEditor: CodeBlockEditorDescriptor = {
   priority: 0,
@@ -17,7 +16,6 @@ export const codeBlockEditor: CodeBlockEditorDescriptor = {
 
 function CodeBlockEditor({ code, focusEmitter }: CodeBlockEditorProps) {
   const t = useTranslations("markdownEditor.codeBlock");
-  const { isDisabled } = useEditorContext();
   const { setCode, parentEditor, lexicalNode } = useCodeBlockEditorContext();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -43,7 +41,6 @@ function CodeBlockEditor({ code, focusEmitter }: CodeBlockEditorProps) {
         dir="ltr"
         value={code}
         rows={code.split("\n").length}
-        readOnly={isDisabled}
         aria-label={t("label")}
         spellCheck={false}
         autoCapitalize="off"
@@ -60,18 +57,16 @@ function CodeBlockEditor({ code, focusEmitter }: CodeBlockEditorProps) {
           }
         }}
       />
-      {!isDisabled && (
-        <Button
-          isIconOnly
-          size="sm"
-          variant="ghost"
-          aria-label={t("remove")}
-          className="absolute top-2 right-2"
-          onPress={remove}
-        >
-          <X aria-hidden />
-        </Button>
-      )}
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label={t("remove")}
+        className="absolute top-2 right-2"
+        onPress={remove}
+      >
+        <X aria-hidden />
+      </Button>
     </div>
   );
 }

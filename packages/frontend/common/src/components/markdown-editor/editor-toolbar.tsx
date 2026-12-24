@@ -31,7 +31,6 @@ import {
   useCellValues,
   usePublisher,
 } from "@mdxeditor/editor";
-import { useEditorContext } from "./editor-context";
 import { useToggleBlock } from "./use-toggle-block";
 
 export function EditorToolbar({
@@ -40,7 +39,6 @@ export function EditorToolbar({
   onPickImages: (files: File[]) => void;
 }) {
   const t = useTranslations("markdownEditor.toolbar");
-  const { isDisabled } = useEditorContext();
   const [format, blockType, listType, linkState] = useCellValues(
     currentFormat$,
     currentBlockType$,
@@ -55,7 +53,7 @@ export function EditorToolbar({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <fieldset disabled={isDisabled} className="contents">
+    <fieldset className="contents">
       <UndoRedo />
       <Separator />
       <ToolbarButton

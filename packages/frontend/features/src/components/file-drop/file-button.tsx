@@ -7,14 +7,10 @@ import { Button } from "@repo/frontend/ui";
 export function FileButton({
   accept,
   onFile,
-  isDisabled,
-  variant = "outline",
   children,
 }: {
   accept: string[];
   onFile: (file: File) => void;
-  isDisabled?: boolean;
-  variant?: "outline" | "primary";
   children: React.ReactNode;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -23,8 +19,7 @@ export function FileButton({
     <>
       <Button
         size="sm"
-        variant={variant}
-        isDisabled={isDisabled}
+        variant="outline"
         onPress={() => inputRef.current?.click()}
       >
         {children}
