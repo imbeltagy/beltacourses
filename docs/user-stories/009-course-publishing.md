@@ -14,3 +14,5 @@ every lecture has content or a video. An academy course also needs a profit shar
 ### Back to draft
 
 Allowed **only while the course has no purchase**. After the first purchase it's refused and the teacher must close the course instead.
+A purchase still pending in its 30 minutes counts too, and so does one refunded later. Deleting the course is
+refused in the same cases.

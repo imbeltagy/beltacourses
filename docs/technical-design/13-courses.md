@@ -2,7 +2,7 @@
 
 - **Implements:** `008`, `009`, `011`, `014`, `034`, `037`, and the course part of `024`
 - **Status:** Accepted, being built. The API for courses, modules and lectures, their management lists, publishing,
-  closing and the catalogue is done. The saved and owned lists and progress are not.
+  closing, the catalogue, the saved and owned lists and progress is done.
 - **Builds on:** [05](./05-file-upload.md), [06](./06-video-upload-and-fetching.md),
   [10](./10-resource-access.md), [12](./12-services-and-modules.md)
 
@@ -20,7 +20,7 @@ Ids of users, academies and files are plain columns.
 | `lectures`            | `course_id`, `module_id`, `title`, `description?`, `content`, `video_id?`, `is_demo`, `position`                                                                                                                                                        |
 | `course_files`        | `file_id`, `url`, `course_id`, `lecture_id?`: which text uses which image                                                                                                                                                                               |
 | `saved_courses`       | `user_id`, `course_id`                                                                                                                                                                                                                                  |
-| `owned_courses`       | `user_id`, `course_id`, `purchase_id`                                                                                                                                                                                                                   |
+| `owned_courses`       | `purchase_id` (key), `user_id`, `course_id`, `revoked_at?`                                                                                                                                                                                              |
 | `lecture_completions` | `user_id`, `lecture_id`, `course_id`, `completed_at?`                                                                                                                                                                                                   |
 
 - Money is integer cents, as in [09](./09-finance-service.md).
@@ -86,8 +86,8 @@ twice creates one course.
 - A published course stays publishable: a change to its lectures that would break this is `409`
   `PUBLISHED_COURSE_INCOMPLETE`. It is checked after the write, in the same transaction, on the lock of the course,
   so it cannot lose a race with publishing. A price cannot be removed, and a share is never taken away.
-- **Purchases (T-043):** back to draft and delete must be refused once the course has a purchase. The courses module
-  asks the purchases module for this; it does not read its tables.
+- Back to draft and delete are `409` `COURSE_HAS_PURCHASES` once the course has a purchase
+  (see [14](./14-purchases.md)).
 
 ## Who holds what
 
@@ -114,8 +114,27 @@ draft), `courses:close`, `courses:delete`.
 
 - A completion row means the lecture was completed at least once. Undoing empties `completed_at` and keeps the row,
   so the next lecture stays open.
-- A lecture is open when it is the first one, when it has a row itself, or when the one before it has a row.
+- A lecture is open when it is the first one, a demo, when it has a row itself, or when the one before it has a row.
+- The order runs across modules. The percentage is rounded down, so 100 means every lecture.
 - Percentage: rows with `completed_at` divided by the lectures of the course now.
+
+## Lists and owners
+
+| Endpoint                                          | Who                                   |
+| ------------------------------------------------- | ------------------------------------- |
+| `GET /courses/:courseId/viewer`                   | client roles: saved, owned, can watch |
+| `GET /saved-courses`, `PUT`, `DELETE …/:courseId` | client roles                          |
+| `GET /my-courses`                                 | client roles, confirmed email         |
+| `GET /courses/:courseId/progress`                 | the owner                             |
+| `PUT`, `DELETE /lectures/:lectureId/completion`   | the owner, on an open lecture         |
+
+- The owned list is filled by `purchase.completed` and emptied by `purchase.refunded`. It keeps one row per purchase,
+  and a refund marks the row (also before it exists), so a late or repeated event cannot give the course back.
+- The request that completes or refunds a purchase waits for these events, so access is right in the next request.
+  When that fails, the queue retries.
+- The access check reads the owned rows: an owner holds `courses:read`, and `courses:read_content` except on a locked
+  lecture. A closed course keeps working for them.
+- The public course page is not changed. The client asks `viewer` and the pending purchase next to it.
 
 ## Catalogue
 

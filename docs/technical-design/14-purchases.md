@@ -1,8 +1,7 @@
 # Purchases
 
 - **Implements:** `012`, `015`, `038`, and the split of `024`, without money movement
-- **Status:** Accepted, being built. Only the platform fees are built. Stripe (T-011) and the
-  ledger (T-009) come later.
+- **Status:** Accepted. The API is built. Stripe (T-011) and the ledger (T-009) come later.
 - **Builds on:** [09](./09-finance-service.md), [12](./12-services-and-modules.md), [13](./13-courses.md)
 
 One module, `apps/api/src/purchases`.
@@ -44,3 +43,46 @@ The three always add up to the price. A course made by academy staff has no teac
    `purchase.refunded`, and it is removed.
 
 T-011 must give the Stripe session the same 30 minutes, and accept a payment confirmed after `expires_at`.
+
+## API
+
+| Endpoint                                      | Who                           |
+| --------------------------------------------- | ----------------------------- |
+| `POST /courses/:courseId/purchase`            | client roles, confirmed email |
+| `GET /courses/:courseId/purchase` (pending)   | client roles                  |
+| `GET /my-purchases`, `GET /my-purchases/:id`  | client roles, their own       |
+| `POST /my-purchases/:id/complete`             | the buyer                     |
+| `POST /my-purchases/:id/refund-requests`      | the buyer                     |
+| `GET /purchases`, `GET /purchases/:id`        | admins, `purchases:read`      |
+| `GET /refund-requests`, `GET …/:id`           | admins, `refunds:read`        |
+| `POST /refund-requests/:id/approve`, `reject` | admins, `refunds:decide`      |
+
+## Rules of the build
+
+- Buying, completing, asking for a refund and approving one take an advisory lock of the student and the course, so
+  double clicks and two tabs wait for each other. The partial unique indexes stay as the guard.
+- A course the person wrote or runs cannot be bought (`COURSE_ALREADY_OWNED`). A draft or closed one is
+  `COURSE_NOT_FOR_SALE`. An open pending purchase is given back before these checks.
+- **The reservation holds.** A pending purchase keeps its price and split, and can be completed after the course was
+  closed or its price changed.
+- Completing an expired purchase expires a newer pending one of the same course. It is refused when another one is
+  completed.
+- **Known edge:** an expired purchase does not keep a course from going back to draft or being deleted. If its payment
+  arrives after that, the buyer is still recorded as the owner; a deleted course is not listed.
+- A refund request is for a completed purchase with a price above zero (`REFUND_NOT_ALLOWED`). Of two decisions at
+  once, one wins and the other is `REFUND_ALREADY_DECIDED`.
+- A rejection is emailed in the language of the admin's `Accept-Language`, as other emails about another person are.
+- The purchases module asks `CoursesFacade` for the facts of a course, and courses asks `PurchasesFacade` whether it
+  has sales. The second facade sits in its own small module, so the two modules do not need each other in a circle.
+
+## Back to draft and delete
+
+Courses asks `PurchasesFacade.hasSales` while it holds the lock of the course row: a purchase that is completed,
+refunded, or pending and not expired. Neither module reads the other's tables, so buying closes the gap itself:
+
+1. Save the pending purchase and commit.
+2. Ask courses whether the course is still published. The question takes the lock of the course row.
+3. If not, remove the purchase and refuse.
+
+A return to draft that did not see the purchase holds the lock, so step 2 waits for it and then sees a draft. One that
+starts after step 1 sees the purchase and is refused. A crash between 1 and 3 leaves a pending purchase that expires.
