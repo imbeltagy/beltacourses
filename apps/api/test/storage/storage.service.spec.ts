@@ -18,7 +18,6 @@ const MP4 = Buffer.from('\0\0\0\x18ftypmp42 and the rest', 'latin1');
 const upload = (overrides: Partial<FileToUpload> = {}): FileToUpload => ({
   buffer: PNG,
   originalname: 'my cover.JPG',
-  mimetype: 'image/jpeg',
   size: PNG.length,
   ...overrides,
 });

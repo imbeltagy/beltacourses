@@ -15,7 +15,6 @@ const user = (overrides: Partial<Record<string, unknown>> = {}) => ({
 const avatarFile = () => ({
   buffer: Buffer.from('avatar'),
   originalname: 'avatar.png',
-  mimetype: 'image/png',
   size: 1024,
 });
 
