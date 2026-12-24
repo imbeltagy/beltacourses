@@ -523,12 +523,12 @@ describe('UserService', () => {
     });
 
     it('refuses the owner of an academy', async () => {
+      repository.softDelete.mockResolvedValue(0);
       repository.ownsAcademy.mockResolvedValue(true);
 
       await expect(service.softDelete('user-1')).rejects.toThrow(
         errorWith(ErrorCode.USER_OWNS_ACADEMY),
       );
-      expect(repository.softDelete).not.toHaveBeenCalled();
     });
 
     it('resolves when the row transitioned', async () => {

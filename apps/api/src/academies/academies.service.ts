@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
 import type { AcademyWithLogo } from '../iam/access/access.types';
 import { StorageService } from '../storage/storage.service';
@@ -20,13 +21,15 @@ export class AcademiesService {
     dto: CreateAcademyDto,
     logo?: FileToUpload,
   ): Promise<AcademyWithLogo> {
-    return this.saveWithLogo(logo, (logoId) =>
-      this.academiesRepository.create(ownerId, {
+    return this.saveWithLogo(logo, async (logoId) => {
+      const academy = await this.academiesRepository.create(ownerId, {
         name: dto.name,
         description: dto.description,
         logo_id: logoId,
-      }),
-    );
+      });
+      if (!academy) throw new AppException(ErrorCode.USER_NOT_FOUND);
+      return academy;
+    });
   }
 
   async list(

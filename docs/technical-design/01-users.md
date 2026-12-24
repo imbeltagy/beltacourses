@@ -52,4 +52,5 @@ Otherwise it answers `409` `ROLE_CANNOT_BE_CHANGED`. Access tokens show the new 
 ## Deletion
 
 `DELETE /users/:id` refuses the owner of an academy with `409` `USER_OWNS_ACADEMY`. Otherwise one transaction
-sets `deleted_at` on the user and on their active memberships.
+sets `deleted_at` on the user and on their active memberships. Creating an academy and deleting a user both
+lock the user's row first, so a deleted account can never own an academy.

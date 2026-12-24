@@ -49,6 +49,10 @@ export class AcademiesController {
     description: 'The caller becomes its owner.',
   })
   @ApiCreatedResponse({ type: AcademyResponseDto })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description: '`USER_NOT_FOUND`: the caller has just been deleted.',
+  })
   async create(
     @CurrentUser() user: RequestUser,
     @Body() dto: CreateAcademyDto,

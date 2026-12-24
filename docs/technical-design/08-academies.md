@@ -1,7 +1,8 @@
 # Academies
 
 - **Implements:** `022-academy-accounts`, `035-academy-staff`; `024-academy-course-workflow` later
-- **Status:** Proposed
+- **Status:** Academies, members and `POST /auth/register/academy` are implemented in the API. Invitations and
+  the pages are not.
 - **Builds on:** [02-auth.md](./02-auth.md), [10-resource-access.md](./10-resource-access.md),
   [11-email-confirmation.md](./11-email-confirmation.md)
 
@@ -113,6 +114,9 @@ that permission.
 An owner's account is refused with `409` `USER_OWNS_ACADEMY`. Otherwise the same transaction sets
 `deleted_at` on the user and on their memberships. A re-created account keeps the user id (see
 [01](./01-users.md)), so its old memberships stay ended.
+
+Creating an academy locks the user's row in the same way as the deletion does, and is refused once the account
+is deleted. Accepting an invitation must do the same.
 
 ## Pages
 

@@ -3,6 +3,7 @@ import { PrismaService } from '@repo/backend/prisma';
 import { AcademyRole, type Prisma, type User } from '@repo/db';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
+import { lockLiveUser } from '../../utils/lock-user.util';
 import {
   USER_DETAILS_INCLUDE,
   type UserWithAcademies,
@@ -149,19 +150,31 @@ export class UserRepository {
     return ownership !== null;
   }
 
-  /** Also ends the user's academy memberships. Returns how many users changed: 0 or 1. */
-  async softDelete(id: string): Promise<number> {
+  /**
+   * Also ends the user's academy memberships. Returns how many users changed:
+   * 0 when the user is unknown, already deleted or owns an academy.
+   */
+  softDelete(id: string): Promise<number> {
     const deleted_at = new Date();
-    const [users] = await this.prisma.client.$transaction([
-      this.prisma.client.user.updateMany({
-        where: { id, deleted_at: null },
+    return this.prisma.client.$transaction(async (tx) => {
+      if (!(await lockLiveUser(tx, id))) return 0;
+
+      const users = await tx.user.updateMany({
+        where: {
+          id,
+          academy_memberships: {
+            none: { role: AcademyRole.owner, deleted_at: null },
+          },
+        },
         data: { deleted_at },
-      }),
-      this.prisma.client.academyMember.updateMany({
+      });
+      if (users.count === 0) return 0;
+
+      await tx.academyMember.updateMany({
         where: { user_id: id, deleted_at: null },
         data: { deleted_at },
-      }),
-    ]);
-    return users.count;
+      });
+      return users.count;
+    });
   }
 }

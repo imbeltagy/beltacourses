@@ -5,23 +5,28 @@ import {
   ACADEMY_INCLUDE,
   type AcademyWithLogo,
 } from '../iam/access/access.types';
+import { lockLiveUser } from '../iam/utils/lock-user.util';
 import type { ListAcademiesQueryDto } from './dto/request/list-academies.dto';
 
 @Injectable()
 export class AcademiesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** The academy and its owner's membership, in one write. */
+  /** The academy and its owner's membership. `null` when the owner was deleted. */
   create(
     ownerId: string,
     data: { name: string; description?: string; logo_id?: string },
-  ): Promise<AcademyWithLogo> {
-    return this.prisma.client.academy.create({
-      data: {
-        ...data,
-        members: { create: { user_id: ownerId, role: AcademyRole.owner } },
-      },
-      include: ACADEMY_INCLUDE,
+  ): Promise<AcademyWithLogo | null> {
+    return this.prisma.client.$transaction(async (tx) => {
+      if (!(await lockLiveUser(tx, ownerId))) return null;
+
+      return tx.academy.create({
+        data: {
+          ...data,
+          members: { create: { user_id: ownerId, role: AcademyRole.owner } },
+        },
+        include: ACADEMY_INCLUDE,
+      });
     });
   }
 

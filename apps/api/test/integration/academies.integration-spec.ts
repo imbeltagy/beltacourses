@@ -347,6 +347,30 @@ describe('Academies (integration)', () => {
     expect(files[0]?.deleted_at).not.toBeNull();
   });
 
+  it('never deletes the owner of an academy created at the same moment', async () => {
+    const adminUser = await createUser('racing-admin', Role.admin);
+    const admin = await tokenOf(adminUser.id, ['users:*']);
+
+    for (let round = 0; round < 10; round++) {
+      const user = await createUser(`racer-${round}`, Role.teacher);
+      const token = await tokenOf(user.id);
+      const [creation, deletion] = await Promise.all([
+        call('post', '/academies', token).send({ name: 'Racing Academy' }),
+        call('delete', `/users/${user.id}`, admin),
+      ]);
+
+      const { deleted_at, academy_memberships } =
+        await prisma.client.user.findUniqueOrThrow({
+          where: { id: user.id },
+          include: { academy_memberships: true },
+        });
+      const isDeleted = deletion.status === 204;
+      expect(deleted_at !== null).toBe(isDeleted);
+      expect(academy_memberships).toHaveLength(isDeleted ? 0 : 1);
+      expect(creation.status === 201).toBe(!isDeleted);
+    }
+  });
+
   it('gives a deleted email to only one of two simultaneous sign-ups', async () => {
     const deleted = await prisma.client.user.create({
       data: { email: email('reused'), name: 'Old', deleted_at: new Date() },

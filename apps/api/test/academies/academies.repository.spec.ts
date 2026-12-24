@@ -4,14 +4,20 @@ import { academyRow } from '../helpers/rows';
 
 describe('AcademiesRepository', () => {
   let academy: Record<'create' | 'findMany' | 'count', jest.Mock>;
+  let $queryRaw: jest.Mock;
   let repository: AcademiesRepository;
 
   beforeEach(() => {
     academy = { create: jest.fn(), findMany: jest.fn(), count: jest.fn() };
+    $queryRaw = jest.fn().mockResolvedValue([{ id: 'user-1' }]);
     repository = new AcademiesRepository({
       client: {
         academy,
-        $transaction: jest.fn(() => Promise.resolve([[academyRow()], 1])),
+        $transaction: jest.fn((work: unknown) =>
+          typeof work === 'function'
+            ? (work as (tx: unknown) => unknown)({ academy, $queryRaw })
+            : Promise.resolve([[academyRow()], 1]),
+        ),
       },
     } as unknown as PrismaService);
   });
@@ -26,6 +32,15 @@ describe('AcademiesRepository', () => {
       },
       include: { logo: true },
     });
+  });
+
+  it('creates nothing for a deleted owner', async () => {
+    $queryRaw.mockResolvedValue([]);
+
+    await expect(
+      repository.create('user-1', { name: 'A' }),
+    ).resolves.toBeNull();
+    expect(academy.create).not.toHaveBeenCalled();
   });
 
   it('searches the name and pages', async () => {

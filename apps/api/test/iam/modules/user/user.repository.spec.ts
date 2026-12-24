@@ -80,25 +80,38 @@ describe('UserRepository', () => {
     });
   });
 
-  it('softDelete ends the active memberships in the same transaction', async () => {
-    user.updateMany.mockReturnValue('delete user');
-    academyMember.updateMany.mockReturnValue('end memberships');
-    $transaction.mockResolvedValue([{ count: 1 }, { count: 2 }]);
+  describe('softDelete', () => {
+    it('ends the active memberships of a user who owns no academy', async () => {
+      user.updateMany.mockResolvedValue({ count: 1 });
 
-    await expect(repository.softDelete('user-1')).resolves.toBe(1);
+      await expect(repository.softDelete('user-1')).resolves.toBe(1);
 
-    const data = { deleted_at: expect.any(Date) as Date };
-    expect($transaction).toHaveBeenCalledWith([
-      'delete user',
-      'end memberships',
-    ]);
-    expect(user.updateMany).toHaveBeenCalledWith({
-      where: { id: 'user-1', deleted_at: null },
-      data,
+      const data = { deleted_at: expect.any(Date) as Date };
+      expect(user.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: 'user-1',
+          academy_memberships: { none: { role: 'owner', deleted_at: null } },
+        },
+        data,
+      });
+      expect(academyMember.updateMany).toHaveBeenCalledWith({
+        where: { user_id: 'user-1', deleted_at: null },
+        data,
+      });
     });
-    expect(academyMember.updateMany).toHaveBeenCalledWith({
-      where: { user_id: 'user-1', deleted_at: null },
-      data,
+
+    it('keeps the memberships of an academy owner', async () => {
+      user.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(repository.softDelete('user-1')).resolves.toBe(0);
+      expect(academyMember.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('changes nothing for an unknown or deleted user', async () => {
+      $queryRaw.mockResolvedValue([]);
+
+      await expect(repository.softDelete('user-1')).resolves.toBe(0);
+      expect(user.updateMany).not.toHaveBeenCalled();
     });
   });
 });

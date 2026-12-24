@@ -1,6 +1,8 @@
+import { ErrorCode } from '@repo/backend/errors';
 import type { StorageService } from '../../src/storage/storage.service';
 import type { AcademiesRepository } from '../../src/academies/academies.repository';
 import { AcademiesService } from '../../src/academies/academies.service';
+import { errorWith } from '../helpers/error-with';
 import { academyRow } from '../helpers/rows';
 
 const logoFile = {
@@ -60,6 +62,15 @@ describe('AcademiesService', () => {
       ).rejects.toThrow('db down');
       expect(storage.softDelete).toHaveBeenCalledWith('new-logo');
     });
+  });
+
+  it('refuses a deleted owner and removes the uploaded logo', async () => {
+    repository.create.mockResolvedValue(null);
+
+    await expect(
+      service.create('user-1', { name: 'A' }, logoFile),
+    ).rejects.toThrow(errorWith(ErrorCode.USER_NOT_FOUND));
+    expect(storage.softDelete).toHaveBeenCalledWith('new-logo');
   });
 
   it('list returns the rows with the page metadata', async () => {
