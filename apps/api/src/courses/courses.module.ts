@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AcademiesModule } from '../academies/academies.module';
+import { CoursesFacade } from './courses.facade';
 import { AcademyCoursesController } from './controllers/academy-courses.controller';
 import { CatalogueController } from './controllers/catalogue.controller';
 import { CourseModulesController } from './controllers/course-modules.controller';
@@ -8,7 +10,11 @@ import { CourseResourceModule } from './modules/course/course.module';
 import { CourseModulesModule } from './modules/course-modules/course-modules.module';
 import { CatalogueModule } from './modules/catalogue/catalogue.module';
 import { LecturesModule } from './modules/lectures/lectures.module';
+import { OwnedCoursesModule } from './modules/owned/owned-courses.module';
+import { ProgressModule } from './modules/progress/progress.module';
 import { PublishingModule } from './modules/publishing/publishing.module';
+import { SavedCoursesModule } from './modules/saved/saved-courses.module';
+import { LearningController } from './controllers/learning.controller';
 
 @Module({
   imports: [
@@ -17,6 +23,10 @@ import { PublishingModule } from './modules/publishing/publishing.module';
     LecturesModule,
     PublishingModule,
     CatalogueModule,
+    SavedCoursesModule,
+    OwnedCoursesModule,
+    ProgressModule,
+    AcademiesModule,
   ],
   controllers: [
     CoursesController,
@@ -24,6 +34,9 @@ import { PublishingModule } from './modules/publishing/publishing.module';
     CourseModulesController,
     LecturesController,
     CatalogueController,
+    LearningController,
   ],
+  providers: [CoursesFacade],
+  exports: [CoursesFacade],
 })
 export class CoursesModule {}

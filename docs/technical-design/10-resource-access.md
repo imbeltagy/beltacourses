@@ -161,6 +161,9 @@ Courses follow this design. Two details differ from the lecture example above:
 
 The table of who holds what is in [13](./13-courses.md).
 
+- For an owner of a bought course the resolver also reads the owned list and, for a lecture, the completions, and the
+  policy leaves out the content of a locked lecture.
+
 ## Guests
 
 A route with `public: true` and `access` on a course is open to whoever the policy lets in without a user:

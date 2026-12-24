@@ -35,6 +35,7 @@ export interface EmailTemplates {
     academyName: string;
     profitShare: number;
   };
+  'refund-rejected': { name: string; courseTitle: string; reason: string };
   'login-notification': { name: string; time: string };
 }
 

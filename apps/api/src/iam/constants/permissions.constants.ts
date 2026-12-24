@@ -32,6 +32,13 @@ export const PERMISSIONS = {
 
   FEES_FULL_ACCESS: 'fees:*',
   FEES_UPDATE: 'fees:update',
+
+  PURCHASES_FULL_ACCESS: 'purchases:*',
+  PURCHASES_READ: 'purchases:read',
+
+  REFUNDS_FULL_ACCESS: 'refunds:*',
+  REFUNDS_READ: 'refunds:read',
+  REFUNDS_DECIDE: 'refunds:decide',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -159,6 +166,24 @@ export const PERMISSION_GROUPS = {
     UPDATE: {
       permission: PERMISSIONS.FEES_UPDATE,
       depends_on: [],
+    },
+  },
+  PURCHASES: {
+    FULL_ACCESS: {
+      permission: PERMISSIONS.PURCHASES_FULL_ACCESS,
+      depends_on: [],
+    },
+    READ: { permission: PERMISSIONS.PURCHASES_READ, depends_on: [] },
+  },
+  REFUNDS: {
+    FULL_ACCESS: {
+      permission: PERMISSIONS.REFUNDS_FULL_ACCESS,
+      depends_on: [],
+    },
+    READ: { permission: PERMISSIONS.REFUNDS_READ, depends_on: [] },
+    DECIDE: {
+      permission: PERMISSIONS.REFUNDS_DECIDE,
+      depends_on: [PERMISSIONS.REFUNDS_READ],
     },
   },
 } as const satisfies Record<string, Record<string, CatalogEntry>>;

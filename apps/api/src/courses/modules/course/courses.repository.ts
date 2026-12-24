@@ -1,11 +1,17 @@
+import { setTimeout } from 'node:timers/promises';
 import { Injectable } from '@nestjs/common';
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
-import type { Prisma } from '@repo/db';
+import { CourseStatus, type Prisma } from '@repo/db';
 import {
   COURSE_OMIT,
   type CourseSummary,
 } from '../../../iam/access/access.types';
 import type { ListCoursesQueryDto } from '../../dto/request/list-courses.dto';
+import {
+  LOCK_ATTEMPTS,
+  LOCK_RETRY_MS,
+} from '../../constants/courses.constants';
 import {
   LISTED_COURSE_INCLUDE,
   OUTLINE_INCLUDE,
@@ -143,12 +149,53 @@ export class CoursesRepository {
     return result.count;
   }
 
-  /** Returns how many rows changed: 0 when the course was just deleted. */
-  async softDelete(id: string): Promise<number> {
-    const result = await this.prisma.client.course.updateMany({
-      where: { id, deleted_at: null },
-      data: { deleted_at: new Date() },
+  /** `hasSales` is asked with the course locked (design doc 13). */
+  softDelete(id: string, hasSales: () => Promise<boolean>): Promise<void> {
+    return this.prisma.client.$transaction(async (tx) => {
+      await lockCourse(tx, id);
+      if (await hasSales()) {
+        throw new AppException(ErrorCode.COURSE_HAS_PURCHASES);
+      }
+      await tx.course.update({
+        where: { id },
+        data: { deleted_at: new Date() },
+      });
     });
-    return result.count;
   }
+
+  findSummary(id: string): Promise<CourseSummary | null> {
+    return this.prisma.client.course.findFirst({
+      where: { id, deleted_at: null },
+      omit: COURSE_OMIT,
+    });
+  }
+
+  /**
+   * Answers only while no change of the course is being saved. It never waits for the lock:
+   * that would hold a connection that the change needs to finish.
+   */
+  async isPublished(id: string): Promise<boolean> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const [course] = await this.prisma.client.$queryRaw<
+          { status: CourseStatus }[]
+        >`
+          SELECT "status" FROM "courses"
+          WHERE "id" = ${id} AND "deleted_at" IS NULL
+          FOR SHARE NOWAIT`;
+        return course?.status === CourseStatus.published;
+      } catch (error) {
+        if (!isLockNotAvailable(error)) throw error;
+        if (attempt === LOCK_ATTEMPTS) {
+          throw new AppException(ErrorCode.COURSE_STATUS_CONFLICT);
+        }
+        await setTimeout(LOCK_RETRY_MS * attempt);
+      }
+    }
+  }
+}
+
+/** Postgres `lock_not_available`, however Prisma wraps it. */
+function isLockNotAvailable(error: unknown): boolean {
+  return error instanceof Error && error.message.includes('55P03');
 }

@@ -17,4 +17,7 @@ export type Permission =
   | "courses:publish"
   | "courses:close"
   | "courses:delete"
-  | "fees:update";
+  | "fees:update"
+  | "purchases:read"
+  | "refunds:read"
+  | "refunds:decide";

@@ -35,7 +35,9 @@ An event is saved in the same transaction as the change it reports, so a crash c
 Built in `apps/api/src/events`: a module saves with `saveEvents(tx, events)` inside its transaction, calls
 `OutboxService.deliver()` after the commit, and subscribes with `OutboxService.on(name, handler)` in a constructor.
 The job retries 4 times, and the sweep runs every minute. Processed rows are kept. The events are `files.linked`
-and `files.released`, both `{ file_ids }`, sent by courses and handled by storage.
+and `files.released`, both `{ file_ids }`, sent by courses and handled by storage; `user.deleted` (`{ user_id }`), sent by
+iam; and `purchase.completed` and `purchase.refunded` (ids of the purchase, user and course), sent by purchases. Courses
+handles the last three. A sender whose caller must see the effect at once awaits `OutboxService.deliverNow()`.
 
 ## Datasources
 

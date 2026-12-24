@@ -1,3 +1,4 @@
+import type { PurchasesFacade } from '../../../../src/purchases/purchases.facade';
 import { ErrorCode } from '@repo/backend/errors';
 import { AcademyRole, Role } from '@repo/db';
 import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
@@ -39,6 +40,7 @@ describe('CoursesService', () => {
   let storage: { signPlaybackUrl: jest.Mock };
   let outbox: { deliver: jest.Mock };
   let academies: { findRoles: jest.Mock };
+  let purchases: { hasSales: jest.Mock };
   let service: CoursesService;
 
   beforeEach(() => {
@@ -48,7 +50,7 @@ describe('CoursesService', () => {
       findMany: jest.fn().mockResolvedValue({ items: [counted()], total: 1 }),
       update: jest.fn().mockResolvedValue(courseRow()),
       setPrice: jest.fn().mockResolvedValue(1),
-      softDelete: jest.fn().mockResolvedValue(1),
+      softDelete: jest.fn(),
     };
     files = {
       findThumbnail: jest.fn().mockResolvedValue(thumbnail),
@@ -60,6 +62,7 @@ describe('CoursesService', () => {
     storage = { signPlaybackUrl: jest.fn() };
     outbox = { deliver: jest.fn() };
     academies = { findRoles: jest.fn().mockResolvedValue([]) };
+    purchases = { hasSales: jest.fn().mockResolvedValue(false) };
     service = new CoursesService(
       repository as unknown as CoursesRepository,
       files as unknown as CourseFilesService,
@@ -69,6 +72,7 @@ describe('CoursesService', () => {
       storage as unknown as StorageFacade,
       outbox as unknown as OutboxService,
       academies as unknown as AcademiesFacade,
+      purchases as unknown as PurchasesFacade,
     );
   });
 
@@ -268,16 +272,24 @@ describe('CoursesService', () => {
     );
   });
 
-  it('setPrice and softDelete throw for a course that was just deleted', async () => {
+  it('setPrice throws for a course that was just deleted', async () => {
     repository.setPrice.mockResolvedValue(0);
-    repository.softDelete.mockResolvedValue(0);
 
     await expect(service.setPrice('course-1', 0)).rejects.toThrow(
       errorWith(ErrorCode.COURSE_NOT_FOUND),
     );
-    await expect(service.softDelete('course-1')).rejects.toThrow(
-      errorWith(ErrorCode.COURSE_NOT_FOUND),
-    );
+  });
+
+  it('gives the delete the question about sales', async () => {
+    await service.softDelete('course-1');
+    const [id, hasSales] = repository.softDelete.mock.calls[0] as [
+      string,
+      () => Promise<boolean>,
+    ];
+
+    expect(id).toBe('course-1');
+    await expect(hasSales()).resolves.toBe(false);
+    expect(purchases.hasSales).toHaveBeenCalledWith('course-1');
   });
 
   it('signs the intro video, when there is one', async () => {

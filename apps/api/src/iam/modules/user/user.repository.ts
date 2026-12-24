@@ -14,6 +14,7 @@ import { lockLiveUser } from '../../utils/lock-user.util';
 import {
   USER_DETAILS_INCLUDE,
   type NewUser,
+  type UserContact,
   type UserName,
   type UserWithAcademies,
 } from '../../types/user.types';
@@ -43,6 +44,13 @@ export class UserRepository {
     return this.prisma.client.user.findFirst({
       where: { id, deleted_at: null },
       include: USER_DETAILS_INCLUDE,
+    });
+  }
+
+  findContact(id: string): Promise<UserContact | null> {
+    return this.prisma.client.user.findFirst({
+      where: { id, deleted_at: null },
+      select: { name: true, email: true },
     });
   }
 

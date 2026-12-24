@@ -6,15 +6,34 @@ import { courseRow } from '../../helpers/rows';
 describe('CourseAccessResolver', () => {
   let course: { findFirst: jest.Mock };
   let academyMember: { findFirst: jest.Mock };
-  let lecture: { findFirst: jest.Mock };
+  let lecture: { findFirst: jest.Mock; findMany: jest.Mock };
+  let ownedCourse: { findFirst: jest.Mock };
+  let lectureCompletion: { findMany: jest.Mock; createMany: jest.Mock };
   let resolver: CourseAccessResolver;
 
   beforeEach(() => {
     course = { findFirst: jest.fn().mockResolvedValue(courseRow()) };
     academyMember = { findFirst: jest.fn().mockResolvedValue(null) };
-    lecture = { findFirst: jest.fn().mockResolvedValue(null) };
+    lecture = {
+      findFirst: jest.fn().mockResolvedValue(null),
+      findMany: jest.fn().mockResolvedValue([
+        { id: 'first', course_id: 'course-1', is_demo: false },
+        { id: 'second', course_id: 'course-1', is_demo: false },
+      ]),
+    };
+    ownedCourse = { findFirst: jest.fn().mockResolvedValue(null) };
+    lectureCompletion = {
+      findMany: jest.fn().mockResolvedValue([]),
+      createMany: jest.fn(),
+    };
     resolver = new CourseAccessResolver({
-      client: { course, academyMember, lecture },
+      client: {
+        course,
+        academyMember,
+        lecture,
+        ownedCourse,
+        lectureCompletion,
+      },
     } as unknown as PrismaService);
   });
 
@@ -39,6 +58,8 @@ describe('CourseAccessResolver', () => {
       is_author: true,
       role: null,
       is_preview: false,
+      is_owned: false,
+      is_locked: false,
     });
     expect(academyMember.findFirst).not.toHaveBeenCalled();
   });
@@ -109,4 +130,36 @@ describe('CourseAccessResolver', () => {
       ).resolves.toMatchObject({ is_preview: false });
     },
   );
+
+  it.each([
+    ['the first lecture', 'first', false],
+    ['one after a lecture not completed', 'second', true],
+  ])('knows an owner, and whether %s is locked', async (_, id, is_locked) => {
+    ownedCourse.findFirst.mockResolvedValue({ purchase_id: 'purchase-1' });
+
+    await expect(
+      resolver.resolve(id, 'user-2', 'lecture'),
+    ).resolves.toMatchObject({ is_owned: true, is_locked });
+    expect(ownedCourse.findFirst).toHaveBeenCalledWith({
+      where: { course_id: 'course-1', user_id: 'user-2', revoked_at: null },
+      select: { purchase_id: true },
+    });
+  });
+
+  it('stores what the sequence opens', async () => {
+    ownedCourse.findFirst.mockResolvedValue({ purchase_id: 'purchase-1' });
+
+    await resolver.resolve('first', 'user-2', 'lecture');
+
+    expect(lectureCompletion.createMany).toHaveBeenCalledWith({
+      data: [{ user_id: 'user-2', course_id: 'course-1', lecture_id: 'first' }],
+      skipDuplicates: true,
+    });
+  });
+
+  it('asks a guest about no purchase', async () => {
+    await resolver.resolve('course-1', null, undefined);
+
+    expect(ownedCourse.findFirst).not.toHaveBeenCalled();
+  });
 });

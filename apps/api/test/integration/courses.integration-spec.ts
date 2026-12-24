@@ -14,6 +14,8 @@ import { errorWith } from '../helpers/error-with';
 
 const AUTHOR = randomUUID();
 
+const noSales = () => Promise.resolve(false);
+
 describe('Courses (integration)', () => {
   let app: INestApplication;
   let prisma: PrismaService['client'];
@@ -204,9 +206,13 @@ describe('Courses (integration)', () => {
 
   it('reads a deleted course as not found', async () => {
     const course = await newCourse();
-    await expect(courses.softDelete(course.id)).resolves.toBe(1);
+    await expect(
+      courses.softDelete(course.id, noSales),
+    ).resolves.toBeUndefined();
 
-    await expect(courses.softDelete(course.id)).resolves.toBe(0);
+    await expect(courses.softDelete(course.id, noSales)).rejects.toThrow(
+      errorWith(ErrorCode.COURSE_NOT_FOUND),
+    );
     await expect(courses.setPrice(course.id, 100)).resolves.toBe(0);
     await expect(courses.findWithOutline(course.id)).resolves.toBeNull();
     await expect(modules.create(course.id, { title: 'M' })).rejects.toThrow(

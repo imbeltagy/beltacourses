@@ -158,6 +158,18 @@ export class AccountEmailsService {
     });
   }
 
+  async sendRefundRejected(
+    user: Pick<User, 'name' | 'email'>,
+    { courseTitle, reason }: { courseTitle: string; reason: string },
+    locale: EmailLocale,
+  ): Promise<void> {
+    await this.send('refund-rejected', {
+      to: user.email,
+      locale,
+      variables: { name: user.name, courseTitle, reason },
+    });
+  }
+
   private resetPasswordUrl(
     user: Recipient,
     token: string,
