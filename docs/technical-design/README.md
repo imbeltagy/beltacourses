@@ -21,7 +21,7 @@ Other docs: [`../file-structure.md`](../file-structure.md) is the repo map.
 | [06-video-upload-and-fetching.md](./06-video-upload-and-fetching.md) | 007 Video upload, 014 Progress           | Proposed    |
 | [07-tenancy-and-courses.md](./07-tenancy-and-courses.md)             | 008, 017-019, 023                        | Proposed    |
 | [08-academies.md](./08-academies.md)                                 | 022, 035 (024 later)                     | Implemented |
-| [09-finance-service.md](./09-finance-service.md)                     | 010, 012, 013, 015, 020                  | Proposed    |
+| [09-finance-service.md](./09-finance-service.md)                     | 010, 012, 013, 015, 020                  | Accepted    |
 | [10-resource-access.md](./10-resource-access.md)                     | 004, 022, 035 (024 later)                | Implemented |
 | [11-email-confirmation.md](./11-email-confirmation.md)               | 036 Email confirmation                   | Implemented |
 | [12-services-and-modules.md](./12-services-and-modules.md)           | All features                             | Accepted    |

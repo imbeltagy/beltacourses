@@ -121,3 +121,13 @@ between 1 and 3 leaves a pending purchase that expires.
   `confirmPayment` then refuses the second with `COURSE_ALREADY_OWNED`. T-011 needs a "paid, to be returned" path for
   it, and must not let the provider retry forever.
 - The provider reference and the paid date are columns that T-011 adds.
+
+## With the ledger (later)
+
+T-050 adds the money movement, as described in [09](./09-finance-service.md#later-modules):
+
+- Completing a purchase sends the deposit and the split as one list, so both succeed or both fail. The purchase stores
+  the exact request, and the outbox repeats it until the ledger accepts it.
+- The purchase stores the part paid from the wallet, and with T-022 the fixed rate and both amounts.
+- A refund reverts the split and leaves the deposit.
+- While the ledger is down, "Buy" is refused with `LEDGER_UNAVAILABLE`.

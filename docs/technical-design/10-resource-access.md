@@ -205,5 +205,3 @@ Proposal, to discuss:
   exists.
 - Lists across parents (e.g. "every course I can edit"): the guard has no single resource to check there,
   so the repository filters by the user's memberships.
-- Where purchases are read from once finance is its own service
-  ([09-finance-service.md](./09-finance-service.md)).

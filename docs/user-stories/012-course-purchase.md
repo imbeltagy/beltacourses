@@ -23,6 +23,18 @@ A free course is added with one click. It never goes to the payment page.
 The split is stored with the purchase and never calculated again, so a later change of a fee or a share does not
 touch it. See 038.
 
+## Paying with the wallet
+
+A student whose wallet is not empty can tick **"Deduct from wallet balance"** and pay only the rest with the provider.
+
+- The wallet part is reserved when the student clicks "Buy", so it cannot be spent twice. It returns to the wallet when
+  the purchase expires.
+- If the wallet covers the whole price, there is no payment page.
+
+## Payment fees
+
+The platform pays the fee of the payment provider. It never lowers what the teacher or the academy gets.
+
 ## Before Stripe is connected
 
 A "Complete purchase" button stands in for the payment, and no money moves. **Nothing goes to production before

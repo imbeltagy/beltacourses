@@ -6,7 +6,8 @@
 ## Direction
 
 The API is one app made of modules that can be split later. A module becomes its own app only for a reason, such as
-load or isolation. Two are split: uploads (heavy traffic) and finance ([09](./09-finance-service.md)).
+load or isolation. One is split: uploads (heavy traffic). Finance ([09](./09-finance-service.md)) is a set of modules
+inside the API.
 
 ## Rules for a module
 
@@ -50,6 +51,9 @@ its own app ([05](./05-file-upload.md)), and the browser sends videos past it, s
 
 In development all four URLs point to one database with a Postgres schema each, so a query across two of them fails
 there too. In production they may be separate databases: no lock, key or transaction spans two of them.
+
+A new module with tables starts with its own datasource, with its own `outbox_events` if it sends events. A module
+without tables, such as the ledger, has none. A module gets its own app only when it needs one.
 
 Each module has one first migration, made when the shared schema was split. It moves no rows from the old `public`
 schema.
