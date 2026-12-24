@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { CourseResults } from "../../../../components/catalogue-lists";
+import { WIDE_COURSE_GRID } from "../../../../components/course-card";
 import { UserAvatar } from "../../../../components/user-avatar";
 import type { CatalogueTeacher } from "../../../../types/api/catalogue";
 
@@ -26,7 +27,10 @@ export function TeacherPage({ teacher }: { teacher: CatalogueTeacher }) {
           {t("publishedCount", { count: teacher.courses_count })}
         </p>
       </div>
-      <CourseResults query={{ author_id: teacher.id }} />
+      <CourseResults
+        query={{ author_id: teacher.id }}
+        className={WIDE_COURSE_GRID}
+      />
     </>
   );
 }

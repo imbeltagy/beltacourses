@@ -9,6 +9,8 @@ import { usePriceLabel } from "../../hooks/use-price-label";
 import type { CatalogueCourse } from "../../types/api/catalogue";
 
 export const COURSE_GRID = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+/** For a page without a filter column beside the cards. */
+export const WIDE_COURSE_GRID = `${COURSE_GRID} xl:grid-cols-4`;
 
 export function CourseCard({ course }: { course: CatalogueCourse }) {
   const t = useTranslations("catalogue");

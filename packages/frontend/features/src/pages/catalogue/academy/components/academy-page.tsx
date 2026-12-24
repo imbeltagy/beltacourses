@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { CourseResults } from "../../../../components/catalogue-lists";
+import { WIDE_COURSE_GRID } from "../../../../components/course-card";
 import { PROFILE_GRID, ProfileCard } from "../../../../components/profile-card";
 import { UserAvatar } from "../../../../components/user-avatar";
 import type { CatalogueAcademyDetails } from "../../../../types/api/catalogue";
@@ -32,7 +33,10 @@ export function AcademyPage({ academy }: { academy: CatalogueAcademyDetails }) {
           {t("publishedCount", { count: academy.courses_count })}
         </p>
       </div>
-      <CourseResults query={{ academy_id: academy.id }} />
+      <CourseResults
+        query={{ academy_id: academy.id }}
+        className={WIDE_COURSE_GRID}
+      />
       {academy.teachers.length > 0 && (
         <>
           <h2 className="mt-4 mb-4 text-xl font-semibold">{t("teachers")}</h2>

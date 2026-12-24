@@ -5,14 +5,14 @@ import { buttonVariants, Skeleton } from "@repo/frontend/ui";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { useListCatalogueCourses } from "../../../api/hooks/catalogue/list-catalogue-courses-hook";
-import { COURSE_GRID, CourseCard } from "../../../components/course-card";
+import { CourseCard, WIDE_COURSE_GRID } from "../../../components/course-card";
 import { TableEmpty } from "../../../components/table-empty";
 import { NARROW_PAGE_WIDTH } from "../../../configs/page-width";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
 import { searchPath } from "../../../utils/search-query";
 
-const NEWEST_COUNT = 6;
+const NEWEST_COUNT = 8;
 
 export function HomeContent() {
   const t = useTranslations("home");
@@ -38,7 +38,7 @@ export function HomeContent() {
         <TableEmpty message={t("empty")} />
       ) : (
         <>
-          <ul className={COURSE_GRID}>
+          <ul className={WIDE_COURSE_GRID}>
             {data.data.map((course) => (
               <li key={course.id}>
                 <CourseCard course={course} />
