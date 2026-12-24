@@ -23,6 +23,16 @@ export const PERMISSIONS = {
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
+/** Granted only by a resource's policy, never by an admin group. */
+export const MEMBER_PERMISSIONS = {
+  ACADEMIES_LEAVE: 'academies:leave',
+} as const;
+
+/** What `@Auth()` can require. */
+export type RoutePermission =
+  | Permission
+  | (typeof MEMBER_PERMISSIONS)[keyof typeof MEMBER_PERMISSIONS];
+
 export type CatalogEntry = {
   permission: Permission;
   /** For the group form only: the API does not enforce it. */

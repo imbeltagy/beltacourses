@@ -1,5 +1,7 @@
 import type { Prisma, Role } from '@repo/db';
-import type { Permission } from '../constants/permissions.constants';
+import type { Request } from 'express';
+import type { AccessOptions, AccessResources } from '../access/access.types';
+import type { RoutePermission } from '../constants/permissions.constants';
 
 export const USER_INCLUDE = {
   avatar: true,
@@ -37,10 +39,17 @@ export type RequestUser = {
   permissions: string[];
 };
 
+/** The request after `AuthGuard`. */
+export type AuthorizedRequest = Request & {
+  user: RequestUser | null;
+  access?: Partial<AccessResources>;
+};
+
 type PublicAuthOptions = {
   public: true;
   roles?: never;
   permissions?: never;
+  access?: never;
   ignore_email_confirmation?: never;
 };
 
@@ -51,17 +60,24 @@ type SignedInAuthOptions = {
   | {
       public: false;
       roles?: Role | readonly Role[];
-      permissions?: Permission | readonly Permission[];
+      permissions?: RoutePermission | readonly RoutePermission[];
+      access?: never;
     }
   | {
       public?: undefined;
       roles: Role | readonly Role[];
-      permissions?: Permission | readonly Permission[];
+      permissions?: RoutePermission | readonly RoutePermission[];
+      access?: never;
     }
   | {
       public?: undefined;
       roles?: Role | readonly Role[];
-      permissions: Permission | readonly Permission[];
+      permissions: RoutePermission | readonly RoutePermission[];
+      /**
+       * Checks the permissions of each listed resource on that one resource
+       * instead of globally, and loads it for `@AccessResource()`.
+       */
+      access?: AccessOptions;
     }
 );
 

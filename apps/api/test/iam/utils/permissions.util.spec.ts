@@ -1,6 +1,9 @@
+import { Role } from '@repo/db';
 import {
   hasAllPermissions,
+  hasGlobalPermission,
   matchesPermission,
+  resourceOf,
 } from '../../../src/iam/utils/permissions.util';
 
 describe('matchesPermission', () => {
@@ -69,5 +72,28 @@ describe('hasAllPermissions', () => {
         ['users:read', 'users:create', 'groups:read'],
       ),
     ).toBe(true);
+  });
+});
+
+describe('hasGlobalPermission', () => {
+  it.each([
+    [Role.super_admin, [], true],
+    [Role.admin, ['academies:read'], true],
+    [Role.admin, ['academies:*'], true],
+    [Role.admin, ['users:read'], false],
+    [Role.student, [], false],
+  ] as const)('%s with %j: %s', (role, permissions, expected) => {
+    expect(
+      hasGlobalPermission(
+        { role, permissions: [...permissions] },
+        'academies:read',
+      ),
+    ).toBe(expected);
+  });
+});
+
+describe('resourceOf', () => {
+  it('returns the part before the action', () => {
+    expect(resourceOf('academies:read_members')).toBe('academies');
   });
 });

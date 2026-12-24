@@ -6,6 +6,8 @@ import { AuthController } from './controllers/auth.controller';
 import { GroupsController } from './controllers/groups.controller';
 import { UsersController } from './controllers/users.controller';
 import { GroupsModule } from './modules/groups/groups.module';
+import { AcademyAccessResolver } from './access/academy-access.resolver';
+import { ResourceAccessService } from './access/resource-access.service';
 import { AuthGuard } from './guards/auth.guard';
 import { IamFacade } from './iam.facade';
 import { UserModule } from './modules/user/user.module';
@@ -13,6 +15,11 @@ import { UserModule } from './modules/user/user.module';
 @Module({
   imports: [AuthModule, UserModule, GroupsModule, EmailModule],
   controllers: [AuthController, UsersController, GroupsController],
-  providers: [IamFacade, { provide: APP_GUARD, useClass: AuthGuard }],
+  providers: [
+    IamFacade,
+    AcademyAccessResolver,
+    ResourceAccessService,
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
 })
 export class IamModule {}

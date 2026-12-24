@@ -62,6 +62,11 @@ describe('@Auth', () => {
       g() {}
       @Auth({ roles: Role.admin, ignore_email_confirmation: [Role.admin] })
       h() {}
+      @Auth({
+        permissions: 'academies:leave',
+        access: { academies: { param: 'academyId' } },
+      })
+      i() {}
     }
 
     expect(A).toBeDefined();
@@ -87,6 +92,12 @@ describe('@Auth', () => {
       // @ts-expect-error unknown permission string
       @Auth({ permissions: 'users:fly' })
       unknownPermission() {}
+      // @ts-expect-error `access` without a permission checks nothing
+      @Auth({ public: false, access: { academies: { param: 'id' } } })
+      accessWithoutPermission() {}
+      // @ts-expect-error no resolver for this resource
+      @Auth({ permissions: 'users:read', access: { users: { param: 'id' } } })
+      unknownResource() {}
     }
 
     expect(A).toBeDefined();

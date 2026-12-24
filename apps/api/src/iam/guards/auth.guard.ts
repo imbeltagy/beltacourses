@@ -6,9 +6,20 @@ import type { Request } from 'express';
 import { AUTH_OPTIONS_KEY, isModerator } from '../constants/auth.constants';
 import { TokensUtil } from '../utils/tokens.util';
 import { SessionService } from '../modules/auth/session.service';
-import type { AuthOptions, RequestUser } from '../types/auth.types';
+import { ResourceAccessService } from '../access/resource-access.service';
+import type { AccessOptions } from '../access/access.types';
+import {
+  isPermission,
+  type Permission,
+  type RoutePermission,
+} from '../constants/permissions.constants';
+import type {
+  AuthOptions,
+  AuthorizedRequest,
+  RequestUser,
+} from '../types/auth.types';
 import type { AccessClaims } from '../types/token.types';
-import { hasAllPermissions } from '../utils/permissions.util';
+import { hasAllPermissions, resourceOf } from '../utils/permissions.util';
 
 function toArray<T>(value: T | readonly T[] | undefined): readonly T[] {
   if (value === undefined) return [];
@@ -26,6 +37,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly tokensUtil: TokensUtil,
     private readonly sessionService: SessionService,
+    private readonly resourceAccess: ResourceAccessService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -40,9 +52,11 @@ export class AuthGuard implements CanActivate {
       );
     }
 
-    const request = context
-      .switchToHttp()
-      .getRequest<Request & { user: RequestUser | null }>();
+    const access: AccessOptions = options.access ?? {};
+    const required = toArray(options.permissions);
+    const globalPermissions = this.globalPermissions(required, access);
+
+    const request = context.switchToHttp().getRequest<AuthorizedRequest>();
 
     const token = this.extractToken(request);
     if (!token) {
@@ -67,10 +81,9 @@ export class AuthGuard implements CanActivate {
     if (roles.length > 0 && !roles.includes(claims.role)) {
       throw new AppException(ErrorCode.FORBIDDEN);
     }
-    const required = toArray(options.permissions);
 
-    // Refuse Clients if routes requires permissions
-    if (required.length > 0 && !isModerator(claims.role))
+    // Refuse Clients if routes requires global permissions
+    if (globalPermissions.length > 0 && !isModerator(claims.role))
       throw new AppException(ErrorCode.FORBIDDEN);
 
     // Only valid session pass
@@ -86,7 +99,7 @@ export class AuthGuard implements CanActivate {
     // Clients don't reach her if permissions are required.
     if (
       claims.role === Role.admin &&
-      !hasAllPermissions(permissions, required)
+      !hasAllPermissions(permissions, globalPermissions)
     ) {
       throw new AppException(ErrorCode.FORBIDDEN);
     }
@@ -100,7 +113,7 @@ export class AuthGuard implements CanActivate {
       throw new AppException(ErrorCode.EMAIL_NOT_CONFIRMED);
     }
 
-    request.user = {
+    const user: RequestUser = {
       id: claims.sub,
       email: claims.email,
       emailConfirmed,
@@ -110,7 +123,27 @@ export class AuthGuard implements CanActivate {
       groupId,
       permissions,
     };
+    request.access = await this.resourceAccess.authorize({
+      access,
+      required,
+      params: request.params,
+      user,
+    });
+    request.user = user;
     return true;
+  }
+
+  /** Permissions checked on no resource. One outside the catalog is a wiring bug. */
+  private globalPermissions(
+    required: readonly RoutePermission[],
+    access: AccessOptions,
+  ): Permission[] {
+    return required
+      .filter((permission) => !(resourceOf(permission) in access))
+      .map((permission) => {
+        if (isPermission(permission)) return permission;
+        throw new Error(`"${permission}" needs \`access\` in @Auth()`);
+      });
   }
 
   private extractToken(request: Request): string | undefined {

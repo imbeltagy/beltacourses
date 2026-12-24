@@ -1,3 +1,7 @@
+import { Role } from '@repo/db';
+import type { Permission } from '../constants/permissions.constants';
+import type { RequestUser } from '../types/auth.types';
+
 /** One granted string vs one required string. */
 export function matchesPermission(granted: string, required: string): boolean {
   if (granted === '*') return true;
@@ -21,4 +25,20 @@ export function hasAllPermissions(
       matchesPermission(grantedPermission, requiredPermission),
     ),
   );
+}
+
+/** Held on every resource: by `super_admin`, or through an admin's group. */
+export function hasGlobalPermission(
+  user: Pick<RequestUser, 'role' | 'permissions'>,
+  permission: Permission,
+): boolean {
+  return (
+    user.role === Role.super_admin ||
+    hasAllPermissions(user.permissions, [permission])
+  );
+}
+
+/** `academies:read` gives `academies`. */
+export function resourceOf(permission: string): string {
+  return permission.slice(0, permission.indexOf(':'));
 }
