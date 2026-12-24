@@ -99,3 +99,9 @@ to users who can do nothing until they confirm.
 `types/api/` mirrors the API's wire shapes. These are hand-written rather than
 generated from the OpenAPI schema for now; if that becomes a drift problem the
 generator is the fix, not looser types.
+
+### Buying and learning
+
+Public pages ask about the signed-in user only when `components/session` says there is one; `MainLayout` sets it.
+`useLearnCourse` reads the public course and falls back to the management view, which an owner can still read once
+a course is closed. Every heart looks in the one answer of `useGetSavedCourseIds`.

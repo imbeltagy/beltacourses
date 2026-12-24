@@ -23,6 +23,22 @@
     "publicAcademy": {
       "title": "أكاديمية · BeltaCourses",
       "description": "الأكاديمية ودوراتها ومعلموها."
+    },
+    "lecture": {
+      "title": "المحاضرة",
+      "description": "شاهد واقرأ محاضرة من دورة."
+    },
+    "purchases": {
+      "title": "المشتريات",
+      "description": "الدورات التي اشتريتها وطلبات استرداد أموالها."
+    },
+    "checkout": {
+      "title": "راجع طلبك",
+      "description": "راجع عملية شراء الدورة وأكملها."
+    },
+    "myCourses": {
+      "title": "دوراتي",
+      "description": "الدورات التي اشتريتها وحفظتها."
     }
   },
   "locale": {
@@ -81,7 +97,9 @@
     "priceBoundInvalid": "أدخل سعرًا حتى 10,000 دولار",
     "priceRange": "يجب ألا يقل \"إلى\" عن \"من\"",
     "dateRange": "يجب ألا يسبق \"إلى\" تاريخ \"من\"",
-    "typeRequired": "اختر واحدًا على الأقل"
+    "typeRequired": "اختر واحدًا على الأقل",
+    "reasonRequired": "أخبرنا لماذا تريد استرداد المبلغ.",
+    "reasonMax": "يمكن أن يحتوي السبب على {max, number} حرف كحد أقصى."
   },
   "actions": {
     "welcomeBack": "مرحبًا بعودتك!",
@@ -260,6 +278,10 @@
     "teaching": {
       "title": "أكد بريدك الإلكتروني أولًا",
       "description": "يمكنك كتابة الدورات بعد تأكيد {email}."
+    },
+    "learning": {
+      "title": "أكّد بريدك الإلكتروني أولاً",
+      "description": "يمكنك شراء الدورات ومتابعتها بعد تأكيد {email}."
     }
   },
   "invitation": {
@@ -464,7 +486,9 @@
     "signUp": "إنشاء حساب",
     "profile": "الملف الشخصي",
     "teaching": "التدريس",
-    "courses": "الدورات"
+    "courses": "الدورات",
+    "myCourses": "دوراتي",
+    "purchases": "المشتريات"
   },
   "table": {
     "search": "بحث…",
@@ -818,7 +842,14 @@
       "search": "تعذّر تحميل النتائج.",
       "setProfitShare": "تعذّر حفظ نسبة الأرباح.",
       "getFees": "تعذّر تحميل الرسوم.",
-      "updateFees": "تعذّر حفظ الرسوم."
+      "updateFees": "تعذّر حفظ الرسوم.",
+      "buyCourse": "تعذّر بدء عملية الشراء. حاول مرة أخرى.",
+      "completePurchase": "تعذّر إتمام عملية الشراء. حاول مرة أخرى.",
+      "getPurchase": "تعذّر تحميل عملية الشراء.",
+      "listPurchases": "تعذّر تحميل مشترياتك.",
+      "requestRefund": "تعذّر إرسال طلبك. حاول مرة أخرى.",
+      "saveCourse": "تعذّر تحديث دوراتك المحفوظة. حاول مرة أخرى.",
+      "saveProgress": "تعذّر حفظ تقدّمك. حاول مرة أخرى."
     }
   },
   "genders": {
@@ -1180,7 +1211,13 @@
         "title": "الأكاديمية غير موجودة",
         "subtitle": "لا توجد أكاديمية لديها دورات منشورة على هذا العنوان."
       }
-    }
+    },
+    "keptAfterClose": "يبقى وصولك بعد إغلاق الدورة",
+    "completedCounts": "أكملت {done, number} من {total, plural, one {محاضرة واحدة} two {محاضرتين} few {# محاضرات} many {# محاضرة} other {# محاضرة}}",
+    "completedOf": "{done, number} من {total, number}",
+    "done": "مكتملة",
+    "locked": "مقفلة",
+    "upNext": "التالية"
   },
   "home": {
     "title": "تعلّم من معلمين مستقلين وأكاديميات",
@@ -1216,5 +1253,145 @@
     "reset": "استعادة",
     "clear": "مسح",
     "coursesOnly": "تصفية السعر والتاريخ للدورات فقط، لذا المعلمون والأكاديميات غير متاحين."
+  },
+  "learning": {
+    "buy": "اشترِ هذه الدورة",
+    "get": "احصل على هذه الدورة",
+    "buyFor": "اشترِ مقابل {price}",
+    "added": "الدورة أصبحت لك الآن.",
+    "continuePayment": "تابع إلى الدفع",
+    "reservedUntil": "محجوزة حتى {time}",
+    "confirmToBuy": "أكّد {email} لشراء هذه الدورة.",
+    "refundedNote": "تم استرداد هذه العملية فانتهى وصولك. إذا اشتريت الدورة مجدداً فستجد تقدّمك محفوظاً.",
+    "refundedTitle": "لم يعد لديك وصول",
+    "youRun": "أنت تكتب هذه الدورة أو تديرها.",
+    "manage": "إدارة الدورة",
+    "save": "حفظ الدورة",
+    "saved": "محفوظة",
+    "saveNamed": "حفظ {title}",
+    "percent": "مكتمل {percent, number}%",
+    "progress": "التقدّم في الدورة",
+    "next": "التالية: {title}",
+    "start": "ابدأ",
+    "continue": "تابع",
+    "review": "مراجعة",
+    "continueLearning": "تابع التعلّم",
+    "continueNamed": "تابع: {title}",
+    "actionNamed": "{action}: {title}",
+    "boughtOn": "اشتُريت في {date}",
+    "viewPurchase": "عرض عملية الشراء",
+    "viewCourse": "عرض الدورة",
+    "noLecture": "هذه المحاضرة ليست ضمن الدورة.",
+    "outline": "محتوى الدورة",
+    "closeOutline": "إغلاق محتوى الدورة",
+    "lockedTitle": "هذه المحاضرة مقفلة",
+    "lockedBody": "أكمل «{title}» لفتح ما بعدها.",
+    "goTo": "انتقل إلى {title}",
+    "place": "الوحدة {module, number}، المحاضرة {number, number} من {total, number}",
+    "videoEnded": "انتهى الفيديو. علّم المحاضرة كمكتملة للمتابعة.",
+    "previous": "السابقة",
+    "nextLecture": "التالية",
+    "completeAndContinue": "علّم كمكتملة وتابع",
+    "markComplete": "علّم كمكتملة",
+    "completed": "مكتملة",
+    "undo": "تراجع",
+    "finishedTitle": "أنهيت الدورة",
+    "finishedBody": "اكتملت كل المحاضرات. يمكنك العودة إلى أي منها.",
+    "toMyCourses": "اذهب إلى دوراتي",
+    "watchingDemo": "تشاهد محاضرة مجانية من {title}.",
+    "noAccessTitle": "هذه المحاضرة ضمن الدورة",
+    "noAccessBody": "احصل على الدورة لفتحها.",
+    "logIn": "تسجيل الدخول"
+  },
+  "checkout": {
+    "title": "راجع طلبك",
+    "order": "طلبك",
+    "price": "سعر الدورة",
+    "total": "الإجمالي اليوم",
+    "reservedUntil": "محجوزة حتى {time}",
+    "continuePayment": "تابع إلى الدفع",
+    "completing": "جارٍ إتمام عملية الشراء…",
+    "noMoney": "الدفع الإلكتروني غير متصل بعد. لن يُخصم أي مبلغ: هذا الزر يُتم عملية الشراء.",
+    "accessAtOnce": "يُفتح الوصول فور اكتمال الشراء",
+    "canRefund": "يمكنك طلب الاسترداد من المشتريات",
+    "didNotGoThrough": "لم تتم عملية الشراء",
+    "paidTitle": "الدورة أصبحت لك",
+    "paidBody": "يمكنك الآن متابعة {title}.",
+    "startLearning": "ابدأ التعلّم",
+    "expiredTitle": "انتهى هذا الحجز",
+    "expiredBody": "لم يُخصم شيء. يمكنك شراء الدورة مجدداً بسعرها الحالي.",
+    "buyAgain": "اشترِ مجدداً مقابل {price}",
+    "ownedTitle": "لديك هذه الدورة بالفعل",
+    "ownedBody": "لا يوجد ما تدفعه.",
+    "refundedTitle": "تم استرداد هذه العملية",
+    "refundedBody": "لم يعد لديك وصول من خلالها.",
+    "viewCourse": "عرض الدورة",
+    "notFoundTitle": "عملية الشراء غير موجودة",
+    "notFoundBody": "لا توجد لك عملية شراء في هذا العنوان.",
+    "toPurchases": "اذهب إلى المشتريات",
+    "failedTitle": "تعذّر تحميل طلبك",
+    "failedSubtitle": "قد تكون مشكلة مؤقتة. حاول مرة أخرى."
+  },
+  "purchases": {
+    "title": "المشتريات",
+    "description": "كل دورة حصلت عليها مع طلبات الاسترداد.",
+    "course": "الدورة",
+    "date": "التاريخ",
+    "amount": "المبلغ",
+    "statusColumn": "الحالة",
+    "actions": "الإجراءات",
+    "status": {
+      "pending": "معلّقة",
+      "completed": "مكتملة",
+      "expired": "منتهية",
+      "refunded": "مستردة",
+      "refundRequested": "طُلب الاسترداد",
+      "refundRejected": "رُفض الاسترداد"
+    },
+    "searchLabel": "البحث بعنوان الدورة",
+    "searchPlaceholder": "ابحث بعنوان الدورة…",
+    "filterStatus": "التصفية حسب الحالة",
+    "allStatuses": "كل الحالات",
+    "noMatch": "لا توجد مشتريات مطابقة.",
+    "emptyTitle": "لا توجد مشتريات بعد",
+    "emptyBody": "ستظهر هنا الدورات التي تحصل عليها.",
+    "browse": "تصفّح الدورات",
+    "reservedUntil": "محجوزة حتى {time}",
+    "notPaidInTime": "لم تُدفع في الوقت المحدد. لم يُخصم شيء.",
+    "continuePayment": "تابع إلى الدفع",
+    "view": "عرض",
+    "viewNamed": "عرض عملية شراء {title}",
+    "viewCourse": "عرض الدورة",
+    "openCourse": "فتح الدورة",
+    "details": "تفاصيل عملية الشراء",
+    "number": "رقم العملية",
+    "reference": "BC-{number}",
+    "soldBy": "البائع",
+    "totalPaid": "الإجمالي",
+    "refundedOn": "استُردت في {date}",
+    "refundedBody": "أُزيلت الدورة من دوراتك.",
+    "requested": "طُلب الاسترداد في {date}، وهو بانتظار المراجعة.",
+    "rejected": "رُفض طلب الاسترداد",
+    "somethingWrong": "هل هناك مشكلة في الدورة؟",
+    "reviewedByPerson": "يراجع شخص كل طلب استرداد.",
+    "requestRefund": "طلب استرداد",
+    "askAgain": "اطلب مجدداً",
+    "why": "لماذا تريد استرداد المبلغ؟",
+    "ifApproved": "إذا تمت الموافقة",
+    "loseAccess": "تفقد الوصول إلى الدورة. يبقى تقدّمك محفوظاً إذا حصلت عليها مجدداً.",
+    "sendRequest": "إرسال الطلب",
+    "requestSent": "تم إرسال طلبك."
+  },
+  "myCourses": {
+    "title": "دوراتي",
+    "description": "تابع من حيث توقفت.",
+    "purchased": "المشتراة",
+    "saved": "المحفوظة",
+    "counted": "{label} ({count, number})",
+    "browse": "تصفّح الدورات",
+    "noPurchasedTitle": "لا توجد دورات بعد",
+    "noPurchasedBody": "ستظهر هنا الدورات التي تشتريها أو تحصل عليها مجاناً.",
+    "noSavedTitle": "لا توجد دورات محفوظة",
+    "noSavedBody": "اضغط على القلب في أي دورة لتبقى هنا."
   }
 }

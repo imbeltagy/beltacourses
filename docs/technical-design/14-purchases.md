@@ -1,7 +1,7 @@
 # Purchases
 
 - **Implements:** `012`, `015`, `038`, and the split of `024`, without money movement
-- **Status:** Accepted. The API is built. Stripe (T-011) and the ledger (T-009) come later.
+- **Status:** Accepted. The API and the client pages are built; the admin pages are not. Stripe (T-011) and the ledger (T-009) come later.
 - **Builds on:** [09](./09-finance-service.md), [12](./12-services-and-modules.md), [13](./13-courses.md)
 
 One module, `apps/api/src/purchases`.
@@ -15,6 +15,18 @@ One module, `apps/api/src/purchases`.
   `decided_by?`, `decided_at?`.
 - `platform_fees`: one row per seller type (`teacher`, `academy`) with `percent`.
 - A partial unique index allows one `pending` or `completed` purchase per student and course.
+
+## In the client app
+
+| Route                      | Page                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `/courses/[id]`            | Buy, get for free, or continue to the payment of a reservation                |
+| `/purchases/[id]/checkout` | The order. Until T-011 its button completes the purchase and says so          |
+| `/purchases`               | The list, with a drawer (`?purchase=`) that holds the details and the refunds |
+
+- A free course is completed by the first request and never reaches the checkout.
+- A page that shows a reservation asks again once it has run out.
+- An own purchase carries the thumbnail, the sellers and the status of its latest refund request.
 
 ## Platform fees
 
@@ -81,7 +93,7 @@ T-011 must give the Stripe session the same 30 minutes, and accept a payment con
   once, one wins and the other is `REFUND_ALREADY_DECIDED`.
 - A rejection is emailed in the language of the admin's `Accept-Language`, as other emails about another person are.
 - The purchases module asks `CoursesFacade` for the facts of a course, and courses asks `PurchasesFacade` whether it
-  has sales. The second facade sits in its own small module, so the two modules do not need each other in a circle.
+  has sales and for the last paid purchase of a viewer. The second facade sits in its own small module, so the two modules do not need each other in a circle.
 
 ## Back to draft and delete
 

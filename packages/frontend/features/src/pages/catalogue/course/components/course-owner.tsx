@@ -3,13 +3,13 @@
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
-import type { CatalogueCourseDetails } from "../../../../types/api/catalogue";
+import type { LearnCourse } from "../../../../types/api/learn-course";
 
 /** The teacher and the academy, each with a link to its public page. */
 export function CourseOwner({
   course: { author, academy },
 }: {
-  course: CatalogueCourseDetails;
+  course: LearnCourse;
 }) {
   const t = useTranslations("catalogue");
 

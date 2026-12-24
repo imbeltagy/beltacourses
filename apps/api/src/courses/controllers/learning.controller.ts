@@ -31,6 +31,7 @@ import { CourseProgressResponseDto } from '../dto/response/course-progress.dto';
 import { CourseViewerResponseDto } from '../dto/response/course-viewer.dto';
 import { ListCatalogueCoursesResponseDto } from '../dto/response/list-catalogue-courses.dto';
 import { ListMyCoursesResponseDto } from '../dto/response/list-my-courses.dto';
+import { SavedCourseIdsResponseDto } from '../dto/response/saved-course-ids.dto';
 import { CatalogueMapper } from '../mappers/catalogue.mapper';
 import { LearningMapper } from '../mappers/learning.mapper';
 import { OwnedCoursesService } from '../modules/owned/owned-courses.service';
@@ -66,7 +67,9 @@ export class LearningController {
 
   @Get('courses/:courseId/viewer')
   @Auth(ANY_LEARNER)
-  @ApiOperation({ summary: 'Whether the caller saved or owns a course' })
+  @ApiOperation({
+    summary: 'What the caller has to do with a course: saved, bought, owned',
+  })
   @ApiParam({ name: 'courseId', format: 'uuid' })
   @ApiOkResponse({ type: CourseViewerResponseDto })
   @ApiNotFoundResponse({
@@ -94,6 +97,19 @@ export class LearningController {
   ): Promise<ListCatalogueCoursesResponseDto> {
     const page = await this.saved.list(user.id, query);
     return CatalogueMapper.toCourseListDto(page);
+  }
+
+  @Get('saved-courses/ids')
+  @Auth(ANY_LEARNER)
+  @ApiOperation({
+    summary: 'Get the ids of all saved courses that are published',
+  })
+  @ApiOkResponse({ type: SavedCourseIdsResponseDto })
+  async findSavedIds(
+    @CurrentUser() user: RequestUser,
+  ): Promise<SavedCourseIdsResponseDto> {
+    const ids = await this.saved.findIds(user.id);
+    return LearningMapper.toSavedIdsDto(ids);
   }
 
   @Put('saved-courses/:courseId')

@@ -107,7 +107,7 @@ export class PurchasesRepository {
   async findMany(
     { status, search, page, limit }: ListPurchasesQueryDto,
     student_id?: string,
-  ): Promise<{ items: Purchase[]; total: number }> {
+  ): Promise<{ items: PurchaseWithRequests[]; total: number }> {
     await expireDuePurchases(this.prisma.client, { student_id });
     const where: Prisma.PurchaseWhereInput = {
       student_id,
@@ -124,6 +124,7 @@ export class PurchasesRepository {
     const [items, total] = await this.prisma.client.$transaction([
       this.prisma.client.purchase.findMany({
         where,
+        include: PURCHASE_INCLUDE,
         skip: (page - 1) * limit,
         take: limit,
         orderBy: [{ created_at: 'desc' }, { id: 'desc' }],

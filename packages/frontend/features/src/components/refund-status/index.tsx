@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@repo/frontend/ui";
-import type { RefundStatus } from "../../types/api/admin-purchases";
+import type { RefundStatus } from "../../types/api/purchases";
 
 const VARIANTS = {
   pending: "soft-warning",

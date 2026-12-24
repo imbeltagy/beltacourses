@@ -20,6 +20,7 @@ export function VideoPlayer({
   title,
   poster,
   className,
+  onEnded,
 }: {
   /** Called on play, and again when the URL has expired. A rejection shows "Try again". */
   getSource: GetVideoSource;
@@ -28,6 +29,7 @@ export function VideoPlayer({
   /** Image URL. Without it the poster is a plain background. */
   poster?: string;
   className?: string;
+  onEnded?: () => void;
 }) {
   const t = useTranslations("videoPlayer");
   const { source, request, fail } = useVideoSource(getSource, loadPlayer);
@@ -46,6 +48,7 @@ export function VideoPlayer({
           onRequestSource={request}
           onFail={fail}
           onStart={() => setHasStarted(true)}
+          onEnded={onEnded}
         />
       )}
       {!hasStarted && (

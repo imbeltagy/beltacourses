@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PageWrapper } from "../../../components/page-wrapper";
-import { REFUND_STATUSES } from "../../../types/api/admin-purchases";
+import { REFUND_STATUSES } from "../../../types/api/purchases";
 import {
   parseListState,
   toOneOf,

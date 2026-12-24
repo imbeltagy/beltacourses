@@ -188,6 +188,33 @@ export const patchPlatformFeesEndpoint = () => `${apiBaseUrl}/platform-fees`;
 export const putProfitShareEndpoint = (academyId: string, userId: string) =>
   `${apiBaseUrl}/academies/${academyId}/members/${userId}/profit-share`;
 
+// Purchases
+export const postCoursePurchaseEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/purchase`;
+export const getPendingPurchaseEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/purchase`;
+export const getMyPurchasesEndpoint = () => `${apiBaseUrl}/my-purchases`;
+export const getMyPurchaseEndpoint = (purchaseId: string) =>
+  `${apiBaseUrl}/my-purchases/${purchaseId}`;
+export const postCompletePurchaseEndpoint = (purchaseId: string) =>
+  `${apiBaseUrl}/my-purchases/${purchaseId}/complete`;
+export const postRefundRequestEndpoint = (purchaseId: string) =>
+  `${apiBaseUrl}/my-purchases/${purchaseId}/refund-requests`;
+
 // Saved and owned courses, progress
+export const getCourseViewerEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/viewer`;
 export const getSavedCoursesEndpoint = () => `${apiBaseUrl}/saved-courses`;
+export const getSavedCourseIdsEndpoint = () =>
+  `${apiBaseUrl}/saved-courses/ids`;
+export const putSavedCourseEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/saved-courses/${courseId}`;
+export const deleteSavedCourseEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/saved-courses/${courseId}`;
 export const getOwnedCoursesEndpoint = () => `${apiBaseUrl}/my-courses`;
+export const getCourseProgressEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/progress`;
+export const putLectureCompletionEndpoint = (lectureId: string) =>
+  `${apiBaseUrl}/lectures/${lectureId}/completion`;
+export const deleteLectureCompletionEndpoint = (lectureId: string) =>
+  `${apiBaseUrl}/lectures/${lectureId}/completion`;

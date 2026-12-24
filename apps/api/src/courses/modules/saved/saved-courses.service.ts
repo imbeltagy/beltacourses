@@ -29,6 +29,10 @@ export class SavedCoursesService {
     return this.savedRepository.isSaved(userId, courseId);
   }
 
+  findIds(userId: string): Promise<string[]> {
+    return this.savedRepository.findIds(userId);
+  }
+
   async list(
     userId: string,
     query: ListLearnerCoursesQueryDto,

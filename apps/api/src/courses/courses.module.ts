@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AcademiesModule } from '../academies/academies.module';
+import { SalesModule } from '../purchases/modules/sales/sales.module';
 import { CoursesFacade } from './courses.facade';
 import { AcademyCoursesController } from './controllers/academy-courses.controller';
 import { CatalogueController } from './controllers/catalogue.controller';
@@ -27,6 +28,7 @@ import { LearningController } from './controllers/learning.controller';
     OwnedCoursesModule,
     ProgressModule,
     AcademiesModule,
+    SalesModule,
   ],
   controllers: [
     CoursesController,

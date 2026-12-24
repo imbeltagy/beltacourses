@@ -4,11 +4,9 @@ import type {
   Purchase,
   PurchaseDetails,
   RefundRequest,
+  RefundStatus,
 } from "./purchases";
 import type { Paginated, PaginationQuery } from "./common";
-
-export const REFUND_STATUSES = ["pending", "approved", "rejected"] as const;
-export type RefundStatus = (typeof REFUND_STATUSES)[number];
 
 /** How the sale was divided, stored when it was made. */
 type SaleSplit = {

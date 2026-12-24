@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Tabs } from "@repo/frontend/ui";
 import { useListRefundRequests } from "../../../../api/hooks/refunds/list-refund-requests-hook";
 import { useQueryState } from "../../../../hooks/use-query-state";
-import { REFUND_STATUSES } from "../../../../types/api/admin-purchases";
+import { REFUND_STATUSES } from "../../../../types/api/purchases";
 import type { RefundTabQuery } from "../types";
 import { RefundsList } from "./refunds-list";
 

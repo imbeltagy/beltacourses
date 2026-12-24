@@ -23,6 +23,22 @@
     "publicAcademy": {
       "title": "Academy · BeltaCourses",
       "description": "An academy, its courses and teachers."
+    },
+    "lecture": {
+      "title": "Lecture",
+      "description": "Watch and read a lecture of a course."
+    },
+    "purchases": {
+      "title": "Purchases",
+      "description": "The courses you bought, and their refunds."
+    },
+    "checkout": {
+      "title": "Review your order",
+      "description": "Review and complete the purchase of a course."
+    },
+    "myCourses": {
+      "title": "My courses",
+      "description": "The courses you bought and saved."
     }
   },
   "locale": {
@@ -81,7 +97,9 @@
     "priceBoundInvalid": "Enter a price up to $10,000",
     "priceRange": "\"To\" must not be below \"From\"",
     "dateRange": "\"To\" must not be before \"From\"",
-    "typeRequired": "Pick at least one"
+    "typeRequired": "Pick at least one",
+    "reasonRequired": "Tell us why you want a refund.",
+    "reasonMax": "The reason can have up to {max, number} characters."
   },
   "actions": {
     "welcomeBack": "Welcome back!",
@@ -260,6 +278,10 @@
     "teaching": {
       "title": "Confirm your email first",
       "description": "You can write courses once you confirm {email}."
+    },
+    "learning": {
+      "title": "Confirm your email first",
+      "description": "You can buy and learn courses once you confirm {email}."
     }
   },
   "invitation": {
@@ -464,7 +486,9 @@
     "signUp": "Sign up",
     "profile": "Profile",
     "teaching": "Teaching",
-    "courses": "Courses"
+    "courses": "Courses",
+    "myCourses": "My courses",
+    "purchases": "Purchases"
   },
   "table": {
     "search": "Search…",
@@ -818,7 +842,14 @@
       "search": "Couldn't load the results.",
       "setProfitShare": "Couldn't save the profit share.",
       "getFees": "Couldn't load the fees.",
-      "updateFees": "Couldn't save the fees."
+      "updateFees": "Couldn't save the fees.",
+      "buyCourse": "Couldn't start the purchase. Please try again.",
+      "completePurchase": "Couldn't complete the purchase. Please try again.",
+      "getPurchase": "Couldn't load the purchase.",
+      "listPurchases": "Couldn't load your purchases.",
+      "requestRefund": "Couldn't send your request. Please try again.",
+      "saveCourse": "Couldn't update your saved courses. Please try again.",
+      "saveProgress": "Couldn't save your progress. Please try again."
     }
   },
   "genders": {
@@ -1180,7 +1211,13 @@
         "title": "Academy not found",
         "subtitle": "There is no academy with published courses at this address."
       }
-    }
+    },
+    "keptAfterClose": "Access stays after the course closes",
+    "completedCounts": "{done, number} of {total, plural, one {# lecture} other {# lectures}} complete",
+    "completedOf": "{done, number} of {total, number}",
+    "done": "Completed",
+    "locked": "Locked",
+    "upNext": "Up next"
   },
   "home": {
     "title": "Learn from independent teachers and academies",
@@ -1216,5 +1253,145 @@
     "reset": "Reset",
     "clear": "Clear",
     "coursesOnly": "Price and date filters apply only to courses, so teachers and academies are off."
+  },
+  "learning": {
+    "buy": "Buy this course",
+    "get": "Get this course",
+    "buyFor": "Buy for {price}",
+    "added": "The course is yours now.",
+    "continuePayment": "Continue to payment",
+    "reservedUntil": "Reserved until {time}",
+    "confirmToBuy": "Confirm {email} to buy this course.",
+    "refundedNote": "This purchase was refunded, so access ended. If you buy the course again, your progress is still there.",
+    "refundedTitle": "You no longer have access",
+    "youRun": "You write or run this course.",
+    "manage": "Manage course",
+    "save": "Save course",
+    "saved": "Saved",
+    "saveNamed": "Save {title}",
+    "percent": "{percent, number}% complete",
+    "progress": "Course progress",
+    "next": "Next: {title}",
+    "start": "Start",
+    "continue": "Continue",
+    "review": "Review",
+    "continueLearning": "Continue learning",
+    "continueNamed": "Continue: {title}",
+    "actionNamed": "{action}: {title}",
+    "boughtOn": "Bought on {date}",
+    "viewPurchase": "View purchase",
+    "viewCourse": "View course",
+    "noLecture": "This lecture is not part of the course.",
+    "outline": "Course content",
+    "closeOutline": "Close course content",
+    "lockedTitle": "This lecture is locked",
+    "lockedBody": "Complete “{title}” to unlock what comes after it.",
+    "goTo": "Go to {title}",
+    "place": "Module {module, number}, lecture {number, number} of {total, number}",
+    "videoEnded": "Video finished. Mark the lecture complete to go on.",
+    "previous": "Previous",
+    "nextLecture": "Next",
+    "completeAndContinue": "Mark complete and continue",
+    "markComplete": "Mark complete",
+    "completed": "Completed",
+    "undo": "Undo",
+    "finishedTitle": "You finished the course",
+    "finishedBody": "Every lecture is complete. You can come back to any of them.",
+    "toMyCourses": "Go to My courses",
+    "watchingDemo": "You are watching a free lecture from {title}.",
+    "noAccessTitle": "This lecture is part of the course",
+    "noAccessBody": "Get the course to open it.",
+    "logIn": "Log in"
+  },
+  "checkout": {
+    "title": "Review your order",
+    "order": "Your order",
+    "price": "Course price",
+    "total": "Total today",
+    "reservedUntil": "Reserved until {time}",
+    "continuePayment": "Continue to payment",
+    "completing": "Completing your purchase…",
+    "noMoney": "Online payment is not connected yet. No money is taken: this button completes the purchase.",
+    "accessAtOnce": "Access opens as soon as the purchase is complete",
+    "canRefund": "You can ask for a refund from Purchases",
+    "didNotGoThrough": "The purchase did not go through",
+    "paidTitle": "The course is yours",
+    "paidBody": "You can now learn {title}.",
+    "startLearning": "Start learning",
+    "expiredTitle": "This reservation has expired",
+    "expiredBody": "Nothing was charged. You can buy the course again at its current price.",
+    "buyAgain": "Buy again for {price}",
+    "ownedTitle": "You already have this course",
+    "ownedBody": "There is nothing to pay.",
+    "refundedTitle": "This purchase was refunded",
+    "refundedBody": "You no longer have access through it.",
+    "viewCourse": "View course",
+    "notFoundTitle": "Purchase not found",
+    "notFoundBody": "There is no purchase of yours at this address.",
+    "toPurchases": "Go to Purchases",
+    "failedTitle": "We couldn't load your order",
+    "failedSubtitle": "This may be a temporary problem. Try again."
+  },
+  "purchases": {
+    "title": "Purchases",
+    "description": "Every course you got, with its refunds.",
+    "course": "Course",
+    "date": "Date",
+    "amount": "Amount",
+    "statusColumn": "Status",
+    "actions": "Actions",
+    "status": {
+      "pending": "Pending",
+      "completed": "Completed",
+      "expired": "Expired",
+      "refunded": "Refunded",
+      "refundRequested": "Refund requested",
+      "refundRejected": "Refund rejected"
+    },
+    "searchLabel": "Search by course title",
+    "searchPlaceholder": "Search course title…",
+    "filterStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "noMatch": "No purchases match.",
+    "emptyTitle": "No purchases yet",
+    "emptyBody": "The courses you get will show here.",
+    "browse": "Browse courses",
+    "reservedUntil": "Reserved until {time}",
+    "notPaidInTime": "Not paid in time. Nothing was charged.",
+    "continuePayment": "Continue to payment",
+    "view": "View",
+    "viewNamed": "View the purchase of {title}",
+    "viewCourse": "View course",
+    "openCourse": "Open course",
+    "details": "Purchase details",
+    "number": "Purchase",
+    "reference": "BC-{number}",
+    "soldBy": "Sold by",
+    "totalPaid": "Total",
+    "refundedOn": "Refunded on {date}",
+    "refundedBody": "The course was removed from your courses.",
+    "requested": "Refund requested on {date}. It is waiting for review.",
+    "rejected": "Your refund request was rejected",
+    "somethingWrong": "Something wrong with the course?",
+    "reviewedByPerson": "A person reviews every refund request.",
+    "requestRefund": "Request a refund",
+    "askAgain": "Ask again",
+    "why": "Why do you want a refund?",
+    "ifApproved": "If it is approved",
+    "loseAccess": "You lose access to the course. Your progress is kept if you get it again.",
+    "sendRequest": "Send request",
+    "requestSent": "Your request was sent."
+  },
+  "myCourses": {
+    "title": "My courses",
+    "description": "Pick up where you stopped.",
+    "purchased": "Purchased",
+    "saved": "Saved",
+    "counted": "{label} ({count, number})",
+    "browse": "Browse courses",
+    "noPurchasedTitle": "No courses yet",
+    "noPurchasedBody": "The courses you buy or get for free will show here.",
+    "noSavedTitle": "No saved courses",
+    "noSavedBody": "Press the heart on a course to keep it here."
   }
 }
