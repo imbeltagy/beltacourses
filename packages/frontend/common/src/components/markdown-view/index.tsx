@@ -50,7 +50,9 @@ function MarkdownLink({
   title,
   children,
 }: ComponentProps<"a"> & { node?: unknown }) {
-  if (href?.startsWith("#")) return <a href={href}>{children}</a>;
+  // An address that is not safe arrives empty.
+  if (!href) return <>{children}</>;
+  if (href.startsWith("#")) return <a href={href}>{children}</a>;
 
   return (
     <a

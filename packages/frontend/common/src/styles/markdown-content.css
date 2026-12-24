@@ -86,7 +86,8 @@
     }
 
     /* The boxes of a task list: a real checkbox in the view, drawn by the list item in the editor. */
-    :is(input[type="checkbox"], .markdown-task::before) {
+    input[type="checkbox"],
+    .markdown-task::before {
       display: inline-block;
       width: 1em;
       height: 1em;
@@ -97,7 +98,8 @@
       vertical-align: -0.125em;
     }
 
-    :is(input[type="checkbox"]:checked, .markdown-task--done::before) {
+    input[type="checkbox"]:checked,
+    .markdown-task--done::before {
       border-color: var(--accent);
       background: var(--accent);
     }
