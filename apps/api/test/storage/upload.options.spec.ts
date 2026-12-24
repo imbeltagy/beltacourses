@@ -1,6 +1,8 @@
+import { rm } from 'node:fs/promises';
 import {
   Controller,
   Post,
+  UploadedFile,
   UseInterceptors,
   type INestApplication,
 } from '@nestjs/common';
@@ -24,7 +26,9 @@ class UploadController {
 
   @Post('video')
   @UseInterceptors(FileInterceptor('file', VIDEO_UPLOAD))
-  video() {}
+  video(@UploadedFile() file: Express.Multer.File) {
+    return rm(file.path);
+  }
 }
 
 describe('multipart limits', () => {
