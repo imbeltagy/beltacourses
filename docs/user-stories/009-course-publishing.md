@@ -6,7 +6,7 @@ Closing is covered in 034.
 
 ### Publish
 
-Instant, no review step. The course appears in the catalogue and can be purchased.
+Instant, no review step. The course appears in the catalogue and can be purchased. The person publishing needs a confirmed email (036).
 
 ### Back to draft
 

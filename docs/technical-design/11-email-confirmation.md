@@ -1,0 +1,67 @@
+# Email confirmation
+
+- **Implements:** `036-email-confirmation`
+- **Status:** Proposed
+- **Builds on:** [02-auth.md](./02-auth.md), [03-email-service.md](./03-email-service.md)
+
+## State
+
+`users.confirmed` is the source of truth. It is never accepted from a request: `POST /users` and
+`PATCH /users/:id` have no such field. It becomes `true` when a confirmation link is used, when
+`POST /auth/reset-password` succeeds, and when an invitation is accepted. Responses still return it.
+
+## Endpoints
+
+| Endpoint                         | Access                   | Body    | Success |
+| -------------------------------- | ------------------------ | ------- | ------- |
+| `POST /auth/confirm-email`       | public                   | `token` | `204`   |
+| `POST /auth/resend-confirmation` | signed in, any main role | —       | `204`   |
+
+- Confirm works without a session. A bad token is `400` `INVALID_CONFIRMATION_TOKEN`.
+- Resend answers `429` `TOO_MANY_REQUESTS` within a minute of the previous email. For a confirmed user it
+  sends nothing and still answers `204`.
+- `POST /auth/register` sends the email after the account is saved. A failed email never fails sign-up.
+
+## Token
+
+- 32 random bytes, base64url. Only its SHA-256 is kept, in Redis:
+  `email-confirmation:{hash}` holds `{ userId, email }` for 24 hours.
+- Using it changes nothing but `confirmed`, so it stays valid until it expires. A repeated request, such as
+  a double click, succeeds again. A newer link does not cancel an older one.
+- It is refused if the user is deleted or their email differs from the stored one.
+- `email-confirmation-cooldown:{userId}` in Redis, 60 seconds, limits how often it is sent.
+- It is opaque rather than a JWT, so it needs no signing secret, and the page has nothing to decode.
+
+## Enforcement
+
+- The access token carries `email_confirmed`. `request.user` gets `emailConfirmed`.
+- `AuthGuard` refuses an unconfirmed user with `403` `EMAIL_NOT_CONFIRMED` on every route that is not
+  public. A route opts out with `ignore_email_confirmation` in `@Auth()`: `true` for everyone, or a list of
+  main roles.
+
+| Route                                                                          | `ignore_email_confirmation` |
+| ------------------------------------------------------------------------------ | --------------------------- |
+| `GET /users/me`, `POST /auth/logout`, `change-password`, `resend-confirmation` | `true`                      |
+| `POST /invitations/accept`, `POST /invitations/decline`                        | `true`                      |
+| `PATCH /users/me`                                                              | `[student, teacher]`        |
+| Later: browse courses                                                          | `[student, teacher]`        |
+| Later: draft and edit own course                                               | `[teacher]`                 |
+| Every other route, and later course purchase and course publish                | not set                     |
+
+- A token without the claim, issued before this shipped, counts as unconfirmed until it is refreshed.
+- The claim is a snapshot. Confirming does not touch live sessions; each browser gets a new token when it
+  refreshes. The web apps do that at once: after confirming in that browser, and whenever `GET /users/me`
+  says confirmed while the token says otherwise.
+
+## Pages
+
+- `/<locale>/confirm-email?token=` in both apps. The link points to the admin app for admins and super
+  admins, otherwise to the client app. It shows a loading state, sends the token without the session's
+  access token, then shows success or "this link no longer works". It sends no `Referer`.
+- The alert sits in both apps' signed-in layout, above the main content. Closing it writes to
+  `sessionStorage`. The full page replaces the layout's content for the other roles.
+
+## Existing accounts
+
+There is no migration. Staff accounts that are unconfirmed when this ships see the full page once and
+confirm from there.

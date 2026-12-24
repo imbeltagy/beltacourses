@@ -263,25 +263,11 @@ The facade calls `SessionService.removeAllForUser` for every affected user when:
 - a group's permissions change (the user ids are read first), or a group is deleted (the user ids
   are read before the delete, because the foreign key then sets `group_id` to null);
 - a user is soft-deleted;
-- a user's role changes;
+- a user's role is changed by staff;
 - a password is reset or changed with `logout_other_sessions: true`.
 
 Deploy note: the session keys and the token claims changed, so every session that existed before the
 rollout is invalidated once.
-
-## Proposed: verify before saving (to do later)
-
-Not built. Sign-up does not create a user until the email is verified.
-
-- Registering stores a **pending registration** (email, tenant, hashed password, profile, expiry) or an
-  equivalent signed token, and sends the verification email. No `users` row exists yet.
-- Clicking the link creates the user, already confirmed.
-- Nobody can squat someone else's email, and unverified attempts leave no junk rows.
-- A registration for an email that already has an account gets the same response as a new one, so the
-  form never reveals who has an account.
-- Replaces the current flow, which creates the row first and sets `confirmed` later.
-- Accounts stay separate per tenant (see [07-tenancy-and-courses.md](./07-tenancy-and-courses.md)), so
-  the pending registration and its link carry the tenant.
 
 ## Glossary
 
