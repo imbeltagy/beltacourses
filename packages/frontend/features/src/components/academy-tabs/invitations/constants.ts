@@ -5,9 +5,9 @@ export const STATUS_VARIANTS: Record<
   InvitationStatus,
   React.ComponentProps<typeof StatusBadge>["variant"]
 > = {
-  pending: "default",
+  pending: "soft-warning",
   accepted: "secondary",
   declined: "outline",
-  cancelled: "outline",
+  cancelled: "soft-danger",
   expired: "outline",
 };
