@@ -8,6 +8,7 @@ import { PrismaModule } from '@repo/backend/prisma';
 import { AppExceptionFilter } from '@repo/backend/errors';
 import { RedisModule } from '@repo/backend/redis';
 import { HealthCheckModule } from './health-check/health-check.module';
+import { EventsModule } from './events/events.module';
 import { StorageModule } from './storage/storage.module';
 import { IamModule } from './iam/iam.module';
 import { AcademiesModule } from './academies/academies.module';
@@ -29,6 +30,7 @@ import { EmailModule } from './email/email.module';
       adapter: ExpressAdapter,
     }),
     HealthCheckModule,
+    EventsModule,
     StorageModule,
     EmailModule,
     IamModule,

@@ -1,0 +1,11 @@
+// The migration adds a partial index Prisma cannot express: the events not processed yet.
+model OutboxEvent {
+  id      String @id @default(uuid())
+  name    String
+  payload Json
+
+  created_at   DateTime  @default(now())
+  processed_at DateTime?
+
+  @@map("outbox_events")
+}

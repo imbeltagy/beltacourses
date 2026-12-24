@@ -1,0 +1,97 @@
+import { Logger } from '@nestjs/common';
+import type { OutboxEvent } from '@repo/db';
+import type { Queue } from 'bullmq';
+import type { OutboxRepository } from '../../src/events/outbox.repository';
+import { OutboxService } from '../../src/events/outbox.service';
+
+const CREATED_AT = new Date('2026-08-01T00:00:00.000Z');
+
+const event = (id: string, name = 'files.linked'): OutboxEvent => ({
+  id,
+  name,
+  payload: { file_ids: [id] },
+  created_at: CREATED_AT,
+  processed_at: null,
+});
+
+describe('OutboxService', () => {
+  let queue: { add: jest.Mock };
+  let repository: { findWaiting: jest.Mock; markProcessed: jest.Mock };
+  let service: OutboxService;
+
+  beforeEach(() => {
+    jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    queue = { add: jest.fn().mockResolvedValue({}) };
+    repository = {
+      findWaiting: jest.fn().mockResolvedValue([]),
+      markProcessed: jest.fn().mockResolvedValue(undefined),
+    };
+    service = new OutboxService(
+      queue as unknown as Queue,
+      repository as unknown as OutboxRepository,
+    );
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it('queues a delivery that is retried', () => {
+    service.deliver();
+
+    expect(queue.add).toHaveBeenCalledWith(
+      'deliver',
+      null,
+      expect.objectContaining({ attempts: 4 }),
+    );
+  });
+
+  it('does not fail the caller when Redis is down', async () => {
+    queue.add.mockRejectedValue(new Error('redis down'));
+
+    expect(() => service.deliver()).not.toThrow();
+    await Promise.resolve();
+  });
+
+  it('gives an event to every handler of its name, then marks it', async () => {
+    const first = jest.fn().mockResolvedValue(undefined);
+    const second = jest.fn().mockResolvedValue(undefined);
+    const other = jest.fn();
+    service.on('files.linked', first);
+    service.on('files.linked', second);
+    service.on('files.released', other);
+    repository.findWaiting.mockResolvedValueOnce([event('e1')]);
+
+    await expect(service.processWaiting()).resolves.toEqual({
+      processed: 1,
+      failed: 0,
+    });
+    expect(first).toHaveBeenCalledWith({ file_ids: ['e1'] }, CREATED_AT);
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(other).not.toHaveBeenCalled();
+    expect(repository.markProcessed).toHaveBeenCalledWith('e1');
+  });
+
+  it('marks an event nobody listens to', async () => {
+    repository.findWaiting.mockResolvedValueOnce([event('e1')]);
+
+    await service.processWaiting();
+
+    expect(repository.markProcessed).toHaveBeenCalledWith('e1');
+  });
+
+  it('leaves a failed event waiting and carries on after it', async () => {
+    service.on('files.linked', ({ file_ids }) =>
+      file_ids[0] === 'e1' ? Promise.reject(new Error('no')) : Promise.resolve(),
+    );
+    repository.findWaiting.mockResolvedValueOnce([event('e1'), event('e2')]);
+
+    await expect(service.processWaiting()).resolves.toEqual({
+      processed: 1,
+      failed: 1,
+    });
+    expect(repository.markProcessed.mock.calls).toEqual([['e2']]);
+    expect(repository.findWaiting).toHaveBeenLastCalledWith({
+      take: 100,
+      skip: 1,
+    });
+  });
+});
