@@ -6,6 +6,7 @@ export type AppName = 'api' | 'uploads';
 
 const APP_TOKEN_TYP = 'app+jwt';
 const APP_TOKEN_TTL_SECONDS = 60;
+const APP_CLOCK_TOLERANCE_SECONDS = 10;
 
 /**
  * Tokens one app signs to call another. They prove who calls, never who the user is: a user
@@ -43,6 +44,7 @@ export class AppTokens {
       audience: this.self,
       issuer: [caller],
       error: ErrorCode.UNAUTHORIZED,
+      clockTolerance: APP_CLOCK_TOLERANCE_SECONDS,
     });
     if (!claims.exp) throw new AppException(ErrorCode.UNAUTHORIZED);
   }

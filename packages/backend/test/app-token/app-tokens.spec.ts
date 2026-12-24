@@ -34,6 +34,15 @@ describe('AppTokens', () => {
     expect(exp - iat).toBe(60);
   });
 
+  it('allows the clocks to differ by a few seconds', () => {
+    const late = sign({ ...valid(), exp: valid().exp - 65 });
+
+    expect(() => uploads.assertFrom('api', late)).not.toThrow();
+    expect(() =>
+      uploads.assertFrom('api', sign({ ...valid(), exp: valid().exp - 75 })),
+    ).toThrow(refused);
+  });
+
   it.each([
     ['no header', undefined],
     ['another scheme', 'Basic abc'],

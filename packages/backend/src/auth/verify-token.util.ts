@@ -8,6 +8,8 @@ export type ExpectedToken = {
   audience: string;
   issuer: [string, ...string[]];
   error: ErrorCode;
+  /** Seconds the clocks of the signer and the receiver may differ. */
+  clockTolerance?: number;
 };
 
 /**
@@ -17,7 +19,7 @@ export type ExpectedToken = {
 export function verifyToken<T extends object>(
   jwt: JwtService,
   token: string,
-  { typ, audience, issuer, error }: ExpectedToken,
+  { typ, audience, issuer, error, clockTolerance }: ExpectedToken,
 ): T {
   try {
     const decoded = jwt.decode<{ header?: { typ?: string } } | null>(token, {
@@ -28,6 +30,7 @@ export function verifyToken<T extends object>(
       algorithms: [TOKEN_ALGORITHM],
       audience,
       issuer,
+      clockTolerance,
     });
   } catch {
     throw new AppException(error);
