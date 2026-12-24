@@ -47,6 +47,33 @@ export const postConfirmEmailEndpoint = () =>
 export const postResendConfirmationEndpoint = () =>
   `${apiBaseUrl}/auth/resend-confirmation`;
 
+// Academies
+export const postCreateAcademyEndpoint = () => `${apiBaseUrl}/academies`;
+export const getAcademyByIdEndpoint = (academyId: string) =>
+  `${apiBaseUrl}/academies/${academyId}`;
+export const patchAcademyByIdEndpoint = (academyId: string) =>
+  `${apiBaseUrl}/academies/${academyId}`;
+export const getAcademyMembersEndpoint = (academyId: string) =>
+  `${apiBaseUrl}/academies/${academyId}/members`;
+export const deleteAcademyMemberEndpoint = (
+  academyId: string,
+  userId: string,
+) => `${apiBaseUrl}/academies/${academyId}/members/${userId}`;
+export const deleteMyAcademyMembershipEndpoint = (academyId: string) =>
+  `${apiBaseUrl}/academies/${academyId}/members/me`;
+export const getAcademyInvitationsEndpoint = (academyId: string) =>
+  `${apiBaseUrl}/academies/${academyId}/invitations`;
+export const postSendAcademyInvitationEndpoint = (academyId: string) =>
+  `${apiBaseUrl}/academies/${academyId}/invitations`;
+export const postResendAcademyInvitationEndpoint = (
+  academyId: string,
+  invitationId: string,
+) => `${apiBaseUrl}/academies/${academyId}/invitations/${invitationId}/resend`;
+export const deleteAcademyInvitationEndpoint = (
+  academyId: string,
+  invitationId: string,
+) => `${apiBaseUrl}/academies/${academyId}/invitations/${invitationId}`;
+
 // Invitations
 export const postLookupInvitationEndpoint = () =>
   `${apiBaseUrl}/invitations/lookup`;

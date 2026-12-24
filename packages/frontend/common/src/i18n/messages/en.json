@@ -425,7 +425,18 @@
       "createGroup": "Couldn't create the group.",
       "updateGroup": "Couldn't save the group.",
       "deleteGroup": "Couldn't delete the group.",
-      "assignGroup": "Couldn't assign the group."
+      "assignGroup": "Couldn't assign the group.",
+      "createAcademy": "Couldn't create the academy, please try again.",
+      "getAcademy": "Couldn't load that academy.",
+      "updateAcademy": "Couldn't save the academy.",
+      "leaveAcademy": "Couldn't leave the academy, please try again.",
+      "listAcademyMembers": "Couldn't load the members list.",
+      "removeAcademyMember": "Couldn't remove the member, please try again.",
+      "listAcademyInvitations": "Couldn't load the invitations list.",
+      "sendAcademyInvitation": "Couldn't send the invitation, please try again.",
+      "resendAcademyInvitation": "Couldn't resend the invitation, please try again.",
+      "cancelAcademyInvitation": "Couldn't cancel the invitation, please try again.",
+      "updateCurrentUser": "Couldn't save your account, please try again."
     }
   },
   "genders": {

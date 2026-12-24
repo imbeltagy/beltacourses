@@ -1,4 +1,5 @@
-export type RegisterableRole = "student" | "teacher";
+export const REGISTERABLE_ROLES = ["student", "teacher"] as const;
+export type RegisterableRole = (typeof REGISTERABLE_ROLES)[number];
 
 export type LoginRequest = {
   email: string;

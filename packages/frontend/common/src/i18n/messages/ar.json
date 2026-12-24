@@ -425,7 +425,18 @@
       "createGroup": "تعذّر إنشاء المجموعة.",
       "updateGroup": "تعذّر حفظ المجموعة.",
       "deleteGroup": "تعذّر حذف المجموعة.",
-      "assignGroup": "تعذّر تعيين المجموعة."
+      "assignGroup": "تعذّر تعيين المجموعة.",
+      "createAcademy": "تعذّر إنشاء الأكاديمية، يرجى المحاولة مرة أخرى.",
+      "getAcademy": "تعذّر تحميل هذه الأكاديمية.",
+      "updateAcademy": "تعذّر حفظ الأكاديمية.",
+      "leaveAcademy": "تعذّرت مغادرة الأكاديمية، يرجى المحاولة مرة أخرى.",
+      "listAcademyMembers": "تعذّر تحميل قائمة الأعضاء.",
+      "removeAcademyMember": "تعذّرت إزالة العضو، يرجى المحاولة مرة أخرى.",
+      "listAcademyInvitations": "تعذّر تحميل قائمة الدعوات.",
+      "sendAcademyInvitation": "تعذّر إرسال الدعوة، يرجى المحاولة مرة أخرى.",
+      "resendAcademyInvitation": "تعذّرت إعادة إرسال الدعوة، يرجى المحاولة مرة أخرى.",
+      "cancelAcademyInvitation": "تعذّر إلغاء الدعوة، يرجى المحاولة مرة أخرى.",
+      "updateCurrentUser": "تعذّر حفظ حسابك، يرجى المحاولة مرة أخرى."
     }
   },
   "genders": {

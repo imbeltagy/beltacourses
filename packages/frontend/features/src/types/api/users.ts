@@ -1,3 +1,5 @@
+import type { UserAcademy } from "./academies";
+import type { RegisterableRole } from "./auth";
 import type { Paginated, PaginationQuery } from "./common";
 
 export const ROLES = [
@@ -47,6 +49,11 @@ export type User = {
   updated_at: string;
 };
 
+export type UserDetails = User & {
+  /** `null` when the caller may not read academies. */
+  academies: UserAcademy[] | null;
+};
+
 export type ListUsersQuery = PaginationQuery & {
   role?: Role;
   /** Matches name or email, case-insensitive. */
@@ -71,4 +78,9 @@ export type UpdateUserInput = {
   gender?: Gender | null;
   date_of_birth?: string | null;
   avatar?: File;
+};
+
+export type UpdateCurrentUserInput = UpdateUserInput & {
+  /** The API takes it only from an academy moderator. */
+  role?: RegisterableRole;
 };
