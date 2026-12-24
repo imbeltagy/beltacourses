@@ -9,9 +9,11 @@ import { PageWrapper } from "../../../../components/page-wrapper";
 import { UserAvatar } from "../../../../components/user-avatar";
 import { UserForm } from "../../../../components/user-form";
 import { DATE_FORMAT } from "../../../../configs/formats";
+import { MODERATOR_ROLES } from "../../../../types/api/users";
 import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
 import { DeleteUserButton } from "./delete-user-button";
+import { UserAcademiesCard } from "./user-academies-card";
 import { UserGroupCard } from "./user-group-card";
 
 const GROUP_PICKER_LIMIT = 100;
@@ -79,6 +81,10 @@ export function UserDetailsContent({ id }: { id: string }) {
       <div className="flex flex-col gap-8">
         {/* Keyed by `updated_at` so a save remounts the form on the new values. */}
         <UserForm key={user.updated_at} user={user} />
+
+        {user.academies && !MODERATOR_ROLES.includes(user.role) && (
+          <UserAcademiesCard academies={user.academies} />
+        )}
 
         {user.role === "admin" &&
           (groupsError ? (

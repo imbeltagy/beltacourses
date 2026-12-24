@@ -437,6 +437,10 @@
         "title": "Permission group",
         "hint": "Changing the group signs the admin out so their permissions refresh.",
         "none": "No group"
+      },
+      "academies": {
+        "title": "Academies",
+        "empty": "This user doesn't belong to any academy."
       }
     },
     "groups": {
