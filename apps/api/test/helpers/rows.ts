@@ -8,7 +8,7 @@ import {
 import type {
   AcademyMemberWithUser,
   InvitationWithAcademy,
-} from '../../src/academies/academies.types';
+} from '../../src/academies/types/academies.types';
 import type { AcademyWithLogo } from '../../src/iam/access/access.types';
 import type {
   GroupWithRelations,

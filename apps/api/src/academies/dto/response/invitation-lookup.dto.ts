@@ -1,7 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { FileLinkResponseDto } from '../../../storage/dto/response/file-link.dto';
-import { INVITABLE_ROLES, type InvitableRole } from '../../academies.constants';
+import {
+  INVITABLE_ROLES,
+  type InvitableRole,
+} from '../../constants/academies.constants';
 
 class InvitingAcademyDto {
   @ApiProperty({ format: 'uuid' })

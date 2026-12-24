@@ -2,7 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@repo/backend/pagination';
 import { AcademyRole } from '@repo/db';
 import { IsIn, IsOptional, IsString } from 'class-validator';
-import { MemberStatus } from '../../academies.types';
+import { MemberStatus } from '../../types/academies.types';
 
 export class ListAcademyMembersQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({

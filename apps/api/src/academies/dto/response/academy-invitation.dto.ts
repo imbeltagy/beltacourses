@@ -1,9 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 import type { AcademyInvitation } from '@repo/db';
 import { Expose, Transform } from 'class-transformer';
-import { INVITABLE_ROLES, type InvitableRole } from '../../academies.constants';
-import { InvitationStatus } from '../../academies.types';
-import { invitationStatusOf } from '../../invitation-status.util';
+import {
+  INVITABLE_ROLES,
+  type InvitableRole,
+} from '../../constants/academies.constants';
+import { InvitationStatus } from '../../types/academies.types';
+import { invitationStatusOf } from '../../utils/invitation-status.util';
 
 export class AcademyInvitationResponseDto {
   @ApiProperty({ format: 'uuid' })

@@ -1,8 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@repo/backend/pagination';
 import { IsIn, IsOptional, IsString } from 'class-validator';
-import { INVITABLE_ROLES, type InvitableRole } from '../../academies.constants';
-import { InvitationStatus } from '../../academies.types';
+import {
+  INVITABLE_ROLES,
+  type InvitableRole,
+} from '../../constants/academies.constants';
+import { InvitationStatus } from '../../types/academies.types';
 
 export class ListAcademyInvitationsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Matches the email, case-insensitive.' })

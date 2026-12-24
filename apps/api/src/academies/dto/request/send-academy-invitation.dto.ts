@@ -2,7 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform, type TransformFnParams } from 'class-transformer';
 import { IsEmail, IsIn } from 'class-validator';
 import { normalizeEmail } from '../../../iam/utils/email.util';
-import { INVITABLE_ROLES, type InvitableRole } from '../../academies.constants';
+import {
+  INVITABLE_ROLES,
+  type InvitableRole,
+} from '../../constants/academies.constants';
 
 export class SendAcademyInvitationDto {
   @ApiProperty({

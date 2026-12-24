@@ -12,7 +12,7 @@ import {
   ACADEMY_DESCRIPTION_MAX_LENGTH,
   ACADEMY_NAME_MAX_LENGTH,
   ACADEMY_NAME_MIN_LENGTH,
-} from '../../academies.constants';
+} from '../../constants/academies.constants';
 
 /**
  * Forms can't send JSON `null`, so the description is cleared by sending it blank.

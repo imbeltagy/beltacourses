@@ -9,7 +9,7 @@ import { FileLinkResponseDto } from '../../../storage/dto/response/file-link.dto
 import {
   MemberStatus,
   type AcademyMemberWithUser,
-} from '../../academies.types';
+} from '../../types/academies.types';
 
 /** The fields a teacher does not get. */
 export const STAFF_GROUP = 'staff';
