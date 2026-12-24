@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
-import { usePublishCourse } from "../../../../api/hooks/courses/publish-course-hook";
-import { useUnpublishCourse } from "../../../../api/hooks/courses/unpublish-course-hook";
-import { localizeError } from "../../../../utils/localize-error";
+import { usePublishCourse } from "../api/hooks/courses/publish-course-hook";
+import { useUnpublishCourse } from "../api/hooks/courses/unpublish-course-hook";
+import { localizeError } from "../utils/localize-error";
 
 export function useStatusActions(courseId: string) {
   const tErrors = useTranslations("errors");

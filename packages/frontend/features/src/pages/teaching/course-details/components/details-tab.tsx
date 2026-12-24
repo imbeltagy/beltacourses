@@ -5,15 +5,13 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
 import { Button } from "@repo/frontend/ui";
-import { MarkdownView } from "@repo/frontend/components/markdown-view";
-import { VideoPlayer } from "@repo/frontend/components/video-player";
-import { useGetIntroVideo } from "../../../../api/hooks/courses/get-intro-video-hook";
+import { CourseIntroduction } from "../../../../components/course-introduction";
 import { DetailField } from "../../../../components/detail-field";
 import { DetailsCard } from "../../../../components/details-card";
 import { useOwnerLabel } from "../../../../hooks/use-owner-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import type { CourseDetails } from "../../../../types/api/courses";
-import { DeleteCourseButton } from "./delete-course-button";
+import { DeleteCourseButton } from "../../../../components/delete-course-button";
 import { EditCourseForm } from "./edit-course-form";
 
 export function DetailsTab({ course }: { course: CourseDetails }) {
@@ -21,7 +19,6 @@ export function DetailsTab({ course }: { course: CourseDetails }) {
   const priceLabel = usePriceLabel();
   const ownerLabel = useOwnerLabel();
   const [isEditing, setIsEditing] = useState(false);
-  const { mutateAsync: getIntroVideo } = useGetIntroVideo(course.id);
   const can = (permission: CourseDetails["permissions"][number]) =>
     course.permissions.includes(permission);
 
@@ -72,24 +69,11 @@ export function DetailsTab({ course }: { course: CourseDetails }) {
         </dl>
       </DetailsCard>
 
-      {course.introduction && (
-        <DetailsCard title={t("details.introduction")}>
-          <MarkdownView>{course.introduction}</MarkdownView>
-        </DetailsCard>
-      )}
-      {course.intro_video_id && can("courses:read_content") && (
-        <DetailsCard title={t("details.introVideo")}>
-          <VideoPlayer
-            key={course.intro_video_id}
-            getSource={getIntroVideo}
-            title={t("details.introVideo")}
-            poster={course.thumbnail.url}
-            className="rounded-xl"
-          />
-        </DetailsCard>
-      )}
+      <CourseIntroduction course={course} />
 
-      {can("courses:delete") && <DeleteCourseButton course={course} />}
+      {can("courses:delete") && (
+        <DeleteCourseButton course={course} returnTo="/teaching" />
+      )}
     </div>
   );
 }

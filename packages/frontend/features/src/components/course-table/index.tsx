@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { buttonVariants, Table } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
@@ -8,6 +7,7 @@ import { usePriceLabel } from "../../hooks/use-price-label";
 import type { ManagedCourse } from "../../types/api/courses";
 import { withQuery } from "../../utils/with-query";
 import { CourseStatusBadge } from "../course-status";
+import { CourseCell } from "./course-cell";
 import { CourseRowMenu } from "./course-row-menu";
 
 export function CoursesTable({
@@ -48,22 +48,7 @@ export function CoursesTable({
             {courses.map((course) => (
               <Table.Row key={course.id} id={course.id}>
                 <Table.Cell>
-                  <div className="flex items-center gap-3">
-                    <Image
-                      unoptimized
-                      width={64}
-                      height={40}
-                      src={course.thumbnail.url}
-                      alt=""
-                      className="h-10 w-16 shrink-0 rounded-lg object-cover"
-                    />
-                    <span className="min-w-40 wrap-anywhere">
-                      <span className="block font-medium">{course.title}</span>
-                      <span className="text-muted block text-xs">
-                        {t("lectureCount", { count: course.lecture_count })}
-                      </span>
-                    </span>
-                  </div>
+                  <CourseCell course={course} />
                 </Table.Cell>
                 <Table.Cell className="text-muted">
                   {second.render(course)}
