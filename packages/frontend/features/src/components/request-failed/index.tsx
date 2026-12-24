@@ -11,11 +11,14 @@ export function RequestFailed({
   subtitle,
   message,
   retry,
+  isRetrying = false,
 }: {
   title: string;
   subtitle: string;
-  message: string;
+  /** Left out while the error is unknown, such as during a retry. */
+  message: string | undefined;
   retry: () => void;
+  isRetrying?: boolean;
 }) {
   const t = useTranslations("common");
 
@@ -29,14 +32,17 @@ export function RequestFailed({
       title={title}
       subtitle={subtitle}
     >
-      <Alert status="danger">
-        <Alert.Indicator />
-        <Alert.Content>
-          <Alert.Title>{message}</Alert.Title>
-        </Alert.Content>
-      </Alert>
+      {message && (
+        <Alert status="danger">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>{message}</Alert.Title>
+          </Alert.Content>
+        </Alert>
+      )}
       <Button
         className="w-full cursor-pointer"
+        isPending={isRetrying}
         onPress={retry}
         size="lg"
         variant="primary"

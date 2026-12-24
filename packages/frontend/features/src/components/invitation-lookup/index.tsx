@@ -20,21 +20,29 @@ export function InvitationLookup({
 }) {
   const t = useTranslations("invitation.failed");
   const tErrors = useTranslations("errors");
-  const { data: invitation, error, refetch } = useLookupInvitation(token);
+  const {
+    data: invitation,
+    error,
+    errorUpdateCount,
+    isFetching,
+    refetch,
+  } = useLookupInvitation(token);
   const code = errorCode(error);
 
   if (!token || (code && INVALID_TOKEN_ERRORS.includes(code))) {
     return <InvalidInvitation />;
   }
   if (invitation) return children(invitation);
-  if (!code) return <CheckingSession />;
+  // A retry clears the error, but not this count.
+  if (errorUpdateCount === 0) return <CheckingSession />;
 
   return (
     <RequestFailed
       title={t("title")}
       subtitle={t("subtitle")}
-      message={localizeError(tErrors, code, "lookupInvitation")}
+      message={code && localizeError(tErrors, code, "lookupInvitation")}
       retry={() => void refetch()}
+      isRetrying={isFetching}
     />
   );
 }

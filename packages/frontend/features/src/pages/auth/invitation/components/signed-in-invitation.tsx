@@ -23,7 +23,13 @@ export function SignedInInvitation({
   const tErrors = useTranslations("errors");
   // A dead session needs no handling here: ApiClient clears the cookies and
   // reloads, which opens the invitation signed out.
-  const { data: user, error, refetch } = useGetCurrentUser();
+  const {
+    data: user,
+    error,
+    errorUpdateCount,
+    isFetching,
+    refetch,
+  } = useGetCurrentUser();
 
   if (user) {
     return isSameEmail(user.email, invitation.email) ? (
@@ -40,15 +46,18 @@ export function SignedInInvitation({
     );
   }
 
+  // A retry clears the error, but not this count.
+  if (errorUpdateCount === 0) return <CheckingSession />;
+
   const code = errorCode(error);
-  if (!code) return <CheckingSession />;
 
   return (
     <RequestFailed
       title={t("failed.title")}
       subtitle={t("failed.subtitle")}
-      message={localizeError(tErrors, code, "getUser")}
+      message={code && localizeError(tErrors, code, "getUser")}
       retry={() => void refetch()}
+      isRetrying={isFetching}
     />
   );
 }
