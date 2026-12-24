@@ -3,7 +3,10 @@ import { Role } from '@repo/db';
 import { UserRepository } from '../../../../src/iam/modules/user/user.repository';
 
 describe('UserRepository', () => {
-  let user: Record<'findMany' | 'count' | 'update' | 'updateMany', jest.Mock>;
+  let user: Record<
+    'createMany' | 'findMany' | 'count' | 'update' | 'updateMany',
+    jest.Mock
+  >;
   let academyMember: Record<'findFirst' | 'updateMany', jest.Mock>;
   let $queryRaw: jest.Mock;
   let $transaction: jest.Mock;
@@ -11,6 +14,7 @@ describe('UserRepository', () => {
 
   beforeEach(() => {
     user = {
+      createMany: jest.fn(),
       findMany: jest.fn(),
       count: jest.fn(),
       update: jest.fn(),
@@ -51,6 +55,33 @@ describe('UserRepository', () => {
     expect(academyMember.findFirst).toHaveBeenCalledWith({
       where: { user_id: 'user-1', role: 'owner', deleted_at: null },
       select: { id: true },
+    });
+  });
+
+  describe('create', () => {
+    const data = { email: 'a@b.co', name: 'New', role: Role.teacher };
+
+    it('claims the email before writing the account', async () => {
+      user.createMany.mockResolvedValue({ count: 1 });
+      user.update.mockResolvedValue('created');
+
+      await expect(repository.create(data)).resolves.toBe('created');
+      expect(user.createMany).toHaveBeenCalledWith({
+        data: { email: 'a@b.co', name: 'New' },
+        skipDuplicates: true,
+      });
+      expect(user.update).toHaveBeenCalledWith({
+        where: { email: 'a@b.co' },
+        data,
+        include: { avatar: true, group: true },
+      });
+    });
+
+    it('writes nothing when the email was just taken', async () => {
+      user.createMany.mockResolvedValue({ count: 0 });
+
+      await expect(repository.create(data)).resolves.toBeNull();
+      expect(user.update).not.toHaveBeenCalled();
     });
   });
 

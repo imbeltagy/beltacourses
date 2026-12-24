@@ -387,6 +387,19 @@ describe('Academies (integration)', () => {
     ).resolves.toBe(1);
   });
 
+  it('gives a new email to only one of two accounts created at the same moment', async () => {
+    const adminUser = await createUser('creating-admin', Role.admin);
+    const admin = await tokenOf(adminUser.id, ['users:*']);
+    const newUser = { email: email('new'), name: 'New' };
+
+    const responses = await Promise.all([
+      call('post', '/users', admin).send(newUser),
+      call('post', '/users', admin).send(newUser),
+    ]);
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+  });
+
   it('allows one owner per academy', async () => {
     const first = await createUser('first', Role.student);
     const second = await createUser('second', Role.student);

@@ -160,6 +160,17 @@ describe('UserService', () => {
       expect(storageService.softDelete).toHaveBeenCalledWith('file-1');
     });
 
+    it('refuses the email when another sign-up took it first', async () => {
+      repository.findIdByEmail.mockResolvedValue(null);
+      storageService.upload.mockResolvedValue({ id: 'file-1', url: 'url' });
+      repository.create.mockResolvedValue(null);
+
+      await expect(service.create(input, 'hash', avatarFile())).rejects.toThrow(
+        errorWith(ErrorCode.EMAIL_ALREADY_EXISTS),
+      );
+      expect(storageService.softDelete).toHaveBeenCalledWith('file-1');
+    });
+
     describe('when the email belongs to a soft-deleted user', () => {
       const deleted = user({
         id: 'deleted-user',

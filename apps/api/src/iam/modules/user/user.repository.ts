@@ -13,10 +13,20 @@ import {
 export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: Prisma.UserUncheckedCreateInput): Promise<UserWithRelations> {
-    return this.prisma.client.user.create({
-      data,
-      include: USER_INCLUDE,
+  /** `null` when another request took the email first. */
+  create(
+    data: Prisma.UserUncheckedUpdateInput & { email: string; name: string },
+  ): Promise<UserWithRelations | null> {
+    const { email, name } = data;
+
+    return this.prisma.client.$transaction(async (tx) => {
+      const claimed = await tx.user.createMany({
+        data: { email, name },
+        skipDuplicates: true,
+      });
+      if (claimed.count === 0) return null;
+
+      return tx.user.update({ where: { email }, data, include: USER_INCLUDE });
     });
   }
 

@@ -110,7 +110,7 @@ export class UserService {
       const saved = existing
         ? await this.usersRepository.restore(existing.id, fields)
         : await this.usersRepository.create({ email: input.email, ...fields });
-      // Someone else reused the deleted account since it was read.
+      // Someone else took the email since it was read.
       if (!saved) throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
       entity = saved;
     } catch (error) {
