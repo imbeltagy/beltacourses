@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import {
   BookOpen,
+  Building2,
   ChevronRight,
   GraduationCap,
   type LucideIcon,
@@ -16,6 +17,7 @@ import { RegisterCard } from "./register-card";
 const ROLE_ICONS: Record<SignUpRole, LucideIcon> = {
   student: GraduationCap,
   teacher: BookOpen,
+  academy: Building2,
 };
 
 export function RoleChoice({ redirectTo }: { redirectTo: string | undefined }) {

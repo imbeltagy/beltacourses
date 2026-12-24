@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { SignUpRole } from "../constants";
+import { RegisterAcademy } from "./register-academy";
 import { RegisterForm } from "./register-form";
 import { RoleChoice } from "./role-choice";
 
@@ -23,11 +24,15 @@ export function RegisterContent({
       {/* Hidden rather than unmounted, so choosing the same role again finds what was typed. */}
       {lastRole && (
         <div hidden={!role}>
-          <RegisterForm
-            key={lastRole}
-            role={lastRole}
-            redirectTo={redirectTo}
-          />
+          {lastRole === "academy" ? (
+            <RegisterAcademy redirectTo={redirectTo} />
+          ) : (
+            <RegisterForm
+              key={lastRole}
+              role={lastRole}
+              redirectTo={redirectTo}
+            />
+          )}
         </div>
       )}
     </div>

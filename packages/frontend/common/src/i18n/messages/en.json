@@ -32,7 +32,8 @@
     "viewImage": "View image: {name}",
     "goHome": "Go to home page",
     "tryAgain": "Try again",
-    "back": "Back"
+    "back": "Back",
+    "continue": "Continue"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -93,11 +94,23 @@
         "teacher": {
           "title": "Teacher",
           "description": "Create and share your own courses."
+        },
+        "academy": {
+          "title": "Academy",
+          "description": "Run an academy with your team."
         }
       },
       "submit": "Register",
       "haveAccount": "Already have an account?",
-      "loginInstead": "Login instead"
+      "loginInstead": "Login instead",
+      "academy": {
+        "accountSubtitle": "Step 1 of 2: your account",
+        "detailsTitle": "Your academy",
+        "detailsSubtitle": "Step 2 of 2: tell us about your academy",
+        "submit": "Create account and academy",
+        "emailUsed": "This email already has an account. Log in first, then create your academy.",
+        "logIn": "Log in"
+      }
     },
     "moderatorLogin": {
       "title": "Admin panel",
@@ -177,6 +190,13 @@
     "failed": {
       "title": "We couldn't confirm your email",
       "subtitle": "Your link may still work. Try again."
+    }
+  },
+  "academies": {
+    "form": {
+      "name": "Academy name",
+      "description": "Description (optional)",
+      "logo": "Logo (optional)"
     }
   },
   "nav": {

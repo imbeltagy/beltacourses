@@ -1,4 +1,4 @@
-export const SIGN_UP_ROLES = ["student", "teacher"] as const;
+export const SIGN_UP_ROLES = ["student", "teacher", "academy"] as const;
 
 export type SignUpRole = (typeof SIGN_UP_ROLES)[number];
 
