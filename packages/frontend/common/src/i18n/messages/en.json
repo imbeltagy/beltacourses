@@ -659,5 +659,12 @@
       "label": "Code",
       "remove": "Remove the code block"
     }
+  },
+  "videoPlayer": {
+    "play": "Play video",
+    "playNamed": "Play video: {title}",
+    "loading": "Loading the video",
+    "failed": "The video could not be played",
+    "failedHint": "Check your connection and try again."
   }
 }
