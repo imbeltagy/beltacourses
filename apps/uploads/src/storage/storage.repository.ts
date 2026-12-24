@@ -53,7 +53,6 @@ export class StorageRepository {
       claimed_by: userId,
       claimed_for: purpose,
       linked_at: at,
-      deleted_at: null,
     };
     // The same order everywhere, so two claims never wait for each other.
     const ordered = [...ids].sort();
@@ -77,6 +76,7 @@ export class StorageRepository {
         const again = await tx.fileMetadata.updateMany({
           where: {
             id,
+            deleted_at: null,
             purge_claimed_at: null,
             OR: [
               { claimed_by: userId, claimed_for: purpose },
@@ -120,6 +120,19 @@ export class StorageRepository {
         OR: [{ linked_at: null }, { linked_at: { lte: at } }],
       },
       data: { deleted_at: at },
+    });
+  }
+
+  /** Gives back what the claim made at `at` took. A later claim or link keeps the file. */
+  async unclaim(ids: string[], { userId, at }: Omit<Claim, 'purpose'>) {
+    await this.database.client.fileMetadata.updateMany({
+      where: { id: { in: ids }, claimed_by: userId, linked_at: at },
+      data: {
+        uploaded_by: userId,
+        claimed_by: null,
+        claimed_for: null,
+        linked_at: null,
+      },
     });
   }
 

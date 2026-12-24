@@ -63,6 +63,15 @@ export class FakeUploads {
     );
   }
 
+  unclaim(ids: string[], userId: string): Promise<void> {
+    for (const file of this.of(ids)) {
+      file.uploaded_by = userId;
+      delete file.claimed_by;
+      file.linked_at = null;
+    }
+    return Promise.resolve();
+  }
+
   link(ids: string[], at: Date): Promise<void> {
     for (const file of this.of(ids)) {
       file.linked_at = at;

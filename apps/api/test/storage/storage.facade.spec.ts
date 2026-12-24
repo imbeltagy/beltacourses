@@ -15,6 +15,7 @@ describe('StorageFacade', () => {
     uploadImage: jest.fn(),
     claim: jest.fn(),
     release: jest.fn(),
+    unclaim: jest.fn(),
     signPlaybackUrl: jest.fn(),
   };
   const facade = new StorageFacade(uploads as unknown as UploadsAdapter);
@@ -62,7 +63,7 @@ describe('StorageFacade', () => {
     ]);
   });
 
-  it('releases what it took, as of the claim, when the save fails', async () => {
+  it('gives back what it claimed, as of the claim, when the save fails', async () => {
     uploads.claim
       .mockResolvedValueOnce([claimed('new')])
       .mockResolvedValueOnce([claimed('held', false)]);
@@ -75,7 +76,8 @@ describe('StorageFacade', () => {
     ).rejects.toThrow('db down');
 
     const [{ at }] = uploads.claim.mock.calls[0] as [{ at: Date }];
-    expect(uploads.release).toHaveBeenCalledWith(['new'], at);
+    expect(uploads.unclaim).toHaveBeenCalledWith(['new'], 'user-1', at);
+    expect(uploads.release).not.toHaveBeenCalled();
   });
 
   it('releases a forwarded image whose upload timed out', async () => {
@@ -90,10 +92,10 @@ describe('StorageFacade', () => {
     expect(uploads.release).toHaveBeenCalledWith([id], expect.any(Date));
   });
 
-  it('keeps the error of the save when the release fails too', async () => {
+  it('keeps the error of the save when giving back fails too', async () => {
     jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     uploads.claim.mockResolvedValue([claimed('a')]);
-    uploads.release.mockRejectedValue(new Error('down'));
+    uploads.unclaim.mockRejectedValue(new Error('down'));
 
     await expect(
       failAfter((claims) => claims.image(owner, 'a')),

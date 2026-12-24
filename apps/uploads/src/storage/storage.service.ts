@@ -149,8 +149,8 @@ export class StorageService {
   }: ClaimRequest): Promise<ClaimedFile[]> {
     const found = await this.repository.findClaimable(ids, urls);
     const isOwn = (file: FileMetadata) =>
-      file.claimed_by === user_id ||
-      (file.uploaded_by === user_id && !file.deleted_at);
+      !file.deleted_at &&
+      (file.claimed_by === user_id || file.uploaded_by === user_id);
 
     const byId = ids.map((id) => {
       const file = found.find((row) => row.id === id);
@@ -185,6 +185,10 @@ export class StorageService {
       fresh,
       url: files.get(id)?.url ?? null,
     }));
+  }
+
+  unclaim(ids: string[], userId: string, at: Date): Promise<void> {
+    return this.repository.unclaim(ids, { userId, at });
   }
 
   link(ids: string[], at: Date): Promise<void> {

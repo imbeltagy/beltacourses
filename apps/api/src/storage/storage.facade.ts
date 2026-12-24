@@ -30,14 +30,14 @@ export class StorageFacade {
 
   constructor(private readonly uploads: UploadsAdapter) {}
 
-  /** Runs a save that uses files. When it fails, what it took is released. */
+  /** Runs a save that uses files. When it fails, what it took is given back. */
   async saving<T>(save: (claims: FileClaims) => Promise<T>): Promise<T> {
     const at = new Date();
-    const taken: string[] = [];
+    const taken: Taken = { uploads: [], claims: new Map() };
     try {
       return await save(this.claimsAt(at, taken));
     } catch (error) {
-      await this.discard(taken, at);
+      await this.giveBack(taken, at);
       throw error;
     }
   }
@@ -47,7 +47,7 @@ export class StorageFacade {
     return this.uploads.signPlaybackUrl(id);
   }
 
-  private claimsAt(at: Date, taken: string[]): FileClaims {
+  private claimsAt(at: Date, taken: Taken): FileClaims {
     const claim = async (
       { userId, purpose }: FileOwner,
       type: ClaimRequest['type'],
@@ -61,7 +61,8 @@ export class StorageFacade {
         ...files,
       });
       // One claimed by an earlier try may be in use.
-      taken.push(...claimed.filter(({ fresh }) => fresh).map(({ id }) => id));
+      const fresh = claimed.filter((file) => file.fresh).map(({ id }) => id);
+      taken.claims.set(userId, [...(taken.claims.get(userId) ?? []), ...fresh]);
       return claimed;
     };
 
@@ -69,7 +70,7 @@ export class StorageFacade {
       upload: (file) => {
         // Known before the call, so that one that times out is released too.
         const id = randomUUID();
-        taken.push(id);
+        taken.uploads.push(id);
         return this.uploads.uploadImage(id, file);
       },
       image: async (owner, id) => {
@@ -86,16 +87,25 @@ export class StorageFacade {
     };
   }
 
-  /** Never throws: an unlinked file runs out by itself. */
-  private async discard(ids: string[], at: Date): Promise<void> {
-    if (ids.length === 0) return;
-    try {
-      await this.uploads.release(ids, at);
-    } catch (error) {
-      this.logger.warn(`Could not release ${ids.join()}: ${String(error)}`);
+  /** Never throws: what stays is one unused file for each id. */
+  private async giveBack({ uploads, claims }: Taken, at: Date): Promise<void> {
+    const attempt = async (ids: string[], call: () => Promise<void>) => {
+      if (ids.length === 0) return;
+      try {
+        await call();
+      } catch (error) {
+        this.logger.warn(`Could not give back ${ids.join()}: ${String(error)}`);
+      }
+    };
+    await attempt(uploads, () => this.uploads.release(uploads, at));
+    for (const [userId, ids] of claims) {
+      await attempt(ids, () => this.uploads.unclaim(ids, userId, at));
     }
   }
 }
+
+/** What a save took: images it uploaded, and each user's claimed files. */
+type Taken = { uploads: string[]; claims: Map<string, string[]> };
 
 function toFileLink(file?: { id: string; url: string | null }): FileLink {
   if (!file?.url) throw new AppException(ErrorCode.FILE_NOT_FOUND);

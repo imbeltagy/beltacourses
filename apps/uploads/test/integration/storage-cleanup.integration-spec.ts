@@ -242,15 +242,27 @@ describe('Storage clean-up (integration)', () => {
       ]);
     });
 
-    it('is undone by a release of the same time, but not after a later claim', async () => {
+    it('is undone by its own time, but not after a later claim', async () => {
       const id = await file({});
       const first = ago(1000);
       await claim(id, 'course', first);
-      await claim(id, 'course');
+      await repository.unclaim([id], { userId: UPLOADER, at: first });
+      await expect(claim(id, 'logo', first)).resolves.toEqual([
+        { id, fresh: true },
+      ]);
 
-      await repository.release([id], first);
+      await claim(id, 'logo');
+      await repository.unclaim([id], { userId: UPLOADER, at: first });
 
-      await expect(repository.findById(id)).resolves.not.toBeNull();
+      await expect(claim(id, 'avatar')).rejects.toThrow();
+    });
+
+    it('does not bring a released file back', async () => {
+      const id = await file({});
+      await claim(id, 'avatar');
+      await repository.release([id], new Date());
+
+      await expect(claim(id, 'avatar')).rejects.toThrow();
     });
   });
 

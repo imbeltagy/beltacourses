@@ -36,6 +36,7 @@ import { FORWARDED_IMAGE_UPLOAD } from './upload.options';
 import { ClaimFilesDto } from './dto/request/claim-files.dto';
 import { LinkFilesDto } from './dto/request/link-files.dto';
 import { ReleaseFilesDto } from './dto/request/release-files.dto';
+import { UnclaimFilesDto } from './dto/request/unclaim-files.dto';
 import { UploadForwardedImageDto } from './dto/request/upload-forwarded-image.dto';
 import { PlaybackUrlResponseDto } from './dto/response/playback-url.dto';
 import { ClaimedFileResponseDto } from './dto/response/claimed-file.dto';
@@ -107,6 +108,18 @@ export class InternalFilesController {
   @ApiUnsupportedMediaTypeResponse({ type: ErrorResponseDto })
   async claim(@Body() dto: ClaimFilesDto): Promise<ClaimedFileResponseDto[]> {
     return StorageMapper.toClaimedDtos(await this.storage.claim(dto));
+  }
+
+  @Post('unclaim')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Give back files a claim took, when the save failed',
+    description:
+      '`at` is the time of the claim. The files are unused again, and their uploader can use them.',
+  })
+  @ApiNoContentResponse()
+  unclaim(@Body() { ids, user_id, at }: UnclaimFilesDto): Promise<void> {
+    return this.storage.unclaim(ids, user_id, new Date(at));
   }
 
   @Post('link')

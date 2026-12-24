@@ -8,6 +8,7 @@ describe('InternalFilesController', () => {
   const storage = {
     uploadForwardedImage: jest.fn(),
     claim: jest.fn(),
+    unclaim: jest.fn(),
     link: jest.fn(),
     release: jest.fn(),
     signPlaybackUrl: jest.fn(),
@@ -58,6 +59,12 @@ describe('InternalFilesController', () => {
 
     expect({ ...found }).toEqual(claimed);
     expect(storage.claim).toHaveBeenCalledWith(dto);
+  });
+
+  it('passes on which claim to undo', async () => {
+    await controller.unclaim({ ids: ['a'], user_id: 'user-1', at });
+
+    expect(storage.unclaim).toHaveBeenCalledWith(['a'], 'user-1', new Date(at));
   });
 
   it('passes on when a link and a release happened', async () => {

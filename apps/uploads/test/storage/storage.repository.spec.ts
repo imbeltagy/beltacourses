@@ -149,7 +149,6 @@ describe('StorageRepository', () => {
           claimed_by: 'user-1',
           claimed_for: 'avatar',
           linked_at: at,
-          deleted_at: null,
         },
       });
     });
@@ -165,6 +164,7 @@ describe('StorageRepository', () => {
       ]);
       expect(calls()[1]?.[0].where).toEqual({
         id: 'a',
+        deleted_at: null,
         purge_claimed_at: null,
         OR: [{ claimed_by: 'user-1', claimed_for: 'avatar' }],
       });
@@ -237,6 +237,22 @@ describe('StorageRepository', () => {
         created_at: { lt: uploadedBefore },
       },
       data: { deleted_at: uploadedBefore },
+    });
+  });
+
+  it('unclaim gives back only what that claim took', async () => {
+    const at = new Date();
+
+    await repository.unclaim(['a'], { userId: 'user-1', at });
+
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['a'] }, claimed_by: 'user-1', linked_at: at },
+      data: {
+        uploaded_by: 'user-1',
+        claimed_by: null,
+        claimed_for: null,
+        linked_at: null,
+      },
     });
   });
 

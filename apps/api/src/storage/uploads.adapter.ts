@@ -56,6 +56,10 @@ export class UploadsAdapter {
     return (await response.json()) as ClaimedFile[];
   }
 
+  async unclaim(ids: string[], userId: string, at: Date): Promise<void> {
+    await this.send('/unclaim', { ids, user_id: userId, at });
+  }
+
   async link(ids: string[], at: Date): Promise<void> {
     await this.send('/link', { ids, at });
   }
