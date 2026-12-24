@@ -47,7 +47,8 @@ A step is taken only when it is needed:
 2. One datasource per module, each with its own Prisma schema and migrations.
 3. Its own app and database.
 
-The upload service is at step 3 ([05](./05-file-upload.md)). In development `UPLOADS_DATABASE_URL` points to the
+The upload service is at step 3 ([05](./05-file-upload.md)), and the browser sends videos past it, straight to S3
+([06](./06-video-upload-and-fetching.md)). In development `UPLOADS_DATABASE_URL` points to the
 same database with another Postgres schema, so a query across the two fails there too.
 
 ## Calls between services

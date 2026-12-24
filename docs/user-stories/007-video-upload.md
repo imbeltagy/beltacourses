@@ -11,11 +11,16 @@ Lecture videos are the first **private** files: they are not shown to everyone l
 
 ### Large files
 
-Videos are large, so uploading must survive a bad connection and continue where it stopped. An upload
-nobody continued for **4 hours** is discarded.
+Videos are large, up to **5 GB**, so uploading must survive a bad connection and continue where it stopped.
 
-Until resumable upload exists, a video is sent in one request and may be up to 200 MB. After that the limit
-is 5 GB.
+- The person sees the progress, the speed and the time left, and can pause, resume, cancel, and try again after a
+  failure. Without a connection the upload waits, and goes on by itself when the connection is back.
+- After the page or the browser was closed, the same lecture or course form offers to continue the upload or to
+  discard it. For a file over 10 MB the person chooses the same file again, and only the missing part is sent.
+- Only the person who started an upload can see it, also when several people use one browser.
+- An upload nobody continued for **4 hours** is discarded. That includes a paused one.
+- A person can have 10 unfinished uploads at a time.
+- A video can be used only when all of it arrived and it was checked.
 
 ### Format
 

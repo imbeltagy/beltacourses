@@ -1,7 +1,7 @@
 # Video upload and fetching
 
 - **Implements:** `007-video-upload`, `014-progress-tracking` (access gate)
-- **Status:** Accepted, in three steps. Step 1 is implemented — see [Order](#order)
+- **Status:** Accepted, in three steps. Steps 1 and 2 are implemented — see [Order](#order)
 - **Builds on:** [05-file-upload.md](./05-file-upload.md)
 - **Blocks:** course authoring and purchase. No paid content may be uploaded before this lands.
 
@@ -12,11 +12,10 @@ buyer shares the link, and a single-request upload cannot carry a large video re
 
 ## Order
 
-1. **Private files and one-request upload** (T-039): sections 1 and 3, and `POST /storage/videos` for one MP4 up to
-   200 MB, streamed through a temporary file so it never sits in memory. Since T-041 it is in the upload service
-   ([05](./05-file-upload.md)).
+1. **Private files** (T-039): sections 1 and 3. Done.
 2. **Resumable upload** (T-006): section 2, in the upload service of
-   [12](./12-services-and-modules.md), MP4 up to 5 GB.
+   [12](./12-services-and-modules.md), MP4 up to 5 GB. Done. It replaced the first route, which took a video in one
+   request.
 3. **Streaming** (T-046): replaces what section 3 returns. Nothing else changes.
 
 ## 1. Public vs private objects
@@ -30,22 +29,82 @@ buyer shares the link, and a single-request upload cannot carry a large video re
 
 ## 2. Upload (multipart, resumable)
 
-Video bypasses the API for the bytes: the API only brokers the S3 multipart protocol.
+The bytes go from the browser straight to S3: the upload service only brokers the S3 multipart protocol. Every video
+goes this way; a small one is an upload of one part.
 
-1. `init` — creates the metadata row (`status: uploading`) plus an S3 multipart upload; returns file id.
-2. `part` — returns a presigned `UploadPart` URL for part N; the client PUTs the bytes straight to S3
-   and reports the part's ETag. Parts are recorded in an `UploadedPart` table so a client can resume.
-3. `complete` — completes the S3 upload with the recorded parts, flips the row to `ready`.
-4. `abort` — aborts the S3 upload and removes the row.
+| Route, under `/storage/uploads` | Body                              | Does                                                     |
+| ------------------------------- | --------------------------------- | -------------------------------------------------------- |
+| `POST /`                        | `name`, `size`                    | starts the S3 upload; answers the file id and part size  |
+| `GET /:id`                      |                                   | the status and which parts arrived                       |
+| `POST /:id/part-urls`           | `part_numbers`, up to 100         | a presigned `PUT` URL for each, for an hour              |
+| `POST /:id/parts`               | `parts` (number, ETag), up to 100 | records what S3 took                                     |
+| `POST /:id/complete`            |                                   | puts the parts together, checks the file, makes it ready |
+| `DELETE /:id`                   |                                   | cancels it and removes what arrived                      |
 
-Data model: `MultiPartUpload` (file id, S3 upload id, last activity) and `UploadedPart` (upload id,
-part number, ETag), as in the previous backend.
+All are for a user with a confirmed email, and answer `404` `UPLOAD_NOT_FOUND` to anyone but the uploader.
 
-**Client:** Uppy with its S3 multipart and Golden Retriever plugins. It shows progress, pauses, retries a failed
-part, and continues after a reload by asking which parts exist.
+- **Data.** `files.status` is `uploading` or `ready`. `multipart_uploads` holds the S3 upload id, the part size and
+  the last activity; `uploaded_parts` the number and ETag of each part. Both are gone once the file is ready.
+- **Not ready means not there.** No other route and no claim finds a file that is `uploading`, so nothing can use or
+  play it.
+- **Parts** are 8 MB, 640 for 5 GB; S3 allows 10,000. The size of a part is in its signature, so a URL cannot carry
+  more than was declared.
+- **`complete`** can be repeated and called twice at once: every call answers with the same file. S3 puts the parts
+  together, then the service reads the size and the first bytes. A size that is not the declared one
+  (`UPLOAD_SIZE_MISMATCH`) or a file that is not an MP4 (`UNSUPPORTED_FILE_TYPE`) removes everything. A missing part
+  (`UPLOAD_INCOMPLETE`) keeps the rest.
+- **Limits:** 5 GB (`PAYLOAD_TOO_LARGE`), 10 open uploads per person (`UPLOAD_LIMIT_REACHED`), 30 starts a minute
+  together with images, and 600 calls a minute for the two routes about parts.
 
-**Idle cleanup:** a BullMQ worker, scheduled with `upsertJobScheduler`, aborts uploads idle for more than
-**4 hours** and deletes their rows. Idempotent in the same way as the file cleanup worker.
+**Idle clean-up.** An hourly BullMQ job (`idle-uploads`) discards uploads without activity for 4 hours. Activity is a
+start, or signing, recording or completing. An upload that is idle for that long is refused even before the job ran.
+
+Every step that goes on with an upload first moves `last_activity_at` in one statement, which applies only while the
+upload is neither idle nor being removed. A removal first sets `aborting_at`, then aborts on S3, deletes the object
+and deletes the rows.
+
+| At the same time          | Result                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| job and `complete`        | whoever changes the row first wins: the file is ready, or `UPLOAD_NOT_FOUND` |
+| cancel during `complete`  | the file does not become ready, and its object is deleted                    |
+| `complete`, then a cancel | the cancel finds nothing and the file stays                                  |
+| crash during a removal    | the row stays marked, and a later run of the job finishes it                 |
+| crash after S3 completed  | `complete` can be called again and finishes it                               |
+
+### Client
+
+`components/video-field` in `@repo/frontend-features`: Uppy (`@uppy/core`, `@uppy/aws-s3`) without its interface. It is
+loaded when a video is sent, not with the page.
+
+- The plugin expects to do every step on S3 with signed URLs. `UploadRequests` does the steps that belong to the
+  upload service and hands the plugin the XML that S3 would answer, as a `data:` URL. Parts get the real S3 URL.
+- URLs are asked for 20 at a time, and parts are recorded once a second, so a large file needs few requests. A request
+  that fails for a passing reason is tried again for half a minute.
+- `localStorage` remembers one unfinished upload per person and form (id, name, size and last change of the file).
+  Golden Retriever keeps files up to 10 MB in IndexedDB for 4 hours. A larger file is picked again and compared by
+  name, size and last change.
+- The tab that sends holds a Web Lock. Another tab with the same form says so and offers nothing.
+- A video that is complete but whose form was not saved is not offered again. It runs out like any unused file.
+
+### Bucket settings
+
+The bucket needs these CORS rules, with the origins of the client in each environment. Without them the browser may
+not send a part or read its `ETag`.
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://<client domain>", "http://localhost:3001"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+The access key needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` and `s3:AbortMultipartUpload`. A lifecycle rule
+that aborts incomplete multipart uploads after 7 days is a cheap second net for what a crash leaves behind.
 
 ## 3. Fetching (private playback)
 
@@ -113,5 +172,5 @@ Not decided. Serves stories 025 and 026. Live video is bought from a provider, n
 
 ## Open questions
 
-- Whether `ready` waits on a virus/format check.
+- Whether `ready` also waits on a virus check.
 - Whether to launch with one live mode or both.
