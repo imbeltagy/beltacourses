@@ -120,6 +120,16 @@ apps/api/src/
 │       ├── members/                      AcademyMembersService + repository
 │       └── invitations/                  AcademyInvitationsService + repository,
 │                                         InvitationAnswersService
+├── courses/
+│   ├── courses.module.ts                 wiring; no facade, controllers inject the services
+│   ├── controllers/                      courses, academy courses, modules, lectures
+│   ├── constants/  types/  utils/  mappers/  dto/
+│   └── modules/
+│       ├── course/                       CoursesService + repository, CourseNamesService
+│       ├── course-modules/               CourseModulesService + repository
+│       ├── lectures/                     LecturesService + repository
+│       └── files/                        CourseFilesService
+├── events/                               outbox: OutboxService + repository, processor, saveEvents
 └── email/                                email.module, account-emails.service, URL envs, role names
 ```
 

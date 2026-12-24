@@ -16,8 +16,12 @@ controller (api) → StorageService → StorageRepository → Prisma
 
 ## Upload
 
-- One endpoint, always multi-file: request field and response are lists, order preserved. Bulk is the
-  only shape so a single file is a one-element array.
+- `POST /storage` takes images only: JPEG, PNG, WebP or GIF, up to 5 MB each and 10 per request. Request field and
+  response are lists, order preserved, so a single file is a one-element array.
+- `POST /storage/videos` takes one MP4 up to 200 MB. It is private, goes through a temporary file that is always
+  removed, and is never whole in memory.
+- Both need a signed-in user with a confirmed email, and share one limit of 30 uploads a minute per person.
+- Keys are `public/YYYY/MM/<uuid>.<ext>` or `private/…`. Only a public file has a `url`.
 - Per file: write the object, then create the row (name, mime type, size, key, `created_at`, `url`).
 - **Compensating delete:** if the row write fails after the object write succeeded, the service removes
   the object, so no bucket object exists without a row.
@@ -41,6 +45,12 @@ have its own database ([12](./12-services-and-modules.md)) and cannot look for r
 - `uploaded_by` holds the uploader. A feature accepts a new file id only from its uploader, so nobody can use
   another person's private video by guessing or copying its id.
 - The migration links every file that exists.
+
+Other modules use `StorageFacade` to look files up and to sign playback URLs, and report links and releases with
+the `files.linked` and `files.released` events ([12](./12-services-and-modules.md)). A new avatar or academy logo is
+linked on save, and the one it replaces is released.
+
+`GET /storage/:id` answers `FILE_NOT_FOUND` for another person's private file.
 
 ## Cleanup worker
 

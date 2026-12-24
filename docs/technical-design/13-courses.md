@@ -1,7 +1,8 @@
 # Courses
 
 - **Implements:** `008`, `009`, `011`, `014`, `034`, `037`, and the course part of `024`
-- **Status:** Accepted, being built
+- **Status:** Accepted, being built. The API for courses, modules and lectures and their management lists is done.
+  Publishing, closing, the saved and owned lists, progress and the catalogue are not.
 - **Builds on:** [05](./05-file-upload.md), [06](./06-video-upload-and-fetching.md),
   [10](./10-resource-access.md), [12](./12-services-and-modules.md)
 
@@ -37,6 +38,32 @@ The Markdown holds the public URL. On save, inside one transaction:
    text uses any more.
 
 `course_files` allows one image in two lectures: removing it from one keeps it in the other.
+
+A thumbnail, an intro video or a lecture video is used in one place only (`FILE_ALREADY_USED`).
+
+## Management API
+
+| Endpoint                                                                    | Permission                                      |
+| --------------------------------------------------------------------------- | ----------------------------------------------- |
+| `POST /courses`                                                             | main role teacher, or `academies:create_course` |
+| `GET /courses` (every course)                                               | `courses:read`, admins only                     |
+| `GET /courses/mine`                                                         | client roles                                    |
+| `GET /academies/:academyId/courses`                                         | `academies:read_courses`                        |
+| `GET /courses/:courseId`                                                    | `courses:read`                                  |
+| `PATCH /courses/:courseId`, `POST …/modules`, `PUT …/outline`               | `courses:update`                                |
+| `PUT /courses/:courseId/price`                                              | `courses:set_price`                             |
+| `DELETE /courses/:courseId`                                                 | `courses:delete`                                |
+| `PATCH`, `DELETE /modules/:moduleId`, `POST …/lectures`                     | `courses:update`                                |
+| `GET /lectures/:lectureId`, `…/video`, `GET /courses/:courseId/intro-video` | `courses:read_content`                          |
+| `PATCH`, `DELETE /lectures/:lectureId`                                      | `courses:update`                                |
+
+- The price has its own route, so the writer of an academy's course cannot set it. It is `0` or from `100` to
+  `1000000` cents.
+- `PUT /courses/:courseId/outline` takes every module and lecture once, in order, and moves lectures between
+  modules. A list that no longer matches the course is `409` `COURSE_OUTLINE_CHANGED`.
+- Changes to one course wait for each other, on a lock of the course row.
+- A deleted module or lecture is removed for good and releases its files. A deleted course is only soft-deleted and
+  keeps them.
 
 ## Who holds what
 
