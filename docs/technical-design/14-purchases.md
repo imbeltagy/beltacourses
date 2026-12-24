@@ -57,6 +57,14 @@ T-011 must give the Stripe session the same 30 minutes, and accept a payment con
 | `GET /refund-requests`, `GET …/:id`           | admins, `refunds:read`        |
 | `POST /refund-requests/:id/approve`, `reject` | admins, `refunds:decide`      |
 
+## Admin pages
+
+- `/purchases` (`purchases:read`) lists the sales, with the stored split in a drawer. `/refunds` (`refunds:read`) has a
+  tab per status, and deciding needs `refunds:decide`.
+- An approval says only that the student loses the course and the purchase is marked as refunded.
+- When another admin was faster (`REFUND_ALREADY_DECIDED`), the drawer closes and the lists are loaded again.
+- The answers hold no teacher or academy name, so the split names the roles.
+
 ## Rules of the build
 
 - Buying, completing, asking for a refund and approving one take an advisory lock of the student and the course, so
