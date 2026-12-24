@@ -55,3 +55,8 @@ Everyone logs in the same way, whatever their role.
 
 The email of a deleted account can be used again. The new account keeps nothing from the old one's
 profile, password or permission group.
+
+### Deleting an account
+
+The published courses the person sells alone (no academy) are closed (034): buyers keep access, nobody can buy any
+more. Drafts are left as they are, and courses of an academy are not touched.

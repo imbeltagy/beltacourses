@@ -77,6 +77,8 @@ twice creates one course.
 | `DELETE /courses/:courseId/publish` | `courses:publish` | `published` | `draft`     |
 | `POST /courses/:courseId/close`     | `courses:close`   | `published` | `closed`    |
 
+- Deleting an account emits `user.deleted` from iam, and courses closes the person's published courses that have no
+  academy. It closes only those published before the deletion, so a late or repeated event touches nothing else.
 - Any other status is `409` `COURSE_STATUS_CONFLICT`. Back to draft empties `published_at`.
 - A draft that lacks something is `409` `COURSE_NOT_PUBLISHABLE`. The error keeps the shape `{ code, error, message? }`,
   so what is missing is on `GET /courses/:courseId`: `missing_to_publish` (`price`, `lectures`, `lecture_content`,

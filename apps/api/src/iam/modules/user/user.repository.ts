@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { AcademyRole, Role, type Prisma, type User } from '@repo/db';
+import { saveEvents } from '../../../events/save-events.util';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
 import {
@@ -269,6 +270,9 @@ export class UserRepository {
         where: { user_id: id, deleted_at: null },
         data: { deleted_at },
       });
+      await saveEvents(tx, [
+        { name: 'user.deleted', payload: { user_id: id } },
+      ]);
       return users.count;
     });
   }

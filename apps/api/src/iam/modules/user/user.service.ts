@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { AcademyRole, Role, type User } from '@repo/db';
+import { OutboxService } from '../../../events/outbox.service';
 import { StorageFacade } from '../../../storage/storage.facade';
 import type { FileToUpload } from '../../../storage/storage.types';
 import { UserRepository } from './user.repository';
@@ -60,6 +61,7 @@ export class UserService {
   constructor(
     private readonly usersRepository: UserRepository,
     private readonly storage: StorageFacade,
+    private readonly outbox: OutboxService,
   ) {}
 
   create(
@@ -275,7 +277,10 @@ export class UserService {
 
   async softDelete(id: string): Promise<void> {
     const changed = await this.usersRepository.softDelete(id);
-    if (changed > 0) return;
+    if (changed > 0) {
+      this.outbox.deliver();
+      return;
+    }
 
     throw new AppException(
       (await this.usersRepository.ownsAcademy(id))

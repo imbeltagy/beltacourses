@@ -1,3 +1,4 @@
+import type { OutboxService } from '../../../../src/events/outbox.service';
 import { errorWith } from '../../../helpers/error-with';
 import { invitationRow, userRow } from '../../../helpers/rows';
 import { AppException, ErrorCode } from '@repo/backend/errors';
@@ -39,6 +40,7 @@ describe('UserService', () => {
     findPublicProfiles: jest.Mock;
     countPublicProfiles: jest.Mock;
   };
+  let outbox: { deliver: jest.Mock };
   let storage: { uploadLinkedImage: jest.Mock; release: jest.Mock };
 
   beforeEach(() => {
@@ -61,6 +63,7 @@ describe('UserService', () => {
       softDelete: jest.fn(),
       findIdsByGroup: jest.fn(),
     };
+    outbox = { deliver: jest.fn() };
     storage = {
       uploadLinkedImage: jest.fn(),
       release: jest.fn().mockResolvedValue(undefined),
@@ -68,6 +71,7 @@ describe('UserService', () => {
     service = new UserService(
       repository as unknown as UserRepository,
       storage as unknown as StorageFacade,
+      outbox as unknown as OutboxService,
     );
   });
 
@@ -642,6 +646,7 @@ describe('UserService', () => {
       repository.softDelete.mockResolvedValue(1);
 
       await expect(service.softDelete('user-1')).resolves.toBeUndefined();
+      expect(outbox.deliver).toHaveBeenCalled();
     });
   });
 

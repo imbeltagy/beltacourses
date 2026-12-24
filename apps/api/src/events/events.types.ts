@@ -4,6 +4,7 @@ export type EventPayloads = {
   'files.linked': { file_ids: string[] };
   /** Nothing saved uses the files any more. */
   'files.released': { file_ids: string[] };
+  'user.deleted': { user_id: string };
 };
 
 export type EventName = keyof EventPayloads;

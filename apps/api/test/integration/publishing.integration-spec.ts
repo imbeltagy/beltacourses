@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import { ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { AppModule } from '../../src/app.module';
+import { OutboxService } from '../../src/events/outbox.service';
+import { UserService } from '../../src/iam/modules/user/user.service';
 import { CatalogueRepository } from '../../src/courses/modules/catalogue/catalogue.repository';
 import { CourseModulesRepository } from '../../src/courses/modules/course-modules/course-modules.repository';
 import { CoursesRepository } from '../../src/courses/modules/course/courses.repository';
@@ -193,5 +195,26 @@ describe('Publishing and fees (integration)', () => {
     } finally {
       await fees.update(before);
     }
+  });
+
+  it('closes the own published courses of a deleted account, not the drafts', async () => {
+    const user = await prisma.user.create({
+      data: { email: `${randomUUID()}@courses.test`, name: 'Leaving' },
+    });
+    const published = await readyCourse();
+    const draft = await readyCourse();
+    await prisma.course.updateMany({
+      where: { id: { in: [published.course.id, draft.course.id] } },
+      data: { author_id: user.id },
+    });
+    await publishing.publish(published.course.id, false);
+
+    await app.get(UserService, { strict: false }).softDelete(user.id);
+    await app.get(OutboxService, { strict: false }).processWaiting();
+
+    await expect(statusOf(published.course.id)).resolves.toBe('closed');
+    await expect(statusOf(draft.course.id)).resolves.toBe('draft');
+    await prisma.course.deleteMany({ where: { author_id: user.id } });
+    await prisma.user.delete({ where: { id: user.id } });
   });
 });

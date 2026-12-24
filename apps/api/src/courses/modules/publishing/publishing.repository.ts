@@ -66,6 +66,20 @@ export class PublishingRepository {
       });
     });
   }
+
+  /** The courses the user sells alone. One published after `before` is left as it is. */
+  async closeOwnCourses(author_id: string, before: Date): Promise<void> {
+    await this.prisma.client.course.updateMany({
+      where: {
+        author_id,
+        academy_id: null,
+        status: CourseStatus.published,
+        published_at: { lt: before },
+        deleted_at: null,
+      },
+      data: { status: CourseStatus.closed, closed_at: before },
+    });
+  }
 }
 
 function assertStatus(status: CourseStatus, expected: CourseStatus): void {
