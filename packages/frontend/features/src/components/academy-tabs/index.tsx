@@ -15,10 +15,13 @@ export function AcademyTabs({
   academy,
   access,
   query,
+  createdAt,
 }: {
   academy: Academy;
   access: AcademyAccess;
   query: AcademyTabsQuery;
+  /** Shown in the overview. Leave it out when the page header has it. */
+  createdAt?: string;
 }) {
   const t = useTranslations("academies.tabs");
   const { setQuery } = useQueryState();
@@ -56,7 +59,7 @@ export function AcademyTabs({
       </Tabs.ListContainer>
 
       <Tabs.Panel id="overview" className="px-0 pt-4">
-        <OverviewTab academy={academy} />
+        <OverviewTab description={academy.description} createdAt={createdAt} />
       </Tabs.Panel>
       {isShown.members && (
         <Tabs.Panel id="members" className="px-0 pt-4">

@@ -32,18 +32,14 @@ export function AcademyDetailsContent({
 
   if (code === "ACADEMY_NOT_FOUND") notFound();
 
-  if (code) {
-    return (
-      <PageWrapper title={t("title")}>
-        <ErrorAlert message={localizeError(tErrors, code, "getAcademy")} />
-      </PageWrapper>
-    );
-  }
-
   if (!academy || !admin) {
     return (
       <PageWrapper title={t("title")}>
-        <Skeleton className="h-64 w-full" />
+        {code ? (
+          <ErrorAlert message={localizeError(tErrors, code, "getAcademy")} />
+        ) : (
+          <Skeleton className="h-64 w-full" />
+        )}
       </PageWrapper>
     );
   }

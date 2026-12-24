@@ -76,7 +76,12 @@ export function AcademyDetails({
         </div>
       }
     >
-      <AcademyTabs academy={academy} access={access} query={query} />
+      <AcademyTabs
+        academy={academy}
+        access={access}
+        query={query}
+        createdAt={academy.created_at}
+      />
     </PageWrapper>
   );
 }
