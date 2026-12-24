@@ -9,14 +9,29 @@ import type { CourseDetails } from "../../../../types/api/courses";
 import { useStatusActions } from "../hooks/use-status-actions";
 import { PublishChecklist } from "./publish-checklist";
 
-export function StatusCard({ course }: { course: CourseDetails }) {
-  if (course.status === "draft") return <DraftCard course={course} />;
+export function StatusCard({
+  course,
+  hasUnsavedPrice,
+}: {
+  course: CourseDetails;
+  /** Publishing would use the saved price, not the typed one. */
+  hasUnsavedPrice: boolean;
+}) {
+  if (course.status === "draft") {
+    return <DraftCard course={course} hasUnsavedPrice={hasUnsavedPrice} />;
+  }
   if (course.status === "published") return <PublishedCard course={course} />;
 
   return <ClosedCard />;
 }
 
-function DraftCard({ course }: { course: CourseDetails }) {
+function DraftCard({
+  course,
+  hasUnsavedPrice,
+}: {
+  course: CourseDetails;
+  hasUnsavedPrice: boolean;
+}) {
   const t = useTranslations("courses.publish");
   const { publish, isPublishing } = useStatusActions(course.id);
   const canPublish = course.permissions.includes("courses:publish");
@@ -31,11 +46,16 @@ function DraftCard({ course }: { course: CourseDetails }) {
         <Button
           className="mt-4 w-full"
           isPending={isPublishing}
-          isDisabled={course.missing_to_publish.length > 0}
+          isDisabled={course.missing_to_publish.length > 0 || hasUnsavedPrice}
           onPress={() => void publish()}
         >
           {t("action")}
         </Button>
+      )}
+      {canPublish && hasUnsavedPrice && (
+        <p className="text-muted mt-2 text-center text-xs" role="status">
+          {t("savePriceFirst")}
+        </p>
       )}
     </DetailsCard>
   );

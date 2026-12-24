@@ -4,7 +4,7 @@ import { useWatch } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import type { AcademyMember } from "../../../types/api/academies";
-import { isValidPercent } from "../../../utils/percent";
+import { isValidPercent, toPercent } from "../../../utils/percent";
 import { EditDialog } from "../../edit-dialog";
 import { ShareSplit } from "./share-split";
 import { useShareSubmit } from "./use-share-submit";
@@ -41,7 +41,7 @@ export function EditShareDialog({
         inputMode="numeric"
         dir="ltr"
       />
-      {isValidPercent(share) && <ShareSplit share={Number(share)} />}
+      {isValidPercent(share) && <ShareSplit share={toPercent(share)} />}
       <p className="text-muted text-xs">{t("sharePast")}</p>
     </EditDialog>
   );

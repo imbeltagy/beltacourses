@@ -60,7 +60,7 @@ export const navigation: NavSection[] = [
         id: "fees",
         icon: Percent,
         matchNested: true,
-        permission: "fees:read",
+        permission: "fees:update",
       },
     ],
   },

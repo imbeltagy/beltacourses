@@ -363,8 +363,12 @@
       "shareScope": "تنطبق على جميع دوراته في هذه الأكاديمية.",
       "shareLabel": "النسبة ٪",
       "sharePast": "لا تتغير المبيعات السابقة. النسبة الجديدة للمبيعات القادمة فقط.",
-      "splitExample": "من كل عملية بيع، بعد رسوم المنصة:",
-      "splitParts": "المعلم {teacher}٪، الأكاديمية {academy}٪"
+      "splitExample": "مثال: عملية بيع بقيمة {amount}",
+      "splitPart": {
+        "platform": "المنصة {amount}",
+        "teacher": "المعلم {amount}",
+        "academy": "الأكاديمية {amount}"
+      }
     },
     "invitations": {
       "searchPlaceholder": "ابحث بالبريد الإلكتروني…",
@@ -956,19 +960,17 @@
       "publishedBody": "هذه الدورة معروضة للجميع ويمكن شراؤها.",
       "unpublish": "الرجوع إلى المسودة",
       "close": "إغلاق الدورة",
-      "closedBody": "هذه الدورة مغلقة. لا يمكن لأحد شراؤها، ولا يمكن إعادة فتحها."
+      "closedBody": "هذه الدورة مغلقة. لا يمكن لأحد شراؤها، ولا يمكن إعادة فتحها.",
+      "savePriceFirst": "احفظ السعر أولًا."
     },
     "split": {
       "studentPays": "يدفع الطالب",
-      "platformFee": "رسوم المنصة",
-      "takenFirst": "تُخصم أولًا",
+      "platformFee": "رسوم المنصة ({percent}٪)",
       "youReceive": "تستلم",
-      "rest": "الباقي",
       "academy": "الأكاديمية",
-      "teacher": "المعلم",
-      "ofRest": "{percent}٪ من الباقي",
+      "teacher": "المعلم ({percent}٪)",
       "teacherAndAcademy": "المعلم والأكاديمية",
-      "shareRest": "يتقاسمان الباقي"
+      "academyShare": "الأكاديمية ({percent}٪)"
     },
     "checklist": {
       "details": "العنوان والوصف والصورة المصغرة",

@@ -1,23 +1,55 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useGetPlatformFees } from "../../../api/hooks/fees/get-platform-fees-hook";
+import { useMoneyLabel } from "../../../hooks/use-price-label";
+import { splitSale } from "../../../utils/split-sale";
+import { EXAMPLE_SALE_CENTS } from "../constants";
 
-/** How what is left of a sale is divided. The platform fee is taken before that. */
+/** How an example sale is divided with this share. */
 export function ShareSplit({ share }: { share: number }) {
   const t = useTranslations("academies.members");
+  const money = useMoneyLabel();
+  const { data: fees } = useGetPlatformFees();
+
+  if (!fees) return null;
+
+  const { platform, teacher, academy } = splitSale(
+    EXAMPLE_SALE_CENTS,
+    fees.academy,
+    share,
+  );
+  const parts = [
+    { id: "platform", cents: platform, color: "bg-foreground" },
+    { id: "teacher", cents: teacher, color: "bg-accent" },
+    { id: "academy", cents: academy, color: "bg-accent/30" },
+  ] as const;
 
   return (
     <div className="bg-surface-secondary flex flex-col gap-2 rounded-xl p-4 text-sm">
-      <p className="text-muted">{t("splitExample")}</p>
+      <p className="text-muted">
+        {t("splitExample", { amount: money(EXAMPLE_SALE_CENTS) })}
+      </p>
       <div
         aria-hidden
-        className="bg-accent/30 h-2 overflow-hidden rounded-full"
+        className="flex h-2 gap-0.5 overflow-hidden rounded-full"
       >
-        <div className="bg-accent h-full" style={{ width: `${share}%` }} />
+        {parts.map(({ id, cents, color }) => (
+          <div
+            key={id}
+            className={color}
+            style={{ width: `${(cents / EXAMPLE_SALE_CENTS) * 100}%` }}
+          />
+        ))}
       </div>
-      <p className="font-medium">
-        {t("splitParts", { teacher: share, academy: 100 - share })}
-      </p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+        {parts.map(({ id, cents, color }) => (
+          <li key={id} className="flex items-center gap-1.5">
+            <span aria-hidden className={`size-2 rounded-full ${color}`} />
+            {t(`splitPart.${id}`, { amount: money(cents) })}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

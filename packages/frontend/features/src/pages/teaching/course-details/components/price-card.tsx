@@ -11,10 +11,18 @@ import { DetailsCard } from "../../../../components/details-card";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import type { CourseDetails } from "../../../../types/api/courses";
 import { inputToCents, isValidPrice } from "../../../../utils/price";
-import { usePriceSubmit } from "../hooks/use-price-submit";
+import type { usePriceSubmit } from "../hooks/use-price-submit";
 import { PriceSplit } from "./price-split";
 
-export function PriceCard({ course }: { course: CourseDetails }) {
+type PriceSubmit = ReturnType<typeof usePriceSubmit>;
+
+export function PriceCard({
+  course,
+  price,
+}: {
+  course: CourseDetails;
+  price: PriceSubmit;
+}) {
   const t = useTranslations("courses.publish");
   const priceLabel = usePriceLabel();
   const canSetPrice =
@@ -24,7 +32,7 @@ export function PriceCard({ course }: { course: CourseDetails }) {
   return (
     <DetailsCard title={t("priceTitle")}>
       {canSetPrice ? (
-        <PriceForm course={course} />
+        <PriceForm course={course} price={price} />
       ) : (
         <div className="flex flex-col gap-4">
           <dl>
@@ -45,11 +53,16 @@ export function PriceCard({ course }: { course: CourseDetails }) {
   );
 }
 
-function PriceForm({ course }: { course: CourseDetails }) {
+function PriceForm({
+  course,
+  price: { form, onSubmit },
+}: {
+  course: CourseDetails;
+  price: PriceSubmit;
+}) {
   const t = useTranslations("courses");
-  const { form, onSubmit } = usePriceSubmit(course);
   const { isDirty, isSubmitting } = useFormState({ control: form.control });
-  const price = useWatch({ control: form.control, name: "price" });
+  const typed = useWatch({ control: form.control, name: "price" });
 
   return (
     <Form methods={form} onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -66,7 +79,7 @@ function PriceForm({ course }: { course: CourseDetails }) {
       />
       <PriceSplit
         course={course}
-        priceCents={isValidPrice(price) ? inputToCents(price) : null}
+        priceCents={isValidPrice(typed) ? inputToCents(typed) : null}
       />
       <Button
         type="submit"

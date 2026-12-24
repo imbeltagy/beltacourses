@@ -363,8 +363,12 @@
       "shareScope": "It applies to all their courses in this academy.",
       "shareLabel": "Share %",
       "sharePast": "Past sales do not change. Only future sales use the new share.",
-      "splitExample": "Of each sale, after the platform fee:",
-      "splitParts": "Teacher {teacher}%, academy {academy}%"
+      "splitExample": "Example: a {amount} sale",
+      "splitPart": {
+        "platform": "Platform {amount}",
+        "teacher": "Teacher {amount}",
+        "academy": "Academy {amount}"
+      }
     },
     "invitations": {
       "searchPlaceholder": "Search email…",
@@ -956,19 +960,17 @@
       "publishedBody": "This course is in the catalogue and can be bought.",
       "unpublish": "Back to draft",
       "close": "Close course",
-      "closedBody": "This course is closed. Nobody new can buy it, and it cannot be reopened."
+      "closedBody": "This course is closed. Nobody new can buy it, and it cannot be reopened.",
+      "savePriceFirst": "Save the price first."
     },
     "split": {
       "studentPays": "Student pays",
-      "platformFee": "Platform fee",
-      "takenFirst": "Taken first",
+      "platformFee": "Platform fee ({percent}%)",
       "youReceive": "You receive",
-      "rest": "The rest",
       "academy": "Academy",
-      "teacher": "Teacher",
-      "ofRest": "{percent}% of the rest",
+      "teacher": "Teacher ({percent}%)",
       "teacherAndAcademy": "Teacher and academy",
-      "shareRest": "Share the rest"
+      "academyShare": "Academy ({percent}%)"
     },
     "checklist": {
       "details": "Title, description and thumbnail",

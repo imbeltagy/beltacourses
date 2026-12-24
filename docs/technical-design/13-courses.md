@@ -114,7 +114,7 @@ draft), `courses:close`, `courses:delete`.
 
 - `/teaching` lists the courses the caller writes; `/teaching/[id]` holds the tabs Details, Curriculum and Price and
   publish, and the open lecture is in the URL. The academy page has a Courses tab.
-- A platform fee is shown to admins only, so the price preview in the client app names the fee without a number.
+- The price preview shows each part of a sale in money, rounded as in [14](./14-purchases.md).
 - The outline is a React Aria tree, so modules and lectures move by drag and by keyboard. It shows the new order at
   once and sends the whole outline; a refusal brings back the server's order.
 - Files upload when picked. Saving waits for running uploads.
