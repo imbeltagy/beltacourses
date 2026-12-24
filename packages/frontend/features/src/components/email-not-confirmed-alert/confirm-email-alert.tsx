@@ -28,9 +28,9 @@ export function ConfirmEmailAlert({ user }: { user: User }) {
       >
         <Alert.Indicator className="p-0">
           {isSent ? (
-            <Mail className="text-success size-5" aria-hidden="true" />
+            <Mail className="size-5" aria-hidden="true" />
           ) : (
-            <TriangleAlert className="text-warning size-5" aria-hidden="true" />
+            <TriangleAlert className="size-5" aria-hidden="true" />
           )}
         </Alert.Indicator>
         <Alert.Content className="min-w-0 flex-1 gap-0.5">
