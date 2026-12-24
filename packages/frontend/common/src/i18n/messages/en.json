@@ -777,7 +777,12 @@
       "UPLOAD_NOT_FOUND": "This upload has expired, start again.",
       "UPLOAD_INCOMPLETE": "A part of the file did not arrive. Please try again.",
       "UPLOAD_SIZE_MISMATCH": "The file changed while it was being uploaded. Please choose it again.",
-      "UPLOAD_LIMIT_REACHED": "You have too many unfinished uploads. Finish or cancel one, or try again in an hour."
+      "UPLOAD_LIMIT_REACHED": "You have too many unfinished uploads. Finish or cancel one, or try again in an hour.",
+      "LEDGER_UNAVAILABLE": "Wallets and transactions are unavailable right now. Please try again shortly.",
+      "LEDGER_INSUFFICIENT_FUNDS": "An account doesn't hold enough money for this.",
+      "LEDGER_REFERENCE_CONFLICT": "This reference was already used for a different transaction.",
+      "LEDGER_ALREADY_REVERTED": "This transaction was already reverted.",
+      "LEDGER_TRANSACTION_NOT_FOUND": "That transaction doesn't exist."
     },
     "client": {
       "NETWORK_ERROR": "We couldn't reach the server. Please check your internet connection and try again.",
