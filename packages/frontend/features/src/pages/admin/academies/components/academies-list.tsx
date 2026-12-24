@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@repo/frontend/ui";
 import { useListAcademies } from "../../../../api/hooks/academies/list-academies-hook";
-import { ErrorAlert } from "../../../../components/error-alert";
+import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { TableEmpty } from "../../../../components/table-empty";
 import { TablePagination } from "../../../../components/table-pagination";
 import { errorCode } from "../../../../utils/action-error";

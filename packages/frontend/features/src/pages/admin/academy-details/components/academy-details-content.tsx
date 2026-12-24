@@ -7,7 +7,7 @@ import { useGetAcademy } from "../../../../api/hooks/academies/get-academy-hook"
 import { useGetCurrentUser } from "../../../../api/hooks/users/get-current-user-hook";
 import { AcademyTabs } from "../../../../components/academy-tabs";
 import type { AcademyTabsQuery } from "../../../../components/academy-tabs/types";
-import { ErrorAlert } from "../../../../components/error-alert";
+import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { UserAvatar } from "../../../../components/user-avatar";
 import { DATE_FORMAT } from "../../../../configs/formats";

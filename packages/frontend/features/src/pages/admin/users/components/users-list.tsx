@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@repo/frontend/ui";
-import { ErrorAlert } from "../../../../components/error-alert";
+import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { useListUsers } from "../../../../api/hooks/users/list-users-hook";
 import { TablePagination } from "../../../../components/table-pagination";
 import type { Role } from "../../../../types/api/users";

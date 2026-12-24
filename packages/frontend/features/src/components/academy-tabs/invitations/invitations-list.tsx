@@ -6,7 +6,7 @@ import { useListAcademyInvitations } from "../../../api/hooks/academies/list-aca
 import type { ListAcademyInvitationsQuery } from "../../../types/api/academies";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
-import { ErrorAlert } from "../../error-alert";
+import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { TableEmpty } from "../../table-empty";
 import { TablePagination } from "../../table-pagination";
 import type { AcademyAccess } from "../types";

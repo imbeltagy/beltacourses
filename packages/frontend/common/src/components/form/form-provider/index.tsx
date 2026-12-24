@@ -1,4 +1,5 @@
 import { FieldValues, FormProvider, UseFormReturn } from "react-hook-form";
+import { FormError } from "./form-error";
 
 export function Form<TFieldValues extends FieldValues = FieldValues>({
   children,
@@ -12,6 +13,7 @@ export function Form<TFieldValues extends FieldValues = FieldValues>({
     <FormProvider {...methods}>
       {/* `noValidate`: the browser's own check would block the submit before the schema can show its message. */}
       <form noValidate onSubmit={onSubmit} {...props}>
+        <FormError control={methods.control} />
         {children}
       </form>
     </FormProvider>

@@ -25,7 +25,9 @@ export function useUpdateAcademySubmit(academy: Academy) {
     if (result.success) {
       toast.success(tActions("academyUpdated"));
     } else {
-      toast.danger(localizeError(tErrors, result.error, "updateAcademy"));
+      form.setError("root", {
+        message: localizeError(tErrors, result.error, "updateAcademy"),
+      });
     }
   };
 

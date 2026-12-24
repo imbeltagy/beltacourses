@@ -19,7 +19,10 @@ export function useRegisterSubmit({
   const form = useAccountForm();
 
   const submit: SubmitHandler<AccountInputs> = async (data) => {
-    finishRegistration(await register({ ...data, role }), redirectTo);
+    finishRegistration(await register({ ...data, role }), {
+      destination: redirectTo,
+      showError: (message) => form.setError("root", { message }),
+    });
   };
 
   return {

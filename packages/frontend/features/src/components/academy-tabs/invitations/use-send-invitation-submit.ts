@@ -5,17 +5,9 @@ import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
 import { useSendAcademyInvitation } from "../../../api/hooks/academies/send-academy-invitation-hook";
 import type { InvitableRole } from "../../../types/api/academies";
-import type { ApiErrorCode } from "../../../types/api/errors";
 import { localizeError } from "../../../utils/localize-error";
 import type { SendInvitationInputs } from "./send-invitation-schema";
 import { useSendInvitationForm } from "./use-send-invitation-form";
-
-/** Refusals that another email would solve. */
-const EMAIL_ERRORS: string[] = [
-  "ALREADY_ACADEMY_MEMBER",
-  "INVITATION_ALREADY_PENDING",
-  "STAFF_CANNOT_JOIN_ACADEMY",
-] satisfies ApiErrorCode[];
 
 export function useSendInvitationSubmit({
   academyId,
@@ -46,16 +38,9 @@ export function useSendInvitationSubmit({
       return;
     }
 
-    const message = localizeError(
-      tErrors,
-      result.error,
-      "sendAcademyInvitation",
-    );
-    if (EMAIL_ERRORS.includes(result.error)) {
-      form.setError("email", { message }, { shouldFocus: true });
-    } else {
-      toast.danger(message);
-    }
+    form.setError("root", {
+      message: localizeError(tErrors, result.error, "sendAcademyInvitation"),
+    });
   };
 
   return {

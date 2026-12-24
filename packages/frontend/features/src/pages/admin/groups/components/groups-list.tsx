@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@repo/frontend/ui";
-import { ErrorAlert } from "../../../../components/error-alert";
+import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { useListGroups } from "../../../../api/hooks/groups/list-groups-hook";
 import { TablePagination } from "../../../../components/table-pagination";
 import { errorCode } from "../../../../utils/action-error";

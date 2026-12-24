@@ -1,4 +1,4 @@
-import { Alert } from "@repo/frontend/ui";
+import { Alert } from "../../ui";
 
 export function ErrorAlert({ message }: { message: string }) {
   return (

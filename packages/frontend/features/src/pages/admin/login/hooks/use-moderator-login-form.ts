@@ -35,7 +35,9 @@ export function useModeratorLoginForm() {
     const result = await loginModerator(data);
 
     if (!result.success) {
-      toast.danger(localizeError(tErrors, result.error, "login"));
+      form.setError("root", {
+        message: localizeError(tErrors, result.error, "login"),
+      });
       return;
     }
 

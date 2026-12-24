@@ -6,8 +6,11 @@ import type { ForgotPasswordInputs } from "./forgot-password-schema";
 import { useForgotPasswordForm } from "./use-forgot-password-form";
 
 export function useForgotPasswordSubmit({ onSent }: { onSent: () => void }) {
-  const { sendResetLink } = useSendResetLink({ onSent });
   const form = useForgotPasswordForm();
+  const { sendResetLink } = useSendResetLink({
+    onSent,
+    onError: (message) => form.setError("root", { message }),
+  });
 
   const submit: SubmitHandler<ForgotPasswordInputs> = ({ email }) =>
     sendResetLink(email);

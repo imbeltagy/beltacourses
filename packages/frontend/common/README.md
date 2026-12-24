@@ -37,6 +37,8 @@ Add a component HeroUI lacks as `src/ui/<name>.tsx`, with one line in
 `src/ui/index.ts`: `export * from "./<name>.tsx";`. Import `cn` from `../utils`.
 
 A `password` field from `FormInput` or `RHFInput` always has its own show/hide button.
+`Form` shows the form's `root` error in an alert above the fields, and a new submit clears it. Every API error of
+a form goes there with `form.setError("root", { message })`; a toast is for errors outside a form.
 For a date use `RHFDatePicker`, never `type="date"`: its form value is a `YYYY-MM-DD` string.
 
 ## Theme

@@ -24,7 +24,9 @@ export function useCreateAcademySubmit() {
     });
 
     if (!result.success) {
-      toast.danger(localizeError(tErrors, result.error, "createAcademy"));
+      form.setError("root", {
+        message: localizeError(tErrors, result.error, "createAcademy"),
+      });
       return;
     }
 

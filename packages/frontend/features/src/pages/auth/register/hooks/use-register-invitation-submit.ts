@@ -27,7 +27,10 @@ export function useRegisterInvitationSubmit({
       password,
     });
 
-    finishRegistration(result, `/academies/${invitation.academy.id}`);
+    finishRegistration(result, {
+      destination: `/academies/${invitation.academy.id}`,
+      showError: (message) => form.setError("root", { message }),
+    });
   };
 
   return {

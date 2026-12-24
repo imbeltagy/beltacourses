@@ -66,7 +66,9 @@ export function useUserForm(user?: User) {
       });
 
       if (!result.success) {
-        toast.danger(localizeError(tErrors, result.error, "updateUser"));
+        form.setError("root", {
+          message: localizeError(tErrors, result.error, "updateUser"),
+        });
         return;
       }
 
@@ -89,7 +91,9 @@ export function useUserForm(user?: User) {
     });
 
     if (!result.success) {
-      toast.danger(localizeError(tErrors, result.error, "createUser"));
+      form.setError("root", {
+        message: localizeError(tErrors, result.error, "createUser"),
+      });
       return;
     }
 

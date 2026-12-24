@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Button, Card } from "@repo/frontend/ui";
-import { ErrorAlert } from "../../../../components/error-alert";
+import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { AuthCard } from "../../../../components/auth-card";
 import { IdentityItem } from "../../../../components/identity-item";
 import { InvitedAcademy } from "../../../../components/invited-academy";

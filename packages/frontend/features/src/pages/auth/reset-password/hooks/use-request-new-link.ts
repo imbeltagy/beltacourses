@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { useSendResetLink } from "../../../../hooks/use-send-reset-link";
 
@@ -12,7 +13,10 @@ export function useRequestNewLink({
   onSent: () => void;
 }) {
   const router = useRouter();
-  const { sendResetLink, isPending } = useSendResetLink({ onSent });
+  const { sendResetLink, isPending } = useSendResetLink({
+    onSent,
+    onError: (message) => toast.danger(message),
+  });
 
   async function requestNewLink() {
     if (!email) {

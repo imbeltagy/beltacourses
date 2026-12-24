@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@repo/frontend/ui";
-import { ErrorAlert } from "../error-alert";
+import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { AuthCard } from "../auth-card";
 import { IconBox } from "../icon-box";
 

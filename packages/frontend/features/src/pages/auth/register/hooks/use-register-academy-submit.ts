@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useFormState, type SubmitHandler } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import { toast } from "@repo/frontend/ui";
 import { useCheckEmail } from "../../../../api/hooks/auth/check-email-hook";
 import { useRegisterAcademy } from "../../../../api/hooks/auth/register-academy-hook";
 import type { ApiErrorCode } from "../../../../types/api/errors";
@@ -45,7 +44,9 @@ export function useRegisterAcademySubmit({
     } else if (result.error === EMAIL_ALREADY_EXISTS) {
       showEmailUsed();
     } else {
-      toast.danger(localizeError(tErrors, result.error, "checkEmail"));
+      accountForm.setError("root", {
+        message: localizeError(tErrors, result.error, "checkEmail"),
+      });
     }
   };
 
@@ -62,11 +63,14 @@ export function useRegisterAcademySubmit({
       return;
     }
 
-    finishRegistration(result, redirectTo);
+    finishRegistration(result, {
+      destination: redirectTo,
+      showError: (message) => academyForm.setError("root", { message }),
+    });
   };
 
   function showEmailUsed() {
-    accountForm.setError("email", {
+    accountForm.setError("root", {
       type: EMAIL_USED,
       message: t("emailUsed"),
     });
@@ -81,7 +85,7 @@ export function useRegisterAcademySubmit({
   return {
     step,
     backToAccount,
-    isEmailUsed: errors.email?.type === EMAIL_USED,
+    isEmailUsed: errors.root?.type === EMAIL_USED,
     account: {
       form: accountForm,
       onSubmit: accountForm.handleSubmit(submitAccount),

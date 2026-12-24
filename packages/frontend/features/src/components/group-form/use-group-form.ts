@@ -61,7 +61,9 @@ export function useGroupForm(group?: Group) {
       });
 
       if (!result.success) {
-        toast.danger(localizeError(tErrors, result.error, "updateGroup"));
+        form.setError("root", {
+          message: localizeError(tErrors, result.error, "updateGroup"),
+        });
         return;
       }
 
@@ -76,7 +78,9 @@ export function useGroupForm(group?: Group) {
     });
 
     if (!result.success) {
-      toast.danger(localizeError(tErrors, result.error, "createGroup"));
+      form.setError("root", {
+        message: localizeError(tErrors, result.error, "createGroup"),
+      });
       return;
     }
 

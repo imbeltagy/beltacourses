@@ -19,7 +19,10 @@ export function useFinishRegistration() {
 
   return function finishRegistration(
     result: ActionResult,
-    destination: string,
+    {
+      destination,
+      showError,
+    }: { destination: string; showError: (message: string) => void },
   ) {
     if (result.success) {
       toast.success(tActions("accountReady"));
@@ -28,11 +31,15 @@ export function useFinishRegistration() {
       return;
     }
 
-    toast.danger(localizeError(tErrors, result.error, "register"));
+    const message = localizeError(tErrors, result.error, "register");
 
     // The account exists by now, so submitting the form again could only fail.
     if (result.error === ACCOUNT_CREATED_LOGIN_FAILED) {
+      toast.danger(message);
       router.replace(withQuery("/login", { redirect_to: destination }));
+      return;
     }
+
+    showError(message);
   };
 }

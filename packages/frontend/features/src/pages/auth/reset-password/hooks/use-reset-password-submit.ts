@@ -38,7 +38,9 @@ export function useResetPasswordSubmit({
         return;
       }
 
-      toast.danger(localizeError(tErrors, result.error, "resetPassword"));
+      form.setError("root", {
+        message: localizeError(tErrors, result.error, "resetPassword"),
+      });
       return;
     }
 

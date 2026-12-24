@@ -46,10 +46,18 @@ export function useChangeRoleSubmit({
 
     if (result.success) {
       toast.success(t("roleChanged"));
-    } else {
-      toast.danger(localizeError(tErrors, result.error, "updateCurrentUser"));
+      onClose();
+      return;
     }
-    if (isRoleSettled) onClose();
+
+    const message = localizeError(tErrors, result.error, "updateCurrentUser");
+    if (isRoleSettled) {
+      toast.danger(message);
+      onClose();
+    } else {
+      backToForm();
+      form.setError("root", { message });
+    }
   }
 
   function backToForm() {
