@@ -40,7 +40,7 @@ import { IMAGES_MAX_COUNT } from './storage.constants';
 import { StorageMapper } from './storage.mapper';
 import { StorageService } from './storage.service';
 import type { FileLink } from './storage.types';
-import { IMAGE_UPLOAD, VIDEO_UPLOAD } from './upload.options';
+import { IMAGE_LIST_UPLOAD, VIDEO_UPLOAD } from './upload.options';
 import { SoftDeleteFilesDto } from './dto/request/soft-delete-files.dto';
 import { FileMetadataResponseDto } from './dto/response/file-metadata.dto';
 import { SoftDeleteFilesResponseDto } from './dto/response/soft-delete-files.dto';
@@ -55,7 +55,9 @@ export class StorageController {
   @Post()
   @Auth({ public: false })
   @UseGuards(UploadThrottlerGuard)
-  @UseInterceptors(FilesInterceptor('files', IMAGES_MAX_COUNT, IMAGE_UPLOAD))
+  @UseInterceptors(
+    FilesInterceptor('files', IMAGES_MAX_COUNT, IMAGE_LIST_UPLOAD),
+  )
   @ApiOperation({
     summary: 'Upload one or more images',
     description:
