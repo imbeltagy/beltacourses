@@ -3,17 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useLookupInvitation } from "../../api/hooks/invitations/lookup-invitation-hook";
 import type { InvitationLookup as Invitation } from "../../types/api/academies";
-import type { ApiErrorCode } from "../../types/api/errors";
 import { errorCode } from "../../utils/action-error";
 import { localizeError } from "../../utils/localize-error";
 import { CheckingSession } from "../checking-session";
 import { InvalidInvitation } from "../invalid-invitation";
 import { RequestFailed } from "../request-failed";
-
-const INVALID_TOKEN_ERRORS: string[] = [
-  "INVALID_INVITATION_TOKEN",
-  "VALIDATION_FAILED",
-] satisfies ApiErrorCode[];
+import { INVALID_TOKEN_ERRORS } from "./constants";
 
 /** Renders its children once the API has said what the token is for. */
 export function InvitationLookup({

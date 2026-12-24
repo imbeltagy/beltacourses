@@ -6,13 +6,11 @@ import { AuthCard } from "../../../../components/auth-card";
 import { IdentityItem } from "../../../../components/identity-item";
 import { InvitedAcademy } from "../../../../components/invited-academy";
 import type { InvitationLookup } from "../../../../types/api/academies";
-import type { ApiErrorCode } from "../../../../types/api/errors";
 import type { User } from "../../../../types/api/users";
 import { localizeError } from "../../../../utils/localize-error";
+import { ALREADY_ACADEMY_MEMBER } from "../constants";
 import type { OpenInvitationState } from "../hooks/use-answer-invitation";
 import { GoToAcademyLink } from "./go-to-academy-link";
-
-const ALREADY_ACADEMY_MEMBER: ApiErrorCode = "ALREADY_ACADEMY_MEMBER";
 
 export function OpenInvitation({
   invitation,
