@@ -12,9 +12,8 @@ import { UserAvatar } from "../../../components/user-avatar";
 import { DATE_FORMAT } from "../../../configs/formats";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
+import { PROFILE_PAGE_WIDTH } from "../constants";
 import { EditProfileDialog } from "./edit-profile-dialog";
-
-const WIDTH = "max-w-[1248px]";
 
 export function ProfileContent() {
   const t = useTranslations("profile");
@@ -28,7 +27,7 @@ export function ProfileContent() {
     const code = errorCode(error);
 
     return (
-      <PageWrapper title={t("title")} className={WIDTH}>
+      <PageWrapper title={t("title")} className={PROFILE_PAGE_WIDTH}>
         {code ? (
           <ErrorAlert message={localizeError(tErrors, code, "getUser")} />
         ) : (
@@ -43,7 +42,7 @@ export function ProfileContent() {
 
   return (
     <PageWrapper
-      className={WIDTH}
+      className={PROFILE_PAGE_WIDTH}
       title={user.name}
       badge={<StatusBadge variant="secondary">{tRoles(user.role)}</StatusBadge>}
       description={t("description", {
