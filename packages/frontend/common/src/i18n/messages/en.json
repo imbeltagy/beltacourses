@@ -311,7 +311,7 @@
         "email": "Email",
         "role": "Role",
         "status": "Status",
-        "sent": "Sent",
+        "created": "Created",
         "expires": "Expires"
       },
       "status": {

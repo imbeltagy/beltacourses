@@ -42,7 +42,7 @@ export function InvitationsTable({
             </Table.Column>
             <Table.Column id="role">{t("columns.role")}</Table.Column>
             <Table.Column id="status">{t("columns.status")}</Table.Column>
-            <Table.Column id="sent">{t("columns.sent")}</Table.Column>
+            <Table.Column id="created">{t("columns.created")}</Table.Column>
             <Table.Column id="expires">{t("columns.expires")}</Table.Column>
             <Table.Column id="actions">
               <span className="sr-only">{tAcademies("actions")}</span>
