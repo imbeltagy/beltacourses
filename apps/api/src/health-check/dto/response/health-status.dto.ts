@@ -7,4 +7,11 @@ export class HealthStatusResponseDto implements HealthStatus {
 
   @ApiProperty({ enum: ['running', 'down'], example: 'running' })
   redis: ServiceStatus;
+
+  @ApiProperty({
+    enum: ['running', 'down'],
+    example: 'running',
+    description: 'The API stays healthy without it.',
+  })
+  ledger: ServiceStatus;
 }

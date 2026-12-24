@@ -18,11 +18,11 @@ export class HealthCheckController {
 
   @Get()
   @Auth({ public: true })
-  @ApiOperation({ summary: 'Check Postgres and Redis connectivity' })
+  @ApiOperation({ summary: 'Check Postgres, Redis and ledger connectivity' })
   @ApiOkResponse({ type: HealthStatusResponseDto })
   @ApiServiceUnavailableResponse({
     type: ErrorResponseDto,
-    description: 'At least one dependency is unreachable.',
+    description: 'Postgres or Redis is unreachable.',
   })
   async getStatus(): Promise<HealthStatusResponseDto> {
     const status = await this.healthCheckService.getStatus();

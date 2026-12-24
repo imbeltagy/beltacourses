@@ -41,4 +41,11 @@ describe('HealthCheckController', () => {
       errorWith(ErrorCode.SERVICE_UNAVAILABLE),
     );
   });
+
+  it('stays healthy when only the ledger is down', async () => {
+    const status = { postgres: 'running', redis: 'running', ledger: 'down' };
+    service.getStatus.mockResolvedValue(status);
+
+    await expect(controller.getStatus()).resolves.toEqual(status);
+  });
 });
