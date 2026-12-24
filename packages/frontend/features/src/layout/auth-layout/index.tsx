@@ -1,9 +1,8 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 
-import { LocaleSwitcher } from "@repo/frontend/components/locale-switcher";
-import { Logo } from "@repo/frontend/components/logo";
 import { imgUrl } from "@repo/frontend/utils/img-url";
+import { AuthPanel } from "../../components/auth-panel";
 
 export function AuthLayout({
   children,
@@ -16,15 +15,7 @@ export function AuthLayout({
 
   return (
     <div className="flex min-h-[100svh] w-full">
-      <div className="flex w-full grow-1 flex-col self-stretch px-4 py-6 lg:px-8">
-        <div className="flex items-start justify-between gap-4">
-          <Logo className="w-full max-w-[300px] min-w-0" />
-          <LocaleSwitcher />
-        </div>
-        <div className="flex grow-1 items-center justify-center">
-          {children}
-        </div>
-      </div>
+      <AuthPanel>{children}</AuthPanel>
 
       <div className="bg-primary/15 flex w-full grow-1 items-center justify-center p-2 max-md:hidden">
         <Image
