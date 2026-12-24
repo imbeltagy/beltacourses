@@ -3,10 +3,10 @@
 import { useTranslations } from "next-intl";
 import { useGetCurrentUser } from "../../../../api/hooks/users/get-current-user-hook";
 import { AuthCard } from "../../../../components/auth-card";
+import { CheckingSession } from "../../../../components/checking-session";
+import { SessionCheckError } from "../../../../components/session-check-error";
 import { errorCode } from "../../../../utils/action-error";
 import { ChangePasswordForm } from "./change-password-form";
-import { CheckingSession } from "./checking-session";
-import { SessionCheckError } from "./session-check-error";
 
 export function ChangePassword() {
   const t = useTranslations("auth.changePassword");

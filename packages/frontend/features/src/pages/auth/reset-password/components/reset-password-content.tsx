@@ -1,8 +1,8 @@
 "use client";
 
+import { CheckingSession } from "../../../../components/checking-session";
 import { useHydrated } from "../../../../hooks/use-hydrated";
 import { ChangePassword } from "./change-password";
-import { CheckingSession } from "./checking-session";
 import { ResetLink } from "./reset-link";
 
 export function ResetPasswordContent({

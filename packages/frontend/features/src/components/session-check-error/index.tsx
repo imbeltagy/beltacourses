@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Alert } from "@repo/frontend/ui";
-import { localizeError } from "../../../../utils/localize-error";
+import { localizeError } from "../../utils/localize-error";
 
 export function SessionCheckError({ error }: { error: string }) {
   const t = useTranslations("errors");
