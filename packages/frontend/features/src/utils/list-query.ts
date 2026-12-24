@@ -1,6 +1,8 @@
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from "../types/api/common";
 
-const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
+/** As strict as the API, which refuses an id with a wrong version or variant. */
+const UUID =
+  /^[\da-f]{8}-[\da-f]{4}-[1-8][\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
