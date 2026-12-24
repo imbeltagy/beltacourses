@@ -139,6 +139,8 @@ refused once the account is deleted.
 - The open tab, search, filters, page and page size are in the URL. Changing the tab clears the search and
   filters, and a tab the caller may not use opens the first one. A page
   past the last one opens the last.
+- When a list or leaving is refused, the page loads the academy again. Someone who was removed or got another role
+  while the page was open then sees the current state.
 - `/register` keeps the choice in `?role=student|teacher|academy`. `?invitation_token=` shows "register and
   accept" instead, or goes to `/invitation` when someone is signed in.
 - `/login` and `/register` accept `redirect_to`: only a path inside the same app, anything else is ignored. The
