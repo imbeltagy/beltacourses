@@ -44,6 +44,7 @@ src/
 │                        reset-password, change-password), utils/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
+├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps
 ├── utils/               localize-error, action-error, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
 └── hooks/               use-query-state, use-hydrated, use-send-reset-link,

@@ -1,7 +1,7 @@
 # Academies
 
 - **Implements:** `022-academy-accounts`, `035-academy-staff`; `024-academy-course-workflow` later
-- **Status:** The API and the sign-up and invitation pages are implemented. The academy pages are not.
+- **Status:** The API and the client pages are implemented. The admin pages are not.
 - **Builds on:** [02-auth.md](./02-auth.md), [10-resource-access.md](./10-resource-access.md),
   [11-email-confirmation.md](./11-email-confirmation.md)
 
@@ -134,6 +134,10 @@ refused once the account is deleted.
 
 - The academy page has the tabs Edit, Members and Invitations, and both apps render the same components. A
   tab the caller has no permission for is hidden. Someone who cannot edit sees the details read-only.
+- The components are in `components/academy-tabs`. They never read a role: the page passes an `AcademyAccess`,
+  which says what the caller may do. The client page derives it from the caller's `AcademyRole`.
+- The open tab, search, filters, page and page size are in the URL. Changing the tab clears the search and
+  filters, and a tab the caller may not use opens the first one.
 - `/register` keeps the choice in `?role=student|teacher|academy`. `?invitation_token=` shows "register and
   accept" instead, or goes to `/invitation` when someone is signed in.
 - `/login` and `/register` accept `redirect_to`: only a path inside the same app, anything else is ignored. The

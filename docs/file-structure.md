@@ -285,6 +285,7 @@ apps/admin/src/app/
 
 `apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
 an `(auth)` group with no guard that also holds the two password pages, `confirm-email` and `invitation`, and a `(main)` group
+(home, `academies/new` and `academies/[id]`)
 whose layout wraps `AppHeader` and its children in `AuthGuard` and `EmailConfirmationGate`. (Paths above omit the `[locale]` segment.)
 
 Only what genuinely cannot leave the app stays in it: `middleware.ts`, route handlers,
@@ -320,7 +321,7 @@ entry.
 packages/frontend/features/src/         @repo/frontend-features
 ├── pages/<area>/<page>/  the page triad — see below
 ├── layout/<name>/        auth-layout, app-header, dashboard-layout, auth-provider, auth-guard, email-confirmation-gate
-├── components/<name>/    shared across pages (page-wrapper, auth-card, account-menu, table-search, ...)
+├── components/<name>/    shared across pages (page-wrapper, auth-card, account-menu, table-search, academy-tabs, ...)
 ├── api/actions/<area>/   plain browser functions over ApiClient, one file per function (login-action.ts)
 ├── api/actions/utils/    steps that several actions share (register-and-login)
 ├── api/hooks/<area>/     react-query hook per action, one file per hook (login-hook.ts); private — no export key
@@ -330,8 +331,8 @@ packages/frontend/features/src/         @repo/frontend-features
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
-├── utils/                localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-session-cookie, is-same-email, safe-redirect-path, to-form-data, with-query
-└── hooks/                use-query-state, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
+├── utils/                localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
+└── hooks/                use-query-state, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 
 ## The page triad
