@@ -63,7 +63,8 @@ export function SearchPanel({
       </p>
 
       <div id={listId} role="listbox" aria-label={t("results")}>
-        {!isLoading &&
+        {isOpen &&
+          !isLoading &&
           groups.map((group) => (
             <div key={group.type} role="group" aria-label={t(group.type)}>
               <p aria-hidden className="text-muted px-2 pt-2 pb-1 text-xs">
