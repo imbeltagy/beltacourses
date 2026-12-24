@@ -264,7 +264,6 @@
       "description": "Description (optional)",
       "logo": "Logo (optional)",
       "logoReplaceHint": "Choosing a file replaces the current logo.",
-      "save": "Save changes",
       "create": "Create academy"
     },
     "roles": {
@@ -282,11 +281,10 @@
     "filterByStatus": "Filter by status",
     "actions": "Actions",
     "tabs": {
-      "edit": "Edit",
-      "details": "Details",
       "members": "Members",
       "invitations": "Invitations",
-      "label": "Academy sections"
+      "label": "Academy sections",
+      "overview": "Overview"
     },
     "members": {
       "searchPlaceholder": "Search name or email…",
@@ -342,11 +340,6 @@
       "cancelConfirm": "Yes, cancel it"
     },
     "yourRole": "Your role: {role}",
-    "details": {
-      "name": "Academy name",
-      "description": "Description",
-      "created": "Created"
-    },
     "leave": {
       "action": "Leave academy",
       "title": "Leave {academy}?",
@@ -364,6 +357,11 @@
     "failed": {
       "title": "We couldn't load this academy",
       "subtitle": "This may be a temporary problem. Try again."
+    },
+    "edit": "Edit academy",
+    "overview": {
+      "about": "About",
+      "created": "Created {created}"
     }
   },
   "nav": {

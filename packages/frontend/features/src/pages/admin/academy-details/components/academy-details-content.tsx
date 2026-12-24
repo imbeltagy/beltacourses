@@ -7,6 +7,7 @@ import { useGetAcademy } from "../../../../api/hooks/academies/get-academy-hook"
 import { useGetCurrentUser } from "../../../../api/hooks/users/get-current-user-hook";
 import { AcademyTabs } from "../../../../components/academy-tabs";
 import type { AcademyTabsQuery } from "../../../../components/academy-tabs/types";
+import { EditAcademyButton } from "../../../../components/edit-academy-button";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { UserAvatar } from "../../../../components/user-avatar";
@@ -47,6 +48,8 @@ export function AcademyDetailsContent({
     );
   }
 
+  const access = toAcademyAccess(admin);
+
   return (
     <PageWrapper
       title={academy.name}
@@ -59,12 +62,9 @@ export function AcademyDetailsContent({
           className="size-16"
         />
       }
+      action={access.canEdit && <EditAcademyButton academy={academy} />}
     >
-      <AcademyTabs
-        academy={academy}
-        access={toAcademyAccess(admin)}
-        query={query}
-      />
+      <AcademyTabs academy={academy} access={access} query={query} />
     </PageWrapper>
   );
 }

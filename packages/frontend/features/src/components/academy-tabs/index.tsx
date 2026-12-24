@@ -6,9 +6,9 @@ import { useQueryState } from "../../hooks/use-query-state";
 import type { Academy } from "../../types/api/academies";
 import { toOneOf } from "../../utils/list-query";
 import { ACADEMY_TABS, FIRST_TAB, type AcademyTab } from "./constants";
-import { DetailsTab } from "./details/details-tab";
 import { InvitationsTab } from "./invitations/invitations-tab";
 import { MembersTab } from "./members/members-tab";
+import { OverviewTab } from "./overview/overview-tab";
 import type { AcademyAccess, AcademyTabsQuery } from "./types";
 
 export function AcademyTabs({
@@ -23,7 +23,7 @@ export function AcademyTabs({
   const t = useTranslations("academies.tabs");
   const { setQuery } = useQueryState();
   const isShown: Record<AcademyTab, boolean> = {
-    details: true,
+    overview: true,
     members: access.canReadMembers,
     invitations: access.canReadInvitations,
   };
@@ -47,21 +47,16 @@ export function AcademyTabs({
       <Tabs.ListContainer className="w-fit max-w-full">
         <Tabs.List aria-label={t("label")}>
           {tabs.map((tab) => (
-            <Tabs.Tab key={tab} id={tab}>
-              {tab === "details" && access.canEdit ? t("edit") : t(tab)}
+            <Tabs.Tab key={tab} id={tab} className="whitespace-nowrap">
+              {t(tab)}
               <Tabs.Indicator />
             </Tabs.Tab>
           ))}
         </Tabs.List>
       </Tabs.ListContainer>
 
-      {/* Stays mounted, so unsaved edits survive a look at another tab. */}
-      <Tabs.Panel
-        id="details"
-        shouldForceMount
-        className="px-0 pt-4 data-[inert]:hidden"
-      >
-        <DetailsTab academy={academy} canEdit={access.canEdit} />
+      <Tabs.Panel id="overview" className="px-0 pt-4">
+        <OverviewTab academy={academy} />
       </Tabs.Panel>
       {isShown.members && (
         <Tabs.Panel id="members" className="px-0 pt-4">
