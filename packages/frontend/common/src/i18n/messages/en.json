@@ -317,10 +317,6 @@
       },
       "form": {
         "role": "Role",
-        "gender": "Gender",
-        "dateOfBirth": "Date of birth",
-        "avatar": "Avatar",
-        "avatarReplaceHint": "Choosing a file replaces the current avatar.",
         "emailLocked": "The email cannot be changed.",
         "save": "Save changes",
         "create": "Create user"
@@ -436,5 +432,11 @@
     "none": "Not specified",
     "male": "Male",
     "female": "Female"
+  },
+  "profile": {
+    "gender": "Gender",
+    "dateOfBirth": "Date of birth",
+    "avatar": "Avatar",
+    "avatarReplaceHint": "Choosing a file replaces the current avatar."
   }
 }
