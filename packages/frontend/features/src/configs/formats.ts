@@ -10,3 +10,9 @@ export const DATE_FORMAT: DateTimeFormatOptions = {
   month: "short",
   year: "numeric",
 };
+
+export const DATE_TIME_FORMAT: DateTimeFormatOptions = {
+  ...DATE_FORMAT,
+  hour: "2-digit",
+  minute: "2-digit",
+};
