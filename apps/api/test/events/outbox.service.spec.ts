@@ -20,6 +20,7 @@ describe('OutboxService', () => {
     findWaiting: jest.Mock;
     findWaitingByIds: jest.Mock;
     markProcessed: jest.Mock;
+    countWaiting: jest.Mock;
   };
   let service: OutboxService;
 
@@ -30,6 +31,7 @@ describe('OutboxService', () => {
       findWaiting: jest.fn().mockResolvedValue([]),
       findWaitingByIds: jest.fn().mockResolvedValue([]),
       markProcessed: jest.fn().mockResolvedValue(undefined),
+      countWaiting: jest.fn().mockResolvedValue(0),
     };
     service = new OutboxService(
       queue as unknown as Queue,
@@ -38,6 +40,21 @@ describe('OutboxService', () => {
   });
 
   afterEach(() => jest.restoreAllMocks());
+
+  it('delivers, then counts the events of one kind saved before it', async () => {
+    repository.countWaiting.mockResolvedValue(2);
+    const before = Date.now();
+
+    await expect(service.processAndCount('files.')).resolves.toBe(2);
+
+    const [prefix, savedBefore] = repository.countWaiting.mock.calls[0] as [
+      string,
+      Date,
+    ];
+    expect(prefix).toBe('files.');
+    expect(savedBefore.getTime()).toBeGreaterThanOrEqual(before);
+    expect(repository.findWaiting).toHaveBeenCalled();
+  });
 
   it('queues a delivery that is retried', () => {
     service.deliver();

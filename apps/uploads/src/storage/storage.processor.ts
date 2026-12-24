@@ -1,9 +1,9 @@
-import { InjectQueue, Processor, WorkerHost } from "@nestjs/bullmq";
-import { Logger, OnModuleInit } from "@nestjs/common";
-import { Queue } from "bullmq";
-import { ApiAdapter } from "../api/api.adapter";
-import { StorageRepository } from "./storage.repository";
-import { S3Adapter } from "./s3.adapter";
+import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
+import { Logger, OnModuleInit } from '@nestjs/common';
+import { Queue } from 'bullmq';
+import { ApiAdapter } from '../api/api.adapter';
+import { StorageRepository } from './storage.repository';
+import { S3Adapter } from './s3.adapter';
 import {
   PURGE_GRACE_MS,
   STORAGE_CLEANUP_CRON,
@@ -11,7 +11,7 @@ import {
   STORAGE_CLEANUP_QUEUE,
   STORAGE_CLEANUP_SCHEDULER_ID,
   UNLINKED_FILE_TTL_DAYS,
-} from "./storage.constants";
+} from './storage.constants';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -33,7 +33,7 @@ export class StorageProcessor extends WorkerHost implements OnModuleInit {
     await this.queue.upsertJobScheduler(
       STORAGE_CLEANUP_SCHEDULER_ID,
       { pattern: STORAGE_CLEANUP_CRON },
-      { name: "cleanup" },
+      { name: 'cleanup' },
     );
   }
 
@@ -43,7 +43,14 @@ export class StorageProcessor extends WorkerHost implements OnModuleInit {
    */
   async process(): Promise<{ removed: number; failed: number }> {
     // Fails the run when the API cannot say that every link has arrived.
-    await this.api.deliverWaitingEvents();
+    try {
+      await this.api.deliverWaitingEvents();
+    } catch (error) {
+      this.logger.error(
+        `Storage cleanup skipped, nothing removed: ${String(error)}`,
+      );
+      throw error;
+    }
 
     const result = await this.purge(new Date(Date.now() - PURGE_GRACE_MS));
     await this.repository.softDeleteUnlinked(

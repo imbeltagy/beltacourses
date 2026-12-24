@@ -80,6 +80,16 @@ export class OutboxService {
     }
   }
 
+  /**
+   * `processWaiting`, then how many events of one kind still wait, such as `files.`. An event
+   * saved after the call is not counted.
+   */
+  async processAndCount(namePrefix: string): Promise<number> {
+    const startedAt = new Date();
+    await this.processWaiting();
+    return this.repository.countWaiting(namePrefix, startedAt);
+  }
+
   private async process(event: OutboxEvent): Promise<boolean> {
     try {
       for (const handler of this.handlers.get(event.name) ?? []) {

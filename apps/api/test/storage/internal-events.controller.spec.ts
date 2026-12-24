@@ -4,19 +4,27 @@ import { InternalEventsController } from '../../src/storage/internal-events.cont
 import { errorWith } from '../helpers/error-with';
 
 describe('InternalEventsController', () => {
-  const outbox = { processWaiting: jest.fn() };
+  const outbox = { processAndCount: jest.fn() };
   const controller = new InternalEventsController(
     outbox as unknown as OutboxService,
   );
 
   it('answers once every waiting event is handled', async () => {
-    outbox.processWaiting.mockResolvedValue(0);
+    outbox.processAndCount.mockResolvedValue(0);
 
     await expect(controller.deliver()).resolves.toBeUndefined();
   });
 
+  it('counts the events about files only', async () => {
+    outbox.processAndCount.mockResolvedValue(0);
+
+    await controller.deliver();
+
+    expect(outbox.processAndCount).toHaveBeenCalledWith('files.');
+  });
+
   it('refuses while an event is waiting', async () => {
-    outbox.processWaiting.mockResolvedValue(2);
+    outbox.processAndCount.mockResolvedValue(2);
 
     await expect(controller.deliver()).rejects.toThrow(
       errorWith(ErrorCode.SERVICE_UNAVAILABLE),

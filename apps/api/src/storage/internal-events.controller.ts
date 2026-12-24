@@ -39,11 +39,16 @@ export class InternalEventsController {
   @ApiUnauthorizedResponse({ type: ErrorResponseDto })
   @ApiServiceUnavailableResponse({
     type: ErrorResponseDto,
-    description: 'Some events are still waiting.',
+    description: 'Some events about files are still waiting.',
   })
   async deliver(): Promise<void> {
-    if ((await this.outbox.processWaiting()) > 0) {
-      throw new AppException(ErrorCode.SERVICE_UNAVAILABLE);
+    // Only an event about files can change what may be removed.
+    const waiting = await this.outbox.processAndCount('files.');
+    if (waiting > 0) {
+      throw new AppException(
+        ErrorCode.SERVICE_UNAVAILABLE,
+        `${waiting} file event(s) still waiting: the clean-up removes nothing until they are delivered`,
+      );
     }
   }
 }
