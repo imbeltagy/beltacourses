@@ -49,6 +49,12 @@
     "intro": "You are no longer a member of {{academyName}} on BeltaCourses. Your account and your other academies are not affected.",
     "rejoin": "To join again, ask the academy for a new invitation."
   },
+  "profit-share": {
+    "subject": "Your share in {{academyName}}",
+    "title": "Your profit share was set",
+    "intro": "Your share of the sales of your courses in {{academyName}} is now {{profitShare}}%, counted after the platform fee.",
+    "future": "It applies to future sales only."
+  },
   "login-notification": {
     "subject": "New sign-in to your BeltaCourses account",
     "title": "New sign-in",

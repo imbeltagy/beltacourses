@@ -30,6 +30,11 @@ export interface EmailTemplates {
   };
   'academy-member-removed': { name: string; academyName: string };
   'academy-member-left': { name: string; academyName: string };
+  'profit-share': {
+    name: string;
+    academyName: string;
+    profitShare: number;
+  };
   'login-notification': { name: string; time: string };
 }
 
