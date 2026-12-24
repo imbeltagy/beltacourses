@@ -64,7 +64,8 @@
     "groupDeleted": "Group deleted.",
     "groupAssignmentUpdated": "Group updated. The admin will be signed out of their sessions.",
     "passwordSaved": "Your password was saved.",
-    "roleChanged": "Your account was changed."
+    "roleChanged": "Your account was changed.",
+    "academyCreated": "Academy created."
   },
   "roles": {
     "student": "Student",
@@ -197,6 +198,10 @@
     "failed": {
       "title": "We couldn't confirm your email",
       "subtitle": "Your link may still work. Try again."
+    },
+    "academies": {
+      "title": "Confirm your email first",
+      "description": "You can create and open academies once you confirm {email}."
     }
   },
   "invitation": {
@@ -246,12 +251,19 @@
     "form": {
       "name": "Academy name",
       "description": "Description (optional)",
-      "logo": "Logo (optional)"
+      "logo": "Logo (optional)",
+      "logoReplaceHint": "Choosing a file replaces the current logo.",
+      "save": "Save changes",
+      "create": "Create academy"
     },
     "roles": {
       "academy_moderator": "Moderator",
       "teacher": "Teacher",
       "owner": "Owner"
+    },
+    "create": {
+      "title": "Create academy",
+      "description": "You become its owner and can invite teachers and moderators."
     }
   },
   "nav": {
