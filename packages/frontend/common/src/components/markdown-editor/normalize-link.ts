@@ -13,9 +13,8 @@ export function normalizeLink(value: string): string | null {
   const { protocol, hostname, pathname } = new URL(url);
   if (!ALLOWED_PROTOCOLS.includes(protocol)) return null;
 
-  return hostname.includes(".") || hostname === "localhost" || !hostname
-    ? hasProtocol && !hostname && !pathname
-      ? null
-      : url
-    : null;
+  // `mailto:` and `tel:` have no host, only a path.
+  if (!hostname) return pathname ? url : null;
+
+  return hostname.includes(".") || hostname === "localhost" ? url : null;
 }

@@ -20,7 +20,8 @@ type ImageBlockProps = {
 export function ImageBlock({ upload, ...props }: ImageBlockProps) {
   if (upload && !props.src) return <PendingImage upload={upload} {...props} />;
 
-  return <UploadedImage {...props} />;
+  // A copy of an image that was still uploading has neither a URL nor its upload.
+  return props.src ? <UploadedImage {...props} /> : null;
 }
 
 function PendingImage({
