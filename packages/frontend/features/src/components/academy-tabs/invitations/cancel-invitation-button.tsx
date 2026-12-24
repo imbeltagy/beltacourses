@@ -10,7 +10,7 @@ import { ConfirmDialog } from "../../confirm-dialog";
 
 export function CancelInvitationButton({
   academyId,
-  invitation: { id, email },
+  invitation: { id, email, status },
 }: {
   academyId: string;
   invitation: AcademyInvitation;
@@ -47,7 +47,10 @@ export function CancelInvitationButton({
       </Button>
       <ConfirmDialog
         title={t("cancelTitle")}
-        description={t("cancelBody", { email })}
+        description={t(
+          status === "expired" ? "cancelExpiredBody" : "cancelBody",
+          { email },
+        )}
         confirmLabel={t("cancelConfirm")}
         cancelLabel={t("keep")}
         isOpen={isConfirming}

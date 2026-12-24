@@ -26,7 +26,7 @@ Admins and super admins can never join an academy.
 
 - A person is invited by email as a **teacher** or a **moderator**. They learn about it only from the email.
 - An invitation lasts **7 days** and works once. An academy can have one pending invitation per email and
-  role. Resending sends a new link and the old one stops working. A pending invitation can be cancelled.
+  role. Resending sends a new link and the old one stops working. A pending or expired invitation can be cancelled.
 - The page behind the link always names the academy. Then it depends on who opens it:
   1. Signed in with another account: they are told so, and can log out and continue, or go home.
   2. Not signed in, and the email has an account: they log in and come back to the invitation.

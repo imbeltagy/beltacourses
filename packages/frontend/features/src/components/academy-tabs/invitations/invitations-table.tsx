@@ -44,7 +44,7 @@ export function InvitationsTable({
           <Table.Body>
             {invitations.map((invitation) => {
               const { id, email, role, status } = invitation;
-              const isPending = status === "pending";
+              const isOpen = status === "pending" || status === "expired";
 
               return (
                 <Table.Row key={id} id={id}>
@@ -74,14 +74,13 @@ export function InvitationsTable({
                   {hasActions && (
                     <Table.Cell>
                       <div className="flex justify-end gap-2">
-                        {canSendInvitations &&
-                          (isPending || status === "expired") && (
-                            <ResendInvitationButton
-                              academyId={academyId}
-                              invitation={invitation}
-                            />
-                          )}
-                        {canCancelInvitations && isPending && (
+                        {canSendInvitations && isOpen && (
+                          <ResendInvitationButton
+                            academyId={academyId}
+                            invitation={invitation}
+                          />
+                        )}
+                        {canCancelInvitations && isOpen && (
                           <CancelInvitationButton
                             academyId={academyId}
                             invitation={invitation}

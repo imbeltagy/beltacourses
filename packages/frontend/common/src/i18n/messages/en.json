@@ -332,6 +332,7 @@
       "rolePlaceholder": "Choose a role",
       "cancelTitle": "Cancel this invitation?",
       "cancelBody": "The link sent to {email} stops working. You can send a new invitation later.",
+      "cancelExpiredBody": "The link sent to {email} has already expired. You can send a new invitation later.",
       "keep": "Keep invitation",
       "cancelConfirm": "Yes, cancel it"
     },
