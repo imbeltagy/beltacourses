@@ -24,6 +24,7 @@ export function ChangeRoleDialog({
       description={chosenRole ? t(`confirm.body.${chosenRole}`) : t("subtitle")}
       size={chosenRole ? "md" : "lg"}
       isOpen
+      isPending={isPending}
       onClose={onClose}
     >
       {/* The form stays mounted: a file input cannot be given its file back. */}

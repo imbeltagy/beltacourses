@@ -5,8 +5,7 @@ import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { Button } from "@repo/frontend/ui";
 import type { InvitableRole } from "../../../types/api/academies";
-import { Dialog } from "../../dialog";
-import { SendInvitationForm } from "./send-invitation-form";
+import { SendInvitationDialog } from "./send-invitation-dialog";
 
 export function SendInvitationButton({
   academyId,
@@ -24,18 +23,13 @@ export function SendInvitationButton({
         <Plus aria-hidden="true" />
         {t("send")}
       </Button>
-      <Dialog
-        title={t("send")}
-        description={t("sendDescription")}
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-      >
-        <SendInvitationForm
+      {isOpen && (
+        <SendInvitationDialog
           academyId={academyId}
           invitableRoles={invitableRoles}
           onClose={() => setIsOpen(false)}
         />
-      </Dialog>
+      )}
     </>
   );
 }

@@ -7,9 +7,10 @@ import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
 import type { InvitableRole } from "../../../types/api/academies";
+import { Dialog } from "../../dialog";
 import { useSendInvitationSubmit } from "./use-send-invitation-submit";
 
-export function SendInvitationForm({
+export function SendInvitationDialog({
   academyId,
   invitableRoles,
   onClose,
@@ -29,7 +30,13 @@ export function SendInvitationForm({
   const formId = useId();
 
   return (
-    <>
+    <Dialog
+      title={t("send")}
+      description={t("sendDescription")}
+      isOpen
+      isPending={isPending}
+      onClose={onClose}
+    >
       <Modal.Body className="text-foreground">
         <Form
           id={formId}
@@ -57,6 +64,6 @@ export function SendInvitationForm({
           {t("send")}
         </Button>
       </Modal.Footer>
-    </>
+    </Dialog>
   );
 }

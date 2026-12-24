@@ -8,6 +8,7 @@ export function Dialog({
   title,
   description,
   isOpen,
+  isPending,
   onClose,
   size = "md",
   role,
@@ -16,6 +17,8 @@ export function Dialog({
   title: string;
   description: string;
   isOpen: boolean;
+  /** Keeps the dialog open until the request it started has answered. */
+  isPending: boolean;
   onClose: () => void;
   size?: "md" | "lg";
   role?: "alertdialog";
@@ -27,7 +30,7 @@ export function Dialog({
     <Modal.Backdrop
       isOpen={isOpen}
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open && !isPending) onClose();
       }}
     >
       <Modal.Container placement="center" size={size}>

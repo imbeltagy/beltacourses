@@ -32,6 +32,7 @@ export function ConfirmDialog({
       title={title}
       description={description}
       isOpen={isOpen}
+      isPending={isPending}
       onClose={onClose}
     >
       <Modal.Footer className="flex-wrap">
