@@ -3,6 +3,10 @@ import { PrismaService } from '@repo/backend/prisma';
 import { AcademyRole, type Prisma, type User } from '@repo/db';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
+import {
+  USER_DETAILS_INCLUDE,
+  type UserWithAcademies,
+} from '../../types/user.types';
 
 @Injectable()
 export class UserRepository {
@@ -19,6 +23,13 @@ export class UserRepository {
     return this.prisma.client.user.findFirst({
       where: { id, deleted_at: null },
       include: USER_INCLUDE,
+    });
+  }
+
+  findDetails(id: string): Promise<UserWithAcademies | null> {
+    return this.prisma.client.user.findFirst({
+      where: { id, deleted_at: null },
+      include: USER_DETAILS_INCLUDE,
     });
   }
 
@@ -41,6 +52,13 @@ export class UserRepository {
     const where: Prisma.UserWhereInput = {
       deleted_at: null,
       ...(query.role ? { role: query.role } : {}),
+      ...(query.academy_id
+        ? {
+            academy_memberships: {
+              some: { academy_id: query.academy_id, deleted_at: null },
+            },
+          }
+        : {}),
       ...(query.search
         ? {
             OR: [

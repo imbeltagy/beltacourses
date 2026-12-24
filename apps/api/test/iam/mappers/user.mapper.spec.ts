@@ -1,6 +1,12 @@
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
 import { UserMapper } from '../../../src/iam/mappers/user.mapper';
-import { userRow } from '../../helpers/rows';
+import { AcademyRole } from '@repo/db';
+import {
+  academyMemberRow,
+  academyRow,
+  fileRow,
+  userRow,
+} from '../../helpers/rows';
 
 const toDto = (row: ReturnType<typeof userRow>) => UserMapper.toDto(row);
 
@@ -59,6 +65,44 @@ describe('UserMapper', () => {
     const row = userRow();
 
     expect(toDto(row).created_at).toEqual(row.created_at);
+  });
+
+  describe('toDetailsDto', () => {
+    it('lists each academy with its logo and the role in it', () => {
+      const dto = UserMapper.toDetailsDto({
+        ...userRow(),
+        academy_memberships: [
+          {
+            ...academyMemberRow({ role: AcademyRole.owner }),
+            academy: academyRow({ logo_id: 'file-1', logo: fileRow() }),
+          },
+        ],
+      });
+
+      expect(dto).toMatchObject({ id: 'user-1' });
+      expect(dto).not.toHaveProperty('hashed_password');
+      expect(dto).not.toHaveProperty('academy_memberships');
+      expect(JSON.parse(JSON.stringify(dto.academies))).toEqual([
+        {
+          id: 'academy-1',
+          name: 'Belta Academy',
+          logo: { id: 'file-1', url: 'https://cdn/x.png' },
+          role: 'owner',
+        },
+      ]);
+    });
+
+    it.each([
+      [[], []],
+      [null, null],
+    ])('maps %j memberships to %j', (academy_memberships, expected) => {
+      const dto = UserMapper.toDetailsDto({
+        ...userRow(),
+        academy_memberships,
+      });
+
+      expect(dto.academies).toEqual(expected);
+    });
   });
 
   it('toListDto maps every row and keeps the meta', () => {

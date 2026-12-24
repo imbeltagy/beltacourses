@@ -380,6 +380,23 @@ describe('UserService', () => {
     });
   });
 
+  describe('findDetails', () => {
+    it('returns the user with their memberships', async () => {
+      const row = user({ academy_memberships: [] });
+      repository.findDetails.mockResolvedValue(row);
+
+      await expect(service.findDetails('user-1')).resolves.toBe(row);
+    });
+
+    it('throws 404 when the user is missing', async () => {
+      repository.findDetails.mockResolvedValue(null);
+
+      await expect(service.findDetails('unknown')).rejects.toThrow(
+        errorWith(ErrorCode.USER_NOT_FOUND),
+      );
+    });
+  });
+
   describe('update', () => {
     it.each([Role.student, Role.teacher] as const)(
       'turns an academy moderator into a %s',

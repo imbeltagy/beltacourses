@@ -40,6 +40,7 @@ import { CreateUserDto } from '../dto/request/create-user.dto';
 import { ListUsersQueryDto } from '../dto/request/list-users.dto';
 import { UpdateUserDto } from '../dto/request/update-user.dto';
 import { ListUsersResponseDto } from '../dto/response/list-users.dto';
+import { UserDetailsResponseDto } from '../dto/response/user-details.dto';
 import { UserResponseDto } from '../dto/response/user.dto';
 import { IamFacade } from '../iam.facade';
 import { UserMapper } from '../mappers/user.mapper';
@@ -83,18 +84,23 @@ export class UsersController {
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_READ })
   @ApiOperation({ summary: 'List users' })
   @ApiOkResponse({ type: ListUsersResponseDto })
-  async list(@Query() query: ListUsersQueryDto): Promise<ListUsersResponseDto> {
-    const result = await this.iam.listUsers(query);
+  async list(
+    @CurrentUser() caller: RequestUser,
+    @Query() query: ListUsersQueryDto,
+  ): Promise<ListUsersResponseDto> {
+    const result = await this.iam.listUsers(query, caller);
     return UserMapper.toListDto(result);
   }
 
   @Get('me')
   @Auth({ public: false, ignore_email_confirmation: true })
   @ApiOperation({ summary: 'Get my own profile' })
-  @ApiOkResponse({ type: UserResponseDto })
-  async getMe(@CurrentUser() user: RequestUser): Promise<UserResponseDto> {
-    const profile = await this.iam.getUser(user.id);
-    return UserMapper.toDto(profile);
+  @ApiOkResponse({ type: UserDetailsResponseDto })
+  async getMe(
+    @CurrentUser() user: RequestUser,
+  ): Promise<UserDetailsResponseDto> {
+    const profile = await this.iam.getUser(user.id, user);
+    return UserMapper.toDetailsDto(profile);
   }
 
   @Patch('me')
@@ -128,16 +134,17 @@ export class UsersController {
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_READ })
   @ApiOperation({ summary: 'Get a user by id' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiOkResponse({ type: UserResponseDto })
+  @ApiOkResponse({ type: UserDetailsResponseDto })
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
     description: 'Unknown id, or the user was soft-deleted.',
   })
   async getById(
+    @CurrentUser() caller: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<UserResponseDto> {
-    const user = await this.iam.getUser(id);
-    return UserMapper.toDto(user);
+  ): Promise<UserDetailsResponseDto> {
+    const user = await this.iam.getUser(id, caller);
+    return UserMapper.toDetailsDto(user);
   }
 
   @Patch(':id')

@@ -7,6 +7,7 @@ import type {
 } from '../../../src/iam/types/auth.types';
 import { UsersController } from '../../../src/iam/controllers/users.controller';
 import { IamFacade } from '../../../src/iam/iam.facade';
+import { UserDetailsResponseDto } from '../../../src/iam/dto/response/user-details.dto';
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
 import { userRow } from '../../helpers/rows';
 
@@ -20,6 +21,8 @@ const REQUEST_USER: RequestUser = {
   groupId: null,
   permissions: [],
 };
+
+const details = () => ({ ...userRow(), academy_memberships: [] });
 
 describe('UsersController', () => {
   let controller: UsersController;
@@ -92,23 +95,23 @@ describe('UsersController', () => {
       meta: { total: 1, page: 1, limit: 20 },
     });
 
-    const result = await controller.list(query as never);
+    const result = await controller.list(REQUEST_USER, query);
 
-    expect(iam.listUsers).toHaveBeenCalledWith(query);
+    expect(iam.listUsers).toHaveBeenCalledWith(query, REQUEST_USER);
     expect(result.data[0]).toBeInstanceOf(UserResponseDto);
     expect(result.data[0]).not.toHaveProperty('hashed_password');
     expect({ ...result.meta }).toEqual({ total: 1, page: 1, limit: 20 });
   });
 
   it('getById delegates to findById', async () => {
-    iam.getUser.mockResolvedValue(userRow());
+    iam.getUser.mockResolvedValue(details());
 
-    const result = await controller.getById('user-1');
+    const result = await controller.getById(REQUEST_USER, 'user-1');
 
-    expect(result).toBeInstanceOf(UserResponseDto);
+    expect(result).toBeInstanceOf(UserDetailsResponseDto);
     expect(result).toMatchObject({ id: 'user-1' });
     expect(result).not.toHaveProperty('hashed_password');
-    expect(iam.getUser).toHaveBeenCalledWith('user-1');
+    expect(iam.getUser).toHaveBeenCalledWith('user-1', REQUEST_USER);
   });
 
   it('update delegates to the service with the path id', async () => {
@@ -138,11 +141,11 @@ describe('UsersController', () => {
   });
 
   it('getMe resolves the profile through the token-derived user id', async () => {
-    iam.getUser.mockResolvedValue(userRow());
+    iam.getUser.mockResolvedValue(details());
 
     await controller.getMe(REQUEST_USER);
 
-    expect(iam.getUser).toHaveBeenCalledWith('user-1');
+    expect(iam.getUser).toHaveBeenCalledWith('user-1', REQUEST_USER);
   });
 
   it('updateMe updates the token-derived user, never a path id', async () => {

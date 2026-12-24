@@ -9,7 +9,7 @@ import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import type { UpdateMyProfileDto } from '../../dto/request/update-my-profile.dto';
 import type { Paginated } from '@repo/backend/pagination';
 import type { UserWithRelations } from '../../types/auth.types';
-import type { NewAcademy } from '../../types/user.types';
+import type { NewAcademy, UserWithAcademies } from '../../types/user.types';
 
 type NewAccount = {
   input: CreateUserDto;
@@ -130,6 +130,12 @@ export class UserService {
 
   async findById(id: string): Promise<UserWithRelations> {
     const user = await this.usersRepository.findById(id);
+    if (!user) throw new AppException(ErrorCode.USER_NOT_FOUND);
+    return user;
+  }
+
+  async findDetails(id: string): Promise<UserWithAcademies> {
+    const user = await this.usersRepository.findDetails(id);
     if (!user) throw new AppException(ErrorCode.USER_NOT_FOUND);
     return user;
   }

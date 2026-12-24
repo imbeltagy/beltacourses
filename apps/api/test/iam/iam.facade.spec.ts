@@ -54,6 +54,7 @@ describe('IamFacade', () => {
     createAcademyOwner: jest.Mock;
     assertEmailIsFree: jest.Mock;
     findById: jest.Mock;
+    findDetails: jest.Mock;
     findByEmailWithPassword: jest.Mock;
     list: jest.Mock;
     update: jest.Mock;
@@ -113,6 +114,7 @@ describe('IamFacade', () => {
       createAcademyOwner: jest.fn(),
       assertEmailIsFree: jest.fn(),
       findById: jest.fn(),
+      findDetails: jest.fn(),
       findByEmailWithPassword: jest.fn(),
       list: jest.fn(),
       update: jest.fn(),
@@ -1028,6 +1030,47 @@ describe('IamFacade', () => {
         errorWith(ErrorCode.GROUP_NOT_FOUND),
       );
       expect(sessionService.removeAllForUsers).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('academies of a user', () => {
+    const caller = (role: Role, permissions: string[] = []) =>
+      ({ id: 'caller', role, permissions }) as RequestUser;
+    const memberships = [{ id: 'member-1' }];
+    const query = { page: 1, limit: 20, academy_id: 'academy-1' };
+
+    beforeEach(() => {
+      userService.findDetails.mockResolvedValue(
+        user({ academy_memberships: memberships }),
+      );
+    });
+
+    it.each([
+      ['a client asking about themselves', caller(Role.student)],
+      ['super_admin', caller(Role.super_admin)],
+      ['an admin who can', caller(Role.admin, ['academies:read'])],
+    ])('are visible to %s', async (_, asker) => {
+      await expect(facade.getUser('user-1', asker)).resolves.toMatchObject({
+        academy_memberships: memberships,
+      });
+
+      await facade.listUsers(query, asker);
+      expect(userService.list).toHaveBeenCalledWith(query);
+    });
+
+    it('are hidden from an admin without academies:read', async () => {
+      const asker = caller(Role.admin, ['users:*']);
+
+      await expect(facade.getUser('user-1', asker)).resolves.toMatchObject({
+        academy_memberships: null,
+      });
+
+      await facade.listUsers(query, asker);
+      expect(userService.list).toHaveBeenCalledWith({
+        page: 1,
+        limit: 20,
+        academy_id: undefined,
+      });
     });
   });
 

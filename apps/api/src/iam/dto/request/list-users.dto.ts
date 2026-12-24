@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@repo/backend/pagination';
 import { Role } from '@repo/db';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class ListUsersQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: Role })
@@ -15,4 +15,13 @@ export class ListUsersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Only current members of this academy. Ignored without `academies:read`.',
+  })
+  @IsOptional()
+  @IsUUID()
+  academy_id?: string;
 }

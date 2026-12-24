@@ -7,6 +7,9 @@ import {
   FIRST_PASSWORD_TOKEN_TTL_SECONDS,
   FORGOT_PASSWORD_TOKEN_TTL_SECONDS,
 } from './constants/token.constants';
+import { isModerator } from './constants/auth.constants';
+import { PERMISSIONS } from './constants/permissions.constants';
+import { hasGlobalPermission } from './utils/permissions.util';
 import { AccountEmailsService } from '../email/account-emails.service';
 import type { FileToUpload } from '../storage/storage.types';
 import { AuthService } from './modules/auth/auth.service';
@@ -34,6 +37,7 @@ import type {
   RequestUser,
   UserWithRelations,
 } from './types/auth.types';
+import type { UserDetails } from './types/user.types';
 import { EmailConfirmationService } from './modules/auth/email-confirmation.service';
 import { PasswordResetService } from './modules/auth/password-reset.service';
 import { PasswordService } from './modules/auth/password.service';
@@ -360,12 +364,30 @@ export class IamFacade {
     }
   }
 
-  listUsers(query: ListUsersQueryDto): Promise<Paginated<UserWithRelations>> {
-    return this.userService.list(query);
+  listUsers(
+    query: ListUsersQueryDto,
+    caller: RequestUser,
+  ): Promise<Paginated<UserWithRelations>> {
+    return this.userService.list(
+      this.canSeeAcademies(caller)
+        ? query
+        : { ...query, academy_id: undefined },
+    );
   }
 
-  getUser(id: string): Promise<UserWithRelations> {
-    return this.userService.findById(id);
+  async getUser(id: string, caller: RequestUser): Promise<UserDetails> {
+    const user = await this.userService.findDetails(id);
+    return this.canSeeAcademies(caller)
+      ? user
+      : { ...user, academy_memberships: null };
+  }
+
+  /** A client only ever asks about themselves. */
+  private canSeeAcademies(caller: RequestUser): boolean {
+    return (
+      !isModerator(caller.role) ||
+      hasGlobalPermission(caller, PERMISSIONS.ACADEMIES_READ)
+    );
   }
 
   updateUser(
