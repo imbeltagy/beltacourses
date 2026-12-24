@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
-import { blankToUndefined } from '@repo/backend/transforms';
+import { blankToUndefined, toUnixLineBreaks } from '@repo/backend/transforms';
 import { Transform } from 'class-transformer';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import {
@@ -25,6 +25,7 @@ export class RegisterAcademyDto extends OmitType(RegisterDto, [
   @ApiPropertyOptional({ maxLength: ACADEMY_DESCRIPTION_MAX_LENGTH })
   @IsOptional()
   @Transform(blankToUndefined)
+  @Transform(toUnixLineBreaks)
   @IsString()
   @MaxLength(ACADEMY_DESCRIPTION_MAX_LENGTH)
   academy_description?: string;

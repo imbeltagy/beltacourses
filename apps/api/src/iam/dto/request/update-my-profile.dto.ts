@@ -11,7 +11,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { REGISTERABLE_ROLES } from '../../constants/auth.constants';
-import { blankToNull } from '@repo/backend/transforms';
+import { blankToNull, toUnixLineBreaks } from '@repo/backend/transforms';
 
 /**
  * Forms can't send JSON `null`, so a nullable field is cleared by sending it blank.
@@ -44,6 +44,7 @@ export class UpdateMyProfileDto {
   @ApiPropertyOptional({ maxLength: 1000, nullable: true })
   @IsOptional()
   @Transform(blankToNull)
+  @Transform(toUnixLineBreaks)
   @ValidateIf((_, value) => value !== null)
   @IsString()
   @MaxLength(1000)

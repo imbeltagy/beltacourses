@@ -9,3 +9,8 @@ export function blankToUndefined({ value }: TransformFnParams): unknown {
 export function blankToNull({ value }: TransformFnParams): unknown {
   return value === '' ? null : value;
 }
+
+/** A multipart form sends every line break as two characters. */
+export function toUnixLineBreaks({ value }: TransformFnParams): unknown {
+  return typeof value === 'string' ? value.replaceAll('\r\n', '\n') : value;
+}

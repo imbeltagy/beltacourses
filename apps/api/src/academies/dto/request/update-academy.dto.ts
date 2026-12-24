@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { blankToNull } from '@repo/backend/transforms';
+import { blankToNull, toUnixLineBreaks } from '@repo/backend/transforms';
 import { Transform } from 'class-transformer';
 import {
   IsOptional,
@@ -35,6 +35,7 @@ export class UpdateAcademyDto {
   })
   @IsOptional()
   @Transform(blankToNull)
+  @Transform(toUnixLineBreaks)
   @IsString()
   @MaxLength(ACADEMY_DESCRIPTION_MAX_LENGTH)
   description?: string | null;

@@ -12,7 +12,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { ASSIGNABLE_ROLES } from '../../constants/auth.constants';
-import { blankToUndefined } from '@repo/backend/transforms';
+import { blankToUndefined, toUnixLineBreaks } from '@repo/backend/transforms';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'student@beltacourses.com' })
@@ -42,6 +42,7 @@ export class CreateUserDto {
   @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
   @Transform(blankToUndefined)
+  @Transform(toUnixLineBreaks)
   @IsString()
   @MaxLength(1000)
   bio?: string;
