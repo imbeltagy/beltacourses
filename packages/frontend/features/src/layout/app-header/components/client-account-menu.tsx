@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, UserCircle, UserPlus } from "lucide-react";
+import { Building2, Receipt, UserCircle, UserPlus } from "lucide-react";
 import { Dropdown, Label } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { guardLeave } from "@repo/frontend/utils/leave-guard";
@@ -30,6 +30,14 @@ export function ClientAccountMenu({ user }: { user: UserDetails }) {
         >
           <UserCircle aria-hidden="true" className="size-4" />
           <Label>{t("profile")}</Label>
+        </Dropdown.Item>
+        <Dropdown.Item
+          id="purchases"
+          textValue={t("purchases")}
+          onAction={() => guardLeave(() => router.push("/purchases"))}
+        >
+          <Receipt aria-hidden="true" className="size-4" />
+          <Label>{t("purchases")}</Label>
         </Dropdown.Item>
         {canCreateAcademy && (
           <Dropdown.Item

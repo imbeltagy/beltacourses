@@ -17,6 +17,8 @@ import { errorWith } from '../helpers/error-with';
 
 const AUTHOR = randomUUID();
 
+const noSales = () => Promise.resolve(false);
+
 describe('Publishing and fees (integration)', () => {
   let app: INestApplication;
   let prisma: PrismaService['client'];
@@ -148,12 +150,14 @@ describe('Publishing and fees (integration)', () => {
     const conflict = errorWith(ErrorCode.COURSE_STATUS_CONFLICT);
 
     await expect(publishing.close(course.id)).rejects.toThrow(conflict);
-    await expect(publishing.unpublish(course.id)).rejects.toThrow(conflict);
+    await expect(publishing.unpublish(course.id, noSales)).rejects.toThrow(
+      conflict,
+    );
     await publishing.publish(course.id, false);
     await expect(publishing.publish(course.id, false)).rejects.toThrow(
       conflict,
     );
-    await publishing.unpublish(course.id);
+    await publishing.unpublish(course.id, noSales);
     await publishing.publish(course.id, false);
     await publishing.close(course.id);
 
@@ -161,7 +165,9 @@ describe('Publishing and fees (integration)', () => {
     await expect(publishing.publish(course.id, false)).rejects.toThrow(
       conflict,
     );
-    await expect(publishing.unpublish(course.id)).rejects.toThrow(conflict);
+    await expect(publishing.unpublish(course.id, noSales)).rejects.toThrow(
+      conflict,
+    );
     await expect(catalogue.findCourse(course.id)).resolves.toBeNull();
   });
 

@@ -11,6 +11,7 @@ import { StorageFacade } from '../../../storage/storage.facade';
 import type { PlaybackUrl } from '../../../storage/storage.types';
 import { AcademiesFacade } from '../../../academies/academies.facade';
 import { heldCoursePermissions } from '../../../iam/access/course.policy';
+import { PurchasesFacade } from '../../../purchases/purchases.facade';
 import type { RequestUser } from '../../../iam/types/auth.types';
 import type { CreateCourseDto } from '../../dto/request/create-course.dto';
 import type { ListAcademyCoursesQueryDto } from '../../dto/request/list-academy-courses.dto';
@@ -34,6 +35,7 @@ export class CoursesService {
     private readonly storage: StorageFacade,
     private readonly outbox: OutboxService,
     private readonly academies: AcademiesFacade,
+    private readonly purchases: PurchasesFacade,
   ) {}
 
   async create(
@@ -129,8 +131,9 @@ export class CoursesService {
   }
 
   async softDelete(id: string): Promise<void> {
-    const changed = await this.coursesRepository.softDelete(id);
-    if (changed === 0) throw new AppException(ErrorCode.COURSE_NOT_FOUND);
+    await this.coursesRepository.softDelete(id, () =>
+      this.purchases.hasSales(id),
+    );
   }
 
   async signIntroVideo({
@@ -158,6 +161,8 @@ export class CoursesService {
             is_author: course.author_id === caller.id,
             role: roleIn(course.academy_id),
             is_preview: false,
+            is_owned: false,
+            is_locked: false,
           },
           caller,
         ),

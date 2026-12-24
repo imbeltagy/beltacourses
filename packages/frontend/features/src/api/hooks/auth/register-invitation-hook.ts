@@ -6,6 +6,7 @@ import type { RegisterInvitationRequest } from "../../../types/api/auth";
 import type { ApiErrorCode } from "../../../types/api/errors";
 import { registerInvitationAction } from "../../actions/auth/register-invitation-action";
 import { queryKeys } from "../../query-keys";
+import { startSession } from "./start-session";
 
 const OUTDATED_LOOKUP_ERRORS: string[] = [
   "INVALID_INVITATION_TOKEN",
@@ -22,9 +23,7 @@ export function useRegisterInvitation() {
       registerInvitationAction(data, locale),
     onSuccess: async (result, { invitation_token }) => {
       if (result.success) {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.users.current(),
-        });
+        startSession(queryClient);
         return;
       }
 

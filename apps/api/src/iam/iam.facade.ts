@@ -40,6 +40,7 @@ import type {
 import type {
   PublicProfile,
   PublicProfilesQuery,
+  UserContact,
   UserDetails,
   UserName,
 } from './types/user.types';
@@ -403,6 +404,11 @@ export class IamFacade {
   }
 
   /** For lists of another module. Unknown and deleted users are left out. */
+  /** For an email from another module. `null` when the account was deleted. */
+  findContact(id: string): Promise<UserContact | null> {
+    return this.userService.findContact(id);
+  }
+
   findUserNames(ids: string[]): Promise<UserName[]> {
     return this.userService.findNames(ids);
   }

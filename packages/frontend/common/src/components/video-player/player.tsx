@@ -22,12 +22,14 @@ export default function Player({
   onRequestSource,
   onFail,
   onStart,
+  onEnded,
 }: {
   source: VideoSourceState;
   onRequestSource: () => void;
   onFail: () => void;
   /** The first picture is ready. */
   onStart: () => void;
+  onEnded?: () => void;
 }) {
   const locale = useLocale();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -103,6 +105,7 @@ export default function Player({
             }
             onPlay={() => remember({ isPlaying: true })}
             onPause={() => remember({ isPlaying: false })}
+            onEnded={onEnded}
             onError={(event) => handleError(event.currentTarget)}
           />
           {source.status !== "ready" && (

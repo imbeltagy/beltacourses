@@ -21,13 +21,27 @@ const ALL = [
 
 type PolicyInput = {
   course: Pick<CourseAccess['course'], 'academy_id'>;
-} & Pick<CourseAccess, 'is_author' | 'role' | 'is_preview'>;
+} & Pick<
+  CourseAccess,
+  'is_author' | 'role' | 'is_preview' | 'is_owned' | 'is_locked'
+>;
 
 export function coursePolicy(access: PolicyInput): readonly Permission[] {
-  const held = heldAsMember(access);
-  return access.is_preview && !held.includes(PERMISSIONS.COURSES_READ_CONTENT)
-    ? [...held, PERMISSIONS.COURSES_READ_CONTENT]
-    : held;
+  return [
+    ...new Set([
+      ...heldAsMember(access),
+      ...heldAsOwner(access),
+      ...(access.is_preview ? [PERMISSIONS.COURSES_READ_CONTENT] : []),
+    ]),
+  ];
+}
+
+/** What buying the course gives. A lecture that is still locked gives no content. */
+function heldAsOwner({ is_owned, is_locked }: PolicyInput): Permission[] {
+  if (!is_owned) return [];
+  return is_locked
+    ? [PERMISSIONS.COURSES_READ]
+    : [PERMISSIONS.COURSES_READ, PERMISSIONS.COURSES_READ_CONTENT];
 }
 
 function heldAsMember({

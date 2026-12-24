@@ -107,7 +107,14 @@ describe('CoursesController', () => {
         role: Role.teacher,
         permissions: [],
       } as unknown as RequestUser,
-      { course, is_author: true, role: AcademyRole.teacher, is_preview: true },
+      {
+        course,
+        is_author: true,
+        role: AcademyRole.teacher,
+        is_preview: true,
+        is_owned: false,
+        is_locked: false,
+      },
     );
 
     expect(service.findDetails).toHaveBeenCalledWith('course-1');

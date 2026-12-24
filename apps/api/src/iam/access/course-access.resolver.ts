@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
 import { CourseStatus, type AcademyRole, type Prisma } from '@repo/db';
+import { isCourseOwned } from '../../courses/utils/owned.queries';
+import { openReached } from '../../courses/utils/progress.queries';
+import { progressOf } from '../../courses/utils/progress.util';
 import {
   COURSE_OMIT,
   type AccessSources,
@@ -23,8 +26,16 @@ export class CourseAccessResolver {
     });
     if (!course) return null;
 
+    const is_owned =
+      userId !== null &&
+      (await isCourseOwned(this.prisma.client, userId, course.id));
     return {
       course,
+      is_owned,
+      is_locked:
+        is_owned &&
+        of === 'lecture' &&
+        (await this.isLocked(course.id, id, userId)),
       // A course of an academy's staff has no author, which is not "written by a guest".
       is_author: userId !== null && course.author_id === userId,
       role: userId ? await this.findRole(course.academy_id, userId) : null,
@@ -46,6 +57,18 @@ export class CourseAccessResolver {
       select: { id: true },
     });
     return demo !== null;
+  }
+
+  /** Stores what the sequence opens, see `openReached`. */
+  private async isLocked(
+    courseId: string,
+    lectureId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const { steps, rows } = await openReached(this.prisma.client, userId, [
+      courseId,
+    ]);
+    return !progressOf(steps, rows).unlocked_lecture_ids.includes(lectureId);
   }
 
   private async findRole(

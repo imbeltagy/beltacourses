@@ -27,3 +27,8 @@ touch it. See 038.
 
 A "Complete purchase" button stands in for the payment, and no money moves. **Nothing goes to production before
 the real payment (T-011) is done**, because every paid course is free until then.
+
+## Reservation
+
+The reservation also holds when the course is closed or its price changes: the open purchase can still be completed,
+at the stored price.

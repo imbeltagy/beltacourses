@@ -236,6 +236,7 @@ describe('UserRepository', () => {
       expect(outboxEvent.createMany).toHaveBeenCalledWith({
         data: [
           {
+            id: expect.any(String) as string,
             name: 'user.deleted',
             payload: { user_id: 'user-1' },
             created_at: expect.any(Date) as Date,

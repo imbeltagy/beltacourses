@@ -2,14 +2,25 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Play, Video } from "lucide-react";
+import { Clock, Play, Video } from "lucide-react";
 import { VideoPlayer } from "@repo/frontend/components/video-player";
 import { useGetPublicIntroVideo } from "../../../../api/hooks/catalogue/get-public-intro-video-hook";
+import { SaveButton } from "../../../../components/save-button";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import type { CatalogueCourseDetails } from "../../../../types/api/catalogue";
+import type { CourseViewer } from "../../../../types/api/learning";
+import { BuyPanel } from "./buy-panel";
+import { ManageCourse } from "./manage-course";
 
 /** The poster or intro video, the price and what the course holds. */
-export function CourseSummary({ course }: { course: CatalogueCourseDetails }) {
+export function CourseSummary({
+  course,
+  viewer,
+}: {
+  course: CatalogueCourseDetails;
+  /** `null` for a guest. */
+  viewer: CourseViewer | null;
+}) {
   const t = useTranslations("catalogue");
   const priceLabel = usePriceLabel();
   const { mutateAsync: getIntroVideo } = useGetPublicIntroVideo(course.id);
@@ -35,6 +46,15 @@ export function CourseSummary({ course }: { course: CatalogueCourseDetails }) {
         />
       )}
       <p className="text-3xl font-bold">{priceLabel(course.price_cents)}</p>
+      {viewer?.can_watch ? (
+        <ManageCourse courseId={course.id} />
+      ) : (
+        <BuyPanel
+          course={course}
+          wasRefunded={viewer?.purchase?.status === "refunded"}
+        />
+      )}
+      <SaveButton course={course} />
       <ul className="text-muted border-separator flex flex-col gap-2 border-t pt-4 text-sm">
         <li className="flex items-center gap-2">
           <Video aria-hidden className="size-4 shrink-0" />
@@ -49,6 +69,10 @@ export function CourseSummary({ course }: { course: CatalogueCourseDetails }) {
             {t("hasDemo")}
           </li>
         )}
+        <li className="flex items-center gap-2">
+          <Clock aria-hidden className="size-4 shrink-0" />
+          {t("keptAfterClose")}
+        </li>
       </ul>
     </aside>
   );

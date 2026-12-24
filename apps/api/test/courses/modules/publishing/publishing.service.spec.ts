@@ -1,3 +1,4 @@
+import type { PurchasesFacade } from '../../../../src/purchases/purchases.facade';
 import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
 import type { PublishingRepository } from '../../../../src/courses/modules/publishing/publishing.repository';
 import { PublishingService } from '../../../../src/courses/modules/publishing/publishing.service';
@@ -11,9 +12,11 @@ describe('PublishingService', () => {
     close: jest.fn(),
   };
   const academies = { findProfitShare: jest.fn() };
+  const purchases = { hasSales: jest.fn() };
   const service = new PublishingService(
     repository as unknown as PublishingRepository,
     academies as unknown as AcademiesFacade,
+    purchases as unknown as PurchasesFacade,
   );
 
   beforeEach(() => {
@@ -69,7 +72,10 @@ describe('PublishingService', () => {
     await service.unpublish('course-1');
     await service.close('course-1');
 
-    expect(repository.unpublish).toHaveBeenCalledWith('course-1');
+    expect(repository.unpublish).toHaveBeenCalledWith(
+      'course-1',
+      expect.any(Function),
+    );
     expect(repository.close).toHaveBeenCalledWith('course-1');
   });
 });

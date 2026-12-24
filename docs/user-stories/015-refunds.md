@@ -17,3 +17,7 @@ A student requests a refund for a purchase, with a reason. An authorized reviewe
 A rejected request changes nothing.
 
 Whether the system fee is fully refunded is still undecided.
+
+## What can be refunded
+
+Only a completed purchase that was paid for. A free course is not refunded, because nothing was paid.

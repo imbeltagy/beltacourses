@@ -1,0 +1,1 @@
+export const REFUND_REASON_MAX_LENGTH = 1000;
