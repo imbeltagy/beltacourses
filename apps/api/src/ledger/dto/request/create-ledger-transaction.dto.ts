@@ -9,11 +9,16 @@ import {
   IsObject,
   IsOptional,
   IsString,
-  Matches,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { ACCOUNT_ADDRESS_PATTERN, Asset } from '../../ledger.constants';
+import { IsReason } from '../../decorators/is-reason.decorator';
+import {
+  ACCOUNT_ADDRESS_PATTERN,
+  Asset,
+  MAX_IDENTIFIER_LENGTH,
+  MAX_REASON_LENGTH,
+} from '../../ledger.constants';
 import type { LedgerMetadata, LedgerPosting } from '../../ledger.types';
 
 export class LedgerPostingDto implements LedgerPosting {
@@ -45,14 +50,14 @@ export class LedgerPostingDto implements LedgerPosting {
 
 export class CreateLedgerTransactionDto {
   @ApiProperty({
-    maxLength: 255,
+    maxLength: MAX_IDENTIFIER_LENGTH,
     description:
       'Unique id chosen by the caller. The same request sent again returns the first transaction.',
     example: 'BC-10495',
   })
   @IsString()
   @IsNotEmpty()
-  @MaxLength(255)
+  @MaxLength(MAX_IDENTIFIER_LENGTH)
   reference: string;
 
   @ApiProperty({ type: [LedgerPostingDto] })
@@ -72,9 +77,10 @@ export class CreateLedgerTransactionDto {
   @IsObject()
   metadata?: LedgerMetadata;
 
-  @ApiProperty({ maxLength: 1000, example: 'Correct a missing deposit' })
-  @IsString()
-  @Matches(/\S/, { message: 'reason must not be blank' })
-  @MaxLength(1000)
+  @ApiProperty({
+    maxLength: MAX_REASON_LENGTH,
+    example: 'Correct a missing deposit',
+  })
+  @IsReason()
   reason: string;
 }

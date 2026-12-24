@@ -1,19 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsBoolean,
-  IsObject,
-  IsOptional,
-  IsString,
-  Matches,
-  MaxLength,
-} from 'class-validator';
+import { IsBoolean, IsObject, IsOptional } from 'class-validator';
+import { IsReason } from '../../decorators/is-reason.decorator';
+import { MAX_REASON_LENGTH } from '../../ledger.constants';
 import type { LedgerMetadata } from '../../ledger.types';
 
 export class RevertLedgerTransactionDto {
-  @ApiProperty({ maxLength: 1000, example: 'Recorded twice' })
-  @IsString()
-  @Matches(/\S/, { message: 'reason must not be blank' })
-  @MaxLength(1000)
+  @ApiProperty({ maxLength: MAX_REASON_LENGTH, example: 'Recorded twice' })
+  @IsReason()
   reason: string;
 
   @ApiPropertyOptional({

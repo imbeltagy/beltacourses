@@ -4,13 +4,13 @@ import {
   FORMANCE_TIMEOUT_MS,
   FORMANCE_URL,
 } from '../src/ledger/formance.constants';
+import { toLedgerUrl } from '../src/ledger/formance-request.util';
 
 async function createLedger(): Promise<string> {
   if (!FORMANCE_URL || !FORMANCE_LEDGER) {
     throw new Error('FORMANCE_URL and FORMANCE_LEDGER are required');
   }
-  const url = `${FORMANCE_URL.replace(/\/+$/, '')}/v2/${encodeURIComponent(FORMANCE_LEDGER)}`;
-  const response = await fetch(url, {
+  const response = await fetch(toLedgerUrl(FORMANCE_URL, FORMANCE_LEDGER), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: '{}',

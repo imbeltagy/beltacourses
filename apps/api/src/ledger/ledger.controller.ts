@@ -51,7 +51,7 @@ export class LedgerController {
   @ApiOkResponse({ type: ListLedgerTransactionsResponseDto })
   @ApiBadRequestResponse({
     type: ErrorResponseDto,
-    description: 'Malformed filter or cursor.',
+    description: 'Malformed filter, or a cursor of a list with other filters.',
   })
   async list(
     @Query() query: ListLedgerTransactionsQueryDto,
@@ -133,6 +133,10 @@ export class LedgerController {
   })
   @ApiParam({ name: 'id', type: 'integer' })
   @ApiCreatedResponse({ type: LedgerTransactionResponseDto })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: 'Blank reason, or malformed or reserved metadata.',
+  })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown id.' })
   @ApiConflictResponse({
     type: ErrorResponseDto,
