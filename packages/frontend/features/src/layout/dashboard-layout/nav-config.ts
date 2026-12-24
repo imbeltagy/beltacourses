@@ -3,6 +3,8 @@ import {
   Building2,
   Home,
   Percent,
+  ReceiptText,
+  RotateCcw,
   Shield,
   Users,
   type LucideIcon,
@@ -25,6 +27,8 @@ export type NavItem = {
     | "groups"
     | "academies"
     | "courses"
+    | "purchases"
+    | "refunds"
     | "fees";
   icon: LucideIcon;
   /**
@@ -69,6 +73,20 @@ export const navigation: NavSection[] = [
   {
     heading: "finance",
     items: [
+      {
+        path: "/purchases",
+        id: "purchases",
+        icon: ReceiptText,
+        matchNested: true,
+        permission: "purchases:read",
+      },
+      {
+        path: "/refunds",
+        id: "refunds",
+        icon: RotateCcw,
+        matchNested: true,
+        permission: "refunds:read",
+      },
       {
         path: "/fees",
         id: "fees",
