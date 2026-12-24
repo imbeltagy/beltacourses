@@ -18,6 +18,9 @@ model User {
   group_id String?
   group    Group?  @relation(fields: [group_id], references: [id], onDelete: SetNull)
 
+  academy_memberships      AcademyMember[]
+  sent_academy_invitations AcademyInvitation[]
+
   created_at DateTime  @default(now())
   updated_at DateTime  @updatedAt
   deleted_at DateTime?
