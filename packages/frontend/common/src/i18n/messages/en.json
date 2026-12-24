@@ -834,7 +834,23 @@
     "title": "Profile",
     "description": "{email} · Joined {joined}",
     "edit": "Edit profile",
-    "emailLocked": "The email cannot be changed."
+    "emailLocked": "The email cannot be changed.",
+    "courses": {
+      "seeMore": "See more",
+      "seeMoreNamed": "See more: {list}",
+      "mine": "My courses",
+      "mineEmptyTitle": "No courses yet",
+      "mineEmptyBody": "Your own courses and the ones you write for an academy appear here.",
+      "purchased": "Purchased courses",
+      "purchasedEmptyTitle": "No purchased courses yet",
+      "purchasedEmptyBody": "Courses you buy appear here.",
+      "browse": "Browse courses",
+      "saved": "Saved courses",
+      "savedEmptyTitle": "No saved courses yet",
+      "savedEmptyBody": "Tap the heart on a course to save it.",
+      "percentComplete": "{percent, number}% complete",
+      "notStarted": "Not started"
+    }
   },
   "changeRole": {
     "title": "Create student or teacher account",

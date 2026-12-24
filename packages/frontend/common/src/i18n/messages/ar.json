@@ -834,7 +834,23 @@
     "title": "الملف الشخصي",
     "description": "{email} · انضم في {joined}",
     "edit": "تعديل الملف الشخصي",
-    "emailLocked": "لا يمكن تغيير البريد الإلكتروني."
+    "emailLocked": "لا يمكن تغيير البريد الإلكتروني.",
+    "courses": {
+      "seeMore": "عرض المزيد",
+      "seeMoreNamed": "عرض المزيد: {list}",
+      "mine": "دوراتي",
+      "mineEmptyTitle": "لا توجد دورات بعد",
+      "mineEmptyBody": "تظهر هنا دوراتك الخاصة والدورات التي تكتبها لأكاديمية.",
+      "purchased": "الدورات المشتراة",
+      "purchasedEmptyTitle": "لا توجد دورات مشتراة بعد",
+      "purchasedEmptyBody": "تظهر هنا الدورات التي تشتريها.",
+      "browse": "تصفح الدورات",
+      "saved": "الدورات المحفوظة",
+      "savedEmptyTitle": "لا توجد دورات محفوظة بعد",
+      "savedEmptyBody": "اضغط على القلب في أي دورة لحفظها.",
+      "percentComplete": "اكتمل {percent, number}٪",
+      "notStarted": "لم تبدأ"
+    }
   },
   "changeRole": {
     "title": "إنشاء حساب طالب أو معلّم",
