@@ -34,7 +34,6 @@ export async function lockFiles(tx: Transaction, ids: string[]): Promise<void> {
   }
 }
 
-/** A thumbnail and a video are used once, so sending a form twice creates one course. */
 export async function assertUnused(
   tx: Transaction,
   ids: string[],
@@ -52,10 +51,7 @@ export async function findTextFiles(
   return rows.map(({ file_id }) => file_id);
 }
 
-/**
- * Makes `course_files` match the images of a text. An image must be a new upload of the
- * caller, or already in a text of the same course.
- */
+/** Makes `course_files` match the images of a text. */
 export async function replaceImages(
   tx: Transaction,
   owner: TextOwner,

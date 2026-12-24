@@ -53,7 +53,6 @@ export class StorageService {
     }
   }
 
-  /** Waits to be linked: the cleanup removes an image that nothing used in time. */
   async uploadImages(
     files: FileToUpload[],
     uploaderId: string,
@@ -107,7 +106,6 @@ export class StorageService {
     }
   }
 
-  /** A private file exists only for its uploader. */
   async getById(id: string, callerId: string): Promise<FileMetadata> {
     const file = await this.repository.findById(id);
     const visible =

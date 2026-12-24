@@ -6,7 +6,6 @@ import type { FileLink, StoredFile } from '../../../storage/storage.types';
 import type { ContentImages } from '../../types/courses.types';
 import { extractImageUrls } from '../../utils/markdown-images.util';
 
-/** Finds the files a caller wants to add. Everyone can add only their own uploads. */
 @Injectable()
 export class CourseFilesService {
   constructor(private readonly storage: StorageFacade) {}

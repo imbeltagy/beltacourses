@@ -28,7 +28,6 @@ export class CoursesService {
     private readonly outbox: OutboxService,
   ) {}
 
-  /** Without an academy, the course is the caller's own. */
   async create(
     callerId: string,
     dto: CreateCourseDto,
@@ -42,7 +41,6 @@ export class CoursesService {
       await this.files.assertVideo(dto.intro_video_id, callerId);
     }
 
-    // The academy's staff write for the academy, not in their own name.
     const isWriter = !access || access.role === AcademyRole.teacher;
     const course = await this.coursesRepository.create({
       title: dto.title,
@@ -75,7 +73,6 @@ export class CoursesService {
     return this.findPage({ ...query, author_id: authorId });
   }
 
-  /** A teacher gets only the courses they wrote. */
   listOfAcademy(
     { academy, role }: AcademyAccess,
     callerId: string,
