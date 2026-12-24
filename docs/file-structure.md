@@ -87,10 +87,11 @@ apps/api/src/storage/
         └── soft-delete-files.dto.ts    DELETE /storage/soft
 ```
 
-### The `iam/` feature
+### Features with several resources: `iam/` and `academies/`
 
-Identity and access — auth, users and groups — is one feature in one app, so it lives in
-`apps/api/src/iam/` and is the exception to one-folder-per-resource:
+A feature that holds several resources groups its files by kind and keeps each resource's services and
+repositories in `modules/<resource>/`. `iam/` holds auth, users and groups; `academies/` holds
+academies, their members and their invitations:
 
 ```
 apps/api/src/
@@ -108,17 +109,24 @@ apps/api/src/
 │       │                                 EmailConfirmationService + repository
 │       ├── user/                         UserService + repository
 │       └── groups/                       GroupsService + repository
-├── academies/                            academies, academy members, academy invitations: controller,
-│                                         service, repository and mapper each, one module; also the
-│                                         invited person's side: InvitationAnswersService with the
-│                                         /invitations and /auth/register/invitation controllers
+├── academies/
+│   ├── academies.module.ts               wiring; no facade, controllers inject the services
+│   ├── controllers/                      academies, members, invitations, and the invited person's
+│   │                                     /invitations and /auth/register/invitation
+│   ├── guards/                           SendInvitationThrottlerGuard
+│   ├── constants/  types/  utils/  mappers/  dto/
+│   └── modules/
+│       ├── academy/                      AcademiesService + repository
+│       ├── members/                      AcademyMembersService + repository
+│       └── invitations/                  AcademyInvitationsService + repository,
+│                                         InvitationAnswersService
 └── email/                                email.module, account-emails.service, URL envs, role names
 ```
 
-`controllers → IamFacade → sub-services`. Sub-services never inject each other; the facade owns every
-rule that crosses them (loading permissions, revoking sessions, sending the account emails). Other
-features import `@Auth`, `@AccessResource` and `IamFacade` from `../iam`, never a sub-service. See
-[`technical-design/02-auth.md`](./technical-design/02-auth.md).
+In `iam/`: `controllers → IamFacade → sub-services`. Sub-services never inject each other; the
+facade owns every rule that crosses them (loading permissions, revoking sessions, sending the
+account emails). Other features import `@Auth`, `@AccessResource` and `IamFacade` from `../iam`,
+never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
 
 ### Layering
 
@@ -474,8 +482,8 @@ for the custom components and the HeroUI API differences (`onPress`, compound pa
 
 | You are adding                   | It goes in                                                                                                                                                |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An HTTP endpoint                 | `apps/api/src/<feature>/<feature>.controller.ts`; auth/users/groups: `apps/api/src/iam/controllers/`                                                      |
-| Business logic used by one app   | `apps/api/src/<feature>/<feature>.service.ts`                                                                                                             |
+| An HTTP endpoint                 | `apps/api/src/<feature>/<feature>.controller.ts`; with several resources: `<feature>/controllers/`                                                        |
+| Business logic used by one app   | `apps/api/src/<feature>/<feature>.service.ts`; with several resources: `<feature>/modules/<resource>/`                                                    |
 | Business logic used by two apps  | `packages/backend/src/<name>/` (+ `index.ts`)                                                                                                             |
 | A Prisma query                   | `<feature>.repository.ts` — never in a service or controller                                                                                              |
 | A third-party SDK call           | `<feature>.adapter.ts` — never alongside Prisma                                                                                                           |

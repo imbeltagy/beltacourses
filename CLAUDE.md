@@ -193,6 +193,24 @@ apps/<app>/src/<feature>/
         └── soft-delete-files.dto.ts      -> SoftDeleteFilesResponseDto (DELETE /storage/soft)
 ```
 
+A feature with one resource stays flat, as above. A feature that holds several resources, such as
+`iam/` or `academies/`, groups its files by kind instead:
+
+```
+apps/<app>/src/<feature>/
+├── <feature>.module.ts   # controllers, and imports of the nested modules
+├── controllers/  dto/  mappers/
+├── constants/  types/  utils/
+├── guards/  decorators/  # only when the feature has them
+└── modules/<resource>/   # <resource>.module.ts, services and repositories
+```
+
+- Only `<feature>.module.ts` sits at the feature root, plus a `<feature>.facade.ts` if there is one.
+- A nested module provides its services and repositories, and exports only the services.
+- Add a facade only when a rule spans several services, as `IamFacade` does. Otherwise controllers
+  inject the services.
+- Create a folder only when it has a file to hold.
+
 Response classes are DTOs too — they are decorated transport shapes, same as request bodies, so both
 sit under `dto/` and both use the `.dto.ts` suffix; the directory carries the direction, not the
 filename. Name each file after the endpoint it serves rather than the feature, so one lumped
@@ -206,7 +224,7 @@ maps a `Paginated<Row>`, and `toEntity(dto)` is added only when a caller needs t
 speculatively. Mappers use `plainToInstance(XResponseDto, row, { excludeExtraneousValues: true })`,
 so only `@Expose()`d fields survive: every response field carries `@Expose()`, nested objects also
 need `@Type(() => NestedDto)`, and derived fields use `@Transform(({ obj }) => ...)`. Mapper specs
-live in `test/<feature>/<feature>.mapper.spec.ts`.
+live in `test/<feature>/`, mirroring the mapper's path in `src/`.
 
 A list response `implements ListResponseDto<ItemDto>` from `@repo/backend/pagination`: `data` is the
 item DTO array and `meta` is `PaginationMetadataDto`, both redeclared with `@ApiProperty`, `@Expose`
