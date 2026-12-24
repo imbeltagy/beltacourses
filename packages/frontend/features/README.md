@@ -35,7 +35,7 @@ src/
 │   ├── components/      markup used by this page only
 │   └── hooks/           this page's state and submit handlers
 ├── layout/<name>/       page shells (auth-layout, app-header, dashboard-layout, ...) plus
-│                        auth-provider and auth-guard
+│                        auth-provider, auth-guard and email-confirmation-gate
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
 ├── api/hooks/<area>/    react-query hook per action (login-hook.ts → useLogin)
 ├── api/query-keys.ts    every query key
@@ -44,7 +44,8 @@ src/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
 ├── utils/               localize-error, action-error, decode-reset-token, ...
-└── hooks/               use-query-state, use-hydrated, use-send-reset-link
+└── hooks/               use-query-state, use-hydrated, use-send-reset-link,
+                         use-send-confirmation-email
 ```
 
 ### The page triad
@@ -79,6 +80,8 @@ cookies (login, moderator-login, refresh, logout, reset-password, change-passwor
 re-exported by the apps as `app/api/auth/**/route.ts`. Cookies expire with their
 tokens. `layout/auth-provider` hydrates `useAuthStore` from the access cookie;
 `layout/auth-guard` redirects to `/login` when neither cookie exists.
+`layout/email-confirmation-gate` shows the "Confirm your email" page instead of the app
+to users who can do nothing until they confirm.
 
 `types/api/` mirrors the API's wire shapes. These are hand-written rather than
 generated from the OpenAPI schema for now; if that becomes a drift problem the

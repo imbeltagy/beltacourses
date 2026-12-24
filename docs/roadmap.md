@@ -53,7 +53,7 @@ Rules:
 | T-016 | Banners (image + optional link to teacher profile or course, shown in home swiper) | [016](./user-stories/016-banners.md)            | Pending | T-001, T-005 |
 | T-017 | OAuth login                                                                        | [033](./user-stories/033-oauth-login.md)        | Pending | T-004        |
 | T-018 | Password reset / forgot password                                                   | [032](./user-stories/032-password-reset.md)     | Done    | T-002, T-004 |
-| T-036 | Email confirmation — link, alert, and limits for unconfirmed users                 | [036](./user-stories/036-email-confirmation.md) | Pending | T-018        |
+| T-036 | Email confirmation — link, alert, and limits for unconfirmed users                 | [036](./user-stories/036-email-confirmation.md) | Done    | T-018        |
 | T-019 | Teacher website (per-teacher site with only his courses)                           | [017](./user-stories/017-teacher-website.md)    | Pending | T-008        |
 | T-020 | Exclusive content (tenant-scoped accounts on the teacher website)                  | [018](./user-stories/018-exclusive-content.md)  | Pending | T-019        |
 | T-021 | Teacher plans — free / website / exclusive                                         | [019](./user-stories/019-teacher-plans.md)      | Pending | T-019, T-020 |

@@ -75,6 +75,7 @@ a second tsconfig and a second entry in every consumer's `transpilePackages`.
   401 it refreshes the token once through the same-origin refresh route and
   replays the request. If refresh fails, or the replay is 401 again, the session
   ends and the page reloads. Concurrent refreshes share one in-flight promise.
+  `ApiClient.refreshSession()` does the same refresh on demand.
 - `src/utils/auth-store` → `@repo/frontend/utils/auth-store`. `useAuthStore`, a
   zustand store holding the access token in memory only. React code subscribes;
   `ApiClient` reads it with `useAuthStore.getState()`. A reload re-hydrates it

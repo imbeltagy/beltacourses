@@ -269,17 +269,18 @@ apps/admin/src/app/
 ├── (password)/
 │   ├── layout.tsx             AuthLayout with no guard: these pages also open while signed in
 │   ├── forgot-password/page.tsx  → pages/auth/forgot-password
-│   └── reset-password/page.tsx   → pages/auth/reset-password
+│   ├── reset-password/page.tsx   → pages/auth/reset-password
+│   └── confirm-email/page.tsx    → pages/auth/confirm-email
 └── (dashboard)/
-    ├── layout.tsx             AuthGuard + DashboardLayout
+    ├── layout.tsx             AuthGuard + EmailConfirmationGate + DashboardLayout
     ├── page.tsx               → pages/admin/home
     ├── users/page.tsx         → pages/admin/users
     └── groups/page.tsx        → pages/admin/groups
 ```
 
 `apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
-an `(auth)` group that also holds the two password pages, and a `(main)` group whose layout wraps
-`AppHeader` and its children in `AuthGuard`. (Paths above omit the `[locale]` segment.)
+an `(auth)` group that also holds the two password pages and `confirm-email`, and a `(main)` group
+whose layout wraps `AppHeader` and its children in `AuthGuard` and `EmailConfirmationGate`. (Paths above omit the `[locale]` segment.)
 
 Only what genuinely cannot leave the app stays in it: `middleware.ts`, route handlers,
 `not-found.tsx`, `globals.css`, the root layout, and route-group layouts that guard access. Route
@@ -313,7 +314,7 @@ entry.
 ```
 packages/frontend/features/src/         @repo/frontend-features
 ├── pages/<area>/<page>/  the page triad — see below
-├── layout/<name>/        auth-layout, app-header, dashboard-layout, auth-provider, auth-guard
+├── layout/<name>/        auth-layout, app-header, dashboard-layout, auth-provider, auth-guard, email-confirmation-gate
 ├── components/<name>/    shared across pages (page-wrapper, auth-card, account-menu, table-search, ...)
 ├── api/actions/<area>/   plain browser functions over ApiClient, one file per function (login-action.ts)
 ├── api/hooks/<area>/     react-query hook per action, one file per hook (login-hook.ts); private — no export key
@@ -323,8 +324,8 @@ packages/frontend/features/src/         @repo/frontend-features
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
-├── utils/                localize-error, action-error, decode-reset-token, has-session-cookie, to-form-data
-└── hooks/                use-query-state, use-hydrated, use-send-reset-link (internal — no barrel)
+├── utils/                localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-session-cookie, to-form-data
+└── hooks/                use-query-state, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 
 ## The page triad
@@ -373,7 +374,8 @@ proxy to the API and set each cookie's `maxAge` from `expires_in` / `refresh_exp
 `ApiClient` makes one single-flight call to the same-origin refresh route and replays the request;
 if refresh fails, or the replay is 401 again, the session ends and the page reloads. `layout/auth-provider`
 (server) hydrates the store from the access cookie; `layout/auth-guard` (server) redirects to `/login`
-when neither cookie exists. The API allows the browser origins through `CORS_ORIGINS`.
+when neither cookie exists. `layout/email-confirmation-gate` refreshes the token once when the user is
+confirmed but the token says otherwise. The API allows the browser origins through `CORS_ORIGINS`.
 
 Success copy belongs to the action, not to the API response. The auth endpoints return no `message`
 field, and passing the api-client's fallback straight through once put the literal string `"success"`

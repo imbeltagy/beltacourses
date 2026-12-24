@@ -1,7 +1,7 @@
 # Email confirmation
 
 - **Implements:** `036-email-confirmation`
-- **Status:** Proposed
+- **Status:** Implemented
 - **Builds on:** [02-auth.md](./02-auth.md), [03-email-service.md](./03-email-service.md)
 
 ## State
@@ -58,9 +58,15 @@
 
 - `/<locale>/confirm-email?token=` in both apps. The link points to the admin app for admins and super
   admins, otherwise to the client app. It shows a loading state, sends the token without the session's
-  access token, then shows success or "this link no longer works". It sends no `Referer`.
-- The alert sits in both apps' signed-in layout, above the main content. Closing it writes to
-  `sessionStorage`. The full page replaces the layout's content for the other roles.
+  access token, then shows success or "this link no longer works". It sends no `Referer`. Any other failure,
+  such as no connection, `429` or `5xx`, offers to try again.
+- The alert sits in both apps' signed-in layout, above the main content. Closing it writes a flag for that
+  user to `sessionStorage`. The full page replaces the whole layout, header included, for the other roles.
+- `layout/email-confirmation-gate` decides from the token's claims when they are enough, so a confirmed user
+  waits for nothing. Otherwise it keeps the page unmounted until `GET /users/me` answers, so no other
+  request runs.
+- While the user is unconfirmed, coming back to the tab loads `GET /users/me` again. This picks up a
+  confirmation made in another tab or browser.
 
 ## Existing accounts
 
