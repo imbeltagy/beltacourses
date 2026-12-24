@@ -4,6 +4,7 @@ import {
   ApiConflictResponse,
   ApiForbiddenResponse,
   ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -64,6 +65,11 @@ export class InvitationsController {
   @ApiForbiddenResponse({
     type: ErrorResponseDto,
     description: '`INVITATION_FOR_ANOTHER_ACCOUNT`.',
+  })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description:
+      '`USER_NOT_FOUND`: the account was deleted at the same moment.',
   })
   @ApiConflictResponse({
     type: ErrorResponseDto,
