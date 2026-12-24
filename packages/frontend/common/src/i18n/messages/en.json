@@ -441,8 +441,6 @@
       },
       "form": {
         "role": "Role",
-        "emailLocked": "The email cannot be changed.",
-        "save": "Save changes",
         "create": "Create user"
       },
       "group": {
@@ -453,7 +451,8 @@
       "academies": {
         "title": "Academies",
         "empty": "This user doesn't belong to any academy."
-      }
+      },
+      "edit": "Edit user"
     },
     "groups": {
       "title": "Groups",

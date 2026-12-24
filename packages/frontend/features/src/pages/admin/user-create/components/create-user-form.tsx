@@ -7,16 +7,17 @@ import { RHFDatePicker } from "@repo/frontend/components/form/rhf-date-picker";
 import { RHFFileInput } from "@repo/frontend/components/form/rhf-file-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
-import type { User } from "../../types/api/users";
-import { useUserForm } from "./use-user-form";
+import { useGenderOptions } from "../../../../hooks/use-gender-options";
+import { ASSIGNABLE_ROLES } from "../../../../types/api/users";
+import { useCreateUserSubmit } from "../hooks/use-create-user-submit";
 
-export function UserForm({ user }: { user?: User }) {
+export function CreateUserForm() {
   const t = useTranslations("admin.users.form");
   const tCommon = useTranslations("common");
   const tProfile = useTranslations("profile");
-  const { form, isEdit, onSubmit, roleOptions, genderOptions } =
-    useUserForm(user);
-  const { isSubmitting, isDirty } = form.formState;
+  const tRoles = useTranslations("roles");
+  const genderOptions = useGenderOptions();
+  const { form, onSubmit, isPending } = useCreateUserSubmit();
 
   return (
     <Form
@@ -25,21 +26,15 @@ export function UserForm({ user }: { user?: User }) {
       className="flex max-w-2xl flex-col gap-4"
     >
       <RHFInput name="name" label={tCommon("fullName")} type="text" />
-
-      {isEdit ? (
-        <RHFInput
-          name="email"
-          label={tCommon("email")}
-          type="email"
-          disabled
-          helperText={t("emailLocked")}
-        />
-      ) : (
-        <>
-          <RHFInput name="email" label={tCommon("email")} type="email" />
-          <RHFSelect name="role" label={t("role")} options={roleOptions} />
-        </>
-      )}
+      <RHFInput name="email" label={tCommon("email")} type="email" />
+      <RHFSelect
+        name="role"
+        label={t("role")}
+        options={ASSIGNABLE_ROLES.map((value) => ({
+          value,
+          label: tRoles(value),
+        }))}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <RHFSelect
@@ -55,20 +50,11 @@ export function UserForm({ user }: { user?: User }) {
       </div>
 
       <RHFInput name="bio" label={tCommon("bio")} multiline rows={4} />
-      <RHFFileInput
-        name="avatar"
-        label={tProfile("avatar")}
-        accept="image/*"
-        helperText={isEdit ? tProfile("avatarReplaceHint") : undefined}
-      />
+      <RHFFileInput name="avatar" label={tProfile("avatar")} accept="image/*" />
 
       <div>
-        <Button
-          type="submit"
-          isPending={isSubmitting}
-          isDisabled={isEdit && !isDirty}
-        >
-          {isEdit ? t("save") : t("create")}
+        <Button type="submit" isPending={isPending}>
+          {t("create")}
         </Button>
       </div>
     </Form>
