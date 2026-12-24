@@ -3,6 +3,10 @@ import type {
   ListAcademyInvitationsQuery,
   ListAcademyMembersQuery,
 } from "../types/api/academies";
+import type {
+  ListRefundRequestsQuery,
+  ListStaffPurchasesQuery,
+} from "../types/api/admin-purchases";
 import type { CourseSearchQuery, SearchQuery } from "../types/api/catalogue";
 import type { ListCoursesQuery } from "../types/api/courses";
 import type { ListGroupsQuery } from "../types/api/groups";
@@ -52,6 +56,8 @@ export const queryKeys = {
   courses: {
     all: ["courses"] as const,
     lists: () => [...queryKeys.courses.all, "list"] as const,
+    list: (query: ListCoursesQuery) =>
+      [...queryKeys.courses.lists(), "all", query] as const,
     myList: (query: ListCoursesQuery) =>
       [...queryKeys.courses.lists(), "mine", query] as const,
     academyList: (academyId: string, query: ListCoursesQuery) =>
@@ -80,6 +86,27 @@ export const queryKeys = {
       [...queryKeys.catalogue.all, "academy", id] as const,
     demoLecture: (id: string) =>
       [...queryKeys.catalogue.all, "demo-lecture", id] as const,
+  },
+  staffPurchases: {
+    all: ["staff-purchases"] as const,
+    list: (query: ListStaffPurchasesQuery) =>
+      [...queryKeys.staffPurchases.all, "list", query] as const,
+    detail: (id: string) =>
+      [...queryKeys.staffPurchases.all, "detail", id] as const,
+  },
+  refundRequests: {
+    all: ["refund-requests"] as const,
+    list: (query: ListRefundRequestsQuery) =>
+      [...queryKeys.refundRequests.all, "list", query] as const,
+    detail: (id: string) =>
+      [...queryKeys.refundRequests.all, "detail", id] as const,
+  },
+  learning: {
+    all: ["learning"] as const,
+    saved: () => [...queryKeys.learning.all, "saved"] as const,
+    savedRow: () => [...queryKeys.learning.saved(), "row"] as const,
+    owned: () => [...queryKeys.learning.all, "owned"] as const,
+    ownedRow: () => [...queryKeys.learning.owned(), "row"] as const,
   },
   platformFees: ["platform-fees"] as const,
   invitations: {
