@@ -6,17 +6,23 @@ import { Button, Modal } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
-import type { InvitableRole } from "../../../types/api/academies";
+import type {
+  AcademyInvitation,
+  InvitableRole,
+} from "../../../types/api/academies";
 import { Dialog } from "../../dialog";
 import { useSendInvitationSubmit } from "./use-send-invitation-submit";
 
 export function SendInvitationDialog({
   academyId,
   invitableRoles,
+  previous,
   onClose,
 }: {
   academyId: string;
   invitableRoles: readonly InvitableRole[];
+  /** Fills the form with the email and role of an earlier invitation. */
+  previous?: AcademyInvitation;
   onClose: () => void;
 }) {
   const t = useTranslations("academies.invitations");
@@ -25,6 +31,7 @@ export function SendInvitationDialog({
   const { form, onSubmit, isPending } = useSendInvitationSubmit({
     academyId,
     invitableRoles,
+    previous,
     onSent: onClose,
   });
   const formId = useId();

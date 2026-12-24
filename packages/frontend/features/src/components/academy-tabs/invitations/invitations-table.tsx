@@ -8,10 +8,11 @@ import type { AcademyAccess } from "../types";
 import { CancelInvitationButton } from "./cancel-invitation-button";
 import { STATUS_VARIANTS } from "./constants";
 import { ResendInvitationButton } from "./resend-invitation-button";
+import { SendInvitationAgainButton } from "./send-invitation-again-button";
 
 export function InvitationsTable({
   academyId,
-  access: { canSendInvitations, canCancelInvitations },
+  access: { canSendInvitations, canCancelInvitations, manageableRoles },
   invitations,
 }: {
   academyId: string;
@@ -77,6 +78,13 @@ export function InvitationsTable({
                         {canSendInvitations && isOpen && (
                           <ResendInvitationButton
                             academyId={academyId}
+                            invitation={invitation}
+                          />
+                        )}
+                        {canSendInvitations && status === "cancelled" && (
+                          <SendInvitationAgainButton
+                            academyId={academyId}
+                            invitableRoles={manageableRoles}
                             invitation={invitation}
                           />
                         )}
