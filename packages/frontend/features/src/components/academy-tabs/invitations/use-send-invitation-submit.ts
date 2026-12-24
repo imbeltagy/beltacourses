@@ -14,6 +14,7 @@ import { useSendInvitationForm } from "./use-send-invitation-form";
 const EMAIL_ERRORS: string[] = [
   "ALREADY_ACADEMY_MEMBER",
   "INVITATION_ALREADY_PENDING",
+  "STAFF_CANNOT_JOIN_ACADEMY",
 ] satisfies ApiErrorCode[];
 
 export function useSendInvitationSubmit({
