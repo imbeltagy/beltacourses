@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { Modal } from "@repo/frontend/ui";
 
@@ -25,6 +26,7 @@ export function Dialog({
   children: React.ReactNode;
 }) {
   const t = useTranslations("common");
+  const descriptionId = useId();
 
   return (
     <Modal.Backdrop
@@ -34,13 +36,15 @@ export function Dialog({
       }}
     >
       <Modal.Container placement="center" size={size}>
-        <Modal.Dialog role={role}>
+        <Modal.Dialog role={role} aria-describedby={descriptionId}>
           <Modal.CloseTrigger aria-label={t("close")} />
           <Modal.Header className="gap-1 pe-10">
             <Modal.Heading className="text-lg font-semibold wrap-anywhere">
               {title}
             </Modal.Heading>
-            <p className="text-muted text-sm wrap-anywhere">{description}</p>
+            <p id={descriptionId} className="text-muted text-sm wrap-anywhere">
+              {description}
+            </p>
           </Modal.Header>
           {children}
         </Modal.Dialog>
