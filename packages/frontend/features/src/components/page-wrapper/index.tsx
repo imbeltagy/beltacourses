@@ -8,12 +8,15 @@ import { cn } from "@repo/frontend/utils";
 export function PageWrapper({
   title,
   description,
+  image,
   action,
   children,
   className,
 }: {
   title: string;
   description?: string;
+  /** Shown beside the title, such as a logo. */
+  image?: React.ReactNode;
   /** Usually a primary button, right-aligned against the title. */
   action?: React.ReactNode;
   children: React.ReactNode;
@@ -27,11 +30,16 @@ export function PageWrapper({
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>
-          {description && (
-            <p className="text-muted mt-1 text-sm">{description}</p>
-          )}
+        <div className="flex min-w-0 items-center gap-4">
+          {image}
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold wrap-anywhere md:text-3xl">
+              {title}
+            </h1>
+            {description && (
+              <p className="text-muted mt-1 text-sm">{description}</p>
+            )}
+          </div>
         </div>
         {action}
       </div>
