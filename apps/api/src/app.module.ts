@@ -10,6 +10,7 @@ import { RedisModule } from '@repo/backend/redis';
 import { HealthCheckModule } from './health-check/health-check.module';
 import { StorageModule } from './storage/storage.module';
 import { IamModule } from './iam/iam.module';
+import { AcademiesModule } from './academies/academies.module';
 import { EmailModule } from './email/email.module';
 
 @Module({
@@ -31,6 +32,7 @@ import { EmailModule } from './email/email.module';
     StorageModule,
     EmailModule,
     IamModule,
+    AcademiesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

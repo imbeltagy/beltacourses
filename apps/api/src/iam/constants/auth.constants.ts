@@ -18,12 +18,12 @@ export const REFRESH_THROTTLE = {
 };
 
 export const REGISTERABLE_ROLES = [Role.student, Role.teacher] as const;
-export const ASSIGNABLE_ROLES = [
+export const CLIENT_ROLES = [
   Role.student,
   Role.teacher,
   Role.academy_moderator,
-  Role.admin,
 ] as const;
+export const ASSIGNABLE_ROLES = [...CLIENT_ROLES, Role.admin] as const;
 
 export const PASSWORD_SALT = process.env.PASSWORD_SALT;
 export const PASSWORD_SALT_ROUNDS = process.env.PASSWORD_SALT_ROUNDS;

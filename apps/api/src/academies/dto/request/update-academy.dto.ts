@@ -1,0 +1,50 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { blankToNull } from '@repo/backend/transforms';
+import { Transform } from 'class-transformer';
+import {
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
+import {
+  ACADEMY_DESCRIPTION_MAX_LENGTH,
+  ACADEMY_NAME_MAX_LENGTH,
+  ACADEMY_NAME_MIN_LENGTH,
+} from '../../academies.constants';
+
+/**
+ * Forms can't send JSON `null`, so the description is cleared by sending it blank.
+ */
+export class UpdateAcademyDto {
+  @ApiPropertyOptional({
+    minLength: ACADEMY_NAME_MIN_LENGTH,
+    maxLength: ACADEMY_NAME_MAX_LENGTH,
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  @MinLength(ACADEMY_NAME_MIN_LENGTH)
+  @MaxLength(ACADEMY_NAME_MAX_LENGTH)
+  name?: string;
+
+  @ApiPropertyOptional({
+    maxLength: ACADEMY_DESCRIPTION_MAX_LENGTH,
+    nullable: true,
+    description: 'Blank clears it.',
+  })
+  @IsOptional()
+  @Transform(blankToNull)
+  @IsString()
+  @MaxLength(ACADEMY_DESCRIPTION_MAX_LENGTH)
+  description?: string | null;
+
+  @ApiPropertyOptional({
+    type: 'string',
+    format: 'binary',
+    description: 'Replaces the logo.',
+  })
+  @IsOptional()
+  @IsString()
+  logo?: Express.Multer.File;
+}
