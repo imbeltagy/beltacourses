@@ -9,11 +9,12 @@ import { OutboxService } from '../../../events/outbox.service';
 import { IamFacade } from '../../../iam/iam.facade';
 import { PENDING_PURCHASE_TTL_MS } from '../../constants/purchases.constants';
 import type { ListPurchasesQueryDto } from '../../dto/request/list-purchases.dto';
+import type { ListStaffPurchasesQueryDto } from '../../dto/request/list-staff-purchases.dto';
 import type {
   MyPurchase,
   NewPurchase,
   PurchaseWithRequests,
-  WithStudent,
+  StaffPurchase,
 } from '../../types/purchases.types';
 import { splitPrice } from '../../utils/split.util';
 import { PlatformFeesService } from '../platform-fees/platform-fees.service';
@@ -103,47 +104,42 @@ export class PurchasesService {
   }
 
   async list(
-    query: ListPurchasesQueryDto,
-  ): Promise<Paginated<WithStudent<Purchase>>> {
+    query: ListStaffPurchasesQueryDto,
+  ): Promise<Paginated<StaffPurchase>> {
     const { items, total } = await this.purchasesRepository.findMany(query);
     return {
-      data: await this.addStudents(items),
+      data: await this.describeForStaff(items),
       meta: { total, page: query.page, limit: query.limit },
     };
   }
 
-  async findForStaff(id: string): Promise<WithStudent<PurchaseWithRequests>> {
+  async findForStaff(id: string): Promise<StaffPurchase> {
     const purchase = await this.purchasesRepository.findById(id);
     if (!purchase) throw new AppException(ErrorCode.PURCHASE_NOT_FOUND);
-    return this.addStudent(purchase);
+    const rows = await this.describeForStaff([purchase]);
+    return rows[0] as StaffPurchase;
+  }
+
+  /** Purchases with what was sold, by whom and to whom, in the same order. */
+  async describeForStaff(
+    purchases: PurchaseWithRequests[],
+  ): Promise<StaffPurchase[]> {
+    const [rows, users] = await Promise.all([
+      this.addSold(purchases),
+      this.iam.findUserNames([
+        ...new Set(purchases.map(({ student_id }) => student_id)),
+      ]),
+    ]);
+    const names = new Map(users.map(({ id, name }) => [id, name]));
+    return rows.map((row) => ({
+      ...row,
+      student: { id: row.student_id, name: names.get(row.student_id) ?? null },
+    }));
   }
 
   private async addSold(rows: PurchaseWithRequests[]): Promise<MyPurchase[]> {
     const soldAs = await this.courses.loadSold(rows);
     return rows.map((row) => ({ ...row, ...soldAs(row) }));
-  }
-
-  private async addStudent<T extends { student_id: string }>(
-    row: T,
-  ): Promise<WithStudent<T>> {
-    const rows = await this.addStudents([row]);
-    return rows[0] as WithStudent<T>;
-  }
-
-  private async addStudents<T extends { student_id: string }>(
-    rows: T[],
-  ): Promise<WithStudent<T>[]> {
-    const users = await this.iam.findUserNames([
-      ...new Set(rows.map((row) => row.student_id)),
-    ]);
-    const names = new Map(users.map(({ id, name }) => [id, name]));
-    return rows.map((row) => ({
-      ...row,
-      student: {
-        id: row.student_id,
-        name: names.get(row.student_id) ?? null,
-      },
-    }));
   }
 
   private async resume(purchase: Purchase): Promise<Purchase> {

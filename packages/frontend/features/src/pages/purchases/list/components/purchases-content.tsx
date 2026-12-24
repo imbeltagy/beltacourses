@@ -14,6 +14,7 @@ import { TablePagination } from "../../../../components/table-pagination";
 import { TableSearch } from "../../../../components/table-search";
 import { NARROW_PAGE_WIDTH } from "../../../../configs/page-width";
 import { useQueryState } from "../../../../hooks/use-query-state";
+import { useRefetchAt } from "../../../../hooks/use-refetch-at";
 import {
   PURCHASE_STATUSES,
   type ListPurchasesQuery,
@@ -46,11 +47,17 @@ function Purchases({ query, openId }: Props) {
   const t = useTranslations("purchases");
   const tErrors = useTranslations("errors");
   const { setQuery } = useQueryState();
-  const { data, error, isPlaceholderData } = useListMyPurchases(query);
+  const { data, error, isPlaceholderData, refetch } = useListMyPurchases(query);
   const code = errorCode(error);
+  // The API sends dates that sort as text.
+  const [firstToExpire] = (data?.data ?? [])
+    .filter(({ status }) => status === "pending")
+    .map(({ expires_at }) => expires_at)
+    .sort();
+  useRefetchAt(firstToExpire, refetch);
   const isFiltered = !!(query.search || query.status);
 
-  if (code) {
+  if (!data && code) {
     return (
       <ErrorAlert message={localizeError(tErrors, code, "listPurchases")} />
     );

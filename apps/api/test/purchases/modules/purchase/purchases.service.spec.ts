@@ -245,10 +245,20 @@ describe('PurchasesService', () => {
       meta: { total: 1, page: 1, limit: 20 },
     });
     await expect(service.list(query)).resolves.toMatchObject({
-      data: [{ ...purchase, student }],
+      data: [{ ...purchase, ...sold, student }],
     });
     await expect(service.findForStaff('purchase-1')).resolves.toMatchObject({
+      ...sold,
       student,
+    });
+  });
+
+  it('shows staff a purchase of a deleted account without a name', async () => {
+    iam.findUserNames.mockResolvedValue([]);
+    repository.findById.mockResolvedValue(purchase);
+
+    await expect(service.findForStaff('purchase-1')).resolves.toMatchObject({
+      student: { id: 'user-1', name: null },
     });
   });
 });

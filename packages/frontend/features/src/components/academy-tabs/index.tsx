@@ -4,10 +4,12 @@ import { useTranslations } from "next-intl";
 import { Tabs } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
 import type { Academy } from "../../types/api/academies";
-import { COURSE_STATUSES } from "../../types/api/courses";
+import {
+  COURSE_STATUSES,
+  type ListCoursesQuery,
+} from "../../types/api/courses";
 import { toOneOf, toUuid } from "../../utils/list-query";
 import { ACADEMY_TABS, FIRST_TAB, type AcademyTab } from "./constants";
-import { CoursesTab } from "./courses/courses-tab";
 import { InvitationsTab } from "./invitations/invitations-tab";
 import { MembersTab } from "./members/members-tab";
 import { OverviewTab } from "./overview/overview-tab";
@@ -17,11 +19,14 @@ export function AcademyTabs({
   academy,
   access,
   query,
+  renderCourses,
   createdAt,
 }: {
   academy: Academy;
   access: AcademyAccess;
   query: AcademyTabsQuery;
+  /** The courses tab: the two apps manage courses in different ways. */
+  renderCourses: (query: ListCoursesQuery) => React.ReactNode;
   /** Shown in the overview. Leave it out when the page header has it. */
   createdAt?: string;
 }) {
@@ -67,17 +72,13 @@ export function AcademyTabs({
       </Tabs.Panel>
       {isShown.courses && (
         <Tabs.Panel id="courses" className="px-0 pt-4">
-          <CoursesTab
-            academy={academy}
-            query={{
-              page: query.page,
-              limit: query.limit,
-              search: query.search,
-              status: toOneOf(COURSE_STATUSES, query.status),
-              author_id: toUuid(query.author_id),
-            }}
-            canFilterByTeacher={access.canReadMemberDetails}
-          />
+          {renderCourses({
+            page: query.page,
+            limit: query.limit,
+            search: query.search,
+            status: toOneOf(COURSE_STATUSES, query.status),
+            author_id: toUuid(query.author_id),
+          })}
         </Tabs.Panel>
       )}
       {isShown.members && (

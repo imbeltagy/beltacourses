@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@repo/frontend/ui";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
-import { useListAcademyMembers } from "../../../api/hooks/academies/list-academy-members-hook";
 import { useListAcademyCourses } from "../../../api/hooks/courses/list-academy-courses-hook";
+import { useAuthorLabel } from "../../../hooks/use-author-label";
 import type { Academy } from "../../../types/api/academies";
 import type { ListCoursesQuery } from "../../../types/api/courses";
 import { errorCode } from "../../../utils/action-error";
@@ -13,8 +13,8 @@ import { CourseFilters } from "../../course-list/course-filters";
 import { CoursesTable } from "../../course-table";
 import { NewCourseLink } from "../../new-course-link";
 import { TableEmpty } from "../../table-empty";
-import { TableFilter } from "../../table-filter";
 import { TablePagination } from "../../table-pagination";
+import { TeacherFilter } from "./teacher-filter";
 
 export function CoursesTab({
   academy,
@@ -42,26 +42,6 @@ export function CoursesTab({
   );
 }
 
-function TeacherFilter({ academyId }: { academyId: string }) {
-  const t = useTranslations("courses.list");
-  const { data } = useListAcademyMembers(academyId, {
-    role: "teacher",
-    limit: 100,
-  });
-
-  return (
-    <TableFilter
-      name="author_id"
-      label={t("filterByTeacher")}
-      allLabel={t("allTeachers")}
-      options={(data?.data ?? []).map(({ user }) => ({
-        id: user.id,
-        label: user.name,
-      }))}
-    />
-  );
-}
-
 function CourseList({
   academy,
   query,
@@ -71,6 +51,7 @@ function CourseList({
 }) {
   const t = useTranslations("courses");
   const tErrors = useTranslations("errors");
+  const authorLabel = useAuthorLabel();
   const { data, error } = useListAcademyCourses(academy.id, query);
   const code = errorCode(error);
 
@@ -87,10 +68,7 @@ function CourseList({
           label={t("academy.title")}
           second={{
             title: t("table.teacher"),
-            render: (course) =>
-              course.author
-                ? (course.author.name ?? t("table.deletedUser"))
-                : t("table.academyStaff"),
+            render: authorLabel,
           }}
         />
       ) : (

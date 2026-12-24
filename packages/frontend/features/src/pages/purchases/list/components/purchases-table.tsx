@@ -3,27 +3,31 @@
 import { useTranslations } from "next-intl";
 import { Button, buttonVariants, Table } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
+import { CourseCell } from "../../../../components/course-table/course-cell";
 import { PurchaseStatusBadge } from "../../../../components/purchase-status";
+import { useByline } from "../../../../hooks/use-byline";
 import { useDateLabel } from "../../../../hooks/use-date-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
-import type { Purchase } from "../../../../types/api/purchases";
+import type { MyPurchase } from "../../../../types/api/purchases";
 
 export function PurchasesTable({
   purchases,
   onOpen,
 }: {
-  purchases: Purchase[];
+  purchases: MyPurchase[];
   onOpen: (id: string) => void;
 }) {
   const t = useTranslations("purchases");
   const label = useDateLabel();
   const priceLabel = usePriceLabel();
-  const subtitle = ({ status, expires_at }: Purchase) => {
+  const byline = useByline();
+  const subtitle = (purchase: MyPurchase) => {
+    const { status, expires_at } = purchase;
     if (status === "pending") {
       return t("reservedUntil", { time: label.time(expires_at) });
     }
 
-    return status === "expired" ? t("notPaidInTime") : null;
+    return status === "expired" ? t("notPaidInTime") : byline(purchase);
   };
 
   return (
@@ -45,12 +49,11 @@ export function PurchasesTable({
             {purchases.map((purchase) => (
               <Table.Row key={purchase.id} id={purchase.id}>
                 <Table.Cell>
-                  <span className="block min-w-40 font-medium wrap-anywhere">
-                    {purchase.course_title}
-                  </span>
-                  <span className="text-muted block text-xs">
-                    {subtitle(purchase)}
-                  </span>
+                  <CourseCell
+                    thumbnail={purchase.thumbnail}
+                    title={purchase.course_title}
+                    subtitle={subtitle(purchase)}
+                  />
                 </Table.Cell>
                 <Table.Cell className="whitespace-nowrap">
                   {label.date(purchase.created_at)}
@@ -59,7 +62,10 @@ export function PurchasesTable({
                   {priceLabel(purchase.price_cents)}
                 </Table.Cell>
                 <Table.Cell>
-                  <PurchaseStatusBadge status={purchase.status} />
+                  <PurchaseStatusBadge
+                    status={purchase.status}
+                    refundStatus={purchase.refund_status}
+                  />
                 </Table.Cell>
                 <Table.Cell>
                   <div className="flex items-center justify-end gap-2">

@@ -6,7 +6,7 @@ import { Button } from "@repo/frontend/ui";
 import { CloseCourseDialog } from "../../../../components/close-course-dialog";
 import { DetailsCard } from "../../../../components/details-card";
 import type { CourseDetails } from "../../../../types/api/courses";
-import { useStatusActions } from "../hooks/use-status-actions";
+import { useStatusActions } from "../../../../hooks/use-status-actions";
 import { PublishChecklist } from "./publish-checklist";
 
 export function StatusCard({

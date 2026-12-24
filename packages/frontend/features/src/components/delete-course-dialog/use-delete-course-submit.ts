@@ -4,15 +4,17 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
-import { useDeleteCourse } from "../../../../api/hooks/courses/delete-course-hook";
-import { localizeError } from "../../../../utils/localize-error";
+import { useDeleteCourse } from "../../api/hooks/courses/delete-course-hook";
+import { localizeError } from "../../utils/localize-error";
 
 export function useDeleteCourseSubmit({
   courseId,
-  onFailed,
+  returnTo,
+  onClose,
 }: {
   courseId: string;
-  onFailed: () => void;
+  returnTo: string | undefined;
+  onClose: () => void;
 }) {
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
@@ -24,15 +26,16 @@ export function useDeleteCourseSubmit({
     setIsPending(true);
     const result = await deleteCourse();
 
-    if (!result.success) {
-      setIsPending(false);
-      toast.danger(localizeError(tErrors, result.error, "deleteCourse"));
-      onFailed();
+    if (result.success) toast.success(tActions("courseDeleted"));
+    else toast.danger(localizeError(tErrors, result.error, "deleteCourse"));
+
+    // Until the other page opens the dialog stays, so that nothing is pressed twice.
+    if (result.success && returnTo) {
+      router.replace(returnTo);
       return;
     }
-
-    toast.success(tActions("courseDeleted"));
-    router.replace("/teaching");
+    setIsPending(false);
+    onClose();
   }
 
   return { remove, isPending };

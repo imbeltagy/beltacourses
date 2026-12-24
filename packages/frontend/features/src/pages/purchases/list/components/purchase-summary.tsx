@@ -4,31 +4,24 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Alert, Button, buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
+import { DetailRow } from "../../../../components/details-drawer/detail-row";
 import { PurchaseStatusBadge } from "../../../../components/purchase-status";
 import { useByline } from "../../../../hooks/use-byline";
 import { useDateLabel } from "../../../../hooks/use-date-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
-import type { CatalogueCourse } from "../../../../types/api/catalogue";
 import type { PurchaseDetails } from "../../../../types/api/purchases";
 import { RefundDialog } from "./refund-dialog";
 
-export function PurchaseSummary({
-  purchase,
-  course,
-}: {
-  purchase: PurchaseDetails;
-  /** Missing while loading, and for a course that is not public any more. */
-  course: CatalogueCourse | undefined;
-}) {
+export function PurchaseSummary({ purchase }: { purchase: PurchaseDetails }) {
   const t = useTranslations("purchases");
   const label = useDateLabel();
   const priceLabel = usePriceLabel();
   const byline = useByline();
   const { status, price_cents } = purchase;
-  const rows = [
+  const rows: [string, string][] = [
     [t("number"), t("reference", { number: String(purchase.number) })],
     [t("date"), label.dateTime(purchase.created_at)],
-    ...(course ? [[t("soldBy"), byline(course)]] : []),
+    [t("soldBy"), byline(purchase)],
     [
       status === "completed" ? t("totalPaid") : t("amount"),
       priceLabel(price_cents),
@@ -38,14 +31,16 @@ export function PurchaseSummary({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
-        <PurchaseStatusBadge status={status} />
+        <PurchaseStatusBadge
+          status={status}
+          refundStatus={purchase.refund_status}
+        />
       </div>
-      <dl className="flex flex-col gap-2 text-sm">
+      <dl className="flex flex-col gap-2">
         {rows.map(([name, value]) => (
-          <div key={name} className="flex justify-between gap-3">
-            <dt className="text-muted">{name}</dt>
-            <dd className="text-end wrap-anywhere">{value}</dd>
-          </div>
+          <DetailRow key={name} label={name}>
+            {value}
+          </DetailRow>
         ))}
       </dl>
       {status === "pending" && (

@@ -10,7 +10,7 @@ import { ErrorResponseDto } from '@repo/backend/errors';
 import { MODERATOR_ROLES } from '../../iam/constants/auth.constants';
 import { PERMISSIONS } from '../../iam/constants/permissions.constants';
 import { Auth } from '../../iam/decorators/auth.decorator';
-import { ListPurchasesQueryDto } from '../dto/request/list-purchases.dto';
+import { ListStaffPurchasesQueryDto } from '../dto/request/list-staff-purchases.dto';
 import { ListPurchasesResponseDto } from '../dto/response/list-purchases.dto';
 import { StaffPurchaseDetailsResponseDto } from '../dto/response/staff-purchase-details.dto';
 import { PurchaseMapper } from '../mappers/purchase.mapper';
@@ -26,7 +26,7 @@ export class PurchasesController {
   @ApiOperation({ summary: 'List every purchase, newest first (admins only)' })
   @ApiOkResponse({ type: ListPurchasesResponseDto })
   async list(
-    @Query() query: ListPurchasesQueryDto,
+    @Query() query: ListStaffPurchasesQueryDto,
   ): Promise<ListPurchasesResponseDto> {
     const page = await this.purchases.list(query);
     return PurchaseMapper.toStaffListDto(page);

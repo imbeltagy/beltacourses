@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import type { RegisterAcademyRequest } from "../../../types/api/auth";
 import { registerAcademyAction } from "../../actions/auth/register-academy-action";
-import { queryKeys } from "../../query-keys";
+import { startSession } from "./start-session";
 
 /** Resolves to the action's result; a failed register is `success: false`, not a throw. */
 export function useRegisterAcademy() {
@@ -15,11 +15,7 @@ export function useRegisterAcademy() {
     mutationFn: (data: RegisterAcademyRequest) =>
       registerAcademyAction(data, locale),
     onSuccess: (result) => {
-      if (result.success) {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.users.current(),
-        });
-      }
+      if (result.success) startSession(queryClient);
     },
   });
 }

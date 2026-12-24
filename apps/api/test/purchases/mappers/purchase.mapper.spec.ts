@@ -1,7 +1,9 @@
 import { PurchaseMapper } from '../../../src/purchases/mappers/purchase.mapper';
 import { RefundRequestMapper } from '../../../src/purchases/mappers/refund-request.mapper';
-import type { RefundRequestDetails } from '../../../src/purchases/modules/refunds/refunds.service';
-import type { MyPurchase } from '../../../src/purchases/types/purchases.types';
+import type {
+  MyPurchase,
+  StaffRefundRequestDetails,
+} from '../../../src/purchases/types/purchases.types';
 
 const purchase = {
   id: 'purchase-1',
@@ -47,10 +49,24 @@ describe('PurchaseMapper', () => {
     expect(data[1]).toMatchObject({ thumbnail: null, refund_status: null });
   });
 
-  it('gives staff the split and the student', () => {
+  it('gives staff the split, the student and who sold it', () => {
+    const expected = {
+      platform_cents: 20,
+      student,
+      thumbnail: { id: 'file-1', url: 'url' },
+      author: { id: 'user-2', name: 'Omar' },
+      refund_status: 'rejected',
+    };
+
     expect(
       PurchaseMapper.toStaffDetailsDto({ ...purchase, student }),
-    ).toMatchObject({ platform_cents: 20, student });
+    ).toMatchObject(expected);
+    expect(
+      PurchaseMapper.toStaffListDto({
+        data: [{ ...purchase, student }],
+        meta: { total: 1, page: 1, limit: 20 },
+      }).data[0],
+    ).toMatchObject(expected);
   });
 
   it('says there is no pending purchase with null', () => {
@@ -60,15 +76,28 @@ describe('PurchaseMapper', () => {
   it('gives the decision its purchase, split and progress', () => {
     const request = {
       id: 'request-1',
-      purchase,
-      student,
+      purchase: { ...purchase, student },
       progress_percent: 30,
-    } as unknown as RefundRequestDetails;
+    } as unknown as StaffRefundRequestDetails;
 
     expect(RefundRequestMapper.toDetailsDto(request)).toMatchObject({
       progress_percent: 30,
       student,
-      purchase: { platform_cents: 20, student },
+      purchase: {
+        platform_cents: 20,
+        student,
+        author: { name: 'Omar' },
+        refund_status: 'rejected',
+      },
     });
+    const { data } = RefundRequestMapper.toListDto({
+      data: [request],
+      meta: { total: 1, page: 1, limit: 20 },
+    });
+    expect(data[0]).toMatchObject({
+      student,
+      purchase: { thumbnail: { url: 'url' } },
+    });
+    expect(data[0]?.purchase).not.toHaveProperty('platform_cents');
   });
 });

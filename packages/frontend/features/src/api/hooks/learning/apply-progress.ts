@@ -9,16 +9,16 @@ import { queryKeys } from "../../query-keys";
 export function useApplyProgress(courseId: string) {
   const queryClient = useQueryClient();
 
-  return (result: DataResult<CourseProgress>) => {
+  return async (result: DataResult<CourseProgress>) => {
     if (!result.success) {
       return queryClient.invalidateQueries({
         queryKey: queryKeys.learning.all,
       });
     }
-    queryClient.setQueryData(
-      queryKeys.learning.progress(courseId),
-      result.data,
-    );
+    const queryKey = queryKeys.learning.progress(courseId);
+    // An older answer still on its way would bring the old progress back.
+    await queryClient.cancelQueries({ queryKey });
+    queryClient.setQueryData(queryKey, result.data);
 
     return queryClient.invalidateQueries({
       queryKey: queryKeys.learning.owned(),

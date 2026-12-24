@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Skeleton } from "@repo/frontend/ui";
 import { useGetAcademy } from "../../../../api/hooks/academies/get-academy-hook";
 import { AcademyTabs } from "../../../../components/academy-tabs";
+import { CoursesTab } from "../../../../components/academy-tabs/courses/courses-tab";
 import type { AcademyTabsQuery } from "../../../../components/academy-tabs/types";
 import { EditAcademyButton } from "../../../../components/edit-academy-button";
 import { PageWrapper } from "../../../../components/page-wrapper";
@@ -81,6 +82,13 @@ export function AcademyDetails({
         access={access}
         query={query}
         createdAt={academy.created_at}
+        renderCourses={(coursesQuery) => (
+          <CoursesTab
+            academy={academy}
+            query={coursesQuery}
+            canFilterByTeacher={access.canReadMemberDetails}
+          />
+        )}
       />
     </PageWrapper>
   );

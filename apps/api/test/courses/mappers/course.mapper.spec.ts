@@ -49,6 +49,7 @@ describe('CourseMapper', () => {
       {
         ...course,
         introduction: 'Hi',
+        published_at: DATE,
         modules: [
           {
             id: 'module-1',
@@ -74,6 +75,7 @@ describe('CourseMapper', () => {
 
     expect(dto.permissions).toEqual(['courses:read']);
     expect(dto.introduction).toBe('Hi');
+    expect(dto).toMatchObject({ published_at: DATE, closed_at: null });
     expect(dto.modules[0]?.lectures.map((lecture) => ({ ...lecture }))).toEqual(
       [
         {

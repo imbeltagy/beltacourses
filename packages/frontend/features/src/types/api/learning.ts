@@ -1,11 +1,16 @@
 import type { CatalogueCourse } from "./catalogue";
 import type { CourseStatus } from "./courses";
+import type { Purchase } from "./purchases";
+
+/** The last completed or refunded purchase of the course. */
+export type ViewerPurchase = Pick<Purchase, "id" | "status" | "completed_at">;
 
 export type CourseViewer = {
   saved: boolean;
   owned: boolean;
   /** Owns it, wrote it, or runs its academy. */
   can_watch: boolean;
+  purchase: ViewerPurchase | null;
 };
 
 export type NextLecture = { id: string; title: string };

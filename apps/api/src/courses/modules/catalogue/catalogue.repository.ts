@@ -5,6 +5,7 @@ import {
   COURSE_OMIT,
   type CourseSummary,
 } from '../../../iam/access/access.types';
+import { toDayRange } from '../../../utils/day-range.util';
 import { escapeLike } from '../../../utils/escape-like.util';
 import type { ListCatalogueCoursesQueryDto } from '../../dto/request/list-catalogue-courses.dto';
 import {
@@ -17,8 +18,6 @@ const PUBLISHED = {
   status: CourseStatus.published,
   deleted_at: null,
 } as const satisfies Prisma.CourseWhereInput;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class CatalogueRepository {
@@ -97,13 +96,7 @@ function whereCourses({
     author_id,
     academy_id,
     price_cents: { gte: price_min, lte: price_max },
-    published_at: {
-      gte: published_from ? new Date(published_from) : undefined,
-      // The whole of the last day, in UTC.
-      lt: published_to
-        ? new Date(new Date(published_to).getTime() + DAY_MS)
-        : undefined,
-    },
+    published_at: toDayRange(published_from, published_to),
     ...(contains
       ? {
           OR: [

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { CircleCheck, Clock, Info, Lock, RotateCcw } from "lucide-react";
@@ -13,8 +12,10 @@ import { useGetCourseProgress } from "../../../../api/hooks/learning/get-course-
 import { useGetCourseViewer } from "../../../../api/hooks/learning/get-course-viewer-hook";
 import { useByline } from "../../../../hooks/use-byline";
 import { useDateLabel } from "../../../../hooks/use-date-label";
+import { useIsMounted } from "../../../../hooks/use-is-mounted";
 import { useMoneyLabel } from "../../../../hooks/use-price-label";
 import { useRefetchAt } from "../../../../hooks/use-refetch-at";
+import { useSubmitOnce } from "../../../../hooks/use-submit-once";
 import type { PurchaseDetails } from "../../../../types/api/purchases";
 import { lecturePath } from "../../../../utils/course-lectures";
 import { localizeError } from "../../../../utils/localize-error";
@@ -57,15 +58,7 @@ function Review({
   const time = useDateLabel();
   const money = useMoneyLabel();
   const byline = useByline();
-  const { data: course } = useGetCatalogueCourse(purchase.course_id);
-  const isBusy = useRef(false);
-
-  async function press() {
-    if (isBusy.current) return;
-    isBusy.current = true;
-    await complete(purchase.id);
-    isBusy.current = false;
-  }
+  const press = useSubmitOnce(() => complete(purchase.id));
 
   return (
     <>
@@ -84,12 +77,12 @@ function Review({
       <section className="flex flex-col gap-3 rounded-2xl border p-4">
         <h2 className="font-semibold">{t("order")}</h2>
         <div className="flex items-center gap-3">
-          {course && (
+          {purchase.thumbnail && (
             <Image
               unoptimized
               width={80}
               height={50}
-              src={course.thumbnail.url}
+              src={purchase.thumbnail.url}
               alt=""
               className="h-12 w-20 shrink-0 rounded-lg object-cover"
             />
@@ -98,11 +91,9 @@ function Review({
             <p className="text-sm font-medium wrap-anywhere">
               {purchase.course_title}
             </p>
-            {course && (
-              <p className="text-muted text-xs wrap-anywhere">
-                {byline(course)}
-              </p>
-            )}
+            <p className="text-muted text-xs wrap-anywhere">
+              {byline(purchase)}
+            </p>
           </div>
         </div>
         <dl className="border-separator divide-separator divide-y border-t text-sm">
@@ -118,7 +109,11 @@ function Review({
         <p className="text-center text-sm font-medium">
           {t("reservedUntil", { time: time.time(purchase.expires_at) })}
         </p>
-        <Button fullWidth isPending={isPending} onPress={() => void press()}>
+        <Button
+          fullWidth
+          isPending={isPending}
+          onPress={() => void press(undefined)}
+        >
           <Lock aria-hidden className="size-4" />
           {isPending ? t("completing") : t("continuePayment")}
         </Button>
@@ -193,17 +188,13 @@ function Expired({ purchase }: { purchase: PurchaseDetails }) {
   const router = useRouter();
   const { data: course } = useGetCatalogueCourse(purchase.course_id);
   const { mutateAsync: buy, isPending, data } = useBuyCourse();
-  const isBusy = useRef(false);
-
-  async function buyAgain() {
-    if (isBusy.current) return;
-    isBusy.current = true;
+  const isMounted = useIsMounted();
+  const buyAgain = useSubmitOnce(async () => {
     const result = await buy(purchase.course_id);
-    if (result.success) {
+    if (result.success && isMounted()) {
       router.push(`/purchases/${result.data.id}/checkout`);
     }
-    isBusy.current = false;
-  }
+  });
 
   return (
     <CheckoutResult
@@ -224,7 +215,11 @@ function Expired({ purchase }: { purchase: PurchaseDetails }) {
         </Alert>
       )}
       {course && (
-        <Button fullWidth isPending={isPending} onPress={() => void buyAgain()}>
+        <Button
+          fullWidth
+          isPending={isPending}
+          onPress={() => void buyAgain(undefined)}
+        >
           {t("buyAgain", { price: money(course.price_cents) })}
         </Button>
       )}

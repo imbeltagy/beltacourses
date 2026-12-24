@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { buttonVariants, Card } from "@repo/frontend/ui";
+import { buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
+import { CourseCardFrame } from "../../../../components/course-card/course-card-frame";
 import { CourseProgressBar } from "../../../../components/course-progress-bar";
 import { useByline } from "../../../../hooks/use-byline";
 import type { OwnedCourse } from "../../../../types/api/learning";
@@ -25,37 +25,25 @@ export function OwnedCard({ course }: { course: OwnedCourse }) {
       : t("continue");
 
   return (
-    <Card className="h-full gap-0 overflow-hidden rounded-2xl border p-0 shadow-none">
-      <Image
-        unoptimized
-        width={384}
-        height={216}
-        src={course.thumbnail.url}
-        alt=""
-        className="aspect-video w-full object-cover"
-      />
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="font-semibold wrap-anywhere">
-          <Link href={`/courses/${course.id}`} className="hover:text-accent">
-            {course.title}
-          </Link>
-        </h3>
-        <p className="text-muted text-xs wrap-anywhere">{byline(course)}</p>
-        <div className="mt-auto flex flex-col gap-1 pt-2">
-          <CourseProgressBar percent={percent} label={t("progress")} />
-          <p className="text-muted text-xs">{t("percent", { percent })}</p>
-        </div>
-        <Link
-          href={href}
-          aria-label={t("actionNamed", { action, title: course.title })}
-          className={buttonVariants({
-            variant: isFinished ? "outline" : "primary",
-            fullWidth: true,
-          })}
-        >
-          {action}
-        </Link>
+    <CourseCardFrame
+      course={course}
+      href={`/courses/${course.id}`}
+      subtitle={byline(course)}
+    >
+      <div className="mt-auto flex flex-col gap-1 pt-3 pb-1">
+        <CourseProgressBar percent={percent} label={t("progress")} />
+        <p className="text-muted text-xs">{t("percent", { percent })}</p>
       </div>
-    </Card>
+      <Link
+        href={href}
+        aria-label={t("actionNamed", { action, title: course.title })}
+        className={buttonVariants({
+          variant: isFinished ? "outline" : "primary",
+          fullWidth: true,
+        })}
+      >
+        {action}
+      </Link>
+    </CourseCardFrame>
   );
 }

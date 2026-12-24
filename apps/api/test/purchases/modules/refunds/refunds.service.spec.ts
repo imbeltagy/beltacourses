@@ -17,9 +17,9 @@ describe('RefundsService', () => {
     approve: jest.fn(),
     reject: jest.fn(),
   };
-  const purchases = { findOfStudent: jest.fn() };
+  const purchases = { findOfStudent: jest.fn(), describeForStaff: jest.fn() };
   const courses = { findProgressPercent: jest.fn() };
-  const iam = { findUserNames: jest.fn(), findContact: jest.fn() };
+  const iam = { findContact: jest.fn() };
   const emails = { sendRefundRejected: jest.fn() };
   const outbox = { deliverNow: jest.fn() };
   const service = new RefundsService(
@@ -40,6 +40,7 @@ describe('RefundsService', () => {
     price_cents: 100,
   };
   const request = { id: 'request-1', purchase };
+  const described = { ...purchase, student: { id: 'user-1', name: 'Sara' } };
   const contact = { name: 'Sara', email: 'sara@courses.test' };
 
   beforeEach(() => {
@@ -47,7 +48,7 @@ describe('RefundsService', () => {
     purchases.findOfStudent.mockResolvedValue(purchase);
     repository.findById.mockResolvedValue(request);
     repository.findMany.mockResolvedValue({ items: [request], total: 1 });
-    iam.findUserNames.mockResolvedValue([{ id: 'user-1', name: 'Sara' }]);
+    purchases.describeForStaff.mockResolvedValue([described]);
     iam.findContact.mockResolvedValue(contact);
     courses.findProgressPercent.mockResolvedValue(30);
   });
@@ -73,17 +74,19 @@ describe('RefundsService', () => {
     expect(repository.create).not.toHaveBeenCalled();
   });
 
-  it('names the student and counts the progress', async () => {
-    const student = { id: 'user-1', name: 'Sara' };
-
+  it('describes the purchase and counts the progress', async () => {
     await expect(service.list({ page: 1, limit: 20 })).resolves.toMatchObject({
-      data: [{ id: 'request-1', student }],
+      data: [{ id: 'request-1', purchase: described }],
       meta: { total: 1 },
     });
     await expect(service.findDetails('request-1')).resolves.toMatchObject({
-      student,
+      purchase: described,
       progress_percent: 30,
     });
+    expect(courses.findProgressPercent).toHaveBeenCalledWith(
+      'user-1',
+      'course-1',
+    );
   });
 
   it('approves and waits for the access to end', async () => {
