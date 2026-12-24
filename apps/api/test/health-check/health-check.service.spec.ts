@@ -59,7 +59,6 @@ describe('HealthCheckService', () => {
   });
 
   it('reports the ledger as down when it is not available', async () => {
-    prisma.client.$queryRaw.mockResolvedValue([{ '?column?': 1 }]);
     redis.ping.mockResolvedValue(true);
     ledger.isAvailable.mockResolvedValue(false);
 
