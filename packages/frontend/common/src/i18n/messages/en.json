@@ -278,7 +278,8 @@
     "showing": "Showing {first}–{last} of {total}",
     "pageOf": "Page {page} of {pageCount}",
     "previous": "Previous page",
-    "next": "Next page"
+    "next": "Next page",
+    "rowsPerPage": "Rows per page"
   },
   "admin": {
     "home": {

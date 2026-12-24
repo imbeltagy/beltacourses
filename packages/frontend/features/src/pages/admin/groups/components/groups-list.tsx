@@ -4,22 +4,16 @@ import { useTranslations } from "next-intl";
 import { Alert, Skeleton } from "@repo/frontend/ui";
 import { useListGroups } from "../../../../api/hooks/groups/list-groups-hook";
 import { TablePagination } from "../../../../components/table-pagination";
-import { DEFAULT_PAGE_SIZE } from "../../../../types/api/common";
 import { errorCode } from "../../../../utils/action-error";
+import type { ListState } from "../../../../utils/list-query";
 import { localizeError } from "../../../../utils/localize-error";
 import { GroupsTable } from "./groups-table";
 
-export function GroupsList({
-  page,
-  search,
-}: {
-  page: number;
-  search?: string;
-}) {
+export function GroupsList({ page, limit, search }: ListState) {
   const tErrors = useTranslations("errors");
   const { data, error: queryError } = useListGroups({
     page,
-    limit: DEFAULT_PAGE_SIZE,
+    limit,
     search,
   });
   const error = errorCode(queryError);

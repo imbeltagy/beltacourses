@@ -1,0 +1,34 @@
+import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from "../types/api/common";
+
+export type SearchParams = Record<string, string | string[] | undefined>;
+
+/** The list state every table keeps in the URL. */
+export type ListState = {
+  page: number;
+  limit: number;
+  search?: string;
+};
+
+/** Anything the API would refuse is dropped rather than forwarded. */
+export function parseListState(params: SearchParams): ListState {
+  return {
+    page: toPositiveInt(params.page) ?? 1,
+    limit:
+      PAGE_SIZES.find((size) => String(size) === params.limit) ??
+      DEFAULT_PAGE_SIZE,
+    search: typeof params.search === "string" ? params.search : undefined,
+  };
+}
+
+/** The value when it is one of `values`, otherwise `undefined`. */
+export function toOneOf<T extends string>(
+  values: readonly T[],
+  value: unknown,
+): T | undefined {
+  return values.find((candidate) => candidate === value);
+}
+
+function toPositiveInt(value: unknown): number | undefined {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Pagination } from "@repo/frontend/ui";
+import { Pagination, Select } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
+import { PAGE_SIZES } from "../../types/api/common";
 
 export function TablePagination({
   page,
@@ -28,7 +29,22 @@ export function TablePagination({
         </span>
       </Pagination.Summary>
 
-      <Pagination.Content className="items-center gap-2">
+      <Pagination.Content className="flex-wrap items-center gap-2">
+        <Pagination.Item className="flex items-center gap-2">
+          <span className="text-muted text-sm" aria-hidden="true">
+            {t("rowsPerPage")}
+          </span>
+          <Select
+            className="w-20"
+            aria-label={t("rowsPerPage")}
+            options={PAGE_SIZES}
+            identifier={String}
+            value={limit}
+            onSelect={(size) => setQuery({ limit: size })}
+            renderListItem={String}
+            renderLabel={String}
+          />
+        </Pagination.Item>
         <Pagination.Item>
           <span className="text-muted text-sm">
             {t("pageOf", { page, pageCount })}

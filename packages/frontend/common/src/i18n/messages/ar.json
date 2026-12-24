@@ -278,7 +278,8 @@
     "showing": "عرض {first}–{last} من {total}",
     "pageOf": "صفحة {page} من {pageCount}",
     "previous": "الصفحة السابقة",
-    "next": "الصفحة التالية"
+    "next": "الصفحة التالية",
+    "rowsPerPage": "عدد الصفوف في الصفحة"
   },
   "admin": {
     "home": {
