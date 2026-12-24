@@ -136,6 +136,17 @@
     }
   },
   "emailConfirmation": {
+    "submit": "Send confirmation email",
+    "tooSoon": "We send at most one confirmation email per minute. Check your inbox, or try again in a minute.",
+    "page": {
+      "title": "Confirm your email",
+      "subtitle": "Confirm {email} to continue. If you don't have a confirmation email yet, send one now. The link works for 24 hours."
+    },
+    "sent": {
+      "title": "Check your email",
+      "description": "We sent a confirmation link to {email}. It works for 24 hours.",
+      "sendAgain": "Send again"
+    },
     "confirming": {
       "title": "Confirming your email…",
       "subtitle": "This takes a moment."
@@ -302,6 +313,7 @@
       "resetPassword": "Couldn't save your password, please try again.",
       "changePassword": "Couldn't change your password, please try again.",
       "confirmEmail": "Couldn't confirm your email, please try again.",
+      "resendConfirmation": "Couldn't send the confirmation email, please try again.",
       "listUsers": "Couldn't load the users list.",
       "listGroups": "Couldn't load the groups list.",
       "getUser": "Couldn't load that user.",

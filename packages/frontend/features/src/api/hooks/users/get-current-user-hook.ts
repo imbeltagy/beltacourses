@@ -10,5 +10,7 @@ export function useGetCurrentUser({ enabled = true } = {}) {
     queryKey: queryKeys.users.current(),
     queryFn: () => unwrap(getCurrentUserAction()),
     enabled,
+    // The user may have confirmed in another tab or browser.
+    refetchOnWindowFocus: (query) => query.state.data?.confirmed === false,
   });
 }

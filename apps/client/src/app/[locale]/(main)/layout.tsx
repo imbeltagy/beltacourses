@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@repo/frontend/i18n/routing";
 import { AppHeader } from "@repo/frontend-features/layout/app-header";
 import { AuthGuard } from "@repo/frontend-features/layout/auth-guard";
+import { EmailConfirmationGate } from "@repo/frontend-features/layout/email-confirmation-gate";
 
 export default async function Layout({
   children,
@@ -12,8 +13,10 @@ export default async function Layout({
 
   return (
     <AuthGuard locale={locale}>
-      <AppHeader />
-      {children}
+      <EmailConfirmationGate>
+        <AppHeader />
+        {children}
+      </EmailConfirmationGate>
     </AuthGuard>
   );
 }
