@@ -1,20 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { blankToUndefined, toOptionalNumber } from '@repo/backend/transforms';
 import { Transform } from 'class-transformer';
-import {
-  IsInt,
-  IsISO8601,
-  IsOptional,
-  IsUUID,
-  Matches,
-  Max,
-  Min,
-} from 'class-validator';
+import { IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 import { PRICE_MAX_CENTS } from '../../constants/courses.constants';
-import { IsNotBefore } from '../../utils/range.util';
+import { IsOptionalDay } from '../../../utils/day-range.util';
+import { IsNotBefore } from '../../../utils/range.util';
 import { ListCatalogueQueryDto } from './list-catalogue.dto';
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export class ListCatalogueCoursesQueryDto extends ListCatalogueQueryDto {
   @ApiPropertyOptional({ type: 'integer', description: 'US cents.' })
@@ -35,17 +26,11 @@ export class ListCatalogueCoursesQueryDto extends ListCatalogueQueryDto {
   price_max?: number;
 
   @ApiPropertyOptional({ format: 'date', description: 'UTC.' })
-  @IsOptional()
-  @Transform(blankToUndefined)
-  @Matches(DAY)
-  @IsISO8601({ strict: true })
+  @IsOptionalDay()
   published_from?: string;
 
   @ApiPropertyOptional({ format: 'date', description: 'UTC, that day too.' })
-  @IsOptional()
-  @Transform(blankToUndefined)
-  @Matches(DAY)
-  @IsISO8601({ strict: true })
+  @IsOptionalDay()
   @IsNotBefore('published_from')
   published_to?: string;
 
