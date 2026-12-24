@@ -46,6 +46,19 @@ export class OutboxService {
       );
   }
 
+  /**
+   * `deliver` for a change the caller must see in the next request: waits for the handlers.
+   * Never throws, what fails here is retried by the queue.
+   */
+  async deliverNow(): Promise<void> {
+    try {
+      if ((await this.processWaiting()) === 0) return;
+    } catch (error) {
+      this.logger.error(`Could not deliver at once: ${String(error)}`);
+    }
+    this.deliver();
+  }
+
   /** Hands every waiting event to its handlers. A failed one keeps waiting and is counted. */
   async processWaiting(): Promise<number> {
     let failed = 0;

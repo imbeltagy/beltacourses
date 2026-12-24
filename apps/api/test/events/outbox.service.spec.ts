@@ -90,4 +90,34 @@ describe('OutboxService', () => {
       skip: 1,
     });
   });
+
+  it('delivers at once, and queues nothing when all went well', async () => {
+    const handler = jest.fn().mockResolvedValue(undefined);
+    service.on('files.linked', handler);
+    repository.findWaiting.mockResolvedValueOnce([event('e1')]);
+
+    await service.deliverNow();
+
+    expect(handler).toHaveBeenCalled();
+    expect(queue.add).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      'a handler failed',
+      () => {
+        service.on('files.linked', () => Promise.reject(new Error('no')));
+        repository.findWaiting.mockResolvedValueOnce([event('e1')]);
+      },
+    ],
+    [
+      'the events could not be read',
+      () => repository.findWaiting.mockRejectedValue(new Error('down')),
+    ],
+  ])('leaves it to the queue when %s', async (_, arrange) => {
+    arrange();
+
+    await expect(service.deliverNow()).resolves.toBeUndefined();
+    expect(queue.add).toHaveBeenCalled();
+  });
 });

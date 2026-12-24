@@ -1,3 +1,9 @@
+type PurchaseRef = {
+  purchase_id: string;
+  user_id: string;
+  course_id: string;
+};
+
 /** Every event and what it carries: ids, never whole rows. */
 export type EventPayloads = {
   /** Something saved now uses the files. */
@@ -5,6 +11,8 @@ export type EventPayloads = {
   /** Nothing saved uses the files any more. */
   'files.released': { file_ids: string[] };
   'user.deleted': { user_id: string };
+  'purchase.completed': PurchaseRef;
+  'purchase.refunded': PurchaseRef;
 };
 
 export type EventName = keyof EventPayloads;
