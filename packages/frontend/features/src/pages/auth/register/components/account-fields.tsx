@@ -5,9 +5,12 @@ import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 
 export function AccountFields({
   emailNote,
+  lockedEmailHint,
 }: {
   /** Shown right below the email. */
   emailNote?: React.ReactNode;
+  /** Why the email cannot be changed. Without it the email is editable. */
+  lockedEmailHint?: string;
 }) {
   const t = useTranslations("common");
 
@@ -25,6 +28,8 @@ export function AccountFields({
           label={t("email")}
           type="email"
           autoComplete="email"
+          disabled={lockedEmailHint !== undefined}
+          helperText={lockedEmailHint}
         />
         {emailNote}
       </div>

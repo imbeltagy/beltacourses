@@ -110,6 +110,12 @@
         "submit": "Create account and academy",
         "emailUsed": "This email already has an account. Log in first, then create your academy.",
         "logIn": "Log in"
+      },
+      "invitation": {
+        "title": "Join {academy}",
+        "subtitle": "Create your account to accept the invitation.",
+        "emailLocked": "The invitation was sent to this email, so it cannot be changed.",
+        "submit": "Register and accept"
       }
     },
     "moderatorLogin": {
