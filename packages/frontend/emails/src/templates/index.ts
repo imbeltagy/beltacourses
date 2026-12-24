@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { EmailProps } from "../i18n.ts";
+import AcademyInvitation from "./academy-invitation.tsx";
 import AcademyMemberLeft from "./academy-member-left.tsx";
 import AcademyMemberRemoved from "./academy-member-removed.tsx";
 import AccountCreated from "./account-created.tsx";
@@ -12,6 +13,7 @@ export const templates = {
   "account-created": AccountCreated,
   "verify-email": VerifyEmail,
   "reset-password": ResetPassword,
+  "academy-invitation": AcademyInvitation,
   "academy-member-removed": AcademyMemberRemoved,
   "academy-member-left": AcademyMemberLeft,
   "login-notification": LoginNotification,

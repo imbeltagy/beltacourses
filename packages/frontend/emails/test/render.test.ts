@@ -32,7 +32,7 @@ describe("every template in every locale", () => {
         const { html, subject } = await render(name, locale);
         assert.ok(subject.length > 0);
         assert.match(html, /logo-lg-300\.png/);
-        assert.match(html, /\{\{name\}\}/);
+        assert.match(html, /\{\{\w+\}\}/);
       });
     }
   }
@@ -86,6 +86,19 @@ for (const name of ["academy-member-removed", "academy-member-left"] as const) {
     }
   });
 }
+
+describe("academy-invitation", () => {
+  for (const locale of LOCALES) {
+    it(`${locale} names the academy and the role, and links the invitation`, async () => {
+      const { html, subject } = await render("academy-invitation", locale);
+      assert.match(subject, /\{\{academyName\}\}/);
+      assert.match(html, /\{\{academyName\}\}/);
+      assert.match(html, /\{\{roleName\}\}/);
+      assert.match(html, /href="\{\{invitationUrl\}\}"/);
+      assert.match(html, /\{\{expiresInDays\}\}/);
+    });
+  }
+});
 
 describe("direction", () => {
   it("is right-to-left for ar", async () => {

@@ -29,6 +29,14 @@
     "expiry": "ينتهي هذا الرابط خلال {{expiresInMinutes}} دقيقة.",
     "ignore": "إذا لم تطلب ذلك، تجاهل هذه الرسالة — ستبقى كلمة مرورك كما هي."
   },
+  "academy-invitation": {
+    "subject": "دعوة للانضمام إلى {{academyName}}",
+    "title": "دعوة للانضمام إلى أكاديمية",
+    "greeting": "مرحباً،",
+    "intro": "دعتك {{academyName}} للانضمام إليها على BeltaCourses. دورك فيها: {{roleName}}.",
+    "action": "فتح الدعوة",
+    "expiry": "يعمل هذا الرابط مرة واحدة وينتهي خلال {{expiresInDays}} أيام."
+  },
   "academy-member-removed": {
     "subject": "تمت إزالتك من {{academyName}}",
     "title": "تمت إزالتك من أكاديمية",

@@ -29,6 +29,14 @@
     "expiry": "This link expires in {{expiresInMinutes}} minutes.",
     "ignore": "If you didn't ask for this, ignore this email — your password stays the same."
   },
+  "academy-invitation": {
+    "subject": "You're invited to {{academyName}}",
+    "title": "You're invited to an academy",
+    "greeting": "Hello,",
+    "intro": "{{academyName}} invited you to join it on BeltaCourses. Your role there: {{roleName}}.",
+    "action": "Open the invitation",
+    "expiry": "This link works once and expires in {{expiresInDays}} days."
+  },
   "academy-member-removed": {
     "subject": "You were removed from {{academyName}}",
     "title": "You were removed from an academy",

@@ -1,4 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
+import {
+  INVITATION_TTL_DAYS,
+  type InvitableRole,
+} from '../academies/academies.constants';
 import { isModerator } from '../iam/constants/auth.constants';
 import {
   FIRST_PASSWORD_TOKEN_TTL_SECONDS,
@@ -12,9 +16,20 @@ import {
   type SendEmailInput,
 } from '@repo/backend/email';
 import type { User } from '@repo/db';
-import { ADMIN_FRONTEND_URL, CLIENT_FRONTEND_URL } from './email.constants';
+import {
+  ADMIN_FRONTEND_URL,
+  CLIENT_FRONTEND_URL,
+  INVITED_ROLE_NAMES,
+} from './email.constants';
 
 type Recipient = Pick<User, 'name' | 'email' | 'role' | 'hashed_password'>;
+
+type Invitation = {
+  email: string;
+  role: InvitableRole;
+  academyName: string;
+  token: string;
+};
 
 @Injectable()
 export class AccountEmailsService {
@@ -74,8 +89,35 @@ export class AccountEmailsService {
       locale,
       variables: {
         name: user.name,
-        verifyUrl: this.pageUrl(user, locale, 'confirm-email', query),
+        verifyUrl: this.pageUrl(
+          this.frontendOf(user),
+          locale,
+          'confirm-email',
+          query,
+        ),
         expiresInHours: EMAIL_CONFIRMATION_TOKEN_TTL_SECONDS / 3600,
+      },
+    });
+  }
+
+  async sendAcademyInvitation(
+    { email, role, academyName, token }: Invitation,
+    locale: EmailLocale,
+  ): Promise<void> {
+    const query = new URLSearchParams({ token });
+    await this.send('academy-invitation', {
+      to: email,
+      locale,
+      variables: {
+        academyName,
+        roleName: INVITED_ROLE_NAMES[locale][role],
+        invitationUrl: this.pageUrl(
+          CLIENT_FRONTEND_URL,
+          locale,
+          'invitation',
+          query,
+        ),
+        expiresInDays: INVITATION_TTL_DAYS,
       },
     });
   }
@@ -112,18 +154,19 @@ export class AccountEmailsService {
     const query = new URLSearchParams({ token });
     if (user.hashed_password === null) query.set('first_password', 'true');
 
-    return this.pageUrl(user, locale, 'reset-password', query);
+    return this.pageUrl(this.frontendOf(user), locale, 'reset-password', query);
+  }
+
+  private frontendOf({ role }: Recipient): string | undefined {
+    return isModerator(role) ? ADMIN_FRONTEND_URL : CLIENT_FRONTEND_URL;
   }
 
   private pageUrl(
-    user: Recipient,
+    base: string | undefined,
     locale: EmailLocale,
     page: string,
     query: URLSearchParams,
   ): string {
-    const base = isModerator(user.role)
-      ? ADMIN_FRONTEND_URL
-      : CLIENT_FRONTEND_URL;
     return `${(base ?? '').replace(/\/+$/, '')}/${locale}/${page}?${query.toString()}`;
   }
 

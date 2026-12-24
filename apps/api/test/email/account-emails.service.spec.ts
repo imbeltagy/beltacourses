@@ -123,6 +123,37 @@ describe('AccountEmailsService', () => {
     });
   });
 
+  it.each([
+    ['en', 'teacher', 'teacher'],
+    ['en', 'academy_moderator', 'moderator'],
+    ['ar', 'teacher', 'معلّم'],
+    ['ar', 'academy_moderator', 'مشرف'],
+  ] as const)(
+    'invites in %s as %s, linking to the public app',
+    async (locale, role, roleName) => {
+      await service.sendAcademyInvitation(
+        {
+          email: 'new@x.com',
+          role,
+          academyName: 'Belta Academy',
+          token: 'a-token',
+        },
+        locale,
+      );
+
+      expect(emailService.send).toHaveBeenCalledWith('academy-invitation', {
+        to: 'new@x.com',
+        locale,
+        variables: {
+          academyName: 'Belta Academy',
+          roleName,
+          invitationUrl: `https://app.example.com/${locale}/invitation?token=a-token`,
+          expiresInDays: 7,
+        },
+      });
+    },
+  );
+
   it('swallows a send failure so the request still succeeds', async () => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     emailService.send.mockRejectedValue(new Error('mail down'));

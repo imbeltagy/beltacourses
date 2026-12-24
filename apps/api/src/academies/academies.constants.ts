@@ -1,3 +1,14 @@
+import { AcademyRole } from '@repo/db';
+
 export const ACADEMY_NAME_MIN_LENGTH = 2;
 export const ACADEMY_NAME_MAX_LENGTH = 100;
 export const ACADEMY_DESCRIPTION_MAX_LENGTH = 1000;
+
+export const INVITABLE_ROLES = [
+  AcademyRole.academy_moderator,
+  AcademyRole.teacher,
+] as const;
+export type InvitableRole = (typeof INVITABLE_ROLES)[number];
+
+export const INVITATION_TTL_DAYS = 7;
+export const INVITATION_TOKEN_BYTES = 32;
