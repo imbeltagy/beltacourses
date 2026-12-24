@@ -4,9 +4,10 @@ import { useGetCurrentUser } from "../api/hooks/users/get-current-user-hook";
 import type { Permission } from "../types/api/permissions";
 import { hasPermission } from "../utils/has-permission";
 
-/** Whether the signed-in user holds a permission. `false` until they are loaded. */
-export function useCan(permission: Permission): boolean {
+/** Returns `can(permission)` for the signed-in user. It answers `false` until they are loaded. */
+export function useCan() {
   const { data: user } = useGetCurrentUser();
 
-  return user !== undefined && hasPermission(user, permission);
+  return (permission: Permission) =>
+    user !== undefined && hasPermission(user, permission);
 }

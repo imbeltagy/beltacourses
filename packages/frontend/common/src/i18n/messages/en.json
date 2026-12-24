@@ -377,7 +377,8 @@
     "items": {
       "home": "Home",
       "users": "Users",
-      "groups": "Groups"
+      "groups": "Groups",
+      "academies": "Academies"
     },
     "yourAcademies": "Your academies",
     "createAcademy": "Create academy",
@@ -465,6 +466,22 @@
         "permissions": "Permissions",
         "save": "Save changes",
         "create": "Create group"
+      }
+    },
+    "academies": {
+      "title": "Academies",
+      "description": "Every academy on the platform.",
+      "searchPlaceholder": "Search academy name…",
+      "searchLabel": "Search academies",
+      "empty": "No academies yet.",
+      "emptyFiltered": "No academies match your search.",
+      "columns": {
+        "name": "Name",
+        "description": "Description",
+        "created": "Created"
+      },
+      "details": {
+        "description": "Created {created}"
       }
     }
   },

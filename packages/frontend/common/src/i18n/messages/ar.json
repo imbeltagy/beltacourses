@@ -377,7 +377,8 @@
     "items": {
       "home": "الرئيسية",
       "users": "المستخدمون",
-      "groups": "المجموعات"
+      "groups": "المجموعات",
+      "academies": "الأكاديميات"
     },
     "yourAcademies": "أكاديمياتك",
     "createAcademy": "إنشاء أكاديمية",
@@ -465,6 +466,22 @@
         "permissions": "الصلاحيات",
         "save": "حفظ التغييرات",
         "create": "إنشاء المجموعة"
+      }
+    },
+    "academies": {
+      "title": "الأكاديميات",
+      "description": "كل أكاديمية على المنصة.",
+      "searchPlaceholder": "ابحث باسم الأكاديمية…",
+      "searchLabel": "بحث في الأكاديميات",
+      "empty": "لا توجد أكاديميات بعد.",
+      "emptyFiltered": "لا توجد أكاديميات تطابق بحثك.",
+      "columns": {
+        "name": "الاسم",
+        "description": "الوصف",
+        "created": "تاريخ الإنشاء"
+      },
+      "details": {
+        "description": "أُنشئت في {created}"
       }
     }
   },

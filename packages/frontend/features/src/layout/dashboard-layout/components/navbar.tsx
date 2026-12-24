@@ -6,8 +6,9 @@ import { Logo } from "@repo/frontend/components/logo";
 import { usePathname } from "@repo/frontend/i18n/navigation";
 import { cn } from "@repo/frontend/utils";
 import { imgUrl } from "@repo/frontend/utils/img-url";
+import { useCan } from "../../../hooks/use-can";
 import { isActive } from "../is-active";
-import { navigation } from "../nav-config";
+import { navigation, type NavItem } from "../nav-config";
 import type { NavbarType } from "../constants";
 import { FullNavItem, MiniNavItem } from "./nav-item";
 
@@ -31,6 +32,9 @@ export function Navbar({
   const searchParams = useSearchParams();
   const search = searchParams.toString();
   const mini = variant === "mini";
+  const can = useCan();
+
+  const isShown = ({ permission }: NavItem) => !permission || can(permission);
 
   return (
     <nav
@@ -71,7 +75,7 @@ export function Navbar({
               ))}
 
             <ul className="flex flex-col gap-1">
-              {section.items.map((item) => {
+              {section.items.filter(isShown).map((item) => {
                 const active = isActive(
                   item.path,
                   pathname,
