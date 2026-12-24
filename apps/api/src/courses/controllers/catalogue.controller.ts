@@ -23,7 +23,8 @@ import { CatalogueService } from '../modules/catalogue/catalogue.service';
 @ApiTags('catalogue')
 @ApiBadRequestResponse({
   type: ErrorResponseDto,
-  description: '`VALIDATION_FAILED`, or `BAD_REQUEST`: an id that is not a UUID.',
+  description:
+    '`VALIDATION_FAILED`, or `BAD_REQUEST`: an id that is not a UUID.',
 })
 @Controller('catalogue')
 export class CatalogueController {

@@ -32,6 +32,10 @@ export type CourseAccess = {
   role: AcademyRole | null;
   /** The route asks for something of a published course that anyone may watch. */
   is_preview: boolean;
+  /** The caller bought it and was not refunded. */
+  is_owned: boolean;
+  /** The route names a lecture the owner has not unlocked yet. */
+  is_locked: boolean;
 };
 
 /** The loaded shape of every resource `access` in `@Auth()` can name. */

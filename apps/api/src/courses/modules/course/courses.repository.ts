@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
-import type { Prisma } from '@repo/db';
+import { CourseStatus, type Prisma } from '@repo/db';
 import {
   COURSE_OMIT,
   type CourseSummary,
@@ -22,7 +23,7 @@ import {
   replaceImages,
   saveFileEvents,
 } from '../files/course-files.repository';
-import { lockCourse } from '../../utils/lock-course.util';
+import { findLockedCourse, lockCourse } from '../../utils/lock-course.util';
 
 @Injectable()
 export class CoursesRepository {
@@ -143,12 +144,32 @@ export class CoursesRepository {
     return result.count;
   }
 
-  /** Returns how many rows changed: 0 when the course was just deleted. */
-  async softDelete(id: string): Promise<number> {
-    const result = await this.prisma.client.course.updateMany({
-      where: { id, deleted_at: null },
-      data: { deleted_at: new Date() },
+  /** `hasSales` is asked with the course locked (design doc 13). */
+  softDelete(id: string, hasSales: () => Promise<boolean>): Promise<void> {
+    return this.prisma.client.$transaction(async (tx) => {
+      await lockCourse(tx, id);
+      if (await hasSales()) {
+        throw new AppException(ErrorCode.COURSE_HAS_PURCHASES);
+      }
+      await tx.course.update({
+        where: { id },
+        data: { deleted_at: new Date() },
+      });
     });
-    return result.count;
+  }
+
+  findSummary(id: string): Promise<CourseSummary | null> {
+    return this.prisma.client.course.findFirst({
+      where: { id, deleted_at: null },
+      omit: COURSE_OMIT,
+    });
+  }
+
+  /** Waits for a change of the course that is being saved, then answers from it. */
+  isPublished(id: string): Promise<boolean> {
+    return this.prisma.client.$transaction(async (tx) => {
+      const course = await findLockedCourse(tx, id);
+      return course?.status === CourseStatus.published;
+    });
   }
 }

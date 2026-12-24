@@ -27,6 +27,8 @@ const access = (
   is_author,
   role,
   is_preview,
+  is_owned: false,
+  is_locked: false,
 });
 
 describe('coursePolicy', () => {
@@ -90,6 +92,33 @@ describe('heldCoursePermissions', () => {
         access(null, false, null, true),
         user(Role.student),
       ),
+    ).toEqual([]);
+  });
+});
+
+describe('coursePolicy for the owner of a bought course', () => {
+  const bought = { ...access(null, false, null), is_owned: true };
+
+  it('lets them read it and watch it', () => {
+    expect(coursePolicy(bought)).toEqual(WATCH);
+  });
+
+  it('keeps the content of a locked lecture, unless it is a demo', () => {
+    const locked = { ...bought, is_locked: true };
+
+    expect(coursePolicy(locked)).toEqual(['courses:read']);
+    expect(coursePolicy({ ...locked, is_preview: true })).toEqual(WATCH);
+  });
+
+  it('adds nothing to what the writer holds, and no action for the page', () => {
+    const writer = { ...access(null, true, null), is_owned: true };
+
+    expect(coursePolicy(writer)).toEqual(ALL);
+    expect(
+      heldCoursePermissions(bought, {
+        role: Role.student,
+        permissions: [],
+      } as unknown as RequestUser),
     ).toEqual([]);
   });
 });

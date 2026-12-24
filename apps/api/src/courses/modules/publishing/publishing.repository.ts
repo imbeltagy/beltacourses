@@ -44,11 +44,14 @@ export class PublishingRepository {
     });
   }
 
-  unpublish(id: string): Promise<void> {
+  /** `hasSales` is asked with the course locked (design doc 13). */
+  unpublish(id: string, hasSales: () => Promise<boolean>): Promise<void> {
     return this.prisma.client.$transaction(async (tx) => {
       const { status } = await lockCourse(tx, id);
       assertStatus(status, CourseStatus.published);
-      // T-043: refuse here once the course has a purchase (design doc 14).
+      if (await hasSales()) {
+        throw new AppException(ErrorCode.COURSE_HAS_PURCHASES);
+      }
       await tx.course.update({
         where: { id },
         data: { status: CourseStatus.draft, published_at: null },

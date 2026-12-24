@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CourseStatus } from '@repo/db';
 import { AcademiesFacade } from '../../../academies/academies.facade';
 import type { CourseSummary } from '../../../iam/access/access.types';
+import { PurchasesFacade } from '../../../purchases/purchases.facade';
 import type { PublishState } from '../../types/courses.types';
 import { missingRequirements } from '../../utils/publish-requirements.util';
 import { PublishingRepository } from './publishing.repository';
@@ -11,6 +12,7 @@ export class PublishingService {
   constructor(
     private readonly publishingRepository: PublishingRepository,
     private readonly academies: AcademiesFacade,
+    private readonly purchases: PurchasesFacade,
   ) {}
 
   /** What a draft still needs. Nothing for any other status. */
@@ -40,7 +42,9 @@ export class PublishingService {
   }
 
   unpublish(id: string): Promise<void> {
-    return this.publishingRepository.unpublish(id);
+    return this.publishingRepository.unpublish(id, () =>
+      this.purchases.hasSales(id),
+    );
   }
 
   close(id: string): Promise<void> {
