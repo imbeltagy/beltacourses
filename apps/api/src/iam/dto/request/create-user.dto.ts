@@ -9,6 +9,7 @@ import {
   IsString,
   MaxLength,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 import { ASSIGNABLE_ROLES } from '../../constants/auth.constants';
 import { blankToUndefined } from '@repo/backend/transforms';
@@ -34,7 +35,7 @@ export class CreateUserDto {
   avatar?: Express.Multer.File;
 
   @ApiPropertyOptional({ enum: ASSIGNABLE_ROLES, default: Role.student })
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsIn(ASSIGNABLE_ROLES)
   role: Role = Role.student;
 

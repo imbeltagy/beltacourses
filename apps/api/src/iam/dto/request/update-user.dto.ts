@@ -17,7 +17,7 @@ import { blankToNull } from '@repo/backend/transforms';
  */
 export class UpdateUserDto {
   @ApiPropertyOptional({ minLength: 2, maxLength: 100 })
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
