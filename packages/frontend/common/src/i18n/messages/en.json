@@ -63,7 +63,8 @@
     "groupUpdated": "Group saved.",
     "groupDeleted": "Group deleted.",
     "groupAssignmentUpdated": "Group updated. The admin will be signed out of their sessions.",
-    "passwordSaved": "Your password was saved."
+    "passwordSaved": "Your password was saved.",
+    "roleChanged": "Your account was changed."
   },
   "roles": {
     "student": "Student",
@@ -249,7 +250,8 @@
     },
     "roles": {
       "academy_moderator": "Moderator",
-      "teacher": "Teacher"
+      "teacher": "Teacher",
+      "owner": "Owner"
     }
   },
   "nav": {
@@ -270,7 +272,10 @@
       "home": "Home",
       "users": "Users",
       "groups": "Groups"
-    }
+    },
+    "yourAcademies": "Your academies",
+    "createAcademy": "Create academy",
+    "createAccount": "Create student or teacher account"
   },
   "table": {
     "search": "Search…",
@@ -449,5 +454,21 @@
     "dateOfBirth": "Date of birth",
     "avatar": "Avatar",
     "avatarReplaceHint": "Choosing a file replaces the current avatar."
+  },
+  "changeRole": {
+    "title": "Create student or teacher account",
+    "subtitle": "Choose the account type and complete your profile. You keep your academies.",
+    "accountType": "Account type",
+    "confirm": {
+      "title": {
+        "student": "Change to a student account?",
+        "teacher": "Change to a teacher account?"
+      },
+      "body": {
+        "student": "This cannot be undone. Your main role becomes Student, and you cannot change it again. You keep your academies and your role in each one.",
+        "teacher": "This cannot be undone. Your main role becomes Teacher, and you cannot change it again. You keep your academies and your role in each one."
+      },
+      "submit": "Yes, change my account"
+    }
   }
 }
