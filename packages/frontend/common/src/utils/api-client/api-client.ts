@@ -2,6 +2,7 @@
 /// <reference types="next/types/global" />
 
 import { buildUrl, parseErrorBody } from "./helpers";
+import { send } from "./send";
 import {
   APIMethod,
   ApiClientErrorResponse,
@@ -214,16 +215,21 @@ export class ApiClient {
         }
       }
 
-      const res = await fetch(fullUrl, {
-        method,
-        headers: { ...headers, ...(options?.headers || {}) } as HeadersInit,
-        body:
-          options?.body instanceof FormData
-            ? options?.body
-            : JSON.stringify(options?.body),
-        cache: options?.cache,
-        next: options?.next,
-      });
+      const res = await send(
+        fullUrl,
+        {
+          method,
+          headers: { ...headers, ...(options?.headers || {}) } as HeadersInit,
+          body:
+            options?.body instanceof FormData
+              ? options?.body
+              : JSON.stringify(options?.body),
+          cache: options?.cache,
+          next: options?.next,
+          signal: options?.signal,
+        },
+        options?.onUploadProgress,
+      );
 
       const isJson = res.headers
         .get("content-type")
@@ -286,6 +292,9 @@ export class ApiClient {
         { success: false, data: null, status: res.status, ...body },
       );
     } catch {
+      // Stopped on purpose, so there is nothing to report.
+      if (options?.signal?.aborted) return failure(0, ClientErrorCode.ABORTED);
+
       return ApiClient.fail(
         { method, url: fullUrl, body: options?.body },
         failure(0, ClientErrorCode.NETWORK_ERROR),

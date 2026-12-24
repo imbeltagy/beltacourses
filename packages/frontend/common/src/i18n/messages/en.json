@@ -553,7 +553,8 @@
       "NETWORK_ERROR": "We couldn't reach the server. Please check your internet connection and try again.",
       "INVALID_ERROR_RESPONSE": "The server sent an unexpected response. Please try again.",
       "NO_REFRESH_TOKEN": "Your session has expired. Please log in again.",
-      "ACCOUNT_CREATED_LOGIN_FAILED": "Account created, but signing you in failed. Please log in."
+      "ACCOUNT_CREATED_LOGIN_FAILED": "Account created, but signing you in failed. Please log in.",
+      "ABORTED": "The upload was cancelled."
     },
     "fallback": {
       "login": "Couldn't log in, please try again.",
