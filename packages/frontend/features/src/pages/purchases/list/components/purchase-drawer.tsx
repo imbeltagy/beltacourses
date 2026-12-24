@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Drawer, Skeleton } from "@repo/frontend/ui";
+import { Skeleton } from "@repo/frontend/ui";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { useGetMyPurchase } from "../../../../api/hooks/purchases/get-my-purchase-hook";
+import { DetailsDrawer } from "../../../../components/details-drawer";
 import { useRefetchAt } from "../../../../hooks/use-refetch-at";
 import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
@@ -17,7 +18,6 @@ export function PurchaseDrawer({
   onClose: () => void;
 }) {
   const t = useTranslations("purchases");
-  const tCommon = useTranslations("common");
   const tErrors = useTranslations("errors");
   const { data, error, refetch } = useGetMyPurchase(id);
   const code = errorCode(error);
@@ -27,28 +27,14 @@ export function PurchaseDrawer({
   );
 
   return (
-    <Drawer.Backdrop isOpen onOpenChange={(open) => !open && onClose()}>
-      <Drawer.Content placement="right">
-        <Drawer.Dialog aria-label={t("details")}>
-          <Drawer.CloseTrigger aria-label={tCommon("close")} />
-          <Drawer.Header>
-            <Drawer.Heading className="text-lg font-semibold wrap-anywhere">
-              {data?.course_title ?? t("details")}
-            </Drawer.Heading>
-          </Drawer.Header>
-          <Drawer.Body className="text-foreground">
-            {data ? (
-              <PurchaseSummary purchase={data} />
-            ) : code ? (
-              <ErrorAlert
-                message={localizeError(tErrors, code, "getPurchase")}
-              />
-            ) : (
-              <Skeleton className="h-64 w-full" />
-            )}
-          </Drawer.Body>
-        </Drawer.Dialog>
-      </Drawer.Content>
-    </Drawer.Backdrop>
+    <DetailsDrawer title={data?.course_title ?? t("details")} onClose={onClose}>
+      {data ? (
+        <PurchaseSummary purchase={data} />
+      ) : code ? (
+        <ErrorAlert message={localizeError(tErrors, code, "getPurchase")} />
+      ) : (
+        <Skeleton className="h-64 w-full" />
+      )}
+    </DetailsDrawer>
   );
 }
