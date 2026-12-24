@@ -1,7 +1,7 @@
 # Academies
 
 - **Implements:** `022-academy-accounts`, `035-academy-staff`; `024-academy-course-workflow` later
-- **Status:** The API and the client pages are implemented. The admin pages are not.
+- **Status:** Implemented. Courses and profit (024) come later.
 - **Builds on:** [02-auth.md](./02-auth.md), [10-resource-access.md](./10-resource-access.md),
   [11-email-confirmation.md](./11-email-confirmation.md)
 
@@ -135,7 +135,12 @@ refused once the account is deleted.
 - The academy page has the tabs Edit, Members and Invitations, and both apps render the same components. A
   tab the caller has no permission for is hidden. Someone who cannot edit sees the details read-only.
 - The components are in `components/academy-tabs`. They never read a role: the page passes an `AcademyAccess`,
-  which says what the caller may do. The client page derives it from the caller's `AcademyRole`.
+  which says what the caller may do. The client page derives it from the caller's `AcademyRole`, the admin page
+  from the admin's permissions. An admin deals with both invitable roles.
+- The admin app shows "Academies" in the menu, and the academy filter of the users table, only with
+  `academies:read`. The filter searches the API and keeps only `academy_id` in the URL; it loads the academy to
+  show its name after a reload.
+- The admin's user page lists the user's academies, except for staff accounts and when the API returns `null`.
 - The open tab, search, filters, page and page size are in the URL. Changing the tab clears the search and
   filters, and a tab the caller may not use opens the first one. A page
   past the last one opens the last.

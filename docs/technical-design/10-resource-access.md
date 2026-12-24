@@ -2,7 +2,7 @@
 
 - **Implements:** `004-authZ`, and the access rules of `022-academy-accounts`, `024-academy-course-workflow`,
   `035-academy-staff`
-- **Status:** The first version is implemented: academies only, with ids read from path params. Body and query
+- **Status:** Implemented for academies, the first version: ids are read from path params only. Body and query
   ids, and nested resources, come with courses.
 - **Builds on:** [02-auth.md](./02-auth.md), [07-tenancy-and-courses.md](./07-tenancy-and-courses.md),
   [08-academies.md](./08-academies.md)

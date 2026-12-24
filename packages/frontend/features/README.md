@@ -45,9 +45,9 @@ src/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps
-├── utils/               localize-error, action-error, decode-reset-token,
+├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
-└── hooks/               use-query-state, use-gender-options, use-hydrated,
+└── hooks/               use-query-state, use-can, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email
 ```
 
@@ -76,7 +76,7 @@ Client components use the react-query hooks in `api/hooks/<area>/`, one
 `<purpose>-hook.ts` per action. Queries unwrap the result and throw an `ActionError`
 (`errorCode(error)` gives the code for `localizeError`); mutations resolve to the
 `{ success, error }` result and invalidate the related `api/query-keys.ts` keys.
-`useGetCurrentUser` loads the signed-in user.
+`useGetCurrentUser` loads the signed-in user, and `useCan` tells whether they hold a permission.
 
 `api/route-handlers/` holds the only code that sets or clears the httpOnly auth
 cookies (login, moderator-login, refresh, logout, reset-password, change-password), each exported as `POST` and

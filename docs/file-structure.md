@@ -279,8 +279,10 @@ apps/admin/src/app/
 └── (dashboard)/
     ├── layout.tsx             AuthGuard + EmailConfirmationGate + DashboardLayout
     ├── page.tsx               → pages/admin/home
-    ├── users/page.tsx         → pages/admin/users
-    └── groups/page.tsx        → pages/admin/groups
+    ├── users/page.tsx         → pages/admin/users (also users/new and users/[id])
+    ├── groups/page.tsx        → pages/admin/groups (also groups/new and groups/[id])
+    ├── academies/page.tsx     → pages/admin/academies
+    └── academies/[id]/page.tsx  → pages/admin/academy-details
 ```
 
 `apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
@@ -331,8 +333,8 @@ packages/frontend/features/src/         @repo/frontend-features
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
-├── utils/                localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
-└── hooks/                use-query-state, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
+├── utils/                localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
+└── hooks/                use-query-state, use-can, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 
 ## The page triad

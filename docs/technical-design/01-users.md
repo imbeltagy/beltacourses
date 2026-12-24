@@ -47,6 +47,7 @@ tokens show the new role after their next refresh.
 - `GET /users/me` and `GET /users/:id` add `academies: [{ id, name, logo, role }]`, active memberships only.
   It is `null` when the caller is an admin without `academies:read`. Other user responses do not have the
   field.
+- `GET /users/me` also has `permissions`. See [02-auth.md](./02-auth.md).
 - `GET /users?academy_id=` keeps only the active members of that academy. It is ignored without
   `academies:read`.
 
