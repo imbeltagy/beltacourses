@@ -12,12 +12,11 @@ export function useUpdateCurrentUser() {
   return useMutation({
     mutationFn: (input: UpdateCurrentUserInput) =>
       updateCurrentUserAction(input),
-    onSuccess: (result) => {
-      if (result.success) {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.users.current(),
-        });
-      }
+    // A refused request can also mean that the profile is out of date.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.users.current(),
+      });
     },
   });
 }
