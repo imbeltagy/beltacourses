@@ -101,4 +101,9 @@
   .checkbox__control::before {
     border-radius: 0.25rem;
   }
+
+  /* HeroUI stretches a picture that is not square. */
+  .avatar__image {
+    object-fit: cover;
+  }
 }
