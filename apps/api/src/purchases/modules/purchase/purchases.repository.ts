@@ -56,20 +56,22 @@ export class PurchasesRepository {
   }
 
   /**
-   * Also for an expired purchase: the money may arrive late. Completing again changes
-   * nothing.
+   * Also for an expired purchase: the money may arrive late. A completed or refunded one is
+   * left as it is, with no events: the same confirmation may arrive twice.
    */
-  complete(id: string, student_id: string): Promise<Purchase> {
+  complete(id: string): Promise<{ purchase: Purchase; eventIds: string[] }> {
     return this.prisma.client.$transaction(async (tx) => {
-      const found = await tx.purchase.findFirst({ where: { id, student_id } });
+      const found = await tx.purchase.findUnique({ where: { id } });
       if (!found) throw new AppException(ErrorCode.PURCHASE_NOT_FOUND);
-      const { course_id } = found;
+      const { student_id, course_id } = found;
       await lockPurchases(tx, student_id, course_id);
 
       const purchase = await tx.purchase.findUniqueOrThrow({ where: { id } });
-      if (purchase.status === PurchaseStatus.completed) return purchase;
-      if (purchase.status === PurchaseStatus.refunded) {
-        throw new AppException(ErrorCode.PURCHASE_STATUS_CONFLICT);
+      if (
+        purchase.status === PurchaseStatus.completed ||
+        purchase.status === PurchaseStatus.refunded
+      ) {
+        return { purchase, eventIds: [] };
       }
       await this.giveWayTo(tx, purchase);
 
@@ -80,13 +82,13 @@ export class PurchasesRepository {
           completed_at: new Date(),
         },
       });
-      await saveEvents(tx, [
+      const eventIds = await saveEvents(tx, [
         {
           name: 'purchase.completed',
           payload: { purchase_id: id, user_id: student_id, course_id },
         },
       ]);
-      return completed;
+      return { purchase: completed, eventIds };
     });
   }
 

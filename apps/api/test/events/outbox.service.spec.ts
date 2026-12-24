@@ -16,7 +16,11 @@ const event = (id: string, name = 'files.linked'): OutboxEvent => ({
 
 describe('OutboxService', () => {
   let queue: { add: jest.Mock };
-  let repository: { findWaiting: jest.Mock; markProcessed: jest.Mock };
+  let repository: {
+    findWaiting: jest.Mock;
+    findWaitingByIds: jest.Mock;
+    markProcessed: jest.Mock;
+  };
   let service: OutboxService;
 
   beforeEach(() => {
@@ -24,6 +28,7 @@ describe('OutboxService', () => {
     queue = { add: jest.fn().mockResolvedValue({}) };
     repository = {
       findWaiting: jest.fn().mockResolvedValue([]),
+      findWaitingByIds: jest.fn().mockResolvedValue([]),
       markProcessed: jest.fn().mockResolvedValue(undefined),
     };
     service = new OutboxService(
@@ -91,14 +96,16 @@ describe('OutboxService', () => {
     });
   });
 
-  it('delivers at once, and queues nothing when all went well', async () => {
+  it('delivers the named events at once, and nothing else', async () => {
     const handler = jest.fn().mockResolvedValue(undefined);
     service.on('files.linked', handler);
-    repository.findWaiting.mockResolvedValueOnce([event('e1')]);
+    repository.findWaitingByIds.mockResolvedValueOnce([event('e1')]);
 
-    await service.deliverNow();
+    await service.deliverNow(['e1']);
 
-    expect(handler).toHaveBeenCalled();
+    expect(repository.findWaitingByIds).toHaveBeenCalledWith(['e1']);
+    expect(repository.findWaiting).not.toHaveBeenCalled();
+    expect(handler).toHaveBeenCalledTimes(1);
     expect(queue.add).not.toHaveBeenCalled();
   });
 
@@ -107,17 +114,17 @@ describe('OutboxService', () => {
       'a handler failed',
       () => {
         service.on('files.linked', () => Promise.reject(new Error('no')));
-        repository.findWaiting.mockResolvedValueOnce([event('e1')]);
+        repository.findWaitingByIds.mockResolvedValueOnce([event('e1')]);
       },
     ],
     [
       'the events could not be read',
-      () => repository.findWaiting.mockRejectedValue(new Error('down')),
+      () => repository.findWaitingByIds.mockRejectedValue(new Error('down')),
     ],
   ])('leaves it to the queue when %s', async (_, arrange) => {
     arrange();
 
-    await expect(service.deliverNow()).resolves.toBeUndefined();
+    await expect(service.deliverNow(['e1'])).resolves.toBeUndefined();
     expect(queue.add).toHaveBeenCalled();
   });
 });

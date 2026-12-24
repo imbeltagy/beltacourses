@@ -73,8 +73,9 @@ export class RefundsService {
   }
 
   async approve(id: string, adminId: string): Promise<void> {
-    await this.refundsRepository.approve(await this.find(id), adminId);
-    await this.outbox.deliverNow();
+    const request = await this.find(id);
+    const eventIds = await this.refundsRepository.approve(request, adminId);
+    await this.outbox.deliverNow(eventIds);
   }
 
   /** The student gets the reason by email, when the account still exists. */

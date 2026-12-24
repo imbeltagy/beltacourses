@@ -1,4 +1,4 @@
-import { ErrorCode } from '@repo/backend/errors';
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import { CourseStatus, PurchaseStatus, SellerType } from '@repo/db';
 import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
 import type { CoursesFacade } from '../../../../src/courses/courses.facade';
@@ -53,8 +53,8 @@ describe('PurchasesService', () => {
     repository.findHeld.mockResolvedValue(null);
     repository.create.mockResolvedValue({ purchase, created: true });
     repository.complete.mockResolvedValue({
-      ...purchase,
-      status: PurchaseStatus.completed,
+      purchase: { ...purchase, status: PurchaseStatus.completed },
+      eventIds: ['event-1'],
     });
     courses.findSaleFacts.mockResolvedValue(facts);
     courses.isPublished.mockResolvedValue(true);
@@ -139,6 +139,17 @@ describe('PurchasesService', () => {
     expect(repository.removePending).toHaveBeenCalledWith('purchase-1');
   });
 
+  it('removes the purchase when the course keeps being changed', async () => {
+    courses.isPublished.mockRejectedValue(
+      new AppException(ErrorCode.COURSE_STATUS_CONFLICT),
+    );
+
+    await expect(buy()).rejects.toThrow(
+      errorWith(ErrorCode.COURSE_STATUS_CONFLICT),
+    );
+    expect(repository.removePending).toHaveBeenCalledWith('purchase-1');
+  });
+
   it('leaves the purchase of another request alone', async () => {
     repository.create.mockResolvedValue({ purchase, created: false });
 
@@ -154,8 +165,37 @@ describe('PurchasesService', () => {
     });
 
     await expect(buy()).resolves.toMatchObject({ status: 'completed' });
-    expect(repository.complete).toHaveBeenCalledWith('purchase-1', 'user-1');
-    expect(outbox.deliverNow).toHaveBeenCalled();
+    expect(repository.complete).toHaveBeenCalledWith('purchase-1');
+    expect(outbox.deliverNow).toHaveBeenCalledWith(['event-1']);
+  });
+
+  describe('a confirmation replayed after a refund', () => {
+    beforeEach(() => {
+      repository.complete.mockResolvedValue({
+        purchase: { ...purchase, status: PurchaseStatus.refunded },
+        eventIds: [],
+      });
+      repository.findOfStudent.mockResolvedValue(purchase);
+    });
+
+    it('changes nothing for the payment', async () => {
+      await expect(service.confirmPayment('purchase-1')).resolves.toMatchObject(
+        { status: 'refunded' },
+      );
+    });
+
+    it('is a conflict for the buyer', async () => {
+      await expect(service.complete('user-1', 'purchase-1')).rejects.toThrow(
+        errorWith(ErrorCode.PURCHASE_STATUS_CONFLICT),
+      );
+    });
+  });
+
+  it("completes nobody else's purchase", async () => {
+    await expect(service.complete('user-2', 'purchase-1')).rejects.toThrow(
+      errorWith(ErrorCode.PURCHASE_NOT_FOUND),
+    );
+    expect(repository.complete).not.toHaveBeenCalled();
   });
 
   it('gives only a pending purchase as pending', async () => {

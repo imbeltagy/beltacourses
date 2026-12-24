@@ -343,4 +343,117 @@ describe('Purchases, lists and progress (integration)', () => {
     await saved.remove(student, course.id);
     await saved.remove(student, course.id);
   });
+
+  it('lets a completed demo open nothing, and keeps what was open', async () => {
+    const student = randomUUID();
+    const course = await publishedCourse(0);
+    await purchases.buy(student, course.id);
+    const [one, two, three] = course.lectures as [string, string, string];
+    const demo = (id: string, is_demo: boolean) =>
+      lectures.update(course.id, id, { is_demo });
+    const unlocked = async () =>
+      (await progress.findOne(student, course.id)).unlocked_lecture_ids;
+
+    await demo(two, true);
+    await progress.complete(student, course.id, two);
+    await expect(unlocked()).resolves.toEqual([one, two]);
+
+    await demo(two, false);
+    await progress.complete(student, course.id, one);
+    await expect(unlocked()).resolves.toEqual([one, two, three]);
+
+    // Undone, moved behind a new lecture, and still open.
+    await progress.undo(student, course.id, one);
+    const added = await lectures.create(course.id, course.module, {
+      title: 'New',
+      content: 'text',
+    });
+    await modules.reorder(course.id, [
+      {
+        id: course.module,
+        lecture_ids: [added.id, one, two, three],
+      },
+    ]);
+    await expect(unlocked()).resolves.toEqual([added.id, one, two, three]);
+  });
+
+  it('opens a lecture added after the last completed one, and keeps it', async () => {
+    const student = randomUUID();
+    const course = await publishedCourse(0);
+    await purchases.buy(student, course.id);
+    for (const id of course.lectures) {
+      await progress.complete(student, course.id, id);
+    }
+    const add = async (title: string) =>
+      (
+        await lectures.create(course.id, course.module, {
+          title,
+          content: 'text',
+        })
+      ).id;
+
+    const fourth = await add('4');
+    await expect(progress.findOne(student, course.id)).resolves.toMatchObject({
+      next_lecture: { id: fourth },
+    });
+
+    const between = await add('between');
+    await modules.reorder(course.id, [
+      {
+        id: course.module,
+        lecture_ids: [...course.lectures, between, fourth],
+      },
+    ]);
+    const after = await progress.findOne(student, course.id);
+    expect(after.unlocked_lecture_ids).toEqual([
+      ...course.lectures,
+      between,
+      fourth,
+    ]);
+  });
+
+  it('answers 30 buyers during returns to draft without failing', async () => {
+    const course = await publishedCourse();
+    const students = Array.from({ length: 30 }, () => randomUUID());
+
+    const [bought, drafts] = await Promise.all([
+      Promise.allSettled(
+        students.map((student) => purchases.buy(student, course.id)),
+      ),
+      Promise.allSettled(
+        Array.from({ length: 3 }, () => publishing.unpublish(course.id)),
+      ),
+    ]);
+
+    const expected = [
+      ErrorCode.COURSE_NOT_FOR_SALE,
+      ErrorCode.COURSE_STATUS_CONFLICT,
+      ErrorCode.COURSE_HAS_PURCHASES,
+    ];
+    for (const result of [...bought, ...drafts]) {
+      if (result.status === 'rejected') {
+        expect(expected).toContain((result.reason as { error: string }).error);
+      }
+    }
+    const sold = bought.some(({ status }) => status === 'fulfilled');
+    const drafted = drafts.some(({ status }) => status === 'fulfilled');
+    expect(sold && drafted).toBe(false);
+  }, 30_000);
+
+  it('changes nothing on a replayed confirmation', async () => {
+    const student = randomUUID();
+    const course = await publishedCourse();
+    const purchase = await buyNow(student, course.id);
+
+    await expect(purchases.confirmPayment(purchase.id)).resolves.toMatchObject({
+      status: 'completed',
+    });
+    const request = await refunds.create(student, purchase.id, 'why');
+    await refunds.approve(request.id, ADMIN);
+
+    await expect(purchases.confirmPayment(purchase.id)).resolves.toMatchObject({
+      status: 'refunded',
+    });
+    await expect(owned.isOwned(student, course.id)).resolves.toBe(false);
+  });
 });

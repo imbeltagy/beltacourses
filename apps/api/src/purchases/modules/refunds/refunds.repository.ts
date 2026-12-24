@@ -68,11 +68,11 @@ export class RefundsRepository {
     return { items, total };
   }
 
-  /** Marks the request and the purchase, and reports it, or nothing at all. */
+  /** Marks the request and the purchase and saves the event, whose id it gives, or nothing. */
   approve(
     { id, purchase }: RefundRequestWithPurchase,
     decided_by: string,
-  ): Promise<void> {
+  ): Promise<string[]> {
     const { id: purchase_id, student_id, course_id } = purchase;
     return this.prisma.client.$transaction(async (tx) => {
       await lockPurchases(tx, student_id, course_id);
@@ -88,7 +88,7 @@ export class RefundsRepository {
       if (refunded.count === 0) {
         throw new AppException(ErrorCode.PURCHASE_STATUS_CONFLICT);
       }
-      await saveEvents(tx, [
+      return saveEvents(tx, [
         {
           name: 'purchase.refunded',
           payload: { purchase_id, user_id: student_id, course_id },

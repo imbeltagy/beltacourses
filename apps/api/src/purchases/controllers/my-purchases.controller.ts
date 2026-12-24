@@ -61,7 +61,7 @@ export class MyPurchasesController {
   @ApiConflictResponse({
     type: ErrorResponseDto,
     description:
-      '`COURSE_ALREADY_OWNED`: bought, or the caller can watch it anyway. `COURSE_NOT_FOR_SALE`: it is not published.',
+      '`COURSE_ALREADY_OWNED`: bought, or the caller can watch it anyway. `COURSE_NOT_FOR_SALE`: it is not published. `COURSE_STATUS_CONFLICT`: it is being changed, try again.',
   })
   async buy(
     @CurrentUser() user: RequestUser,

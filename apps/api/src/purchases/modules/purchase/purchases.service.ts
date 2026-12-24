@@ -36,19 +36,29 @@ export class PurchasesService {
 
     const data = await this.price(studentId, courseId);
     const { purchase, created } = await this.purchasesRepository.create(data);
-    // The course may have left the catalogue since it was read. Asked after the purchase is
-    // saved, so that a return to draft sees it or is seen here (design doc 13).
-    if (created && !(await this.courses.isPublished(courseId))) {
-      await this.purchasesRepository.removePending(purchase.id);
-      throw new AppException(ErrorCode.COURSE_NOT_FOR_SALE);
-    }
+    if (created) await this.assertStillForSale(purchase);
     return this.resume(purchase);
   }
 
-  /** Stands in for the payment until Stripe confirms it (T-011). */
+  /**
+   * Stands in for the payment until Stripe confirms it (T-011), for the buyer only.
+   */
   async complete(studentId: string, id: string): Promise<Purchase> {
-    const purchase = await this.purchasesRepository.complete(id, studentId);
-    await this.outbox.deliverNow();
+    await this.findOfStudent(studentId, id);
+    const purchase = await this.confirmPayment(id);
+    if (purchase.status === PurchaseStatus.refunded) {
+      throw new AppException(ErrorCode.PURCHASE_STATUS_CONFLICT);
+    }
+    return purchase;
+  }
+
+  /**
+   * What a payment confirmation does, also T-011's webhook. Safe to repeat: a completed or
+   * refunded purchase stays as it is.
+   */
+  async confirmPayment(id: string): Promise<Purchase> {
+    const { purchase, eventIds } = await this.purchasesRepository.complete(id);
+    await this.outbox.deliverNow(eventIds);
     return purchase;
   }
 
@@ -130,8 +140,23 @@ export class PurchasesService {
       throw new AppException(ErrorCode.COURSE_ALREADY_OWNED);
     }
     return purchase.price_cents === 0
-      ? this.complete(purchase.student_id, purchase.id)
+      ? this.confirmPayment(purchase.id)
       : purchase;
+  }
+
+  /**
+   * The course may have left the catalogue since it was read. Asked after the purchase is
+   * saved, so that a return to draft sees it or is seen here (design doc 14).
+   */
+  private async assertStillForSale({ id, course_id }: Purchase): Promise<void> {
+    try {
+      if (!(await this.courses.isPublished(course_id))) {
+        throw new AppException(ErrorCode.COURSE_NOT_FOR_SALE);
+      }
+    } catch (error) {
+      await this.purchasesRepository.removePending(id);
+      throw error;
+    }
   }
 
   /** The price and the split of a new purchase, fixed from here on. */

@@ -87,10 +87,12 @@ describe('RefundsService', () => {
   });
 
   it('approves and waits for the access to end', async () => {
+    repository.approve.mockResolvedValue(['event-1']);
+
     await service.approve('request-1', 'admin');
 
     expect(repository.approve).toHaveBeenCalledWith(request, 'admin');
-    expect(outbox.deliverNow).toHaveBeenCalled();
+    expect(outbox.deliverNow).toHaveBeenCalledWith(['event-1']);
   });
 
   it('rejects and emails the reason', async () => {

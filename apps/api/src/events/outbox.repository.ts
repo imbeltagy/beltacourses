@@ -21,6 +21,12 @@ export class OutboxRepository {
     });
   }
 
+  findWaitingByIds(ids: string[]): Promise<OutboxEvent[]> {
+    return this.prisma.client.outboxEvent.findMany({
+      where: { id: { in: ids }, processed_at: null },
+    });
+  }
+
   async markProcessed(id: string): Promise<void> {
     await this.prisma.client.outboxEvent.updateMany({
       where: { id, processed_at: null },

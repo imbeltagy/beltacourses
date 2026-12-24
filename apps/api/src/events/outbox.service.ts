@@ -47,12 +47,16 @@ export class OutboxService {
   }
 
   /**
-   * `deliver` for a change the caller must see in the next request: waits for the handlers.
-   * Never throws, what fails here is retried by the queue.
+   * `deliver` for a change the caller must see in the next request: waits for the handlers of
+   * these events only. Never throws, what fails here is retried by the queue.
    */
-  async deliverNow(): Promise<void> {
+  async deliverNow(ids: string[]): Promise<void> {
     try {
-      if ((await this.processWaiting()) === 0) return;
+      let failed = false;
+      for (const event of await this.repository.findWaitingByIds(ids)) {
+        if (!(await this.process(event))) failed = true;
+      }
+      if (!failed) return;
     } catch (error) {
       this.logger.error(`Could not deliver at once: ${String(error)}`);
     }
