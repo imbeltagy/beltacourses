@@ -1,0 +1,55 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { AuthCard } from "../../../../components/auth-card";
+import { useResetLink } from "../hooks/use-reset-link";
+import { CheckingSession } from "./checking-session";
+import { InvalidLink } from "./invalid-link";
+import { OtherAccount } from "./other-account";
+import { ResetPasswordForm } from "./reset-password-form";
+import { SessionCheckError } from "./session-check-error";
+
+export function ResetLink({
+  token,
+  hasSession,
+  isFirstPassword,
+}: {
+  token: string;
+  hasSession: boolean;
+  isFirstPassword: boolean;
+}) {
+  const t = useTranslations(
+    isFirstPassword ? "auth.setPassword" : "auth.resetPassword",
+  );
+  const { state, onRejected } = useResetLink({ token, hasSession });
+
+  switch (state.status) {
+    case "invalid":
+      return <InvalidLink email={state.email} />;
+    case "checking":
+      return <CheckingSession />;
+    case "otherAccount":
+      return (
+        <OtherAccount
+          currentEmail={state.currentEmail}
+          linkEmail={state.linkEmail}
+        />
+      );
+    case "sessionCheckFailed":
+      return (
+        <AuthCard title={t("title")} subtitle={t("subtitle")}>
+          <SessionCheckError error={state.error} />
+        </AuthCard>
+      );
+    case "ready":
+      return (
+        <AuthCard title={t("title")} subtitle={t("subtitle")}>
+          <ResetPasswordForm
+            token={token}
+            submitLabel={t("submit")}
+            onRejected={onRejected}
+          />
+        </AuthCard>
+      );
+  }
+}

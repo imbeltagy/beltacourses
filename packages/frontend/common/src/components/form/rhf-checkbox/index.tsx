@@ -33,10 +33,10 @@ export function RHFCheckbox({
             isDisabled={disabled}
             isInvalid={!!error}
           >
-            <Checkbox.Control>
-              <Checkbox.Indicator />
-            </Checkbox.Control>
             <Checkbox.Content>
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
               <Label>{label}</Label>
             </Checkbox.Content>
           </Checkbox>

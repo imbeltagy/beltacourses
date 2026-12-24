@@ -34,15 +34,17 @@ src/
 │   ├── index.tsx        the page — a server component, re-exported by the app
 │   ├── components/      markup used by this page only
 │   └── hooks/           this page's state and submit handlers
-├── layout/<name>/       page shells (auth-layout, dashboard-layout, ...) plus
+├── layout/<name>/       page shells (auth-layout, app-header, dashboard-layout, ...) plus
 │                        auth-provider and auth-guard
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
 ├── api/hooks/<area>/    react-query hook per action (login-hook.ts → useLogin)
 ├── api/query-keys.ts    every query key
-├── api/route-handlers/  auth/ (login, moderator-login, refresh, logout), utils/
+├── api/route-handlers/  auth/ (login, moderator-login, refresh, logout,
+│                        reset-password, change-password), utils/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
-└── hooks/               use-query-state
+├── utils/               localize-error, action-error, decode-reset-token, ...
+└── hooks/               use-query-state, use-hydrated, use-send-reset-link
 ```
 
 ### The page triad
@@ -73,7 +75,7 @@ Client components use the react-query hooks in `api/hooks/<area>/`, one
 `useGetCurrentUser` loads the signed-in user.
 
 `api/route-handlers/` holds the only code that sets or clears the httpOnly auth
-cookies (login, moderator-login, refresh, logout), each exported as `POST` and
+cookies (login, moderator-login, refresh, logout, reset-password, change-password), each exported as `POST` and
 re-exported by the apps as `app/api/auth/**/route.ts`. Cookies expire with their
 tokens. `layout/auth-provider` hydrates `useAuthStore` from the access cookie;
 `layout/auth-guard` redirects to `/login` when neither cookie exists.

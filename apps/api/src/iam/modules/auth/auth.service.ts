@@ -26,10 +26,16 @@ export class AuthService {
     if (this.tokensUtil.kindOf(user) !== kind) {
       throw new AppException(ErrorCode.INVALID_CREDENTIALS);
     }
+    return this.startSession(user, permissions);
+  }
 
+  async startSession(
+    user: UserWithRelations,
+    permissions: string[],
+  ): Promise<LoginResponseDto> {
     const sid = randomUUID();
     const pair = this.tokensUtil.signPair(user, sid);
-    // If this throws (Redis down) the login fails; no token is handed out.
+    // If this throws (Redis down) the request fails; no token is handed out.
     await this.sessionService.create(
       sid,
       this.snapshot(user, permissions, pair.refresh_token),
@@ -82,7 +88,7 @@ export class AuthService {
     await this.sessionService.remove(user.sid, user.id);
   }
 
-  async verifyPassword(password: string, hash: string): Promise<void> {
+  async verifyPassword(password: string, hash: string | null): Promise<void> {
     const valid = await this.passwordService.compare(password, hash);
     if (!valid) throw new AppException(ErrorCode.INVALID_CREDENTIALS);
   }

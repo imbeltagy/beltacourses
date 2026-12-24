@@ -60,10 +60,10 @@ export function RHFRadioGroup({
                 value={option.value}
                 className={slotProps?.radioWrapper?.className}
               >
-                <Radio.Control>
-                  <Radio.Indicator />
-                </Radio.Control>
                 <Radio.Content>
+                  <Radio.Control>
+                    <Radio.Indicator />
+                  </Radio.Control>
                   <Label {...slotProps?.radioLabel}>{option.label}</Label>
                 </Radio.Content>
               </Radio>

@@ -58,10 +58,10 @@ export function PermissionPicker({
                         isSelected={selected.includes(permission)}
                         onChange={(checked) => toggle(permission, checked)}
                       >
-                        <Checkbox.Control>
-                          <Checkbox.Indicator />
-                        </Checkbox.Control>
                         <Checkbox.Content>
+                          <Checkbox.Control>
+                            <Checkbox.Indicator />
+                          </Checkbox.Control>
                           <Label
                             className="cursor-pointer font-mono text-xs font-normal"
                             title={action}

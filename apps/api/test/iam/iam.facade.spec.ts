@@ -1,11 +1,15 @@
+import { Logger } from '@nestjs/common';
 import { errorWith } from '../helpers/error-with';
 import { userRow } from '../helpers/rows';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { Role } from '@repo/db';
 import { IamFacade } from '../../src/iam/iam.facade';
 import type { SessionService } from '../../src/iam/modules/auth/session.service';
+import type { PasswordResetService } from '../../src/iam/modules/auth/password-reset.service';
+import type { PasswordService } from '../../src/iam/modules/auth/password.service';
 import type { AuthService } from '../../src/iam/modules/auth/auth.service';
 import type { UserService } from '../../src/iam/modules/user/user.service';
+import type { RequestUser } from '../../src/iam/types/auth.types';
 import type { GroupsService } from '../../src/iam/modules/groups/groups.service';
 import type { AccountEmailsService } from '../../src/email/account-emails.service';
 
@@ -18,10 +22,20 @@ describe('IamFacade', () => {
   let facade: IamFacade;
   let authService: {
     login: jest.Mock;
+    startSession: jest.Mock;
     verifyPassword: jest.Mock;
     verifyRefreshToken: jest.Mock;
     refresh: jest.Mock;
     logout: jest.Mock;
+  };
+  let passwordService: { hash: jest.Mock; compare: jest.Mock };
+  let passwordResetService: {
+    issueToken: jest.Mock;
+    verifyToken: jest.Mock;
+    assertUsable: jest.Mock;
+    consume: jest.Mock;
+    cancelToken: jest.Mock;
+    startEmailCooldown: jest.Mock;
   };
   let sessionService: {
     remove: jest.Mock;
@@ -36,6 +50,7 @@ describe('IamFacade', () => {
     update: jest.Mock;
     softDelete: jest.Mock;
     setGroup: jest.Mock;
+    updatePassword: jest.Mock;
     findIdsByGroup: jest.Mock;
   };
   let groupsService: {
@@ -44,15 +59,31 @@ describe('IamFacade', () => {
     update: jest.Mock;
     delete: jest.Mock;
   };
-  let accountEmails: { sendAccountCreated: jest.Mock };
+  let accountEmails: {
+    sendAccountCreated: jest.Mock;
+    sendPasswordReset: jest.Mock;
+  };
 
   beforeEach(() => {
     authService = {
       login: jest.fn(),
+      startSession: jest.fn().mockResolvedValue({ access_token: 'new' }),
       verifyPassword: jest.fn().mockResolvedValue(undefined),
       verifyRefreshToken: jest.fn(),
       refresh: jest.fn(),
       logout: jest.fn(),
+    };
+    passwordService = {
+      hash: jest.fn().mockResolvedValue('hashed-value'),
+      compare: jest.fn(),
+    };
+    passwordResetService = {
+      issueToken: jest.fn().mockResolvedValue('a-reset-token'),
+      verifyToken: jest.fn(),
+      assertUsable: jest.fn().mockResolvedValue(undefined),
+      consume: jest.fn().mockResolvedValue(undefined),
+      cancelToken: jest.fn().mockResolvedValue(undefined),
+      startEmailCooldown: jest.fn().mockResolvedValue(true),
     };
     sessionService = {
       remove: jest.fn().mockResolvedValue(undefined),
@@ -67,6 +98,7 @@ describe('IamFacade', () => {
       update: jest.fn(),
       softDelete: jest.fn(),
       setGroup: jest.fn(),
+      updatePassword: jest.fn(),
       findIdsByGroup: jest.fn().mockResolvedValue([]),
     };
     groupsService = {
@@ -77,10 +109,13 @@ describe('IamFacade', () => {
     };
     accountEmails = {
       sendAccountCreated: jest.fn().mockResolvedValue(undefined),
+      sendPasswordReset: jest.fn().mockResolvedValue(undefined),
     };
 
     facade = new IamFacade(
       authService as unknown as AuthService,
+      passwordService as unknown as PasswordService,
+      passwordResetService as unknown as PasswordResetService,
       sessionService as unknown as SessionService,
       userService as unknown as UserService,
       groupsService as unknown as GroupsService,
@@ -89,6 +124,20 @@ describe('IamFacade', () => {
   });
 
   describe('register', () => {
+    it('hands UserService the hash, never the plaintext password', async () => {
+      await facade.register({
+        email: 'a@example.com',
+        password: 'plaintext-password',
+        name: 'A',
+        role: Role.student,
+      });
+
+      expect(passwordService.hash).toHaveBeenCalledWith('plaintext-password');
+      expect(JSON.stringify(userService.create.mock.calls)).not.toContain(
+        'plaintext-password',
+      );
+    });
+
     it('forces confirmed: false and passes the chosen role through', async () => {
       userService.create.mockResolvedValue({ id: 'user-1' });
 
@@ -101,6 +150,7 @@ describe('IamFacade', () => {
 
       expect(userService.create).toHaveBeenCalledWith(
         expect.objectContaining({ role: Role.teacher, confirmed: false }),
+        'hashed-value',
         undefined,
       );
     });
@@ -118,6 +168,7 @@ describe('IamFacade', () => {
 
       expect(userService.create).toHaveBeenCalledWith(
         expect.objectContaining({ confirmed: false }),
+        'hashed-value',
         undefined,
       );
     });
@@ -138,6 +189,7 @@ describe('IamFacade', () => {
 
       expect(userService.create).toHaveBeenCalledWith(
         expect.objectContaining({ email: 'a@example.com' }),
+        'hashed-value',
         avatar,
       );
     });
@@ -162,7 +214,7 @@ describe('IamFacade', () => {
     it('checks the hash, loads the public profile and issues a client pair', async () => {
       userService.findByEmailWithPassword.mockResolvedValue({
         id: 'user-1',
-        hashed_password: 'hashed-value',
+        hashed_password: 'hashed',
       });
       const profile = user();
       userService.findById.mockResolvedValue(profile);
@@ -171,7 +223,7 @@ describe('IamFacade', () => {
       await expect(facade.login(dto)).resolves.toEqual({ access_token: 'a' });
       expect(authService.verifyPassword).toHaveBeenCalledWith(
         'password',
-        'hashed-value',
+        'hashed',
       );
       expect(authService.login).toHaveBeenCalledWith(profile, 'client', []);
     });
@@ -179,7 +231,7 @@ describe('IamFacade', () => {
     it('loginModerator issues with the moderator flag', async () => {
       userService.findByEmailWithPassword.mockResolvedValue({
         id: 'admin-1',
-        hashed_password: 'hashed-value',
+        hashed_password: 'hashed',
       });
       const profile = user({ role: Role.admin, group_id: 'group-1' });
       userService.findById.mockResolvedValue(profile);
@@ -195,7 +247,7 @@ describe('IamFacade', () => {
     it('gives an admin with no group no permissions', async () => {
       userService.findByEmailWithPassword.mockResolvedValue({
         id: 'admin-1',
-        hashed_password: 'hashed-value',
+        hashed_password: 'hashed',
       });
       const profile = user({ role: Role.admin, group_id: null });
       userService.findById.mockResolvedValue(profile);
@@ -215,10 +267,23 @@ describe('IamFacade', () => {
       expect(authService.verifyPassword).not.toHaveBeenCalled();
     });
 
+    it('refuses a password that was replaced while it was being checked', async () => {
+      userService.findByEmailWithPassword.mockResolvedValue({
+        id: 'user-1',
+        hashed_password: 'old-hash',
+      });
+      userService.findById.mockResolvedValue(user());
+
+      await expect(facade.login(dto)).rejects.toThrow(
+        errorWith(ErrorCode.INVALID_CREDENTIALS),
+      );
+      expect(authService.login).not.toHaveBeenCalled();
+    });
+
     it('stops at a wrong password without loading the profile', async () => {
       userService.findByEmailWithPassword.mockResolvedValue({
         id: 'user-1',
-        hashed_password: 'hashed-value',
+        hashed_password: 'hashed',
       });
       authService.verifyPassword.mockRejectedValue(
         new AppException(ErrorCode.INVALID_CREDENTIALS),
@@ -277,7 +342,7 @@ describe('IamFacade', () => {
       );
 
       await expect(facade.refresh('a-refresh-token')).rejects.toThrow(
-        errorWith(ErrorCode.INVALID_REFRESH_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
       expect(sessionService.remove).toHaveBeenCalledWith('sid-1', 'user-1');
       expect(authService.refresh).not.toHaveBeenCalled();
@@ -313,24 +378,315 @@ describe('IamFacade', () => {
     });
   });
 
+  describe('forgotPassword', () => {
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+    it('emails a 30 minute link in the given locale', async () => {
+      userService.findByEmailWithPassword.mockResolvedValue(user());
+
+      facade.forgotPassword('student@beltacourses.com', 'ar');
+      await settle();
+
+      expect(passwordResetService.startEmailCooldown).toHaveBeenCalledWith(
+        'user-1',
+      );
+      expect(passwordResetService.issueToken).toHaveBeenCalledWith(
+        user(),
+        30 * 60,
+      );
+      expect(accountEmails.sendPasswordReset).toHaveBeenCalledWith(
+        user(),
+        'a-reset-token',
+        'ar',
+      );
+    });
+
+    it('returns before the lookup finishes', () => {
+      userService.findByEmailWithPassword.mockReturnValue(
+        new Promise(() => {}),
+      );
+
+      expect(facade.forgotPassword('a@example.com', 'en')).toBeUndefined();
+    });
+
+    it('does nothing for an unknown email', async () => {
+      userService.findByEmailWithPassword.mockResolvedValue(null);
+
+      facade.forgotPassword('nobody@example.com', 'en');
+      await settle();
+
+      expect(passwordResetService.startEmailCooldown).not.toHaveBeenCalled();
+      expect(accountEmails.sendPasswordReset).not.toHaveBeenCalled();
+    });
+
+    it('keeps the earlier link when the account was emailed a moment ago', async () => {
+      userService.findByEmailWithPassword.mockResolvedValue(user());
+      passwordResetService.startEmailCooldown.mockResolvedValue(false);
+
+      facade.forgotPassword('student@beltacourses.com', 'en');
+      await settle();
+
+      expect(passwordResetService.issueToken).not.toHaveBeenCalled();
+      expect(accountEmails.sendPasswordReset).not.toHaveBeenCalled();
+    });
+
+    it('logs a failure instead of throwing or leaving a rejection', async () => {
+      const logged = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => {});
+      userService.findByEmailWithPassword.mockRejectedValue(
+        new Error('db down'),
+      );
+
+      expect(() => facade.forgotPassword('a@example.com', 'en')).not.toThrow();
+      await settle();
+
+      expect(logged).toHaveBeenCalledWith(expect.stringContaining('db down'));
+    });
+  });
+
+  /** Records the order in which the given mocks are called. */
+  const recordOrder = (mocks: Record<string, jest.Mock>): string[] => {
+    const order: string[] = [];
+    for (const [name, mock] of Object.entries(mocks)) {
+      const original = mock.getMockImplementation();
+      mock.mockImplementation((...args: unknown[]): unknown => {
+        order.push(name);
+        return original?.(...args);
+      });
+    }
+    return order;
+  };
+
+  describe('resetPassword', () => {
+    const claims = { sub: 'user-1', jti: 'jti-1' };
+    const dto = {
+      token: 'a-reset-token',
+      new_password: 'new-password',
+      logout_other_sessions: true,
+    };
+
+    beforeEach(() => {
+      passwordResetService.verifyToken.mockReturnValue(claims);
+      passwordService.compare.mockResolvedValue(false);
+      userService.findById.mockResolvedValue(user());
+      userService.updatePassword.mockResolvedValue(true);
+    });
+
+    it('checks, consumes, writes, ends the sessions, then starts a new one', async () => {
+      const order = recordOrder({
+        assertUsable: passwordResetService.assertUsable,
+        compare: passwordService.compare,
+        hash: passwordService.hash,
+        consume: passwordResetService.consume,
+        updatePassword: userService.updatePassword,
+        removeAllForUser: sessionService.removeAllForUser,
+        startSession: authService.startSession,
+      });
+
+      await expect(facade.resetPassword(dto)).resolves.toEqual({
+        access_token: 'new',
+      });
+
+      expect(order).toEqual([
+        'assertUsable',
+        'compare',
+        'hash',
+        'consume',
+        'updatePassword',
+        'removeAllForUser',
+        'startSession',
+      ]);
+      expect(userService.updatePassword).toHaveBeenCalledWith(
+        user(),
+        'hashed-value',
+      );
+    });
+
+    it('leaves the other sessions alone when asked to', async () => {
+      await facade.resetPassword({ ...dto, logout_other_sessions: false });
+
+      expect(sessionService.removeAllForUser).not.toHaveBeenCalled();
+      expect(authService.startSession).toHaveBeenCalled();
+    });
+
+    it('gives an admin the permissions of their group', async () => {
+      const admin = user({ role: Role.admin, group_id: 'group-1' });
+      userService.findById.mockResolvedValue(admin);
+
+      await facade.resetPassword(dto);
+
+      expect(authService.startSession).toHaveBeenCalledWith(admin, [
+        'users:read',
+      ]);
+    });
+
+    it('does not consume the token when the password is unchanged', async () => {
+      passwordService.compare.mockResolvedValue(true);
+
+      await expect(facade.resetPassword(dto)).rejects.toThrow(
+        errorWith(ErrorCode.PASSWORD_UNCHANGED),
+      );
+      expect(passwordResetService.consume).not.toHaveBeenCalled();
+      expect(userService.updatePassword).not.toHaveBeenCalled();
+    });
+
+    it('writes nothing when a parallel submit already used the token', async () => {
+      passwordResetService.consume.mockRejectedValue(
+        new AppException(ErrorCode.INVALID_RESET_TOKEN),
+      );
+
+      await expect(facade.resetPassword(dto)).rejects.toThrow(
+        errorWith(ErrorCode.INVALID_RESET_TOKEN),
+      );
+      expect(userService.updatePassword).not.toHaveBeenCalled();
+      expect(sessionService.removeAllForUser).not.toHaveBeenCalled();
+    });
+
+    it('starts no session when the password changed or the user was deleted meanwhile', async () => {
+      userService.updatePassword.mockResolvedValue(false);
+
+      await expect(facade.resetPassword(dto)).rejects.toThrow(
+        errorWith(ErrorCode.INVALID_RESET_TOKEN),
+      );
+      expect(authService.startSession).not.toHaveBeenCalled();
+    });
+
+    it('reports a deleted user as an invalid token', async () => {
+      userService.findById.mockRejectedValue(
+        new AppException(ErrorCode.USER_NOT_FOUND),
+      );
+
+      await expect(facade.resetPassword(dto)).rejects.toThrow(
+        errorWith(ErrorCode.INVALID_RESET_TOKEN),
+      );
+    });
+
+    it('lets other lookup failures through', async () => {
+      userService.findById.mockRejectedValue(new Error('db down'));
+
+      await expect(facade.resetPassword(dto)).rejects.toThrow('db down');
+    });
+  });
+
+  describe('changePassword', () => {
+    const caller = { id: 'user-1', sid: 'sid-1' } as RequestUser;
+    const dto = {
+      old_password: 'old-password',
+      new_password: 'new-password',
+      logout_other_sessions: true,
+    };
+
+    beforeEach(() => {
+      passwordService.compare.mockImplementation((plain: string) =>
+        Promise.resolve(plain === 'old-password'),
+      );
+      userService.findById.mockResolvedValue(user());
+      userService.updatePassword.mockResolvedValue(true);
+    });
+
+    it('ends the calling and other sessions before starting a new one', async () => {
+      const order = recordOrder({
+        cancelToken: passwordResetService.cancelToken,
+        updatePassword: userService.updatePassword,
+        remove: sessionService.remove,
+        removeAllForUser: sessionService.removeAllForUser,
+        startSession: authService.startSession,
+      });
+
+      await expect(facade.changePassword(caller, dto)).resolves.toEqual({
+        access_token: 'new',
+      });
+
+      expect(order).toEqual([
+        'cancelToken',
+        'updatePassword',
+        'remove',
+        'removeAllForUser',
+        'startSession',
+      ]);
+      expect(passwordResetService.cancelToken).toHaveBeenCalledWith('user-1');
+      expect(sessionService.remove).toHaveBeenCalledWith('sid-1', 'user-1');
+    });
+
+    it('still replaces the calling session when the others stay', async () => {
+      await facade.changePassword(caller, {
+        ...dto,
+        logout_other_sessions: false,
+      });
+
+      expect(sessionService.remove).toHaveBeenCalledWith('sid-1', 'user-1');
+      expect(sessionService.removeAllForUser).not.toHaveBeenCalled();
+    });
+
+    it('rejects a wrong old password without writing', async () => {
+      await expect(
+        facade.changePassword(caller, { ...dto, old_password: 'wrong' }),
+      ).rejects.toThrow(errorWith(ErrorCode.INCORRECT_PASSWORD));
+      expect(passwordResetService.cancelToken).not.toHaveBeenCalled();
+      expect(userService.updatePassword).not.toHaveBeenCalled();
+      expect(sessionService.remove).not.toHaveBeenCalled();
+    });
+
+    it('keeps every session when a parallel reset replaced the old password', async () => {
+      userService.updatePassword.mockResolvedValue(false);
+
+      await expect(facade.changePassword(caller, dto)).rejects.toThrow(
+        errorWith(ErrorCode.INCORRECT_PASSWORD),
+      );
+      expect(sessionService.remove).not.toHaveBeenCalled();
+      expect(sessionService.removeAllForUser).not.toHaveBeenCalled();
+      expect(authService.startSession).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unchanged password without writing', async () => {
+      await expect(
+        facade.changePassword(caller, { ...dto, new_password: 'old-password' }),
+      ).rejects.toThrow(errorWith(ErrorCode.PASSWORD_UNCHANGED));
+      expect(passwordResetService.cancelToken).not.toHaveBeenCalled();
+      expect(userService.updatePassword).not.toHaveBeenCalled();
+      expect(sessionService.remove).not.toHaveBeenCalled();
+    });
+  });
+
   describe('createUser', () => {
     const dto = {
       email: 'student@beltacourses.com',
-      password: 'plaintext-password',
       name: 'Jane Doe',
       role: Role.student,
     } as never;
 
-    it('creates the user, then emails them in the given locale', async () => {
+    it('creates the user with no password, then emails a 6 hour link in the given locale', async () => {
       userService.create.mockResolvedValue(user());
 
       await facade.createUser(dto, undefined, 'ar');
 
-      expect(userService.create).toHaveBeenCalledWith(dto, undefined);
+      expect(userService.create).toHaveBeenCalledWith(dto, null, undefined);
+      expect(passwordService.hash).not.toHaveBeenCalled();
+      expect(passwordResetService.issueToken).toHaveBeenCalledWith(
+        user(),
+        6 * 60 * 60,
+      );
       expect(accountEmails.sendAccountCreated).toHaveBeenCalledWith(
         user(),
+        'a-reset-token',
         'ar',
       );
+    });
+
+    it('still succeeds when the link cannot be issued', async () => {
+      const logged = jest
+        .spyOn(Logger.prototype, 'error')
+        .mockImplementation(() => {});
+      userService.create.mockResolvedValue(user());
+      passwordResetService.issueToken.mockRejectedValue(
+        new Error('ECONNREFUSED'),
+      );
+
+      await expect(facade.createUser(dto, undefined, 'en')).resolves.toEqual(
+        user(),
+      );
+      expect(logged).toHaveBeenCalled();
     });
 
     it('sends no email when creating fails', async () => {
@@ -537,6 +893,12 @@ describe('IamFacade', () => {
 
       expect(callOrder).toEqual(['softDelete', 'revoke']);
       expect(sessionService.removeAllForUser).toHaveBeenCalledWith('user-1');
+    });
+
+    it('cancels an emailed reset link, which would work again if the email is re-registered', async () => {
+      await facade.deleteUser('user-1');
+
+      expect(passwordResetService.cancelToken).toHaveBeenCalledWith('user-1');
     });
 
     it('revokes nothing when the user is unknown', async () => {

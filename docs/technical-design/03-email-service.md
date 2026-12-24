@@ -13,6 +13,12 @@
 - At send time `{{variable}}` placeholders are filled and **HTML-escaped**.
 - Locale: `Accept-Language` through `@EmailLocaleParam()`; `en` and `ar` (rtl), unknown or missing → `en`.
 
+## Development log
+
+When `NODE_ENV` is exactly `development`, `EmailService` logs each email's template, recipient and
+variables before it sends. The email is still sent. Variables can hold password links, so any other
+value, or none, logs nothing. The API's `dev` script sets it.
+
 ## Failure policy
 
 A send failure is logged and swallowed by the caller path: the triggering request (e.g. `POST /users`)
@@ -21,5 +27,10 @@ guarantees become a requirement.
 
 ## Wired and waiting
 
-Wired: staff-created account. Reset, verification and login-notification templates exist, waiting for
-their endpoints (see business story `032-password-reset`).
+Wired:
+
+- `account-created`: a staff-created account, with a link to set the password that lasts 6 hours.
+- `reset-password`: a forgotten password, with a link that lasts 30 minutes.
+
+Both links are described in [02-auth.md](./02-auth.md#passwords). `verify-email` and
+`login-notification` templates exist, waiting for their endpoints.

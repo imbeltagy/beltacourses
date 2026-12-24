@@ -1,6 +1,6 @@
 # Authentication and authorization
 
-- **Implements:** `003-authN`, `004-authZ`
+- **Implements:** `003-authN`, `004-authZ`, `032-password-reset`
 - **Status:** Implemented
 
 The first half says what the system does and why. The second half is the mechanics behind it.
@@ -12,12 +12,11 @@ The first half says what the system does and why. The second half is the mechani
 | Roles           | student, teacher, academy moderator | admin, super admin       |
 | Who             | the public                          | staff                    |
 | Sign in at      | the public app                      | a separate staff sign-in |
-| Remote sign-out | yes, takes effect within 30 min     | yes, instant             |
+| Remote sign-out | yes, instant                        | yes, instant             |
 
 Different risk profiles: a compromised student account is a nuisance, a compromised admin account
-can touch everyone's data. Staff get a shorter leash and an instant kill switch. Both sign-in flows
-return the identical "invalid email or password" for a wrong password _and_ for using the wrong
-flow — the public app never reveals that an address belongs to staff.
+can touch everyone's data. Staff get a shorter leash. Both sign-in flows return the
+identical "invalid email or password" for a wrong password _and_ for using the wrong flow — the public app never reveals that an address belongs to staff.
 
 ## Staying signed in
 
@@ -25,11 +24,11 @@ A short-lived credential proves identity on every request; a longer-lived one si
 pair without a password. Invisible in normal use — refreshed automatically. Each refresh credential
 works once: using it returns a new one.
 
-|                                                  | Clients       | Moderators          |
-| ------------------------------------------------ | ------------- | ------------------- |
-| Short-lived, refreshed automatically             | 30 min        | 5 min               |
-| Total lifetime before a real sign-in is required | 7 days        | 10 hours            |
-| Remote "sign out everywhere"                     | within 30 min | instant, everywhere |
+|                                                  | Clients | Moderators |
+| ------------------------------------------------ | ------- | ---------- |
+| Short-lived, refreshed automatically             | 30 min  | 5 min      |
+| Total lifetime before a real sign-in is required | 7 days  | 10 hours   |
+| Remote "sign out everywhere"                     | instant | instant    |
 
 ## Authorization: roles, permissions, groups
 
@@ -48,16 +47,15 @@ immediately, so a revoked permission can't keep being used for the rest of a liv
 
 ## Rate limiting
 
-Sign-in is limited to 5 attempts per minute per caller and credential refresh to 30; every other
-request uses the platform's normal, higher limit. The web apps sign in on the caller's behalf, so
-they forward the caller's address, and the API believes it only from the hosts in `TRUST_PROXY`.
+Sign-in and the three password endpoints are each limited to 5 attempts per minute per caller, and
+credential refresh to 30; every other request uses the platform's normal, higher limit. The web
+apps sign in on the caller's behalf, so they forward the caller's address, and the API believes it
+only from the hosts in `TRUST_PROXY`.
 
 ## Accepted trade-offs
 
-- **A client access token outlives a remote sign-out.** Clients have a server-side session, so it
-  can be ended, but the guard does not look the session up for clients (no Redis round trip on the
-  hottest path). The access token already issued stays valid until it expires, at most 30 minutes;
-  the next refresh fails.
+- **Every authenticated request reads the session from Redis**, for clients and moderators alike. It
+  costs a round trip, and it makes a remote sign-out immediate for everyone.
 - **Moderator permissions are a snapshot.** The session stores role, group and permissions at
   sign-in and at every refresh, so a permission check needs no database read. Every change that
   could alter them revokes the affected sessions, which is what keeps the snapshot honest.
@@ -75,18 +73,20 @@ they forward the caller's address, and the API believes it only from the hosts i
   roles with the same generic `401`. Both return `{ access_token, refresh_token, token_type,
 expires_in, refresh_expires_in }`.
 - `POST /auth/refresh` rotates: it returns a new access **and** refresh token on the same session
-  id, with the same response shape as login. It `401`s (`INVALID_REFRESH_TOKEN`) on a bad
+  id, with the same response shape as login. It `401`s (`UNAUTHORIZED`) on a bad
   signature, wrong token type, expiry, a missing session, a user that does not match the session, a
   hash mismatch, a lost rotation race, or a soft-deleted user (whose session it also removes).
 - `POST /auth/logout` deletes the caller's own session, for clients and moderators alike. Other
   sessions of the same user are untouched.
+- `POST /auth/forgot-password`, `POST /auth/reset-password` and `POST /auth/change-password`: see
+  [Passwords](#passwords).
 - `DELETE /users/:id/group` (`super_admin`) unassigns an admin's group, next to the existing
   `PUT /users/:id/group`.
 
 ## Tokens
 
 - JWT access + refresh via `@nestjs/jwt`, signed with **separate secrets** (`ACCESS_TOKEN_SECRET`,
-  `REFRESH_TOKEN_SECRET`). `TokensUtil` (`apps/api/src/iam/modules/auth/tokens.util.ts`) is the only code
+  `REFRESH_TOKEN_SECRET`). `TokensUtil` (`apps/api/src/iam/utils/tokens.util.ts`) is the only code
   that signs or verifies.
 - Header `alg` is pinned to `HS256` on sign and verify; any other algorithm is rejected. Header `typ`
   is `at+jwt` for access and `rt+jwt` for refresh, and verify rejects a mismatch, so one cannot be
@@ -121,25 +121,102 @@ expires_in, refresh_expires_in }`.
   corrected between revocations.
 - Logout deletes one session. Revocation (below) deletes all sessions of a user.
 
+## Passwords
+
+One set of endpoints serves clients and moderators. The issuer and lifetimes of the returned tokens
+follow the user's role, as in login.
+
+| Endpoint                     | Body                                                    | Success                   |
+| ---------------------------- | ------------------------------------------------------- | ------------------------- |
+| `POST /auth/forgot-password` | `email`                                                 | always `204`              |
+| `POST /auth/reset-password`  | `token`, `new_password`, `logout_other_sessions`        | `200`, same body as login |
+| `POST /auth/change-password` | `old_password`, `new_password`, `logout_other_sessions` | `200`, same body as login |
+
+- **Forgot** answers before the lookup, Redis and email work finishes, so timing does not reveal who
+  has an account. A failure is logged, never returned. A second request for the same account within a
+  minute is skipped silently, tracked by `password-reset-cooldown:{userId}` in Redis with a 60 second
+  TTL. The account-created email does not start that minute.
+- **Forgot and reset** are public, but like every public route they answer `401` `SESSION_EXPIRED` when
+  the request carries a valid access token whose session is gone. Callers send no `Authorization`
+  header to them.
+- **Change** needs a signed-in user, any role. It always replaces the calling session with a new one.
+  It also deletes `password-reset:{userId}`, so a reset link emailed earlier cannot override the new
+  password.
+- `logout_other_sessions: true` removes every session of the user before the new one is created;
+  `false` leaves the others alone.
+- A user with no password (`hashed_password` is `null`) gets `INVALID_CREDENTIALS` at login, like a
+  wrong password.
+- Errors, all `400`: `INVALID_RESET_TOKEN`, `INCORRECT_PASSWORD` (wrong old password; a `401` would make
+  the web apps refresh and replay the request) and `PASSWORD_UNCHANGED` (not checked when no password
+  is set).
+
+### Reset token
+
+- A JWT, `HS256`, header `typ` `rpt+jwt`, signed with its own `RESET_PASSWORD_TOKEN_SECRET`. Claims:
+  `sub`, `email`, `jti`, `iss`, `aud`, `iat`, `exp`. It cannot be used as an access or refresh token.
+- `password-reset:{userId}` in Redis holds the latest `jti`, with a TTL equal to the token's lifetime
+  (30 minutes, or 6 hours for a new account). So a newer link cancels the older one.
+  Deleting a user also deletes the key: re-creating the email keeps the user id, and the old link would
+  work again.
+- Every failure (forged, expired, wrong `typ`, replaced, used, deleted user) is `INVALID_RESET_TOKEN`.
+- Order: verify the JWT, load the user, check the `jti`, check that the password differs, hash, then
+  compare-and-delete the `jti` atomically. Only then update the password and the sessions. A rejected
+  password therefore does not use up the link, and of two parallel submits exactly one wins.
+
+### Races
+
+- Reset and change write the new hash only while the row still holds the hash they checked and the
+  user is not deleted. Otherwise reset answers `INVALID_RESET_TOKEN` and change `INCORRECT_PASSWORD`,
+  so a request holding the old password cannot undo a reset that finished first.
+- Login reads the user again after the slow password check and answers `INVALID_CREDENTIALS` if the
+  hash changed, so an old password cannot open a session after a reset ended the others.
+
+### Link
+
+`<frontend>/<locale>/reset-password?token=<jwt>`, plus `&first_password=true` when the user has no
+password, which only changes the page's wording. `<frontend>` is the admin app for moderators and the
+client app for everyone else. The page decodes the token to show its state; only the API verifies it.
+
+### Pages
+
+`/forgot-password` and `/reset-password` are the same pages in both web apps. `/reset-password` picks what
+to show in this order:
+
+1. No token: the change password form when signed in, otherwise a redirect to `/login`.
+2. The token is unreadable or expired, or the API answered `INVALID_RESET_TOKEN`: "This link no longer
+   works", with a button that requests a new link.
+3. Signed in with an email other than the token's: log out and continue, or go to the home page.
+4. Otherwise: the new password form.
+
+- Expiry is checked in the browser, after hydration. A session the API no longer accepts counts as signed
+  out. With no session cookie the page does not ask who is signed in: the `401` would reload it forever.
+- If the API cannot say who is signed in (unreachable, `429`, `5xx`), both forms stay hidden and the page
+  shows the error. A reset submitted then could end another account's session without a warning.
+- Reset and change go through same-origin route handlers, which set the cookies. Reset ends the session
+  the browser had, after the API succeeds. Change forwards the caller's `Authorization` header, so an
+  expired access token is refreshed and the request replayed.
+- `/reset-password` sends no `Referer`, because its URL holds the token.
+
 ## Authorization internals
 
 - One global `AuthGuard` (`APP_GUARD`, provided by `IamModule`) does authentication and authorization.
   Every route declares its access with `@Auth()`; there are no separate roles or permissions guards
   or decorators.
-- `@Auth()` takes one options object: `public`, `roles`, `permissions`. `{ public: true }` skips
-  authentication and sets `request.user` to `null`; it cannot carry `roles` or `permissions`.
+- `@Auth()` takes one options object: `public`, `roles`, `permissions`. `{ public: true }` lets a
+  request with a missing or invalid token through with `request.user` set to `null`; it cannot carry
+  `roles` or `permissions`.
   `{ public: false }` means any authenticated user. `@Auth({})` is a type error. It also adds the
   bearer-auth and `401`/`403` Swagger documentation unless the route is public.
 - A route with no `@Auth()` metadata throws a plain error, so a forgotten decorator is a `500` wiring
-  failure, never an open route. Login, register, refresh and health are `{ public: true }`.
-- Order of decisions: no bearer token → `MISSING_ACCESS_TOKEN` `401`; verification fails (signature,
-  `alg`, `typ`, `iss`, `aud`, role/issuer mismatch) → `INVALID_ACCESS_TOKEN` `401`; role not in the
-  required roles → `FORBIDDEN` `403`.
-- **Clients** pass on the token alone: no Redis lookup. A route that requires permissions is `403`
-  for a client.
-- **Moderators** (admin, super admin) need a live session: no session for `sid` →
-  `SESSION_EXPIRED` `401`. An admin must hold every required permission in the session snapshot,
-  else `403`; `super_admin` bypasses the permission check.
+  failure, never an open route. Login, register, refresh, forgot-password,
+  reset-password and health are `{ public: true }`.
+- Order of decisions: no bearer token → `UNAUTHORIZED` `401`; verification fails (signature,
+  `alg`, `typ`, `iss`, `aud`, role/issuer mismatch) → `UNAUTHORIZED` `401`; role not in the
+  required roles, or a client on a route that requires permissions → `FORBIDDEN` `403`; no live
+  session for `sid` → `SESSION_EXPIRED` `401`.
+- The session check applies to every role, so ending a session takes effect on the next request.
+- An admin must hold every required permission in the session snapshot, else `403`;
+  `super_admin` bypasses the permission check.
 - `request.user` is `{ id, email, name, role, sid, groupId, permissions }`; for clients `groupId` is
   `null` and `permissions` is `[]`. `@CurrentUser()` returns it, or `null` on a public route.
 - Permissions are `resource:action` strings with per-segment `*` wildcards (Apache Shiro
@@ -159,21 +236,23 @@ are used by one app. Nothing here is shared through `@repo/backend`.
 
 ```
 controllers (auth, users, groups)  →  IamFacade  →  AuthService, SessionService,
+                                                    PasswordService, PasswordResetService,
                                                     UserService, GroupsService,
                                                     AccountEmailsService
 AuthService     →  TokensUtil, PasswordService, SessionService
 SessionService  →  SessionRepository  →  Redis
+PasswordResetService  →  TokensUtil, PasswordResetRepository  →  Redis
 UserService     →  UserRepository, StorageService
 GroupsService   →  GroupsRepository
 ```
 
 - Controllers inject only `IamFacade`, even for pass-through CRUD.
 - Sub-services never inject each other. `IamFacade` holds every rule that crosses them: loading
-  permissions at login and refresh, revoking sessions, sending the account email. The modules for
+  permissions at login and refresh, revoking sessions, sending the account emails. The modules for
   auth, user and groups export only their services; `IamModule` provides the facade, the three
   controllers and the global guard.
-- The account-created email is sent from the facade by `AccountEmailsService`
-  (`apps/api/src/email/`) after the user is created. A failure is logged and swallowed; it never
+- The account-created and reset-password emails are sent from the facade by `AccountEmailsService`
+  (`apps/api/src/email/`), which also builds the link. A failure is logged and swallowed; it never
   fails the request.
 
 ## Revocation
@@ -184,10 +263,8 @@ The facade calls `SessionService.removeAllForUser` for every affected user when:
 - a group's permissions change (the user ids are read first), or a group is deleted (the user ids
   are read before the delete, because the foreign key then sets `group_id` to null);
 - a user is soft-deleted;
-- a user's role changes.
-
-Password reset will also revoke every session of the user once it exists (`032-password-reset`); the
-facade carries a `TODO(T-018)` marker for it.
+- a user's role changes;
+- a password is reset or changed with `logout_other_sessions: true`.
 
 Deploy note: the session keys and the token claims changed, so every session that existed before the
 rollout is invalidated once.

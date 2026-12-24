@@ -17,11 +17,9 @@ export class UserService {
     private readonly storageService: StorageService,
   ) {}
 
-  // FIXME: don't use password service here. also update the existing user with deletedAt with the new details but same password
-
   async create(
-    input: Omit<CreateUserDto, 'password'>,
-    hashedPassword: string,
+    input: CreateUserDto,
+    hashedPassword: string | null,
     avatar?: FileToUpload,
   ): Promise<UserWithRelations> {
     const existing = await this.usersRepository.findIdByEmail(input.email);
@@ -32,17 +30,16 @@ export class UserService {
       ? await this.storageService.upload(avatar)
       : undefined;
 
+    // Explicit nulls: a re-created user must not inherit the deleted account's profile.
     const sharedFields = {
       hashed_password: hashedPassword,
       name: input.name,
       role: input.role,
       confirmed: input.confirmed,
-      bio: input.bio,
-      gender: input.gender,
-      date_of_birth: input.date_of_birth
-        ? new Date(input.date_of_birth)
-        : undefined,
-      avatar_id: uploadedAvatar?.id,
+      bio: input.bio ?? null,
+      gender: input.gender ?? null,
+      date_of_birth: input.date_of_birth ? new Date(input.date_of_birth) : null,
+      avatar_id: uploadedAvatar?.id ?? null,
     };
 
     let entity: UserWithRelations;
@@ -50,6 +47,8 @@ export class UserService {
       if (existing) {
         entity = await this.usersRepository.update(existing.id, {
           ...sharedFields,
+          group_id: null,
+          deleted_at: null,
         });
 
         if (existing.avatar_id)
@@ -141,6 +140,19 @@ export class UserService {
 
   findIdsByGroup(groupId: string): Promise<string[]> {
     return this.usersRepository.findIdsByGroup(groupId);
+  }
+
+  /** False when the password changed or the user was deleted since `user` was read. */
+  async updatePassword(
+    user: Pick<User, 'id' | 'hashed_password'>,
+    hashedPassword: string,
+  ): Promise<boolean> {
+    const changed = await this.usersRepository.updatePassword(
+      user.id,
+      user.hashed_password,
+      hashedPassword,
+    );
+    return changed > 0;
   }
 
   setGroup(userId: string, groupId: string | null): Promise<UserWithRelations> {

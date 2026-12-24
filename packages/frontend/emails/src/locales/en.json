@@ -9,9 +9,10 @@
   "account-created": {
     "subject": "Your BeltaCourses account is ready",
     "title": "Your account is ready",
-    "intro": "An account has been created for you on BeltaCourses. You can sign in with the email address below.",
+    "intro": "An account has been created for you on BeltaCourses. Set a password to start signing in with the email address below.",
     "emailLabel": "Email:",
-    "action": "Sign in"
+    "action": "Set your password",
+    "expiry": "This link expires in {{expiresInHours}} hours. If it has expired, use \"Forgot password?\" on the sign-in page to get a new one."
   },
   "verify-email": {
     "subject": "Confirm your email address",

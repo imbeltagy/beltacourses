@@ -28,6 +28,9 @@ export const ASSIGNABLE_ROLES = [
 export const PASSWORD_SALT = process.env.PASSWORD_SALT;
 export const PASSWORD_SALT_ROUNDS = process.env.PASSWORD_SALT_ROUNDS;
 
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 72; // bcrypt ignores everything after 72 bytes
+
 export const MODERATOR_ROLES = [Role.admin, Role.super_admin] as const;
 
 export function isModerator(role: Role): boolean {

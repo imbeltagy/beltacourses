@@ -21,7 +21,7 @@ export function RegisterForm() {
           onSubmit={onSubmit}
           methods={form}
           id={FORM_ID}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-6"
         >
           <RHFInput name="name" label={t("common.fullName")} type="text" />
           <RHFInput name="email" label={t("common.email")} type="email" />

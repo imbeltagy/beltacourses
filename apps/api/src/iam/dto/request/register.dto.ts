@@ -8,17 +8,25 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { REGISTERABLE_ROLES } from '../../constants/auth.constants';
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  REGISTERABLE_ROLES,
+} from '../../constants/auth.constants';
 
 export class RegisterDto {
   @ApiProperty({ example: 'student@beltacourses.com' })
   @IsEmail()
   email: string;
 
-  @ApiProperty({ minLength: 8, maxLength: 72, example: 'a1234567' })
+  @ApiProperty({
+    minLength: PASSWORD_MIN_LENGTH,
+    maxLength: PASSWORD_MAX_LENGTH,
+    example: 'a1234567',
+  })
   @IsString()
-  @MinLength(8)
-  @MaxLength(72)
+  @MinLength(PASSWORD_MIN_LENGTH)
+  @MaxLength(PASSWORD_MAX_LENGTH)
   password: string;
 
   @ApiProperty({ minLength: 2, maxLength: 100, example: 'Jane Doe' })

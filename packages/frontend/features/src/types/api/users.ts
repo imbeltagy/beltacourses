@@ -57,7 +57,6 @@ export type ListUsersResponse = Paginated<User>;
 
 export type CreateUserInput = {
   email: string;
-  password: string;
   name: string;
   role?: Exclude<Role, "super_admin">;
   confirmed?: boolean;

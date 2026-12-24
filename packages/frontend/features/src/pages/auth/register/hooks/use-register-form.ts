@@ -6,12 +6,12 @@ import { useTranslations } from "next-intl";
 import * as yup from "yup";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
+import { PASSWORD_LENGTH } from "../../../../configs/password";
 import { localizeError } from "../../../../utils/localize-error";
 import { useRegister } from "../../../../api/hooks/auth/register-hook";
 import type { RegisterableRole } from "../../../../types/api/auth";
 
 const NAME = { min: 2, max: 100 };
-const PASSWORD = { min: 8, max: 72 };
 
 type T = ReturnType<typeof useTranslations<"validation">>;
 
@@ -25,8 +25,8 @@ const buildSchema = (t: T) =>
     email: yup.string().email(t("invalidEmail")).required(t("emailRequired")),
     password: yup
       .string()
-      .min(PASSWORD.min, t("passwordMin", PASSWORD))
-      .max(PASSWORD.max, t("passwordMax", PASSWORD))
+      .min(PASSWORD_LENGTH.min, t("passwordMin", PASSWORD_LENGTH))
+      .max(PASSWORD_LENGTH.max, t("passwordMax", PASSWORD_LENGTH))
       .required(t("passwordRequired")),
     role: yup.string<RegisterableRole>().required(t("roleRequired")),
     bio: yup.string().default(""),

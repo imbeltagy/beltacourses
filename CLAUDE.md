@@ -10,6 +10,7 @@ silently. Keep the two in step; do not redraw the tree here.
 ## Agent behaviour
 
 - Before you change a feature, read its user story and design doc.
+- Before you add or change a Figma screen, read [`FIGMA_RULES.md`](./FIGMA_RULES.md).
 - Commit or push only when asked.
 - Do not add a dependency without asking.
 - Before you call a task done, `lint`, `check-types` and `test` must pass.

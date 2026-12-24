@@ -101,15 +101,16 @@ apps/api/src/
 │   ├── guards/auth.guard.ts              the one global APP_GUARD
 │   ├── constants/                        env reads, TTLs, issuer paths, permission catalog
 │   ├── types/  utils/  mappers/  dto/
-│   ├── auth/                             AuthService, SessionService + repository,
-│   │                                     TokensUtil, PasswordService
-│   ├── user/                             UserService + repository
-│   └── groups/                           GroupsService + repository
+│   └── modules/
+│       ├── auth/                         AuthService, SessionService + repository,
+│       │                                 PasswordService, PasswordResetService + repository
+│       ├── user/                         UserService + repository
+│       └── groups/                       GroupsService + repository
 └── email/                                email.module, account-emails.service, URL envs
 ```
 
 `controllers → IamFacade → sub-services`. Sub-services never inject each other; the facade owns every
-rule that crosses them (loading permissions, revoking sessions, sending the account email). Other
+rule that crosses them (loading permissions, revoking sessions, sending the account emails). Other
 features import `@Auth` from `../iam`. See
 [`technical-design/02-auth.md`](./technical-design/02-auth.md).
 
@@ -258,11 +259,16 @@ export { default } from "@repo/frontend-features/pages/admin/users";
 apps/admin/src/app/
 ├── layout.tsx                 root: fonts, theme, globals.css
 ├── globals.css
-├── api/auth/                  route handlers: login, moderators/login, refresh, logout
+├── api/auth/                  route handlers: login, moderators/login, refresh, logout,
+│                              reset-password, change-password
 │   └── <name>/route.ts        → api/route-handlers/auth/<name> (re-export)
 ├── (auth)/
 │   ├── layout.tsx             guest-only guard + AuthLayout
 │   └── login/page.tsx         → pages/admin/login
+├── (password)/
+│   ├── layout.tsx             AuthLayout with no guard: these pages also open while signed in
+│   ├── forgot-password/page.tsx  → pages/auth/forgot-password
+│   └── reset-password/page.tsx   → pages/auth/reset-password
 └── (dashboard)/
     ├── layout.tsx             AuthGuard + DashboardLayout
     ├── page.tsx               → pages/admin/home
@@ -270,8 +276,9 @@ apps/admin/src/app/
     └── groups/page.tsx        → pages/admin/groups
 ```
 
-`apps/client` has the same shape: `api/auth/{login,refresh,logout}`, an `(auth)` group, and a `(main)`
-group whose layout wraps its children in `AuthGuard`. (Paths above omit the `[locale]` segment.)
+`apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
+an `(auth)` group that also holds the two password pages, and a `(main)` group whose layout wraps
+`AppHeader` and its children in `AuthGuard`. (Paths above omit the `[locale]` segment.)
 
 Only what genuinely cannot leave the app stays in it: `middleware.ts`, route handlers,
 `not-found.tsx`, `globals.css`, the root layout, and route-group layouts that guard access. Route
@@ -305,17 +312,18 @@ entry.
 ```
 packages/frontend/features/src/         @repo/frontend-features
 ├── pages/<area>/<page>/  the page triad — see below
-├── layout/<name>/        auth-layout, dashboard-layout, auth-provider, auth-guard
-├── components/<name>/    shared across pages (page-wrapper, table-search, table-pagination)
+├── layout/<name>/        auth-layout, app-header, dashboard-layout, auth-provider, auth-guard
+├── components/<name>/    shared across pages (page-wrapper, auth-card, account-menu, table-search, ...)
 ├── api/actions/<area>/   plain browser functions over ApiClient, one file per function (login-action.ts)
 ├── api/hooks/<area>/     react-query hook per action, one file per hook (login-hook.ts); private — no export key
 ├── api/query-keys.ts     every query key
-├── api/route-handlers/   auth/ (login, moderator-login, refresh, logout) + utils/ (session, api-fetch)
+├── api/route-handlers/   auth/ (login, moderator-login, refresh, logout, reset-password, change-password) + utils/ (session, api-fetch, forwarded-headers)
 ├── types/
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
-└── hooks/                use-query-state (internal — no barrel)
+├── utils/                localize-error, action-error, decode-reset-token, has-session-cookie, to-form-data
+└── hooks/                use-query-state, use-hydrated, use-send-reset-link (internal — no barrel)
 ```
 
 ## The page triad

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button, Card } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
+import { ForgotPasswordLink } from "../../../../components/forgot-password-link";
 import { useModeratorLoginForm } from "../hooks/use-moderator-login-form";
 
 const FORM_ID = "moderator-login-form";
@@ -20,14 +21,17 @@ export function ModeratorLoginForm() {
           onSubmit={onSubmit}
           methods={form}
           id={FORM_ID}
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-6"
         >
           <RHFInput name="email" label={t("common.email")} type="email" />
-          <RHFInput
-            name="password"
-            label={t("common.password")}
-            type="password"
-          />
+          <div className="flex flex-col gap-2">
+            <RHFInput
+              name="password"
+              label={t("common.password")}
+              type="password"
+            />
+            <ForgotPasswordLink />
+          </div>
         </Form>
       </Card.Content>
 

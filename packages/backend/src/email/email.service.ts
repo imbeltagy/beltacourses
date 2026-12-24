@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { EmailTemplatesAdapter } from './email-templates.adapter';
+import { NODE_ENV } from './email.constants';
 import { MailAdapter } from './mail.adapter';
 import type { EmailTemplateName, SendEmailInput } from './email.types';
 
@@ -33,6 +34,8 @@ export function fillVariables(
 
 @Injectable()
 export class EmailService {
+  private readonly logger = new Logger(EmailService.name);
+
   constructor(
     private readonly templates: EmailTemplatesAdapter,
     private readonly mail: MailAdapter,
@@ -46,6 +49,8 @@ export class EmailService {
     template: T,
     input: SendEmailInput<T>,
   ): Promise<void> {
+    this.logInDevelopment(template, input);
+
     const { html, subject } = await this.templates.load(template, input.locale);
     const variables: Record<string, string | number> = { ...input.variables };
 
@@ -55,5 +60,16 @@ export class EmailService {
       // Values are user data (a name can contain `<`), so they are escaped into HTML.
       html: fillVariables(html, variables, true),
     });
+  }
+
+  /** Variables carry secrets such as reset links, so an unset NODE_ENV must not log. */
+  private logInDevelopment<T extends EmailTemplateName>(
+    template: T,
+    { to, variables }: SendEmailInput<T>,
+  ): void {
+    if (NODE_ENV !== 'development') return;
+    this.logger.log(
+      `Email "${template}" to ${to}: ${JSON.stringify(variables)}`,
+    );
   }
 }

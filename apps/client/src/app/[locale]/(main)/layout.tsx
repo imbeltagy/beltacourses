@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { isLocale } from "@repo/frontend/i18n/routing";
+import { AppHeader } from "@repo/frontend-features/layout/app-header";
 import { AuthGuard } from "@repo/frontend-features/layout/auth-guard";
 
 export default async function Layout({
@@ -9,5 +10,10 @@ export default async function Layout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  return <AuthGuard locale={locale}>{children}</AuthGuard>;
+  return (
+    <AuthGuard locale={locale}>
+      <AppHeader />
+      {children}
+    </AuthGuard>
+  );
 }

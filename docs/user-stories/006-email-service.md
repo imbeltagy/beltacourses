@@ -11,5 +11,6 @@ Unknown or missing falls back to English.
 
 ### Used by
 
-- Creating an account by staff emails the new user.
-- Reset, verification and login-notification emails exist but wait for their features.
+- Creating an account by staff emails the new user a link to set their password.
+- Asking for a password reset emails a link to choose a new one.
+- Verification and login-notification emails exist but wait for their features.

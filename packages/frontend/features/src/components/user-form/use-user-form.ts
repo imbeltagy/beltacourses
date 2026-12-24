@@ -17,7 +17,6 @@ import {
 import { localizeError } from "../../utils/localize-error";
 
 const NAME = { min: 2, max: 100 };
-const PASSWORD = { min: 8, max: 72 };
 const BIO = { max: 1000 };
 
 /** Radix reserves `""` for "no selection", so an unset gender needs a value. */
@@ -32,18 +31,11 @@ const buildSchema = (t: T, isEdit: boolean) =>
       .min(NAME.min, t("nameMin", NAME))
       .max(NAME.max, t("nameMax", NAME))
       .required(t("nameRequired")),
-    // Email, password and role cannot be edited, so
+    // Email and role cannot be edited, so
     // the edit form does not collect them.
     email: isEdit
       ? yup.string().default("")
       : yup.string().email(t("invalidEmail")).required(t("emailRequired")),
-    password: isEdit
-      ? yup.string().default("")
-      : yup
-          .string()
-          .min(PASSWORD.min, t("passwordMin", PASSWORD))
-          .max(PASSWORD.max, t("passwordMax", PASSWORD))
-          .required(t("passwordRequired")),
     role: yup.string().required(t("roleRequired")),
     confirmed: yup.boolean().default(false),
     bio: yup.string().max(BIO.max, t("bioMax", BIO)).default(""),
@@ -71,7 +63,6 @@ export function useUserForm(user?: User) {
     defaultValues: {
       name: user?.name ?? "",
       email: user?.email ?? "",
-      password: "",
       role: user?.role ?? "student",
       confirmed: user?.confirmed ?? false,
       bio: user?.bio ?? "",
@@ -112,7 +103,6 @@ export function useUserForm(user?: User) {
     const result = await createUser({
       input: {
         email: data.email,
-        password: data.password,
         name: data.name,
         role: data.role as (typeof ASSIGNABLE_ROLES)[number],
         confirmed: data.confirmed,

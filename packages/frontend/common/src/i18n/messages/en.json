@@ -25,7 +25,8 @@
     "bio": "Bio",
     "authImageAlt": "Auth Background",
     "cancel": "Cancel",
-    "confirmDelete": "Yes, delete"
+    "confirmDelete": "Yes, delete",
+    "loading": "Loading…"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -36,6 +37,9 @@
     "nameMax": "Name must be at most {max} characters",
     "passwordMin": "Password must be at least {min} characters",
     "passwordMax": "Password must be at most {max} characters",
+    "oldPasswordRequired": "Old password is required",
+    "confirmPasswordRequired": "Confirm the new password",
+    "passwordsMismatch": "The passwords do not match",
     "roleRequired": "Role is required",
     "bioMax": "Bio must be at most {max} characters",
     "descriptionMax": "Description must be at most {max} characters",
@@ -51,7 +55,8 @@
     "groupCreated": "Group created.",
     "groupUpdated": "Group saved.",
     "groupDeleted": "Group deleted.",
-    "groupAssignmentUpdated": "Group updated. The admin will be signed out of their sessions."
+    "groupAssignmentUpdated": "Group updated. The admin will be signed out of their sessions.",
+    "passwordSaved": "Your password was saved."
   },
   "roles": {
     "student": "Student",
@@ -66,18 +71,64 @@
       "subtitle": "Please enter your details",
       "submit": "Login",
       "google": "Login with Google",
-      "googleStub": "Login with Google (stub)"
+      "googleStub": "Login with Google (stub)",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create account"
     },
     "register": {
       "title": "Create Account",
       "subtitle": "Please complete your registration",
       "roleLabel": "I'm a...",
-      "submit": "Register"
+      "submit": "Register",
+      "haveAccount": "Already have an account?",
+      "loginInstead": "Login instead"
     },
     "moderatorLogin": {
       "title": "Admin panel",
       "subtitle": "Staff sign-in. Client accounts cannot log in here.",
       "submit": "Sign in"
+    },
+    "forgotPassword": {
+      "title": "Forgot password?",
+      "subtitle": "Enter your email and we will send you a link to reset your password.",
+      "submit": "Send reset link",
+      "backToLogin": "Back to login"
+    },
+    "resetLinkSent": {
+      "title": "Check your email",
+      "subtitle": "If this account exists, we sent a link. It works for 30 minutes."
+    },
+    "resetPassword": {
+      "title": "Reset your password",
+      "subtitle": "Choose a new password for your account.",
+      "submit": "Reset password"
+    },
+    "setPassword": {
+      "title": "Set your password",
+      "subtitle": "Choose a password to finish setting up your account.",
+      "submit": "Set password"
+    },
+    "changePassword": {
+      "title": "Change password",
+      "subtitle": "Enter your old password, then choose a new one.",
+      "oldPassword": "Old password",
+      "submit": "Change password"
+    },
+    "passwordFields": {
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "logoutOtherSessions": "Log out from other sessions"
+    },
+    "invalidLink": {
+      "title": "This link no longer works",
+      "subtitle": "It has expired, was already used, or was replaced by a newer link. Request a new one to continue.",
+      "submit": "Request new link"
+    },
+    "otherAccount": {
+      "title": "You're signed in with another account",
+      "subtitle": "You are signed in as {currentEmail}, but this link sets the password for {linkEmail}. Log out to continue.",
+      "logOut": "Log out and continue",
+      "goHome": "Go to home page"
     }
   },
   "nav": {
@@ -88,6 +139,7 @@
     "expand": "Expand sidebar",
     "accountMenu": "Account menu",
     "signedIn": "Signed in",
+    "changePassword": "Change password",
     "logOut": "Log out",
     "signingOut": "Signing out…",
     "headings": {
@@ -136,7 +188,7 @@
       "delete": "Delete user",
       "create": {
         "title": "New user",
-        "description": "Create an account. The user is emailed that it exists."
+        "description": "Create an account. The user is emailed a link to set their password."
       },
       "details": {
         "description": "Joined {created}"
@@ -203,6 +255,9 @@
       "INVALID_ACCESS_TOKEN": "Your session is not valid. Please log in again.",
       "INVALID_REFRESH_TOKEN": "Your session has expired. Please log in again.",
       "SESSION_EXPIRED": "Your session has expired. Please log in again.",
+      "INVALID_RESET_TOKEN": "This link no longer works. Please request a new one.",
+      "INCORRECT_PASSWORD": "Your old password is incorrect.",
+      "PASSWORD_UNCHANGED": "The new password must be different from the current one.",
       "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
       "USER_NOT_FOUND": "That user doesn't exist.",
       "ONLY_ADMIN_CAN_HAVE_GROUP": "Only an admin can be assigned a permission group.",
@@ -220,6 +275,9 @@
       "login": "Couldn't log in, please try again.",
       "register": "Couldn't create your account, please try again.",
       "logout": "Couldn't log you out, please try again.",
+      "forgotPassword": "Couldn't send the link, please try again.",
+      "resetPassword": "Couldn't save your password, please try again.",
+      "changePassword": "Couldn't change your password, please try again.",
       "listUsers": "Couldn't load the users list.",
       "listGroups": "Couldn't load the groups list.",
       "getUser": "Couldn't load that user.",

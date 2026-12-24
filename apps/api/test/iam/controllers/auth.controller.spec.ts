@@ -3,6 +3,7 @@ import { Role } from '@repo/db';
 import { AuthController } from '../../../src/iam/controllers/auth.controller';
 import { IamFacade } from '../../../src/iam/iam.facade';
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
+import type { RequestUser } from '../../../src/iam/types/auth.types';
 import { userRow } from '../../helpers/rows';
 
 describe('AuthController', () => {
@@ -13,6 +14,9 @@ describe('AuthController', () => {
     loginModerator: jest.Mock;
     refresh: jest.Mock;
     logout: jest.Mock;
+    forgotPassword: jest.Mock;
+    resetPassword: jest.Mock;
+    changePassword: jest.Mock;
   };
 
   beforeEach(async () => {
@@ -22,6 +26,9 @@ describe('AuthController', () => {
       loginModerator: jest.fn(),
       refresh: jest.fn(),
       logout: jest.fn(),
+      forgotPassword: jest.fn(),
+      resetPassword: jest.fn(),
+      changePassword: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -136,5 +143,61 @@ describe('AuthController', () => {
 
     await expect(controller.logout(user)).resolves.toBeUndefined();
     expect(iam.logout).toHaveBeenCalledWith(user);
+  });
+
+  describe('password endpoints', () => {
+    const tokens = {
+      access_token: 'access',
+      refresh_token: 'refresh',
+      token_type: 'Bearer' as const,
+      expires_in: 1800,
+      refresh_expires_in: 604800,
+    };
+
+    it.each([
+      ['forgotPassword', 204],
+      ['resetPassword', 200],
+      ['changePassword', 200],
+    ] as const)('%s responds %d and is throttled', (method, status) => {
+      const handler = controller[method];
+
+      expect(Reflect.getMetadata('__httpCode__', handler)).toBe(status);
+      expect(Reflect.getMetadata('THROTTLER:LIMITdefault', handler)).toBe(5);
+      expect(Reflect.getMetadata('THROTTLER:TTLdefault', handler)).toBe(60_000);
+    });
+
+    it('forgotPassword hands over the email and locale and returns nothing', () => {
+      expect(
+        controller.forgotPassword({ email: 'a@example.com' }, 'ar'),
+      ).toBeUndefined();
+      expect(iam.forgotPassword).toHaveBeenCalledWith('a@example.com', 'ar');
+    });
+
+    it('resetPassword returns the tokens', async () => {
+      const dto = {
+        token: 'a-token',
+        new_password: 'new-password',
+        logout_other_sessions: true,
+      };
+      iam.resetPassword.mockResolvedValue(tokens);
+
+      await expect(controller.resetPassword(dto)).resolves.toEqual(tokens);
+      expect(iam.resetPassword).toHaveBeenCalledWith(dto);
+    });
+
+    it('changePassword passes the caller and returns the tokens', async () => {
+      const dto = {
+        old_password: 'old-password',
+        new_password: 'new-password',
+        logout_other_sessions: false,
+      };
+      const user = { id: 'user-1', sid: 'sid-1' } as RequestUser;
+      iam.changePassword.mockResolvedValue(tokens);
+
+      await expect(controller.changePassword(user, dto)).resolves.toEqual(
+        tokens,
+      );
+      expect(iam.changePassword).toHaveBeenCalledWith(user, dto);
+    });
   });
 });

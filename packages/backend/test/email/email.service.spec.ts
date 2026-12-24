@@ -1,3 +1,12 @@
+import { Logger } from '@nestjs/common';
+
+const env: { NODE_ENV: string | undefined } = { NODE_ENV: undefined };
+jest.mock('../../src/email/email.constants', () => ({
+  get NODE_ENV() {
+    return env.NODE_ENV;
+  },
+}));
+
 import { EmailService, fillVariables } from '../../src/email/email.service';
 
 describe('fillVariables', () => {
@@ -29,7 +38,7 @@ describe('EmailService', () => {
     templates = {
       load: jest.fn().mockResolvedValue({
         subject: 'Welcome {{name}}',
-        html: '<a href="{{loginUrl}}">{{name}}</a>',
+        html: '<a href="{{setPasswordUrl}}">{{name}}</a>',
       }),
     };
     mail = { send: jest.fn().mockResolvedValue(undefined) };
@@ -43,7 +52,8 @@ describe('EmailService', () => {
       variables: {
         name: 'Jane <script>',
         email: 'a@b.com',
-        loginUrl: 'https://x.test/ar/login?a=1&b=2',
+        setPasswordUrl: 'https://x.test/ar/login?a=1&b=2',
+        expiresInHours: 6,
       },
     });
 
@@ -61,7 +71,12 @@ describe('EmailService', () => {
       service.send('account-created', {
         to: 'a@b.com',
         locale: 'en',
-        variables: { name: 'J', email: 'a@b.com', loginUrl: 'u' },
+        variables: {
+          name: 'J',
+          email: 'a@b.com',
+          setPasswordUrl: 'u',
+          expiresInHours: 6,
+        },
       }),
     ).rejects.toThrow('no file');
     expect(mail.send).not.toHaveBeenCalled();
@@ -73,8 +88,71 @@ describe('EmailService', () => {
       service.send('account-created', {
         to: 'a@b.com',
         locale: 'en',
-        variables: { name: 'J', email: 'a@b.com', loginUrl: 'u' },
+        variables: {
+          name: 'J',
+          email: 'a@b.com',
+          setPasswordUrl: 'u',
+          expiresInHours: 6,
+        },
       }),
     ).rejects.toThrow('refused');
+  });
+
+  describe('development log', () => {
+    const input = {
+      to: 'a@b.com',
+      locale: 'en' as const,
+      variables: {
+        name: 'Jane',
+        email: 'a@b.com',
+        setPasswordUrl: 'https://x.test/login?token=secret',
+        expiresInHours: 6,
+      },
+    };
+    let log: jest.SpyInstance;
+
+    beforeEach(() => {
+      log = jest.spyOn(Logger.prototype, 'log').mockImplementation();
+    });
+
+    afterEach(() => {
+      env.NODE_ENV = undefined;
+      log.mockRestore();
+    });
+
+    it('logs the template, recipient and variables, then sends', async () => {
+      env.NODE_ENV = 'development';
+
+      await service.send('account-created', input);
+
+      expect(log).toHaveBeenCalledTimes(1);
+      const [line] = log.mock.calls[0] as [string];
+      expect(line).toContain('account-created');
+      expect(line).toContain('a@b.com');
+      expect(line).toContain(JSON.stringify(input.variables));
+      expect(mail.send).toHaveBeenCalledTimes(1);
+    });
+
+    it('still logs when the send fails', async () => {
+      env.NODE_ENV = 'development';
+      mail.send.mockRejectedValue(new Error('refused'));
+
+      await expect(service.send('account-created', input)).rejects.toThrow(
+        'refused',
+      );
+      expect(log).toHaveBeenCalledWith(expect.stringContaining('token=secret'));
+    });
+
+    it.each([undefined, '', 'production', 'test', 'Development'])(
+      'sends without logging when NODE_ENV is %j',
+      async (value) => {
+        env.NODE_ENV = value;
+
+        await service.send('account-created', input);
+
+        expect(log).not.toHaveBeenCalled();
+        expect(mail.send).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 });

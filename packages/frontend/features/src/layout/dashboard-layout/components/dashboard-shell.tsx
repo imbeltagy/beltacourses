@@ -15,7 +15,7 @@ import {
   type NavbarType,
 } from "../constants";
 import { useGetCurrentUser } from "../../../api/hooks/users/get-current-user-hook";
-import { AccountMenu } from "./account-menu";
+import { AccountMenu } from "../../../components/account-menu";
 import { Navbar } from "./navbar";
 
 export function DashboardShell({

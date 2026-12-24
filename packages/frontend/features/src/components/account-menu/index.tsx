@@ -1,13 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LogOut, UserCircle } from "lucide-react";
+import { LogOut, Shield, UserCircle } from "lucide-react";
 import { Avatar, Dropdown, Label, Separator } from "@repo/frontend/ui";
-import { useLogout } from "../../../api/hooks/auth/logout-hook";
-import type { User } from "../../../types/api/users";
+import { useRouter } from "@repo/frontend/i18n/navigation";
+import { useLogout } from "../../api/hooks/auth/logout-hook";
+import type { User } from "../../types/api/users";
 
 export function AccountMenu({ user }: { user: User | null }) {
   const t = useTranslations("nav");
+  const router = useRouter();
   const { mutate: signOut, isPending: pending } = useLogout();
   // Logout reloads the page; the guard then redirects to /login.
 
@@ -27,7 +29,7 @@ export function AccountMenu({ user }: { user: User | null }) {
         )}
       </Dropdown.Trigger>
 
-      <Dropdown.Popover placement="bottom end" className="w-56">
+      <Dropdown.Popover placement="bottom end" className="w-59">
         <div className="px-3 py-2">
           <div className="truncate text-sm font-medium">
             {user?.name ?? t("signedIn")}
@@ -38,14 +40,19 @@ export function AccountMenu({ user }: { user: User | null }) {
         <Separator />
 
         <Dropdown.Menu
-          // Stay open so the "signing out" label is visible until the reload.
-          shouldCloseOnSelect={false}
           onAction={(key) => {
+            if (key === "change-password") router.push("/reset-password");
             if (key === "logout") signOut();
           }}
         >
+          <Dropdown.Item id="change-password" textValue={t("changePassword")}>
+            <Shield aria-hidden="true" className="size-4" />
+            <Label>{t("changePassword")}</Label>
+          </Dropdown.Item>
           <Dropdown.Item
             id="logout"
+            // Stay open so the "signing out" label is visible until the reload.
+            shouldCloseOnSelect={false}
             textValue={t("logOut")}
             variant="danger"
             isDisabled={pending}

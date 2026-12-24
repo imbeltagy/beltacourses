@@ -31,6 +31,18 @@ export type RefreshClaims = {
   exp: number;
 };
 
+export type PasswordResetClaims = {
+  sub: string;
+  /** For the reset page to display; the API never reads it. */
+  email: string;
+  /** Must match the latest one stored for the user, which makes a link single-use. */
+  jti: string;
+  iss: string;
+  aud: string;
+  iat: number;
+  exp: number;
+};
+
 export type TokenPair = {
   access_token: string;
   refresh_token: string;

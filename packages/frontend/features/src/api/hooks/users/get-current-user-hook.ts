@@ -5,9 +5,10 @@ import { unwrap } from "../../../utils/action-error";
 import { getCurrentUserAction } from "../../actions/users/get-current-user-action";
 import { queryKeys } from "../../query-keys";
 
-export function useGetCurrentUser() {
+export function useGetCurrentUser({ enabled = true } = {}) {
   return useQuery({
     queryKey: queryKeys.users.current(),
     queryFn: () => unwrap(getCurrentUserAction()),
+    enabled,
   });
 }

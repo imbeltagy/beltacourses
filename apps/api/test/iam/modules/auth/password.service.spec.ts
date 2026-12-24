@@ -46,6 +46,12 @@ describe('PasswordService', () => {
     );
   });
 
+  it('matches nothing when the user has no password', async () => {
+    const PasswordService = loadPasswordService({ PASSWORD_SALT: 'test-salt' });
+
+    await expect(new PasswordService().compare('', null)).resolves.toBe(false);
+  });
+
   it('falls back to 12 rounds when PASSWORD_SALT_ROUNDS is not set', () => {
     const PasswordService = loadPasswordService({ PASSWORD_SALT: 'test-salt' });
 

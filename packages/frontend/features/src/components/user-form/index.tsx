@@ -36,11 +36,6 @@ export function UserForm({ user }: { user?: User }) {
       ) : (
         <>
           <RHFInput name="email" label={tCommon("email")} type="email" />
-          <RHFInput
-            name="password"
-            label={tCommon("password")}
-            type="password"
-          />
           <RHFSelect name="role" label={t("role")} options={roleOptions} />
         </>
       )}

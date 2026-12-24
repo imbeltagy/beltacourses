@@ -85,32 +85,44 @@ describe('AuthGuard', () => {
     await expect(promise).rejects.not.toHaveProperty('error');
   });
 
-  it('lets a public route through with user null and ignores the token', async () => {
+  it('lets a public route through with user null when the token is invalid', async () => {
     options = { public: true };
+    tokens.verifyAccess.mockImplementation(() => {
+      throw new AppException(ErrorCode.UNAUTHORIZED);
+    });
     const { context, request } = contextFor('Bearer garbage');
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
     expect(request.user).toBeNull();
-    expect(tokens.verifyAccess).not.toHaveBeenCalled();
+  });
+
+  it('401s SESSION_EXPIRED on a public route when the token is valid but its session is gone', async () => {
+    options = { public: true };
+    tokens.verifyAccess.mockReturnValue(claims(Role.student));
+    sessions.get.mockResolvedValue(null);
+
+    await expect(
+      guard.canActivate(contextFor('Bearer t').context),
+    ).rejects.toThrow(errorWith(ErrorCode.SESSION_EXPIRED));
   });
 
   it('rejects a missing or non-Bearer header', async () => {
     await expect(guard.canActivate(contextFor().context)).rejects.toThrow(
-      errorWith(ErrorCode.MISSING_ACCESS_TOKEN),
+      errorWith(ErrorCode.UNAUTHORIZED),
     );
     await expect(
       guard.canActivate(contextFor('Basic abc').context),
-    ).rejects.toThrow(errorWith(ErrorCode.MISSING_ACCESS_TOKEN));
+    ).rejects.toThrow(errorWith(ErrorCode.UNAUTHORIZED));
   });
 
-  it('propagates INVALID_ACCESS_TOKEN from verification', async () => {
+  it('propagates the error from verification', async () => {
     tokens.verifyAccess.mockImplementation(() => {
-      throw new AppException(ErrorCode.INVALID_ACCESS_TOKEN);
+      throw new AppException(ErrorCode.UNAUTHORIZED);
     });
 
     await expect(
       guard.canActivate(contextFor('Bearer t').context),
-    ).rejects.toThrow(errorWith(ErrorCode.INVALID_ACCESS_TOKEN));
+    ).rejects.toThrow(errorWith(ErrorCode.UNAUTHORIZED));
   });
 
   it('403s when the role is not allowed, before touching Redis', async () => {
@@ -123,12 +135,15 @@ describe('AuthGuard', () => {
     expect(sessions.get).not.toHaveBeenCalled();
   });
 
-  it('passes a client with no Redis lookup and empty permissions', async () => {
+  it('passes a client with a live session and empty permissions', async () => {
     tokens.verifyAccess.mockReturnValue(claims(Role.student));
+    sessions.get.mockResolvedValue(
+      session({ role: Role.student, groupId: null, permissions: [] }),
+    );
     const { context, request } = contextFor('Bearer t');
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
-    expect(sessions.get).not.toHaveBeenCalled();
+    expect(sessions.get).toHaveBeenCalledWith('sid-1');
     expect(request.user).toEqual({
       id: 'user-1',
       email: 'u@example.com',
@@ -149,15 +164,18 @@ describe('AuthGuard', () => {
     ).rejects.toThrow(errorWith(ErrorCode.FORBIDDEN));
   });
 
-  it('401s SESSION_EXPIRED when a moderator has no session', async () => {
-    tokens.verifyAccess.mockReturnValue(claims(Role.admin));
-    sessions.get.mockResolvedValue(null);
+  it.each([Role.student, Role.admin])(
+    '401s SESSION_EXPIRED when a %s has no session',
+    async (role) => {
+      tokens.verifyAccess.mockReturnValue(claims(role));
+      sessions.get.mockResolvedValue(null);
 
-    await expect(
-      guard.canActivate(contextFor('Bearer t').context),
-    ).rejects.toThrow(errorWith(ErrorCode.SESSION_EXPIRED));
-    expect(sessions.get).toHaveBeenCalledWith('sid-1');
-  });
+      await expect(
+        guard.canActivate(contextFor('Bearer t').context),
+      ).rejects.toThrow(errorWith(ErrorCode.SESSION_EXPIRED));
+      expect(sessions.get).toHaveBeenCalledWith('sid-1');
+    },
+  );
 
   it('401s SESSION_EXPIRED when the session belongs to another user', async () => {
     tokens.verifyAccess.mockReturnValue(claims(Role.admin));

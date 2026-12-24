@@ -57,7 +57,7 @@ export class UsersController {
   @ApiOperation({
     summary: 'Create a user',
     description:
-      'Emails the new user that their account exists, in the language of `Accept-Language`.',
+      'The account starts with no password. Emails the new user a link to set one, valid for 6 hours, in the language of `Accept-Language`.',
   })
   @ApiHeader({
     name: 'Accept-Language',

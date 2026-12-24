@@ -94,3 +94,11 @@
 .dark {
   --field-background: color-mix(in oklab, var(--input) 30%, transparent);
 }
+
+/* HeroUI's radius scale rounds a 16px box into a circle, which reads as a radio button. */
+@layer components {
+  .checkbox__control,
+  .checkbox__control::before {
+    border-radius: 0.25rem;
+  }
+}

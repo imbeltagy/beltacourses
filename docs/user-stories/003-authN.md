@@ -10,8 +10,8 @@ refreshed, the previous refresh credential stops working.
 
 ### Clients
 
-Signing out ends only that session. Staff can end a client's sessions remotely, but a credential
-already issued keeps working until it expires, at most 30 minutes.
+Signing out ends only that session. Staff can end a client's sessions remotely, effective on the very
+next request.
 
 ### Moderators
 

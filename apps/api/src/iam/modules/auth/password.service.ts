@@ -27,7 +27,9 @@ export class PasswordService {
     return bcrypt.hash(plain + this.salt, this.saltRounds);
   }
 
-  compare(plain: string, hashed: string): Promise<boolean> {
+  /** A user with no password (`null`) matches nothing. */
+  async compare(plain: string, hashed: string | null): Promise<boolean> {
+    if (hashed === null) return false;
     return bcrypt.compare(plain + this.salt, hashed);
   }
 

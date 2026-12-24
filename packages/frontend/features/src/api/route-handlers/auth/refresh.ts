@@ -17,7 +17,7 @@ export async function POST(request: Request): Promise<Response> {
   const refreshToken = await getCookie(Cookies.REFRESH_TOKEN);
 
   if (!refreshToken) {
-    await endSession();
+    await endSession(request);
     return Response.json(
       { code: 401, error: ClientErrorCode.NO_REFRESH_TOKEN },
       { status: 401, headers: NO_STORE },
@@ -31,7 +31,7 @@ export async function POST(request: Request): Promise<Response> {
   });
 
   if (!isSuccess(result)) {
-    if (result.status === 401) await endSession();
+    if (result.status === 401) await endSession(request);
     return errorResponse(result);
   }
 

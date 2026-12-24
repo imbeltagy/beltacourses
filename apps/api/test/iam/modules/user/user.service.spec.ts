@@ -2,7 +2,6 @@ import { errorWith } from '../../../helpers/error-with';
 import { userRow } from '../../../helpers/rows';
 import { ErrorCode } from '@repo/backend/errors';
 import { Role } from '@repo/db';
-import { PasswordService } from '../../../../src/iam/modules/auth/password.service';
 import { UserRepository } from '../../../../src/iam/modules/user/user.repository';
 import { UserService } from '../../../../src/iam/modules/user/user.service';
 import { StorageService } from '../../../../src/storage/storage.service';
@@ -29,10 +28,10 @@ describe('UserService', () => {
     findByEmailWithPassword: jest.Mock;
     findMany: jest.Mock;
     update: jest.Mock;
+    updatePassword: jest.Mock;
     softDelete: jest.Mock;
     findIdsByGroup: jest.Mock;
   };
-  let passwordService: { hash: jest.Mock };
   let storageService: { upload: jest.Mock; softDelete: jest.Mock };
 
   beforeEach(() => {
@@ -43,17 +42,16 @@ describe('UserService', () => {
       findByEmailWithPassword: jest.fn(),
       findMany: jest.fn(),
       update: jest.fn(),
+      updatePassword: jest.fn(),
       softDelete: jest.fn(),
       findIdsByGroup: jest.fn(),
     };
-    passwordService = { hash: jest.fn() };
     storageService = {
       upload: jest.fn(),
       softDelete: jest.fn().mockResolvedValue(undefined),
     };
     service = new UserService(
       repository as unknown as UserRepository,
-      passwordService as unknown as PasswordService,
       storageService as unknown as StorageService,
     );
   });
@@ -61,30 +59,38 @@ describe('UserService', () => {
   describe('create', () => {
     const input = {
       email: 'student@beltacourses.com',
-      password: 'plaintext-password',
       name: 'Jane Doe',
       role: Role.student,
       confirmed: false,
     };
 
     // The row keeps its hash; UserResponseDto's @Expose list is what drops it.
-    it('stores the hash, never the plaintext password', async () => {
+    it('stores the given hash', async () => {
       repository.findIdByEmail.mockResolvedValue(null);
-      passwordService.hash.mockResolvedValue('hashed-value');
       repository.create.mockResolvedValue(user());
 
-      await service.create(input);
+      await service.create(input, 'hashed-value');
 
-      expect(passwordService.hash).toHaveBeenCalledWith('plaintext-password');
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({ hashed_password: 'hashed-value' }),
+      );
+    });
+
+    it('stores null for an account that has no password yet', async () => {
+      repository.findIdByEmail.mockResolvedValue(null);
+      repository.create.mockResolvedValue(user());
+
+      await service.create(input, null);
+
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ hashed_password: null }),
       );
     });
 
     it('throws 409 when the email is already taken', async () => {
       repository.findIdByEmail.mockResolvedValue({ id: 'other-user' });
 
-      await expect(service.create(input)).rejects.toThrow(
+      await expect(service.create(input, 'hashed-value')).rejects.toThrow(
         errorWith(ErrorCode.EMAIL_ALREADY_EXISTS),
       );
       expect(repository.create).not.toHaveBeenCalled();
@@ -92,13 +98,12 @@ describe('UserService', () => {
 
     it('uploads the avatar file and attaches it when provided', async () => {
       repository.findIdByEmail.mockResolvedValue(null);
-      passwordService.hash.mockResolvedValue('hashed-value');
       storageService.upload.mockResolvedValue({ id: 'file-1', url: 'url' });
       repository.create.mockResolvedValue(
         user({ avatar: { id: 'file-1', url: 'url' } }),
       );
 
-      await service.create(input, avatarFile());
+      await service.create(input, 'hashed-value', avatarFile());
 
       expect(storageService.upload).toHaveBeenCalledWith(avatarFile());
       expect(repository.create).toHaveBeenCalledWith(
@@ -108,27 +113,109 @@ describe('UserService', () => {
 
     it('does not upload anything when no avatar is provided', async () => {
       repository.findIdByEmail.mockResolvedValue(null);
-      passwordService.hash.mockResolvedValue('hashed-value');
       repository.create.mockResolvedValue(user());
 
-      await service.create(input);
+      await service.create(input, 'hashed-value');
 
       expect(storageService.upload).not.toHaveBeenCalled();
       expect(repository.create).toHaveBeenCalledWith(
-        expect.objectContaining({ avatar_id: undefined }),
+        expect.objectContaining({ avatar_id: null }),
       );
     });
 
     it('soft-deletes the uploaded avatar when the create fails', async () => {
       repository.findIdByEmail.mockResolvedValue(null);
-      passwordService.hash.mockResolvedValue('hashed-value');
       storageService.upload.mockResolvedValue({ id: 'file-1', url: 'url' });
       repository.create.mockRejectedValue(new Error('unique constraint'));
 
-      await expect(service.create(input, avatarFile())).rejects.toThrow(
-        'unique constraint',
-      );
+      await expect(
+        service.create(input, 'hashed-value', avatarFile()),
+      ).rejects.toThrow('unique constraint');
       expect(storageService.softDelete).toHaveBeenCalledWith('file-1');
+    });
+
+    describe('when the email belongs to a soft-deleted user', () => {
+      const deleted = user({
+        id: 'deleted-user',
+        hashed_password: 'old-hash',
+        bio: 'old bio',
+        gender: 'male',
+        date_of_birth: new Date('1990-01-01'),
+        avatar_id: 'old-file',
+        group_id: 'group-1',
+        deleted_at: new Date('2026-08-02'),
+      });
+
+      beforeEach(() => {
+        repository.findIdByEmail.mockResolvedValue(deleted);
+        repository.update.mockResolvedValue(user());
+      });
+
+      it('restores the row with the new hash and no group', async () => {
+        await service.create(input, 'hashed-value');
+
+        expect(repository.create).not.toHaveBeenCalled();
+        expect(repository.update).toHaveBeenCalledWith(
+          'deleted-user',
+          expect.objectContaining({
+            hashed_password: 'hashed-value',
+            deleted_at: null,
+            group_id: null,
+          }),
+        );
+      });
+
+      it('drops the old hash when the new account has no password', async () => {
+        await service.create(input, null);
+
+        expect(repository.update).toHaveBeenCalledWith(
+          'deleted-user',
+          expect.objectContaining({ hashed_password: null, deleted_at: null }),
+        );
+      });
+
+      it('clears profile fields the new account did not provide', async () => {
+        await service.create(input, 'hashed-value');
+
+        expect(repository.update).toHaveBeenCalledWith(
+          'deleted-user',
+          expect.objectContaining({
+            bio: null,
+            gender: null,
+            date_of_birth: null,
+            avatar_id: null,
+          }),
+        );
+        expect(storageService.softDelete).toHaveBeenCalledWith('old-file');
+      });
+
+      it('stores the profile fields it was given', async () => {
+        storageService.upload.mockResolvedValue({ id: 'file-1', url: 'url' });
+
+        await service.create(
+          { ...input, bio: 'new bio', date_of_birth: '1995-06-20' },
+          'hashed-value',
+          avatarFile(),
+        );
+
+        expect(repository.update).toHaveBeenCalledWith(
+          'deleted-user',
+          expect.objectContaining({
+            bio: 'new bio',
+            date_of_birth: new Date('1995-06-20'),
+            avatar_id: 'file-1',
+          }),
+        );
+      });
+
+      it('keeps the old avatar file when the update fails', async () => {
+        repository.update.mockRejectedValue(new Error('db down'));
+
+        await expect(service.create(input, 'hashed-value')).rejects.toThrow(
+          'db down',
+        );
+        expect(storageService.softDelete).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -274,6 +361,30 @@ describe('UserService', () => {
       ]);
       expect(repository.findIdsByGroup).toHaveBeenCalledWith('group-1');
     });
+  });
+
+  describe('updatePassword', () => {
+    it.each([
+      [1, true],
+      [0, false],
+    ])(
+      'replaces the hash it was read with: %d rows changed gives %s',
+      async (changed, expected) => {
+        repository.updatePassword.mockResolvedValue(changed);
+
+        await expect(
+          service.updatePassword(
+            { id: 'user-1', hashed_password: 'old-hash' },
+            'new-hash',
+          ),
+        ).resolves.toBe(expected);
+        expect(repository.updatePassword).toHaveBeenCalledWith(
+          'user-1',
+          'old-hash',
+          'new-hash',
+        );
+      },
+    );
   });
 
   describe('setGroup', () => {

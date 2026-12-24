@@ -10,10 +10,12 @@ import {
   MODERATOR_LOGIN_PATH,
   REFRESH_TOKEN_SECRET,
   refreshTokenTtl,
+  RESET_PASSWORD_TOKEN_SECRET,
 } from '../constants/token.constants';
 import { isModerator } from '../constants/auth.constants';
 import type {
   AccessClaims,
+  PasswordResetClaims,
   RefreshClaims,
   TokenPair,
   TokenSubject,
@@ -23,16 +25,18 @@ import type { AuthKind } from '../types/auth.types';
 const ALGORITHM = 'HS256';
 const ACCESS_TYP = 'at+jwt';
 const REFRESH_TYP = 'rt+jwt';
+const PASSWORD_RESET_TYP = 'rpt+jwt';
 
 /**
- * Signs and verifies both token kinds with separate secrets. `alg` is pinned to
- * HS256 on sign and verify, `typ` tells the two kinds apart, there is no `kid`.
- * Two private `JwtService`s are built directly: `JwtModule` is a `@Module`.
+ * Signs and verifies every token kind with separate secrets. `alg` is pinned to
+ * HS256 on sign and verify, `typ` tells the kinds apart, there is no `kid`.
+ * The private `JwtService`s are built directly: `JwtModule` is a `@Module`.
  */
 @Injectable()
 export class TokensUtil {
   private readonly accessJwt: JwtService;
   private readonly refreshJwt: JwtService;
+  private readonly passwordResetJwt: JwtService;
   private readonly audience: string;
   private readonly issuers: Record<AuthKind, string>;
 
@@ -40,6 +44,9 @@ export class TokensUtil {
     const missing: string[] = [];
     if (!ACCESS_TOKEN_SECRET) missing.push('ACCESS_TOKEN_SECRET');
     if (!REFRESH_TOKEN_SECRET) missing.push('REFRESH_TOKEN_SECRET');
+    if (!RESET_PASSWORD_TOKEN_SECRET) {
+      missing.push('RESET_PASSWORD_TOKEN_SECRET');
+    }
     if (!API_DOMAIN) missing.push('API_DOMAIN');
     if (missing.length > 0) {
       throw new Error(
@@ -49,6 +56,9 @@ export class TokensUtil {
 
     this.accessJwt = new JwtService({ secret: ACCESS_TOKEN_SECRET });
     this.refreshJwt = new JwtService({ secret: REFRESH_TOKEN_SECRET });
+    this.passwordResetJwt = new JwtService({
+      secret: RESET_PASSWORD_TOKEN_SECRET,
+    });
     this.audience = API_DOMAIN as string;
     this.issuers = {
       client: `${API_DOMAIN}${CLIENT_LOGIN_PATH}`,
@@ -144,6 +154,37 @@ export class TokensUtil {
     return claims;
   }
 
+  signPasswordReset(
+    user: Pick<TokenSubject, 'id' | 'email' | 'role'>,
+    jti: string,
+    ttlSeconds: number,
+  ): string {
+    return this.passwordResetJwt.sign(
+      { sub: user.id, email: user.email, jti },
+      {
+        algorithm: ALGORITHM,
+        header: { alg: ALGORITHM, typ: PASSWORD_RESET_TYP },
+        issuer: this.issuers[this.kindOf(user)],
+        audience: this.audience,
+        expiresIn: ttlSeconds,
+      },
+    );
+  }
+
+  verifyPasswordReset(token: string): PasswordResetClaims {
+    const error = ErrorCode.INVALID_RESET_TOKEN;
+    const claims = this.verify<PasswordResetClaims>(
+      this.passwordResetJwt,
+      token,
+      PASSWORD_RESET_TYP,
+      error,
+    );
+    if (typeof claims.sub !== 'string' || typeof claims.jti !== 'string') {
+      throw new AppException(error);
+    }
+    return claims;
+  }
+
   /** The login flow a refresh token was issued by, read from its (verified) `iss`. */
   kindOfIssuer(iss: string): AuthKind | undefined {
     if (iss === this.issuers.client) return 'client';
@@ -153,7 +194,7 @@ export class TokensUtil {
 
   /**
    * Every failure — forged, expired, wrong alg/typ/aud/iss — collapses to the
-   * same 401 so a caller cannot tell which check a token failed.
+   * same `error` so a caller cannot tell which check a token failed.
    */
   private verify<T extends object>(
     jwt: JwtService,

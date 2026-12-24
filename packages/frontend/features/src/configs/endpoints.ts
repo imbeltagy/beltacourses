@@ -12,6 +12,10 @@ if (!apiBaseUrl) {
 export const postSessionLoginEndpoint = () => "/api/auth/login";
 export const postSessionModeratorLoginEndpoint = () =>
   "/api/auth/moderators/login";
+export const postSessionResetPasswordEndpoint = () =>
+  "/api/auth/reset-password";
+export const postSessionChangePasswordEndpoint = () =>
+  "/api/auth/change-password";
 export const postSessionRefreshEndpoint = () => "/api/auth/refresh";
 export const postSessionLogoutEndpoint = () => "/api/auth/logout";
 
@@ -27,6 +31,12 @@ export const postModeratorLoginEndpoint = () =>
 export const postRegisterEndpoint = () => `${apiBaseUrl}/auth/register`;
 export const postLogoutEndpoint = () => `${apiBaseUrl}/auth/logout`;
 export const postRefreshEndpoint = () => `${apiBaseUrl}/auth/refresh`;
+export const postForgotPasswordEndpoint = () =>
+  `${apiBaseUrl}/auth/forgot-password`;
+export const postResetPasswordEndpoint = () =>
+  `${apiBaseUrl}/auth/reset-password`;
+export const postChangePasswordEndpoint = () =>
+  `${apiBaseUrl}/auth/change-password`;
 
 // Users
 export const getUsersListEndpoint = () => `${apiBaseUrl}/users`;

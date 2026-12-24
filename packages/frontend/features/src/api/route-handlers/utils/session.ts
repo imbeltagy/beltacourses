@@ -11,6 +11,7 @@ import {
 import { postLogoutEndpoint } from "../../../configs/endpoints";
 import type { LoginResponse, SessionResponse } from "../../../types/api/auth";
 import { apiFetch, type ApiFetchResult } from "./api-fetch";
+import { forwardedJsonHeaders } from "./forwarded-headers";
 
 export const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -23,13 +24,16 @@ export async function storeSession(tokens: LoginResponse): Promise<void> {
   );
 }
 
-export async function endSession(): Promise<void> {
+export async function endSession(request: Request): Promise<void> {
   const accessToken = await getCookie(Cookies.ACCESS_TOKEN);
 
   if (accessToken) {
     await apiFetch(postLogoutEndpoint(), {
       method: "POST",
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: {
+        ...forwardedJsonHeaders(request),
+        Authorization: `Bearer ${accessToken}`,
+      },
     });
   }
 

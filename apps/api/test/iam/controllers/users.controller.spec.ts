@@ -48,7 +48,7 @@ describe('UsersController', () => {
   });
 
   it('create delegates to the service', async () => {
-    const dto = { email: 'a@example.com', password: 'password', name: 'A' };
+    const dto = { email: 'a@example.com', name: 'A' };
     iam.createUser.mockResolvedValue(userRow());
 
     await expect(
@@ -58,7 +58,7 @@ describe('UsersController', () => {
   });
 
   it('create forwards the uploaded avatar file to the service', async () => {
-    const dto = { email: 'a@example.com', password: 'password', name: 'A' };
+    const dto = { email: 'a@example.com', name: 'A' };
     const avatar = { originalname: 'avatar.png' } as Express.Multer.File;
     iam.createUser.mockResolvedValue(userRow());
 

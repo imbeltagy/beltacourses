@@ -14,7 +14,8 @@ export default function AccountCreated(
       <Paragraph>
         {t("emailLabel")} <strong>{v("email")}</strong>
       </Paragraph>
-      <Action href={v("loginUrl")}>{t("action")}</Action>
+      <Action href={v("setPasswordUrl")}>{t("action")}</Action>
+      <Note>{t("expiry")}</Note>
       <Note>{common("ignore")}</Note>
     </Layout>
   );

@@ -1,20 +1,26 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { EmailLocale } from '@repo/backend/email';
 import type { Paginated } from '@repo/backend/pagination';
 import { Role } from '@repo/db';
+import {
+  FIRST_PASSWORD_TOKEN_TTL_SECONDS,
+  FORGOT_PASSWORD_TOKEN_TTL_SECONDS,
+} from './constants/token.constants';
 import { AccountEmailsService } from '../email/account-emails.service';
 import type { FileToUpload } from '../storage/storage.types';
 import { AuthService } from './modules/auth/auth.service';
 import { SessionService } from './modules/auth/session.service';
 import { GroupsService } from './modules/groups/groups.service';
 import { UserService } from './modules/user/user.service';
+import type { ChangePasswordDto } from './dto/request/change-password.dto';
 import type { CreateGroupDto } from './dto/request/create-group.dto';
 import type { CreateUserDto } from './dto/request/create-user.dto';
 import type { ListGroupsQueryDto } from './dto/request/list-groups.dto';
 import type { ListUsersQueryDto } from './dto/request/list-users.dto';
 import type { LoginDto } from './dto/request/login.dto';
 import type { RegisterDto } from './dto/request/register.dto';
+import type { ResetPasswordDto } from './dto/request/reset-password.dto';
 import type { UpdateGroupDto } from './dto/request/update-group.dto';
 import type { UpdateUserDto } from './dto/request/update-user.dto';
 import type { LoginResponseDto } from './dto/response/login.dto';
@@ -26,6 +32,7 @@ import type {
   RequestUser,
   UserWithRelations,
 } from './types/auth.types';
+import { PasswordResetService } from './modules/auth/password-reset.service';
 import { PasswordService } from './modules/auth/password.service';
 
 /**
@@ -34,9 +41,12 @@ import { PasswordService } from './modules/auth/password.service';
  */
 @Injectable()
 export class IamFacade {
+  private readonly logger = new Logger(IamFacade.name);
+
   constructor(
     private readonly authService: AuthService,
     private readonly passwordService: PasswordService,
+    private readonly passwordResetService: PasswordResetService,
     private readonly sessionService: SessionService,
     private readonly userService: UserService,
     private readonly groupsService: GroupsService,
@@ -96,6 +106,115 @@ export class IamFacade {
     return this.authService.logout(user);
   }
 
+  /** Returns before the work is done, so timing never reveals who has an account. */
+  forgotPassword(email: string, locale: EmailLocale): void {
+    this.sendResetLink(email, locale).catch((error: unknown) =>
+      this.logger.error(
+        `Could not handle a forgot-password request: ${String(error)}`,
+      ),
+    );
+  }
+
+  async resetPassword(dto: ResetPasswordDto): Promise<LoginResponseDto> {
+    const claims = this.passwordResetService.verifyToken(dto.token);
+    const user = await this.findResetUser(claims.sub);
+    await this.passwordResetService.assertUsable(claims);
+
+    const hashedPassword = await this.hashNewPassword(
+      dto.new_password,
+      user.hashed_password,
+    );
+    await this.passwordResetService.consume(claims);
+
+    const updated = await this.userService.updatePassword(user, hashedPassword);
+    if (!updated) throw new AppException(ErrorCode.INVALID_RESET_TOKEN);
+
+    if (dto.logout_other_sessions) {
+      await this.sessionService.removeAllForUser(user.id);
+    }
+    return this.startSession(user.id);
+  }
+
+  async changePassword(
+    caller: RequestUser,
+    dto: ChangePasswordDto,
+  ): Promise<LoginResponseDto> {
+    const user = await this.userService.findById(caller.id);
+    await this.assertOldPassword(dto.old_password, user.hashed_password);
+
+    const hashedPassword = await this.hashNewPassword(
+      dto.new_password,
+      user.hashed_password,
+    );
+    await this.passwordResetService.cancelToken(user.id);
+    const updated = await this.userService.updatePassword(user, hashedPassword);
+    if (!updated) throw new AppException(ErrorCode.INCORRECT_PASSWORD);
+
+    await this.sessionService.remove(caller.sid, user.id);
+    if (dto.logout_other_sessions) {
+      await this.sessionService.removeAllForUser(user.id);
+    }
+    return this.startSession(user.id);
+  }
+
+  private async sendResetLink(
+    email: string,
+    locale: EmailLocale,
+  ): Promise<void> {
+    const user = await this.userService.findByEmailWithPassword(email);
+    if (!user) return;
+
+    const mayEmail = await this.passwordResetService.startEmailCooldown(
+      user.id,
+    );
+    if (!mayEmail) return;
+
+    const token = await this.passwordResetService.issueToken(
+      user,
+      FORGOT_PASSWORD_TOKEN_TTL_SECONDS,
+    );
+    await this.accountEmails.sendPasswordReset(user, token, locale);
+  }
+
+  private async findResetUser(id: string): Promise<UserWithRelations> {
+    try {
+      return await this.userService.findById(id);
+    } catch (error) {
+      if (
+        error instanceof AppException &&
+        error.error === ErrorCode.USER_NOT_FOUND
+      ) {
+        throw new AppException(ErrorCode.INVALID_RESET_TOKEN);
+      }
+      throw error;
+    }
+  }
+
+  private async assertOldPassword(
+    oldPassword: string,
+    currentHash: string | null,
+  ): Promise<void> {
+    if (!(await this.passwordService.compare(oldPassword, currentHash))) {
+      throw new AppException(ErrorCode.INCORRECT_PASSWORD);
+    }
+  }
+
+  private async hashNewPassword(
+    newPassword: string,
+    currentHash: string | null,
+  ): Promise<string> {
+    if (await this.passwordService.compare(newPassword, currentHash)) {
+      throw new AppException(ErrorCode.PASSWORD_UNCHANGED);
+    }
+    return this.passwordService.hash(newPassword);
+  }
+
+  private async startSession(userId: string): Promise<LoginResponseDto> {
+    const user = await this.userService.findById(userId);
+    const permissions = await this.loadPermissions(user);
+    return this.authService.startSession(user, permissions);
+  }
+
   private async signIn(
     dto: LoginDto,
     kind: AuthKind,
@@ -119,7 +238,12 @@ export class IamFacade {
 
     await this.authService.verifyPassword(password, user.hashed_password);
 
-    return this.userService.findById(user.id);
+    const profile = await this.userService.findById(user.id);
+    // Replaced while bcrypt ran: a session opened now would outlive the reset.
+    if (profile.hashed_password !== user.hashed_password) {
+      throw new AppException(ErrorCode.INVALID_CREDENTIALS);
+    }
+    return profile;
   }
 
   // ---- users ----
@@ -129,11 +253,27 @@ export class IamFacade {
     avatar: FileToUpload | undefined,
     locale: EmailLocale,
   ): Promise<UserWithRelations> {
-    const hashedPassword = await this.passwordService.hash(dto.password);
-
-    const user = await this.userService.create(dto, hashedPassword, avatar);
-    await this.accountEmails.sendAccountCreated(user, locale);
+    const user = await this.userService.create(dto, null, avatar);
+    await this.sendFirstPasswordLink(user, locale);
     return user;
+  }
+
+  /** Never throws: the account exists, and "forgot password" can send a new link. */
+  private async sendFirstPasswordLink(
+    user: UserWithRelations,
+    locale: EmailLocale,
+  ): Promise<void> {
+    try {
+      const token = await this.passwordResetService.issueToken(
+        user,
+        FIRST_PASSWORD_TOKEN_TTL_SECONDS,
+      );
+      await this.accountEmails.sendAccountCreated(user, token, locale);
+    } catch (error) {
+      this.logger.error(
+        `Could not issue a first-password link: ${String(error)}`,
+      );
+    }
   }
 
   listUsers(query: ListUsersQueryDto): Promise<Paginated<UserWithRelations>> {
@@ -155,9 +295,8 @@ export class IamFacade {
   async deleteUser(id: string): Promise<void> {
     await this.userService.softDelete(id);
     await this.sessionService.removeAllForUser(id);
+    await this.passwordResetService.cancelToken(id);
   }
-
-  // TODO: (T-018): reset-password must call SessionService.removeAllForUser(userId) after changing the password
 
   async assignGroup(
     userId: string,

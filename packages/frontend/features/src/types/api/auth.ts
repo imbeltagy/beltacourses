@@ -14,6 +14,22 @@ export type RegisterRequest = {
   role: RegisterableRole;
 };
 
+export type ForgotPasswordRequest = {
+  email: string;
+};
+
+export type ResetPasswordRequest = {
+  token: string;
+  new_password: string;
+  logout_other_sessions: boolean;
+};
+
+export type ChangePasswordRequest = {
+  old_password: string;
+  new_password: string;
+  logout_other_sessions: boolean;
+};
+
 export type LoginResponse = {
   access_token: string;
   refresh_token: string;

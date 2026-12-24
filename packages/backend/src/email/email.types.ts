@@ -6,7 +6,12 @@ export type EmailLocale = 'ar' | 'en';
  * forces every caller to supply exactly these values.
  */
 export interface EmailTemplates {
-  'account-created': { name: string; email: string; loginUrl: string };
+  'account-created': {
+    name: string;
+    email: string;
+    setPasswordUrl: string;
+    expiresInHours: number;
+  };
   'verify-email': {
     name: string;
     verifyUrl: string;

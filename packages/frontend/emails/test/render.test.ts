@@ -45,6 +45,16 @@ describe("run-time variables", () => {
   });
 });
 
+describe("account-created", () => {
+  for (const locale of LOCALES) {
+    it(`${locale} links to setting a password and says how long it lasts`, async () => {
+      const { html } = await render("account-created", locale);
+      assert.match(html, /href="\{\{setPasswordUrl\}\}"/);
+      assert.match(html, /\{\{expiresInHours\}\}/);
+    });
+  }
+});
+
 describe("direction", () => {
   it("is right-to-left for ar", async () => {
     const { html } = await render("reset-password", "ar");

@@ -154,6 +154,16 @@ describe('AuthService', () => {
     });
   });
 
+  describe('startSession', () => {
+    it('signs in a user of either kind without a credentials check', async () => {
+      await expect(service.startSession(clientUser(), [])).resolves.toBe(PAIR);
+      await expect(
+        service.startSession(moderatorUser(), ['users:read']),
+      ).resolves.toBe(PAIR);
+      expect(sessionService.create).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('verifyRefreshToken', () => {
     it('delegates to TokensUtil', () => {
       const claims = { sid: 's', userId: 'user-1' };
@@ -230,7 +240,7 @@ describe('AuthService', () => {
 
       await expect(
         service.refresh(claims, 'old-refresh', moderatorUser(), []),
-      ).rejects.toThrow(errorWith(ErrorCode.INVALID_REFRESH_TOKEN));
+      ).rejects.toThrow(errorWith(ErrorCode.UNAUTHORIZED));
       expect(sessionService.rotate).not.toHaveBeenCalled();
     });
 
@@ -239,7 +249,7 @@ describe('AuthService', () => {
 
       await expect(
         service.refresh(claims, 'old-refresh', moderatorUser(), []),
-      ).rejects.toThrow(errorWith(ErrorCode.INVALID_REFRESH_TOKEN));
+      ).rejects.toThrow(errorWith(ErrorCode.UNAUTHORIZED));
     });
 
     it('401s on a hash mismatch', async () => {
@@ -247,7 +257,7 @@ describe('AuthService', () => {
 
       await expect(
         service.refresh(claims, 'old-refresh', moderatorUser(), []),
-      ).rejects.toThrow(errorWith(ErrorCode.INVALID_REFRESH_TOKEN));
+      ).rejects.toThrow(errorWith(ErrorCode.UNAUTHORIZED));
       expect(sessionService.rotate).not.toHaveBeenCalled();
     });
 
@@ -259,7 +269,7 @@ describe('AuthService', () => {
           clientUser({ id: 'admin-1' }),
           [],
         ),
-      ).rejects.toThrow(errorWith(ErrorCode.INVALID_REFRESH_TOKEN));
+      ).rejects.toThrow(errorWith(ErrorCode.UNAUTHORIZED));
     });
 
     it('401s the loser of a concurrent refresh (CAS false)', async () => {
@@ -267,7 +277,7 @@ describe('AuthService', () => {
 
       await expect(
         service.refresh(claims, 'old-refresh', moderatorUser(), []),
-      ).rejects.toThrow(errorWith(ErrorCode.INVALID_REFRESH_TOKEN));
+      ).rejects.toThrow(errorWith(ErrorCode.UNAUTHORIZED));
     });
   });
 

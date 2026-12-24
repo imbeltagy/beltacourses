@@ -10,7 +10,7 @@
 - [`docs/file-structure.md`](./docs/file-structure.md) — where code goes, for both halves of the repo,
   plus the Tailwind `@source` trap that fails with no error message.
 - [Figma designs](https://www.figma.com/design/AnEofcMyLS342IET11bdfl) — admin and client screens,
-  components and variables.
+  components and variables. Rules: [`FIGMA_RULES.md`](./FIGMA_RULES.md).
 
 ## Prerequisites
 

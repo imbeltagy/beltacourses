@@ -8,6 +8,7 @@ type TokensUtilCtor =
 
 const ACCESS = 'access-secret';
 const REFRESH = 'refresh-secret';
+const RESET = 'reset-secret';
 const DOMAIN = 'https://api.example.com';
 
 const CLIENT = {
@@ -27,6 +28,7 @@ const MODERATOR = {
 function load(env: {
   access?: string;
   refresh?: string;
+  reset?: string;
   domain?: string;
 }): TokensUtilCtor {
   jest.resetModules();
@@ -36,6 +38,7 @@ function load(env: {
   };
   set('ACCESS_TOKEN_SECRET', env.access);
   set('REFRESH_TOKEN_SECRET', env.refresh);
+  set('RESET_PASSWORD_TOKEN_SECRET', env.reset);
   set('API_DOMAIN', env.domain);
   // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-return
   return require('../../../src/iam/utils/tokens.util').TokensUtil;
@@ -48,6 +51,7 @@ describe('TokensUtil', () => {
     const TokensUtil = load({
       access: ACCESS,
       refresh: REFRESH,
+      reset: RESET,
       domain: DOMAIN,
     });
     tokens = new TokensUtil();
@@ -56,6 +60,7 @@ describe('TokensUtil', () => {
   afterEach(() => {
     delete process.env.ACCESS_TOKEN_SECRET;
     delete process.env.REFRESH_TOKEN_SECRET;
+    delete process.env.RESET_PASSWORD_TOKEN_SECRET;
     delete process.env.API_DOMAIN;
   });
 
@@ -64,12 +69,16 @@ describe('TokensUtil', () => {
       const TokensUtil = load({});
 
       expect(() => new TokensUtil()).toThrow(
-        'Missing required environment variables: ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, API_DOMAIN',
+        'Missing required environment variables: ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, RESET_PASSWORD_TOKEN_SECRET, API_DOMAIN',
       );
     });
 
     it('names only the missing one', () => {
-      const TokensUtil = load({ access: ACCESS, refresh: REFRESH });
+      const TokensUtil = load({
+        access: ACCESS,
+        refresh: REFRESH,
+        reset: RESET,
+      });
 
       expect(() => new TokensUtil()).toThrow(
         'Missing required environment variables: API_DOMAIN',
@@ -168,13 +177,13 @@ describe('TokensUtil', () => {
       const { refresh_token } = tokens.signPair(CLIENT, 'sid-1');
 
       expect(() => tokens.verifyAccess(refresh_token)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
     it('rejects garbage', () => {
       expect(() => tokens.verifyAccess('nope')).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
@@ -189,7 +198,7 @@ describe('TokensUtil', () => {
       );
 
       expect(() => tokens.verifyAccess(forged)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
@@ -211,7 +220,7 @@ describe('TokensUtil', () => {
       );
 
       expect(() => tokens.verifyAccess(token)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
@@ -219,7 +228,7 @@ describe('TokensUtil', () => {
       const token = forge({}, { iss: `${DOMAIN}/auth/login`, aud: DOMAIN });
 
       expect(() => tokens.verifyAccess(token)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
@@ -230,7 +239,7 @@ describe('TokensUtil', () => {
       );
 
       expect(() => tokens.verifyAccess(token)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
@@ -241,7 +250,7 @@ describe('TokensUtil', () => {
       );
 
       expect(() => tokens.verifyAccess(token)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
@@ -252,7 +261,7 @@ describe('TokensUtil', () => {
       );
 
       expect(() => tokens.verifyAccess(token)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
@@ -263,7 +272,7 @@ describe('TokensUtil', () => {
       );
 
       expect(() => tokens.verifyAccess(token)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
@@ -278,7 +287,7 @@ describe('TokensUtil', () => {
       );
 
       expect(() => tokens.verifyAccess(token)).toThrow(
-        errorWith(ErrorCode.INVALID_ACCESS_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
   });
@@ -298,13 +307,94 @@ describe('TokensUtil', () => {
       const { access_token } = tokens.signPair(CLIENT, 'sid-1');
 
       expect(() => tokens.verifyRefresh(access_token)).toThrow(
-        errorWith(ErrorCode.INVALID_REFRESH_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
 
     it('rejects garbage', () => {
       expect(() => tokens.verifyRefresh('nope')).toThrow(
-        errorWith(ErrorCode.INVALID_REFRESH_TOKEN),
+        errorWith(ErrorCode.UNAUTHORIZED),
+      );
+    });
+  });
+
+  describe('password reset token', () => {
+    const forge = (
+      secret: string,
+      typ: string,
+      claims: Record<string, unknown> = {},
+    ) =>
+      new JwtService({ secret }).sign(
+        {
+          sub: 'user-1',
+          jti: 'jti-1',
+          iss: `${DOMAIN}/auth/login`,
+          aud: DOMAIN,
+          ...claims,
+        },
+        { header: { alg: 'HS256', typ } },
+      );
+
+    it('carries the documented claims, header and lifetime', () => {
+      const token = tokens.signPasswordReset(MODERATOR, 'jti-1', 1800);
+      const decoded = new JwtService().decode<{
+        header: unknown;
+        payload: { iat: number; exp: number };
+      }>(token, { complete: true });
+
+      expect(decoded.header).toEqual({ alg: 'HS256', typ: 'rpt+jwt' });
+      expect(decoded.payload).toEqual({
+        sub: 'admin-1',
+        email: MODERATOR.email,
+        jti: 'jti-1',
+        iss: `${DOMAIN}/auth/moderators/login`,
+        aud: DOMAIN,
+        iat: expect.any(Number) as number,
+        exp: expect.any(Number) as number,
+      });
+      expect(decoded.payload.exp - decoded.payload.iat).toBe(1800);
+    });
+
+    it('verifies its own token', () => {
+      const token = tokens.signPasswordReset(CLIENT, 'jti-1', 1800);
+
+      expect(tokens.verifyPasswordReset(token)).toMatchObject({
+        sub: 'user-1',
+        jti: 'jti-1',
+      });
+    });
+
+    it('accepts the forged shape only with the right secret and typ', () => {
+      expect(() =>
+        tokens.verifyPasswordReset(forge(RESET, 'rpt+jwt')),
+      ).not.toThrow();
+    });
+
+    it.each<[string, () => string]>([
+      ['garbage', () => 'nope'],
+      ['another secret', () => forge('other', 'rpt+jwt')],
+      ['another typ', () => forge(RESET, 'at+jwt')],
+      ['an expired token', () => forge(RESET, 'rpt+jwt', { exp: 1 })],
+      ['a wrong audience', () => forge(RESET, 'rpt+jwt', { aud: 'x' })],
+      ['an unknown issuer', () => forge(RESET, 'rpt+jwt', { iss: 'x' })],
+      ['a missing jti', () => forge(RESET, 'rpt+jwt', { jti: undefined })],
+      ['a missing sub', () => forge(RESET, 'rpt+jwt', { sub: undefined })],
+      ['an access token', () => tokens.signPair(CLIENT, 's').access_token],
+      ['a refresh token', () => tokens.signPair(CLIENT, 's').refresh_token],
+    ])('rejects %s with INVALID_RESET_TOKEN', (_, token) => {
+      expect(() => tokens.verifyPasswordReset(token())).toThrow(
+        errorWith(ErrorCode.INVALID_RESET_TOKEN),
+      );
+    });
+
+    it('is refused as an access or refresh token', () => {
+      const token = tokens.signPasswordReset(CLIENT, 'jti-1', 1800);
+
+      expect(() => tokens.verifyAccess(token)).toThrow(
+        errorWith(ErrorCode.UNAUTHORIZED),
+      );
+      expect(() => tokens.verifyRefresh(token)).toThrow(
+        errorWith(ErrorCode.UNAUTHORIZED),
       );
     });
   });

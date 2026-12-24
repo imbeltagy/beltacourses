@@ -28,7 +28,7 @@ export class UserRepository {
     });
   }
 
-  /** The only method that returns the hash. Login only. */
+  /** Login and forgot-password only. */
   findByEmailWithPassword(email: string): Promise<User | null> {
     return this.prisma.client.user.findFirst({
       where: { email, deleted_at: null },
@@ -83,6 +83,19 @@ export class UserRepository {
       data,
       include: USER_INCLUDE,
     });
+  }
+
+  /** Compare-and-swap on the hash. Returns how many rows changed: 0 or 1. */
+  async updatePassword(
+    id: string,
+    currentHash: string | null,
+    newHash: string,
+  ): Promise<number> {
+    const result = await this.prisma.client.user.updateMany({
+      where: { id, hashed_password: currentHash, deleted_at: null },
+      data: { hashed_password: newHash },
+    });
+    return result.count;
   }
 
   async softDelete(id: string): Promise<number> {

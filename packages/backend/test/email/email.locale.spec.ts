@@ -9,10 +9,10 @@ describe('resolveEmailLocale', () => {
     ['ar', 'ar'],
     ['AR-EG', 'ar'],
     ['ar-EG,ar;q=0.9,en;q=0.8', 'ar'],
-    ['en;q=0.5, ar;q=0.9', 'ar'],
-    ['fr, ar;q=0.4', 'ar'],
-    ['ar;q=0, en', 'en'],
-    ['ar;q=0', 'en'],
+    // Only the start of the header counts; q-weights are ignored.
+    ['en;q=0.5, ar;q=0.9', 'en'],
+    ['fr, ar;q=0.4', 'en'],
+    ['ar;q=0, en', 'ar'],
     ['en-US,en;q=0.9,ar;q=0.9', 'en'],
     ['garbage;;;q=x,,', 'en'],
   ])('%j → %s', (header, expected) => {

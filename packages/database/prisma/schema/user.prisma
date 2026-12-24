@@ -1,7 +1,7 @@
 model User {
   id              String  @id @default(uuid())
   email           String  @unique
-  hashed_password String
+  hashed_password String? // null until the user sets a password
   name            String
   role            Role    @default(student)
   confirmed       Boolean @default(false)
