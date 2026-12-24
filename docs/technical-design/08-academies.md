@@ -110,7 +110,8 @@ that permission.
   Accepting and registering refuse a staff account too.
 - Resending and cancelling work on a pending invitation, expired or not. Any other one, or one the caller may not
   see, is `404` `INVITATION_NOT_FOUND`.
-- Sending and resending share a limit of 10 per minute per caller.
+- Sending and resending share a limit of 10 per minute per caller. Lookup, accept and decline allow 30 per
+  minute each per IP.
 - Links go to the client app: `/<locale>/invitation?token=`. The email uses the sender's language.
 
 ## Deleting a user

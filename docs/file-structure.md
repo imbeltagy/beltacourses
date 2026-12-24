@@ -112,7 +112,7 @@ apps/api/src/
 │                                         service, repository and mapper each, one module; also the
 │                                         invited person's side: InvitationAnswersService with the
 │                                         /invitations and /auth/register/invitation controllers
-└── email/                                email.module, account-emails.service, URL envs
+└── email/                                email.module, account-emails.service, URL envs, role names
 ```
 
 `controllers → IamFacade → sub-services`. Sub-services never inject each other; the facade owns every
