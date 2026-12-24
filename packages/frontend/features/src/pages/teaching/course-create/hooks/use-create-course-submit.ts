@@ -5,6 +5,9 @@ import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { useCreateCourse } from "../../../../api/hooks/courses/create-course-hook";
+import { releaseGuardEntry } from "../../../../components/unsaved-changes/history-guard";
+import { useIsMounted } from "../../../../hooks/use-is-mounted";
+import { useSubmitOnce } from "../../../../hooks/use-submit-once";
 import { localizeError } from "../../../../utils/localize-error";
 import { OWN_COURSE, type CreateCourseInputs } from "./create-course-schema";
 import { useCreateCourseForm } from "./use-create-course-form";
@@ -15,6 +18,7 @@ export function useCreateCourseSubmit(owner: string) {
   const router = useRouter();
   const { mutateAsync: createCourse } = useCreateCourse();
   const form = useCreateCourseForm(owner);
+  const isMounted = useIsMounted();
 
   const submit: SubmitHandler<CreateCourseInputs> = async ({
     owner,
@@ -45,10 +49,14 @@ export function useCreateCourseSubmit(owner: string) {
     }
 
     toast.success(tActions("courseCreated"));
-    router.replace(`/teaching/${result.data.id}?tab=curriculum`);
+    if (!isMounted()) return;
+
+    releaseGuardEntry(() =>
+      router.replace(`/teaching/${result.data.id}?tab=curriculum`),
+    );
     // Keeps the button busy until the next page replaces this one.
     await new Promise(() => {});
   };
 
-  return { form, onSubmit: form.handleSubmit(submit) };
+  return { form, onSubmit: form.handleSubmit(useSubmitOnce(submit)) };
 }

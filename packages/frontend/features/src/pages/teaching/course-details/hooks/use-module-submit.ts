@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCreateModule } from "../../../../api/hooks/courses/create-module-hook";
 import { useUpdateModule } from "../../../../api/hooks/courses/update-module-hook";
 import type { CourseModule } from "../../../../types/api/courses";
+import { useSubmitOnce } from "../../../../hooks/use-submit-once";
 import { localizeError } from "../../../../utils/localize-error";
 import type { ModuleInputs } from "./module-schema";
 import { useModuleForm } from "./use-module-form";
@@ -39,5 +40,5 @@ export function useModuleSubmit({
     onSaved();
   };
 
-  return { form, onSubmit: form.handleSubmit(submit) };
+  return { form, onSubmit: form.handleSubmit(useSubmitOnce(submit)) };
 }

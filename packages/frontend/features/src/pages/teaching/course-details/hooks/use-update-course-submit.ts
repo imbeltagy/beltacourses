@@ -7,6 +7,7 @@ import { useSetCoursePrice } from "../../../../api/hooks/courses/set-course-pric
 import { useUpdateCourse } from "../../../../api/hooks/courses/update-course-hook";
 import { releaseGuardEntry } from "../../../../components/unsaved-changes/history-guard";
 import type { CourseDetails } from "../../../../types/api/courses";
+import { useSubmitOnce } from "../../../../hooks/use-submit-once";
 import { localizeError } from "../../../../utils/localize-error";
 import { inputToCents } from "../../../../utils/price";
 import type { EditCourseInputs } from "./edit-course-schema";
@@ -61,5 +62,5 @@ export function useUpdateCourseSubmit({
     releaseGuardEntry(onSaved);
   };
 
-  return { form, onSubmit: form.handleSubmit(submit) };
+  return { form, onSubmit: form.handleSubmit(useSubmitOnce(submit)) };
 }

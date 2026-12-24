@@ -24,11 +24,7 @@ import {
   moveOutline,
   toId,
 } from "../utils/move-outline";
-
-const MODULE_DRAG = "application/x-course-module";
-const LECTURE_DRAG = "application/x-course-lecture";
-/** Nothing accepts it: these rows stay where they are. */
-const FIXED_DRAG = "application/x-course-fixed";
+import { FIXED_DRAG, LECTURE_DRAG, MODULE_DRAG } from "../constants";
 
 export function Outline({
   modules,
@@ -39,7 +35,7 @@ export function Outline({
   onAddLecture,
   onEditModule,
   onDeleteModule,
-  onReorder,
+  onMove,
 }: {
   modules: OutlineModule[];
   /** The id of the open lecture. */
@@ -51,7 +47,10 @@ export function Outline({
   onAddLecture: (moduleId: string) => void;
   onEditModule: (module: OutlineModule) => void;
   onDeleteModule: (module: OutlineModule) => void;
-  onReorder: (modules: OutlineModule[]) => void;
+  /** Gets the change that a drop makes, to apply to the latest order. */
+  onMove: (
+    change: (modules: OutlineModule[]) => OutlineModule[] | undefined,
+  ) => void;
 }) {
   const t = useTranslations("courses.curriculum");
 
@@ -93,10 +92,11 @@ export function Outline({
     },
     onMove: ({ keys, target }) => {
       const [dragged] = keys;
-      const moved =
-        dragged !== undefined &&
-        moveOutline(modules, dragged, target.key, target.dropPosition);
-      if (moved) onReorder(moved);
+      if (dragged === undefined) return;
+
+      onMove((latest) =>
+        moveOutline(latest, dragged, target.key, target.dropPosition),
+      );
     },
     renderDropIndicator: (target) => (
       <DropIndicator

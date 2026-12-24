@@ -7,6 +7,7 @@ import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { CourseFields } from "../../../../components/course-form/course-fields";
+import { UnsavedChanges } from "../../../../components/unsaved-changes";
 import { useBusyUploads } from "../../../../hooks/use-busy-uploads";
 import type { UserDetails } from "../../../../types/api/users";
 import { OWN_COURSE } from "../hooks/create-course-schema";
@@ -34,7 +35,7 @@ export function CreateCourseForm({
   const preselected =
     owners.find(({ value }) => value === academyId) ?? owners[0];
   const { form, onSubmit } = useCreateCourseSubmit(preselected?.value ?? "");
-  const { isSubmitting } = useFormState({ control: form.control });
+  const { isSubmitting, isDirty } = useFormState({ control: form.control });
   const uploads = useBusyUploads();
 
   return (
@@ -43,6 +44,10 @@ export function CreateCourseForm({
       onSubmit={onSubmit}
       className="flex max-w-2xl flex-col gap-4"
     >
+      <UnsavedChanges
+        isDirty={isDirty || uploads.isUploading}
+        description={t("leaveBody")}
+      />
       <RHFSelect
         name="owner"
         label={t("owner")}

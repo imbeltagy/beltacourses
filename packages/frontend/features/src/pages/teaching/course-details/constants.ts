@@ -18,3 +18,9 @@ export const parseCourseQuery = (params: SearchParams): CourseQuery => ({
     params.lecture === NEW_LECTURE ? NEW_LECTURE : toUuid(params.lecture),
   module: toUuid(params.module),
 });
+
+/** The drag types of the outline rows. */
+export const MODULE_DRAG = "application/x-course-module";
+export const LECTURE_DRAG = "application/x-course-lecture";
+/** Nothing accepts it: these rows stay where they are. */
+export const FIXED_DRAG = "application/x-course-fixed";

@@ -783,7 +783,8 @@
       "price": "Price in US dollars",
       "priceHint": "0 makes the course free. Otherwise at least $1.",
       "createAndAddLectures": "Create and add lectures",
-      "waitForUploads": "Wait until the uploads finish."
+      "waitForUploads": "Wait until the uploads finish.",
+      "leaveBody": "What you entered for the new course will be lost."
     },
     "upload": {
       "dropImage": "Drop an image here or choose a file",

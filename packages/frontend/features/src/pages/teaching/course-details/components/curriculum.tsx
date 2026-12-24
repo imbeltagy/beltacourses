@@ -8,6 +8,11 @@ import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import { useDeleteModule } from "../../../../api/hooks/courses/delete-module-hook";
 import { useReorderCourse } from "../../../../api/hooks/courses/reorder-course-hook";
 import { ConfirmDialog } from "../../../../components/confirm-dialog";
+import {
+  isOnGuardEntry,
+  pushGuardEntry,
+  releaseGuardEntry,
+} from "../../../../components/unsaved-changes/history-guard";
 import { useQueryState } from "../../../../hooks/use-query-state";
 import type {
   CourseDetails,
@@ -33,7 +38,9 @@ export function Curriculum({
   const [edited, setEdited] = useState<OutlineModule | "new">();
   const [deleted, setDeleted] = useState<OutlineModule>();
   const deleteModule = useDeleteModule(course.id);
-  const reorder = useReorderCourse(course.id);
+  const { move } = useReorderCourse(course.id, (error) =>
+    toast.danger(localizeError(tErrors, error, "reorderCourse")),
+  );
   const canEdit = course.permissions.includes("courses:update");
   const { modules } = course;
 
@@ -60,20 +67,25 @@ export function Curriculum({
   const open = (lecture: string, module?: string) =>
     guardLeave(() => setQuery({ lecture, module }));
 
-  async function confirmDelete(moduleId: string) {
+  async function removeModule(moduleId: string) {
     const result = await deleteModule.mutateAsync(moduleId);
     if (!result.success) {
       toast.danger(localizeError(tErrors, result.error, "deleteModule"));
     }
     setDeleted(undefined);
+    return result.success;
   }
 
-  function saveOrder(next: OutlineModule[]) {
-    reorder.mutate(next, {
-      onSuccess: (result) => {
-        if (result.success) return;
-        toast.danger(localizeError(tErrors, result.error, "reorderCourse"));
-      },
+  function confirmDelete({ id, lectures }: OutlineModule) {
+    const holdsOpenLecture =
+      newLectureModule === id ||
+      lectures.some((lecture) => lecture.id === selected);
+    if (!holdsOpenLecture) return void removeModule(id);
+
+    // The editor goes with the module, so its guard entry has to go first.
+    const wasGuarded = isOnGuardEntry();
+    releaseGuardEntry(async () => {
+      if (!(await removeModule(id)) && wasGuarded) pushGuardEntry();
     });
   }
 
@@ -105,7 +117,7 @@ export function Curriculum({
               onAddLecture={(module) => open(NEW_LECTURE, module)}
               onEditModule={setEdited}
               onDeleteModule={setDeleted}
-              onReorder={saveOrder}
+              onMove={(change) => void move(change)}
             />
             {canEdit && (
               <Button
@@ -151,7 +163,7 @@ export function Curriculum({
           isOpen
           isPending={deleteModule.isPending}
           onClose={() => setDeleted(undefined)}
-          onConfirm={() => void confirmDelete(deleted.id)}
+          onConfirm={() => confirmDelete(deleted)}
         />
       )}
     </>

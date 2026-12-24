@@ -17,14 +17,15 @@ export function useCreateLecture(courseId: string) {
       moduleId: string;
       input: LectureInput;
     }) => createLectureAction(moduleId, input),
-    onSuccess: (result) => {
+    // Awaited, so the outline holds the lecture before the URL names it.
+    onSuccess: async (result) => {
       if (!result.success) return;
 
       queryClient.setQueryData(
         queryKeys.courses.lecture(result.data.id),
         result.data,
       );
-      void queryClient.invalidateQueries({
+      await queryClient.invalidateQueries({
         queryKey: queryKeys.courses.detail(courseId),
       });
     },

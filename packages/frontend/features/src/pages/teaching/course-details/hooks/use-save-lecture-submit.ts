@@ -6,7 +6,9 @@ import { toast } from "@repo/frontend/ui";
 import { useCreateLecture } from "../../../../api/hooks/courses/create-lecture-hook";
 import { useUpdateLecture } from "../../../../api/hooks/courses/update-lecture-hook";
 import { releaseGuardEntry } from "../../../../components/unsaved-changes/history-guard";
+import { useIsMounted } from "../../../../hooks/use-is-mounted";
 import { useQueryState } from "../../../../hooks/use-query-state";
+import { useSubmitOnce } from "../../../../hooks/use-submit-once";
 import type { Lecture } from "../../../../types/api/courses";
 import { localizeError } from "../../../../utils/localize-error";
 import type { LectureInputs } from "./lecture-schema";
@@ -27,8 +29,10 @@ export function useSaveLectureSubmit({
   const { mutateAsync: createLecture } = useCreateLecture(courseId);
   const { mutateAsync: updateLecture } = useUpdateLecture(courseId);
   const form = useLectureForm(lecture);
+  const isMounted = useIsMounted();
 
   const submit: SubmitHandler<LectureInputs> = async (values) => {
+    const typed = JSON.stringify(form.getValues());
     const { video, ...text } = values;
     const input = { ...text, video_id: video?.id ?? null };
     const result = lecture
@@ -43,14 +47,16 @@ export function useSaveLectureSubmit({
     }
 
     toast.success(tActions("lectureSaved"));
-    // What was typed while the request ran stays, and counts as unsaved.
-    form.reset(values, { keepValues: true });
-    if (!lecture) {
+    // Shows the trimmed values, unless more was typed while the request ran: that stays, and counts as unsaved.
+    form.reset(values, {
+      keepValues: JSON.stringify(form.getValues()) !== typed,
+    });
+    if (!lecture && isMounted()) {
       releaseGuardEntry(() =>
         setQuery({ lecture: result.data.id, module: undefined }),
       );
     }
   };
 
-  return { form, onSubmit: form.handleSubmit(submit) };
+  return { form, onSubmit: form.handleSubmit(useSubmitOnce(submit)) };
 }
