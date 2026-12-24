@@ -111,6 +111,17 @@ describe("academy-invitation", () => {
   }
 });
 
+describe("refund-rejected", () => {
+  for (const locale of LOCALES) {
+    it(`${locale} names the course and gives the reason`, async () => {
+      const { html, subject } = await render("refund-rejected", locale);
+      assert.match(subject, /\{\{courseTitle\}\}/);
+      assert.match(html, /\{\{courseTitle\}\}/);
+      assert.match(html, /\{\{reason\}\}/);
+    });
+  }
+});
+
 describe("direction", () => {
   it("is right-to-left for ar", async () => {
     const { html } = await render("reset-password", "ar");

@@ -55,6 +55,13 @@
     "intro": "Your share of the sales of your courses in {{academyName}} is now {{profitShare}}%, counted after the platform fee.",
     "future": "It applies to future sales only."
   },
+  "refund-rejected": {
+    "subject": "Your refund request for {{courseTitle}}",
+    "title": "Your refund request was rejected",
+    "intro": "We reviewed your refund request for {{courseTitle}} and did not approve it.",
+    "reason": "Reason: {{reason}}",
+    "again": "You still have the course. You can send a new request."
+  },
   "login-notification": {
     "subject": "New sign-in to your BeltaCourses account",
     "title": "New sign-in",
