@@ -81,6 +81,5 @@ export type UpdateUserInput = {
 };
 
 export type UpdateCurrentUserInput = UpdateUserInput & {
-  /** The API takes it only from an academy moderator. */
   role?: RegisterableRole;
 };

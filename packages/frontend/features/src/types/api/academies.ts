@@ -62,7 +62,6 @@ export type AcademyMember = {
     avatar: { id: string; url: string } | null;
   };
   joined_at: string;
-  /** This and the fields below are left out when the caller is a teacher. */
   role?: AcademyRole;
   status?: MemberStatus;
   left_at?: string | null;
