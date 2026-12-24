@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Gender, Role } from '@repo/db';
 import { Expose, Type } from 'class-transformer';
+import { FileLinkResponseDto } from '../../../storage/dto/response/file-link.dto';
 
 export class UserResponseDto {
   @ApiProperty({ format: 'uuid' })
@@ -35,10 +36,10 @@ export class UserResponseDto {
   @Expose()
   date_of_birth: Date | null;
 
-  @ApiProperty({ nullable: true, type: () => UserAvatarDto })
+  @ApiProperty({ nullable: true, type: () => FileLinkResponseDto })
   @Expose()
-  @Type(() => UserAvatarDto)
-  avatar: UserAvatarDto | null;
+  @Type(() => FileLinkResponseDto)
+  avatar: FileLinkResponseDto | null;
 
   @ApiProperty({
     nullable: true,
@@ -56,16 +57,6 @@ export class UserResponseDto {
   @ApiProperty({ format: 'date-time' })
   @Expose()
   updated_at: Date;
-}
-
-class UserAvatarDto {
-  @ApiProperty({ format: 'uuid' })
-  @Expose()
-  id: string;
-
-  @ApiProperty({ format: 'uri' })
-  @Expose()
-  url: string;
 }
 
 class UserGroupDto {
