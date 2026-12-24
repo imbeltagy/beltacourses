@@ -21,5 +21,6 @@ import { UserModule } from './modules/user/user.module';
     ResourceAccessService,
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
+  exports: [IamFacade],
 })
 export class IamModule {}

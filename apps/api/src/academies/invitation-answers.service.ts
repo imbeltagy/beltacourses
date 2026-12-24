@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { isModerator } from '../iam/constants/auth.constants';
-import { PasswordService } from '../iam/modules/auth/password.service';
-import { UserService } from '../iam/modules/user/user.service';
+import { IamFacade } from '../iam/iam.facade';
 import type { RequestUser, UserWithRelations } from '../iam/types/auth.types';
 import { normalizeEmail } from '../iam/utils/email.util';
 import type { FileToUpload } from '../storage/storage.types';
@@ -23,8 +22,7 @@ type Caller = Pick<RequestUser, 'id' | 'email'>;
 export class InvitationAnswersService {
   constructor(
     private readonly invitationsRepository: AcademyInvitationsRepository,
-    private readonly passwordService: PasswordService,
-    private readonly userService: UserService,
+    private readonly iam: IamFacade,
   ) {}
 
   async lookup(token: string): Promise<InvitationLookup> {
@@ -71,12 +69,7 @@ export class InvitationAnswersService {
       throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
     }
 
-    const hashedPassword = await this.passwordService.hash(password);
-    return this.userService.createInvited(
-      invitation,
-      { name, hashedPassword },
-      avatar,
-    );
+    return this.iam.registerInvited(invitation, { name, password }, avatar);
   }
 
   private async findOwn(

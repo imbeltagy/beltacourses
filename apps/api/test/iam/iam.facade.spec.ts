@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { errorWith } from '../helpers/error-with';
-import { userRow } from '../helpers/rows';
+import { invitationWithAcademyRow, userRow } from '../helpers/rows';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { Role } from '@repo/db';
 import { IamFacade } from '../../src/iam/iam.facade';
@@ -52,6 +52,7 @@ describe('IamFacade', () => {
   let userService: {
     create: jest.Mock;
     createAcademyOwner: jest.Mock;
+    createInvited: jest.Mock;
     assertEmailIsFree: jest.Mock;
     findById: jest.Mock;
     findDetails: jest.Mock;
@@ -112,6 +113,7 @@ describe('IamFacade', () => {
     userService = {
       create: jest.fn(),
       createAcademyOwner: jest.fn(),
+      createInvited: jest.fn(),
       assertEmailIsFree: jest.fn(),
       findById: jest.fn(),
       findDetails: jest.fn(),
@@ -249,6 +251,27 @@ describe('IamFacade', () => {
         'ar',
       );
     });
+  });
+
+  it('registerInvited creates the account with the hash and emails nothing', async () => {
+    const invitation = invitationWithAcademyRow();
+    const avatar = { originalname: 'avatar.png' } as Express.Multer.File;
+    userService.createInvited.mockResolvedValue(user());
+
+    await expect(
+      facade.registerInvited(
+        invitation,
+        { name: 'A', password: 'plaintext-password' },
+        avatar,
+      ),
+    ).resolves.toEqual(user());
+
+    expect(userService.createInvited).toHaveBeenCalledWith(
+      invitation,
+      { name: 'A', hashedPassword: 'hashed-value' },
+      avatar,
+    );
+    expect(accountEmails.sendEmailConfirmation).not.toHaveBeenCalled();
   });
 
   it('checkEmail reports a used email', async () => {

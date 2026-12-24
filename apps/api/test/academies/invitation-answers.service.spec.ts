@@ -3,8 +3,7 @@ import { Role } from '@repo/db';
 import type { AcademyInvitationsRepository } from '../../src/academies/academy-invitations.repository';
 import { InvitationAnswersService } from '../../src/academies/invitation-answers.service';
 import { hashInvitationToken } from '../../src/academies/invitation-token.util';
-import type { PasswordService } from '../../src/iam/modules/auth/password.service';
-import type { UserService } from '../../src/iam/modules/user/user.service';
+import type { IamFacade } from '../../src/iam/iam.facade';
 import { errorWith } from '../helpers/error-with';
 import { academyRow, invitationWithAcademyRow, userRow } from '../helpers/rows';
 
@@ -26,7 +25,7 @@ describe('InvitationAnswersService', () => {
     'findByTokenHash' | 'findAccounts' | 'accept' | 'decline',
     jest.Mock
   >;
-  let users: { createInvited: jest.Mock };
+  let iam: { registerInvited: jest.Mock };
   let service: InvitationAnswersService;
 
   beforeEach(() => {
@@ -36,11 +35,10 @@ describe('InvitationAnswersService', () => {
       accept: jest.fn().mockResolvedValue(undefined),
       decline: jest.fn().mockResolvedValue(true),
     };
-    users = { createInvited: jest.fn().mockResolvedValue(userRow()) };
+    iam = { registerInvited: jest.fn().mockResolvedValue(userRow()) };
     service = new InvitationAnswersService(
       repository as unknown as AcademyInvitationsRepository,
-      { hash: () => Promise.resolve('hashed') } as unknown as PasswordService,
-      users as unknown as UserService,
+      iam as unknown as IamFacade,
     );
   });
 
@@ -72,7 +70,7 @@ describe('InvitationAnswersService', () => {
       );
       expect(repository.accept).not.toHaveBeenCalled();
       expect(repository.decline).not.toHaveBeenCalled();
-      expect(users.createInvited).not.toHaveBeenCalled();
+      expect(iam.registerInvited).not.toHaveBeenCalled();
     });
   });
 
@@ -146,9 +144,9 @@ describe('InvitationAnswersService', () => {
       await expect(service.register(registration, avatar)).resolves.toEqual(
         userRow(),
       );
-      expect(users.createInvited).toHaveBeenCalledWith(
+      expect(iam.registerInvited).toHaveBeenCalledWith(
         invitationWithAcademyRow(),
-        { name: 'Jane', hashedPassword: 'hashed' },
+        { name: 'Jane', password: 'correcthorse' },
         avatar,
       );
     });
@@ -159,7 +157,7 @@ describe('InvitationAnswersService', () => {
       await expect(service.register(registration)).rejects.toThrow(
         errorWith(ErrorCode.EMAIL_ALREADY_EXISTS),
       );
-      expect(users.createInvited).not.toHaveBeenCalled();
+      expect(iam.registerInvited).not.toHaveBeenCalled();
     });
   });
 

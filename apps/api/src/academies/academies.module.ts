@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AuthModule } from '../iam/modules/auth/auth.module';
-import { UserModule } from '../iam/modules/user/user.module';
+import { IamModule } from '../iam/iam.module';
 import { EmailModule } from '../email/email.module';
 import { StorageModule } from '../storage/storage.module';
 import { AcademiesController } from './academies.controller';
@@ -17,7 +16,7 @@ import { InvitationRegistrationController } from './invitation-registration.cont
 import { InvitationsController } from './invitations.controller';
 
 @Module({
-  imports: [StorageModule, EmailModule, AuthModule, UserModule],
+  imports: [StorageModule, EmailModule, IamModule],
   controllers: [
     AcademiesController,
     AcademyMembersController,

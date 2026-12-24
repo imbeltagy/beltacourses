@@ -266,7 +266,7 @@ GroupsService   →  GroupsRepository
 - Sub-services never inject each other. `IamFacade` holds every rule that crosses them: loading
   permissions at login and refresh, revoking sessions, sending the account emails. The modules for
   auth, user and groups export only their services; `IamModule` provides the facade, the three
-  controllers and the global guard.
+  controllers and the global guard, and exports only the facade. Registering from an academy invitation calls it.
 - The account-created, reset-password and verify-email emails are sent from the facade by `AccountEmailsService`
   (`apps/api/src/email/`), which also builds the link. A failure is logged and swallowed; it never
   fails the request.

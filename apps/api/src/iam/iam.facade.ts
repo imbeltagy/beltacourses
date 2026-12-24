@@ -38,12 +38,13 @@ import type {
   UserWithRelations,
 } from './types/auth.types';
 import type { UserDetails } from './types/user.types';
+import type { InvitationToAnswer } from './utils/invitation.util';
 import { EmailConfirmationService } from './modules/auth/email-confirmation.service';
 import { PasswordResetService } from './modules/auth/password-reset.service';
 import { PasswordService } from './modules/auth/password.service';
 
 /**
- * The only entry point controllers use. Holds every rule that spans more
+ * The only entry point controllers and other features use. Holds every rule that spans more
  * than one sub-service; the sub-services never inject each other.
  */
 @Injectable()
@@ -100,6 +101,20 @@ export class IamFacade {
     );
     await this.sendFirstConfirmationLink(user, locale);
     return user;
+  }
+
+  /** The invitation confirms the email, so no confirmation link is sent. */
+  async registerInvited(
+    invitation: InvitationToAnswer,
+    { name, password }: Pick<RegisterDto, 'name' | 'password'>,
+    avatar?: FileToUpload,
+  ): Promise<UserWithRelations> {
+    const hashedPassword = await this.passwordService.hash(password);
+    return this.userService.createInvited(
+      invitation,
+      { name, hashedPassword },
+      avatar,
+    );
   }
 
   checkEmail(email: string): Promise<void> {
