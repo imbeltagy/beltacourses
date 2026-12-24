@@ -6,7 +6,7 @@ import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
 import {
   claimInvitation,
-  saveInvitedMember,
+  joinInvitedMember,
   type InvitationToAnswer,
 } from '../../utils/invitation.util';
 import { lockLiveUser } from '../../utils/lock-user.util';
@@ -151,7 +151,7 @@ export class UserRepository {
         throw new AppException(ErrorCode.INVALID_INVITATION_TOKEN);
       }
 
-      await saveInvitedMember(tx, user.id, invitation);
+      await joinInvitedMember(tx, user.id, invitation);
       return user;
     });
   }

@@ -27,15 +27,26 @@ export async function claimInvitation(
   return claimed.count > 0;
 }
 
-/** Reuses the row of an ended membership. */
-export async function saveInvitedMember(
+/**
+ * Reuses the row of an ended membership, and cancels the academy's other pending
+ * invitations of the same email.
+ */
+export async function joinInvitedMember(
   tx: Prisma.TransactionClient,
   userId: string,
-  { academy_id, role }: Pick<InvitationToAnswer, 'academy_id' | 'role'>,
+  {
+    academy_id,
+    email,
+    role,
+  }: Pick<InvitationToAnswer, 'academy_id' | 'email' | 'role'>,
 ): Promise<void> {
   await tx.academyMember.upsert({
     where: { academy_id_user_id: { academy_id, user_id: userId } },
     create: { academy_id, user_id: userId, role },
     update: { role, joined_at: new Date(), deleted_at: null },
+  });
+  await tx.academyInvitation.updateMany({
+    where: { academy_id, email, status: AcademyInvitationStatus.pending },
+    data: { status: AcademyInvitationStatus.cancelled },
   });
 }

@@ -134,7 +134,7 @@ describe('AcademyInvitationsRepository', () => {
   describe('accept', () => {
     const accept = () => repository.accept('user-1', invitationRow());
 
-    it('claims the invitation, joins and confirms the email', async () => {
+    it('claims the invitation, joins, cancels the other ones and confirms the email', async () => {
       await accept();
 
       expect(academyInvitation.updateMany).toHaveBeenCalledWith({
@@ -156,6 +156,14 @@ describe('AcademyInvitationsRepository', () => {
           joined_at: expect.any(Date) as Date,
           deleted_at: null,
         },
+      });
+      expect(academyInvitation.updateMany).toHaveBeenLastCalledWith({
+        where: {
+          academy_id: 'academy-1',
+          email: invitationRow().email,
+          status: 'pending',
+        },
+        data: { status: 'cancelled' },
       });
       expect(user.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },

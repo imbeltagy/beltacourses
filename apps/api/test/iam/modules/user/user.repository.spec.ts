@@ -127,6 +127,14 @@ describe('UserRepository', () => {
           },
         }),
       );
+      expect(academyInvitation.updateMany).toHaveBeenLastCalledWith({
+        where: {
+          academy_id: 'academy-1',
+          email: invitationRow().email,
+          status: 'pending',
+        },
+        data: { status: 'cancelled' },
+      });
     });
 
     it('refuses an email that was just taken', async () => {

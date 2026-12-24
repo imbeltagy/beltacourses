@@ -10,7 +10,7 @@ import {
 import { lockLiveUser } from '../iam/utils/lock-user.util';
 import {
   claimInvitation,
-  saveInvitedMember,
+  joinInvitedMember,
   type InvitationToAnswer,
 } from '../iam/utils/invitation.util';
 import {
@@ -138,7 +138,7 @@ export class AcademyInvitationsRepository {
       });
       if (member) throw new AppException(ErrorCode.ALREADY_ACADEMY_MEMBER);
 
-      await saveInvitedMember(tx, userId, invitation);
+      await joinInvitedMember(tx, userId, invitation);
       await tx.user.update({
         where: { id: userId },
         data: { confirmed: true },

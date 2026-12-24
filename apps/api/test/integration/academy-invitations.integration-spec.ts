@@ -251,26 +251,26 @@ describe('Academy invitations (integration)', () => {
     }
   });
 
-  it('joins again with the new role after leaving, and never changes a current role', async () => {
+  it('joins again with the new role after leaving, but not with a leftover link', async () => {
     const academy = await createAcademy();
     const invited = await createUser(email('returning'));
     const session = await tokenOf(invited.id);
     const teacher = await invite(academy, invited.email);
-    const moderator = await invite(
-      academy,
-      invited.email,
-      AcademyRole.academy_moderator,
-    );
+    const inviteModerator = () =>
+      invite(academy, invited.email, AcademyRole.academy_moderator);
+    const leftover = await inviteModerator();
+    const elsewhere = await invite(await createAcademy(), invited.email);
     await answer('accept', teacher.token, session).expect(204);
     const first = await membershipOf(academy.id, invited.id);
-
-    const kept = await answer('accept', moderator.token, session).expect(409);
-    expect(errorOf(kept)).toBe('ALREADY_ACADEMY_MEMBER');
-    await answer('lookup', moderator.token).expect(200);
 
     await call('delete', `/academies/${academy.id}/members/me`, session).expect(
       204,
     );
+    const refused = await answer('accept', leftover.token, session).expect(400);
+    expect(errorOf(refused)).toBe('INVALID_INVITATION_TOKEN');
+    await answer('lookup', elsewhere.token).expect(200);
+
+    const moderator = await inviteModerator();
     await answer('accept', moderator.token, session).expect(204);
 
     const second = await membershipOf(academy.id, invited.id);
@@ -308,6 +308,7 @@ describe('Academy invitations (integration)', () => {
       email('newcomer'),
       AcademyRole.academy_moderator,
     );
+    const other = await invite(academy, email('newcomer'));
     const lookup = await answer('lookup', token).expect(200);
     expect(lookup.body).toMatchObject({ has_account: false });
     const sentBefore = sendEmail.mock.calls.length;
@@ -330,6 +331,7 @@ describe('Academy invitations (integration)', () => {
 
     const used = await register(token).expect(400);
     expect(errorOf(used)).toBe('INVALID_INVITATION_TOKEN');
+    await answer('lookup', other.token).expect(400);
   });
 
   it('re-creates a deleted account and its ended membership', async () => {
