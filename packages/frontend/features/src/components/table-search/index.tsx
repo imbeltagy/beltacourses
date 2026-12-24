@@ -48,7 +48,7 @@ export function TableSearch({
         type="search"
         aria-label={label ?? t("search")}
         placeholder={placeholder ?? t("search")}
-        className="ps-9"
+        className="w-full ps-9"
         value={value}
         onChange={(event) => {
           typing.current = true;
