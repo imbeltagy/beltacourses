@@ -18,7 +18,10 @@ function FormErrorAlert({ message }: { message: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   // The submit button of a long form can be far below the alert.
-  useEffect(() => ref.current?.scrollIntoView({ block: "nearest" }), []);
+  useEffect(() => {
+    // In braces: newer browsers return a promise here, which React would call as the cleanup.
+    ref.current?.scrollIntoView({ block: "nearest" });
+  }, []);
 
   return (
     <div ref={ref} role="alert" className="scroll-mt-24">
