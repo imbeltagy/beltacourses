@@ -36,6 +36,13 @@ Everyone logs in the same way, whatever their role.
   their profile and choose the role, then confirm a warning that it cannot be undone. They keep their
   academies. No other role can change this way.
 
+### Profile
+
+- Everyone in the client app has a profile page with their name, email, role, joining date, bio, gender and date of
+  birth. It is read-only, and "Edit profile" opens the form in a dialog. The email cannot be changed.
+- Staff see a user and a permission group the same way: read-only, with an edit dialog. The dialog of an admin's
+  account also holds the permission group.
+
 ### First password
 
 - Staff who create an account never choose its password. The account starts without one, and the new

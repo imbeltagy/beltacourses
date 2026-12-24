@@ -241,6 +241,8 @@ to show in this order:
 - `GET /groups/permissions` returns each catalog entry as `{ permission, depends_on }`. `depends_on` only
   helps the group form; `POST` and `PATCH /groups` do not enforce it. The form follows it through all levels
   (`components/group-form/permission-dependencies.ts`). `resource:*` has no dependencies, so it stands alone.
+- The admin's user page saves the group and the profile from one dialog, with two requests. The group goes first,
+  because only a super admin may change it: when it is refused, nothing is saved. A part that did not change is not sent.
 - An admin belongs to at most one group; their effective permissions are exactly the group's.
   Deleting a group is permanent: its permissions cascade and its admins are left with no group, so
   they hold no permissions.

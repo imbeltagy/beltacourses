@@ -69,6 +69,8 @@
 - `layout/email-confirmation-gate` decides from the token's claims when they are enough, so a confirmed user
   waits for nothing. Otherwise it keeps the page unmounted until `GET /users/me` answers, so no other
   request runs.
+- The client app's home page is open to guests. `layout/main-layout` renders the gate and the alert only when a
+  session cookie exists, so a guest never asks who is signed in.
 - While the user is unconfirmed, coming back to the tab loads `GET /users/me` again. This picks up a
   confirmation made in another tab or browser.
 
