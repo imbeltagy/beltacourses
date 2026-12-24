@@ -138,6 +138,10 @@
   "emailConfirmation": {
     "submit": "Send confirmation email",
     "tooSoon": "We send at most one confirmation email per minute. Check your inbox, or try again in a minute.",
+    "alert": {
+      "title": "Your email is not confirmed",
+      "description": "Some features stay locked until you confirm {email}."
+    },
     "page": {
       "title": "Confirm your email",
       "subtitle": "Confirm {email} to continue. If you don't have a confirmation email yet, send one now. The link works for 24 hours."
