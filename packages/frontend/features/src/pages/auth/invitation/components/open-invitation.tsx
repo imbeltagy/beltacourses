@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Alert, Button, Card } from "@repo/frontend/ui";
+import { Button, Card } from "@repo/frontend/ui";
+import { ErrorAlert } from "../../../../components/error-alert";
 import { AuthCard } from "../../../../components/auth-card";
 import { IdentityItem } from "../../../../components/identity-item";
 import { InvitedAcademy } from "../../../../components/invited-academy";
@@ -88,15 +89,12 @@ function AnswerFailure({
   const tErrors = useTranslations("errors");
 
   return (
-    <Alert status="danger">
-      <Alert.Indicator />
-      <Alert.Content>
-        <Alert.Title>
-          {error === ALREADY_ACADEMY_MEMBER
-            ? t("accept.alreadyMember")
-            : localizeError(tErrors, error, `${answer}Invitation`)}
-        </Alert.Title>
-      </Alert.Content>
-    </Alert>
+    <ErrorAlert
+      message={
+        error === ALREADY_ACADEMY_MEMBER
+          ? t("accept.alreadyMember")
+          : localizeError(tErrors, error, `${answer}Invitation`)
+      }
+    />
   );
 }

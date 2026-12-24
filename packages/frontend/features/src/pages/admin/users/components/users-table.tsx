@@ -2,6 +2,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { StatusBadge, Table } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { UserAvatar } from "../../../../components/user-avatar";
+import { TableEmpty } from "../../../../components/table-empty";
 import { DATE_FORMAT } from "../../../../configs/formats";
 import type { User } from "../../../../types/api/users";
 
@@ -11,11 +12,7 @@ export function UsersTable({ users }: { users: User[] }) {
   const format = useFormatter();
 
   if (users.length === 0) {
-    return (
-      <div className="rounded-md border p-10 text-center text-sm text-muted">
-        {t("empty")}
-      </div>
-    );
+    return <TableEmpty message={t("empty")} />;
   }
 
   return (

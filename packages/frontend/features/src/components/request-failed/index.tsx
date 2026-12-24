@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
-import { Alert, Button } from "@repo/frontend/ui";
+import { Button } from "@repo/frontend/ui";
+import { ErrorAlert } from "../error-alert";
 import { AuthCard } from "../auth-card";
 import { IconBox } from "../icon-box";
 
@@ -32,14 +33,7 @@ export function RequestFailed({
       title={title}
       subtitle={subtitle}
     >
-      {message && (
-        <Alert status="danger">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>{message}</Alert.Title>
-          </Alert.Content>
-        </Alert>
-      )}
+      {message && <ErrorAlert message={message} />}
       <Button
         className="w-full cursor-pointer"
         isPending={isRetrying}

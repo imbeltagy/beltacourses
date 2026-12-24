@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Alert, Skeleton } from "@repo/frontend/ui";
+import { Skeleton } from "@repo/frontend/ui";
+import { ErrorAlert } from "../../../../components/error-alert";
 import { useListGroups } from "../../../../api/hooks/groups/list-groups-hook";
 import { TablePagination } from "../../../../components/table-pagination";
 import { errorCode } from "../../../../utils/action-error";
@@ -19,16 +20,7 @@ export function GroupsList({ page, limit, search }: ListState) {
   const error = errorCode(queryError);
 
   if (error) {
-    return (
-      <Alert status="danger">
-        <Alert.Indicator />
-        <Alert.Content>
-          <Alert.Title>
-            {localizeError(tErrors, error, "listGroups")}
-          </Alert.Title>
-        </Alert.Content>
-      </Alert>
-    );
+    return <ErrorAlert message={localizeError(tErrors, error, "listGroups")} />;
   }
 
   if (!data) {

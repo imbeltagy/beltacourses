@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Alert, Skeleton } from "@repo/frontend/ui";
+import { Skeleton } from "@repo/frontend/ui";
+import { ErrorAlert } from "../../../../components/error-alert";
 import { useListUsers } from "../../../../api/hooks/users/list-users-hook";
 import { TablePagination } from "../../../../components/table-pagination";
 import type { Role } from "../../../../types/api/users";
@@ -26,16 +27,7 @@ export function UsersList({
   const error = errorCode(queryError);
 
   if (error) {
-    return (
-      <Alert status="danger">
-        <Alert.Indicator />
-        <Alert.Content>
-          <Alert.Title>
-            {localizeError(tErrors, error, "listUsers")}
-          </Alert.Title>
-        </Alert.Content>
-      </Alert>
-    );
+    return <ErrorAlert message={localizeError(tErrors, error, "listUsers")} />;
   }
 
   if (!data) {
