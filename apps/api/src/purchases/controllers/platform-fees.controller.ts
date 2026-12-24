@@ -20,8 +20,9 @@ export class PlatformFeesController {
   constructor(private readonly fees: PlatformFeesService) {}
 
   @Get()
-  @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.FEES_READ })
-  @ApiOperation({ summary: 'Get the platform fees (admins only)' })
+  // Sellers see the fee in their price preview.
+  @Auth({ public: false })
+  @ApiOperation({ summary: 'Get the platform fees' })
   @ApiOkResponse({ type: PlatformFeesResponseDto })
   async get(): Promise<PlatformFeesResponseDto> {
     return PlatformFeesMapper.toDto(await this.fees.find());

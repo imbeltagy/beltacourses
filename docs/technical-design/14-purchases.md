@@ -19,7 +19,7 @@ One module, `apps/api/src/purchases`.
 
 ## Platform fees
 
-`GET /platform-fees` (`fees:read`) and `PATCH /platform-fees` (`fees:update`), for admins. The migration starts both
+`GET /platform-fees` for any signed-in user, so a seller sees the split, and `PATCH /platform-fees` (`fees:update`) for admins. The migration starts both
 rows at 20. A percent is a whole number from 0 to 100, as a teacher share is: the stories ask for no fractions, and a
 split of cents then rounds only once per part. A finer percent is a migration to a decimal column.
 
