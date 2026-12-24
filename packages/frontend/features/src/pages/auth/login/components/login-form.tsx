@@ -9,9 +9,9 @@ import { useLoginForm } from "../hooks/use-login-form";
 
 const FORM_ID = "login-form";
 
-export function LoginForm() {
+export function LoginForm({ redirectTo }: { redirectTo: string | undefined }) {
   const t = useTranslations();
-  const { form, onSubmit } = useLoginForm();
+  const { form, onSubmit } = useLoginForm({ redirectTo });
   const { isSubmitting } = form.formState;
 
   return (
