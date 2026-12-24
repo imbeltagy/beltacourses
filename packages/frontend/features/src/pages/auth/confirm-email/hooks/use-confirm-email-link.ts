@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { useConfirmEmail } from "../../../../api/hooks/auth/confirm-email-hook";
-import { useRefreshSession } from "../../../../api/hooks/auth/refresh-session-hook";
 import type { ApiErrorCode } from "../../../../types/api/errors";
 
 type ConfirmEmailState =
@@ -16,25 +15,16 @@ const INVALID_LINK_ERRORS: string[] = [
   "VALIDATION_FAILED",
 ] satisfies ApiErrorCode[];
 
-export function useConfirmEmailLink({
-  token,
-  hasSession,
-}: {
-  token: string;
-  hasSession: boolean;
-}): { state: ConfirmEmailState; retry: () => void } {
+export function useConfirmEmailLink(token: string): {
+  state: ConfirmEmailState;
+  retry: () => void;
+} {
   const { mutate: confirmEmail, data: result } = useConfirmEmail();
-  const { mutate: refreshSession } = useRefreshSession();
-  const isConfirmed = result?.success === true;
 
   // Not guarded against running twice: the API accepts a repeated token.
   useEffect(() => {
     if (token) confirmEmail({ token });
   }, [token, confirmEmail]);
-
-  useEffect(() => {
-    if (isConfirmed && hasSession) refreshSession();
-  }, [isConfirmed, hasSession, refreshSession]);
 
   return { state: resolveState(), retry: () => confirmEmail({ token }) };
 

@@ -51,17 +51,18 @@
 
 - A token without the claim, issued before this shipped, counts as unconfirmed until it is refreshed.
 - The claim is a snapshot. Confirming does not touch live sessions; each browser gets a new token when it
-  refreshes. The web apps do that at once: after confirming in that browser, and whenever `GET /users/me`
-  says confirmed while the token says otherwise.
+  refreshes. The web apps do that whenever `GET /users/me` says confirmed while the token says otherwise.
 
 ## Pages
 
 - `/<locale>/confirm-email?token=` in both apps. The link points to the admin app for admins and super
   admins, otherwise to the client app. It shows a loading state, sends the token without the session's
   access token, then shows success or "this link no longer works". It sends no `Referer`. Any other failure,
-  such as no connection, `429` or `5xx`, offers to try again.
+  such as no connection, `429` or `5xx`, offers to try again. The page never looks at the session: its other
+  action goes to the home page, where the guard and the gate decide what to show.
 - The alert sits in both apps' signed-in layout, above the main content. Closing it writes a flag for that
-  user to `sessionStorage`. The full page replaces the whole layout, header included, for the other roles.
+  user to `sessionStorage`. The full page replaces the whole layout, header included, for the other roles. It
+  only sends the email or loads the home page again.
 - `layout/email-confirmation-gate` decides from the token's claims when they are enough, so a confirmed user
   waits for nothing. Otherwise it keeps the page unmounted until `GET /users/me` answers, so no other
   request runs.

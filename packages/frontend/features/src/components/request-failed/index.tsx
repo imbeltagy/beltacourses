@@ -13,6 +13,7 @@ export function RequestFailed({
   message,
   retry,
   isRetrying = false,
+  children,
 }: {
   title: string;
   subtitle: string;
@@ -20,6 +21,8 @@ export function RequestFailed({
   message: string | undefined;
   retry: () => void;
   isRetrying?: boolean;
+  /** Other ways out, below "Try again". */
+  children?: React.ReactNode;
 }) {
   const t = useTranslations("common");
 
@@ -43,6 +46,7 @@ export function RequestFailed({
       >
         {t("tryAgain")}
       </Button>
+      {children}
     </AuthCard>
   );
 }

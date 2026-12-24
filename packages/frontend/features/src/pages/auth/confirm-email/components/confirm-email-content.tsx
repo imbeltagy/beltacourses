@@ -10,14 +10,8 @@ import { RequestFailed } from "../../../../components/request-failed";
 import { localizeError } from "../../../../utils/localize-error";
 import { useConfirmEmailLink } from "../hooks/use-confirm-email-link";
 
-export function ConfirmEmailContent({
-  token,
-  hasSession,
-}: {
-  token: string;
-  hasSession: boolean;
-}) {
-  const { state, retry } = useConfirmEmailLink({ token, hasSession });
+export function ConfirmEmailContent({ token }: { token: string }) {
+  const { state, retry } = useConfirmEmailLink(token);
 
   return (
     <div className="max-w-full" aria-live="polite">
@@ -77,7 +71,9 @@ function ConfirmEmailCard({
           subtitle={t("failed.subtitle")}
           message={localizeError(tErrors, state.error, "confirmEmail")}
           retry={retry}
-        />
+        >
+          <GoHomeLink variant="outline" />
+        </RequestFailed>
       );
   }
 }

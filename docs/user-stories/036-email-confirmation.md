@@ -27,7 +27,8 @@ Staff cannot mark an email as confirmed. A changed role or profile never affects
 | Teacher                                   | Browse and draft courses, but not publish. Nothing in an academy |
 | Academy moderator, admin, and super admin | Nothing until they confirm                                       |
 
-- Everyone can still see who they are, ask for the email again, change their password and log out.
+- Everyone can still see who they are and ask for the email again. Students and teachers can also change their
+  password and log out.
 - Creating an academy also needs a confirmed email. The exception is signing up with one, where the
   academy waits until its owner confirms.
 
@@ -35,4 +36,5 @@ Staff cannot mark an email as confirmed. A changed role or profile never affects
 
 - Students and teachers see an alert above every page's content, with an action that sends the email.
   Closing it hides it until the browser session ends.
-- Everyone else sees a full "Confirm your email" page instead of the app.
+- Everyone else sees a full "Confirm your email" page instead of the app. It can only send the email or go to
+  the home page.

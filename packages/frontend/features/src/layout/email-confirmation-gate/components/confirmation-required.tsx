@@ -2,9 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Mail } from "lucide-react";
-import { Button, buttonVariants, Card } from "@repo/frontend/ui";
-import { Link } from "@repo/frontend/i18n/navigation";
-import { useLogout } from "../../../api/hooks/auth/logout-hook";
+import { Button, Card } from "@repo/frontend/ui";
 import { AuthCard } from "../../../components/auth-card";
 import { AuthPanel } from "../../../components/auth-panel";
 import { IconBox } from "../../../components/icon-box";
@@ -13,10 +11,9 @@ import type { User } from "../../../types/api/users";
 
 export function ConfirmationRequired({ user }: { user: User }) {
   const t = useTranslations("emailConfirmation");
-  const tNav = useTranslations("nav");
+  const tCommon = useTranslations("common");
   const { sendConfirmationEmail, isPending, isSent } =
     useSendConfirmationEmail();
-  const { mutate: signOut, isPending: isSigningOut } = useLogout();
   const { email } = user;
 
   return (
@@ -46,24 +43,14 @@ export function ConfirmationRequired({ user }: { user: User }) {
               >
                 {isSent ? t("sent.sendAgain") : t("submit")}
               </Button>
-              <Link
-                href="/reset-password"
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "lg",
-                  fullWidth: true,
-                })}
-              >
-                {tNav("changePassword")}
-              </Link>
+              {/* A full load, because this page can already be on the home URL. */}
               <Button
                 className="w-full cursor-pointer"
-                isPending={isSigningOut}
-                onPress={() => signOut()}
+                onPress={() => window.location.assign("/")}
                 size="lg"
-                variant="ghost"
+                variant="outline"
               >
-                {tNav("logOut")}
+                {tCommon("goHome")}
               </Button>
             </Card.Footer>
           </AuthCard>
