@@ -84,6 +84,9 @@ export class ApiClient {
     }
 
     if (!res.ok) {
+      // Reloading on any other status would loop: the cookies are still there.
+      if (res.status === 401) ApiClient.reload();
+
       const body = parseErrorBody(payload);
       return body
         ? { success: false, data: null, status: res.status, ...body }
@@ -100,7 +103,8 @@ export class ApiClient {
     return { success: true };
   }
 
-  private static refreshSession(): Promise<RefreshResult> {
+  /** Replaces the tokens. A dead session is ended, and the page reloads. */
+  static refreshSession(): Promise<RefreshResult> {
     if (!ApiClient.refreshPromise) {
       const run = () => ApiClient.performRefresh();
 
@@ -180,8 +184,6 @@ export class ApiClient {
         const refreshResult = await ApiClient.refreshSession();
 
         if (!refreshResult.success) {
-          // Reloading on any other status would loop: the cookies are still there.
-          if (refreshResult.status === 401) ApiClient.reload();
           return ApiClient.fail(
             { method, url: fullUrl, body: options?.body },
             refreshResult,
@@ -244,7 +246,6 @@ export class ApiClient {
           return ApiClient.apiRequest<ResponseType>(url, method, options, true);
         }
 
-        if (refreshResult.status === 401) ApiClient.reload();
         return ApiClient.fail(
           { method, url: fullUrl, body: options?.body },
           refreshResult,
