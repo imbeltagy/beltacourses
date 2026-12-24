@@ -1,6 +1,6 @@
 import { errorWith } from '../../../helpers/error-with';
-import { userRow } from '../../../helpers/rows';
-import { ErrorCode } from '@repo/backend/errors';
+import { invitationRow, userRow } from '../../../helpers/rows';
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import { Role } from '@repo/db';
 import { UserRepository } from '../../../../src/iam/modules/user/user.repository';
 import { UserService } from '../../../../src/iam/modules/user/user.service';
@@ -23,6 +23,7 @@ describe('UserService', () => {
   let service: UserService;
   let repository: {
     create: jest.Mock;
+    createInvited: jest.Mock;
     findById: jest.Mock;
     findDetails: jest.Mock;
     ownsAcademy: jest.Mock;
@@ -42,6 +43,7 @@ describe('UserService', () => {
   beforeEach(() => {
     repository = {
       create: jest.fn(),
+      createInvited: jest.fn(),
       findById: jest.fn(),
       findDetails: jest.fn(),
       ownsAcademy: jest.fn().mockResolvedValue(false),
@@ -261,6 +263,58 @@ describe('UserService', () => {
         );
         expect(storageService.softDelete).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('createInvited', () => {
+    const profile = { name: 'Jane', hashedPassword: 'hash' };
+
+    beforeEach(() => {
+      repository.createInvited.mockResolvedValue(user());
+      storageService.upload.mockResolvedValue({ id: 'avatar-id' });
+    });
+
+    it.each([
+      ['teacher', Role.teacher, null, undefined],
+      [
+        'academy_moderator',
+        Role.academy_moderator,
+        user({ id: 'deleted-user', deleted_at: new Date() }),
+        'deleted-user',
+      ],
+    ] as const)(
+      'creates a confirmed account for an invited %s',
+      async (invitedRole, role, existing, deletedId) => {
+        repository.findIdByEmail.mockResolvedValue(existing);
+        const invitation = invitationRow({ role: invitedRole });
+
+        await service.createInvited(invitation, profile);
+
+        expect(repository.createInvited).toHaveBeenCalledWith(
+          expect.objectContaining({
+            email: invitation.email,
+            name: 'Jane',
+            hashed_password: 'hash',
+            role,
+            confirmed: true,
+            bio: null,
+          }),
+          invitation,
+          deletedId,
+        );
+      },
+    );
+
+    it('removes the avatar when the invitation was just answered', async () => {
+      repository.findIdByEmail.mockResolvedValue(null);
+      repository.createInvited.mockRejectedValue(
+        new AppException(ErrorCode.INVALID_INVITATION_TOKEN),
+      );
+
+      await expect(
+        service.createInvited(invitationRow(), profile, avatarFile()),
+      ).rejects.toThrow(errorWith(ErrorCode.INVALID_INVITATION_TOKEN));
+      expect(storageService.softDelete).toHaveBeenCalledWith('avatar-id');
     });
   });
 

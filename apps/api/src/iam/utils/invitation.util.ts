@@ -6,7 +6,7 @@ import {
 
 export type InvitationToAnswer = Pick<
   AcademyInvitation,
-  'id' | 'token_hash' | 'academy_id' | 'role'
+  'id' | 'token_hash' | 'academy_id' | 'email' | 'role'
 >;
 
 /** False when it was answered, cancelled, resent or has expired since it was read. */

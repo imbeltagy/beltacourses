@@ -9,22 +9,29 @@ import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import type { UpdateMyProfileDto } from '../../dto/request/update-my-profile.dto';
 import type { Paginated } from '@repo/backend/pagination';
 import type { UserWithRelations } from '../../types/auth.types';
-import type { NewAcademy, UserWithAcademies } from '../../types/user.types';
+import type { InvitationToAnswer } from '../../utils/invitation.util';
+import type {
+  NewAcademy,
+  NewUser,
+  UserWithAcademies,
+} from '../../types/user.types';
 
 type NewAccount = {
   input: CreateUserDto;
   hashedPassword: string | null;
   avatar?: FileToUpload;
   academy?: NewAcademy;
+  /** Accepted together with creating the account, which it confirms. */
+  invitation?: InvitationToAnswer;
 };
 
 /** Explicit nulls: a re-created user must not inherit the deleted account's profile. */
-function accountFields(input: CreateUserDto, hashedPassword: string | null) {
+function accountFields({ input, hashedPassword, invitation }: NewAccount) {
   return {
     hashed_password: hashedPassword,
     name: input.name,
     role: input.role,
-    confirmed: false,
+    confirmed: invitation !== undefined,
     bio: input.bio ?? null,
     gender: input.gender ?? null,
     date_of_birth: input.date_of_birth ? new Date(input.date_of_birth) : null,
@@ -73,16 +80,30 @@ export class UserService {
     });
   }
 
+  /** The confirmed account and its membership. Accepts the invitation in one write. */
+  createInvited(
+    invitation: InvitationToAnswer,
+    { name, hashedPassword }: { name: string; hashedPassword: string },
+    avatar?: FileToUpload,
+  ): Promise<UserWithRelations> {
+    const role =
+      invitation.role === AcademyRole.teacher
+        ? Role.teacher
+        : Role.academy_moderator;
+    return this.createAccount({
+      input: { email: invitation.email, name, role },
+      hashedPassword,
+      avatar,
+      invitation,
+    });
+  }
+
   async assertEmailIsFree(email: string): Promise<void> {
     await this.findDeletedByEmail(email);
   }
 
-  private async createAccount({
-    input,
-    hashedPassword,
-    avatar,
-    academy,
-  }: NewAccount): Promise<UserWithRelations> {
+  private async createAccount(account: NewAccount): Promise<UserWithRelations> {
+    const { input, avatar, academy, invitation } = account;
     const existing = await this.findDeletedByEmail(input.email);
     const uploadedIds: string[] = [];
     const upload = async (file?: FileToUpload): Promise<string | null> => {
@@ -95,7 +116,7 @@ export class UserService {
     let entity: UserWithRelations;
     try {
       const fields = {
-        ...accountFields(input, hashedPassword),
+        ...accountFields(account),
         avatar_id: await upload(avatar),
         ...(academy
           ? {
@@ -107,12 +128,11 @@ export class UserService {
           : {}),
       };
 
-      const saved = existing
-        ? await this.usersRepository.restore(existing.id, fields)
-        : await this.usersRepository.create({ email: input.email, ...fields });
-      // Someone else took the email since it was read.
-      if (!saved) throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
-      entity = saved;
+      entity = await this.saveAccount(
+        { email: input.email, ...fields },
+        existing?.id,
+        invitation,
+      );
     } catch (error) {
       for (const id of uploadedIds) {
         await this.storageService.softDelete(id).catch(() => {});
@@ -124,6 +144,23 @@ export class UserService {
       await this.storageService.softDelete(existing.avatar_id).catch(() => {});
     }
     return entity;
+  }
+
+  private async saveAccount(
+    data: NewUser,
+    deletedId?: string,
+    invitation?: InvitationToAnswer,
+  ): Promise<UserWithRelations> {
+    if (invitation) {
+      return this.usersRepository.createInvited(data, invitation, deletedId);
+    }
+
+    const saved = deletedId
+      ? await this.usersRepository.restore(deletedId, data)
+      : await this.usersRepository.create(data);
+    // Someone else took the email since it was read.
+    if (!saved) throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+    return saved;
   }
 
   /** The deleted account to reuse, if any. Throws when a live one has the email. */

@@ -1,11 +1,18 @@
 import { Injectable } from '@nestjs/common';
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { AcademyRole, Role, type Prisma, type User } from '@repo/db';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
+import {
+  claimInvitation,
+  saveInvitedMember,
+  type InvitationToAnswer,
+} from '../../utils/invitation.util';
 import { lockLiveUser } from '../../utils/lock-user.util';
 import {
   USER_DETAILS_INCLUDE,
+  type NewUser,
   type UserWithAcademies,
 } from '../../types/user.types';
 
@@ -14,20 +21,8 @@ export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** `null` when another request took the email first. */
-  create(
-    data: Prisma.UserUncheckedUpdateInput & { email: string; name: string },
-  ): Promise<UserWithRelations | null> {
-    const { email, name } = data;
-
-    return this.prisma.client.$transaction(async (tx) => {
-      const claimed = await tx.user.createMany({
-        data: { email, name },
-        skipDuplicates: true,
-      });
-      if (claimed.count === 0) return null;
-
-      return tx.user.update({ where: { email }, data, include: USER_INCLUDE });
-    });
+  create(data: NewUser): Promise<UserWithRelations | null> {
+    return this.prisma.client.$transaction((tx) => this.insert(tx, data));
   }
 
   findById(id: string): Promise<UserWithRelations | null> {
@@ -135,15 +130,58 @@ export class UserRepository {
     id: string,
     data: Prisma.UserUncheckedUpdateInput,
   ): Promise<UserWithRelations | null> {
-    return this.prisma.client.$transaction(async (tx) => {
-      const claimed = await tx.user.updateMany({
-        where: { id, deleted_at: { not: null } },
-        data: { deleted_at: null, group_id: null },
-      });
-      if (claimed.count === 0) return null;
+    return this.prisma.client.$transaction((tx) => this.revive(tx, id, data));
+  }
 
-      return tx.user.update({ where: { id }, data, include: USER_INCLUDE });
+  /**
+   * `create`, or `restore` when there is a `deletedId`, that also accepts the
+   * invitation. Throws when the email or the invitation was just taken.
+   */
+  createInvited(
+    data: NewUser,
+    invitation: InvitationToAnswer,
+    deletedId?: string,
+  ): Promise<UserWithRelations> {
+    return this.prisma.client.$transaction(async (tx) => {
+      const user = deletedId
+        ? await this.revive(tx, deletedId, data)
+        : await this.insert(tx, data);
+      if (!user) throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+      if (!(await claimInvitation(tx, invitation, 'accepted'))) {
+        throw new AppException(ErrorCode.INVALID_INVITATION_TOKEN);
+      }
+
+      await saveInvitedMember(tx, user.id, invitation);
+      return user;
     });
+  }
+
+  private async insert(
+    tx: Prisma.TransactionClient,
+    data: NewUser,
+  ): Promise<UserWithRelations | null> {
+    const { email, name } = data;
+    const claimed = await tx.user.createMany({
+      data: { email, name },
+      skipDuplicates: true,
+    });
+    if (claimed.count === 0) return null;
+
+    return tx.user.update({ where: { email }, data, include: USER_INCLUDE });
+  }
+
+  private async revive(
+    tx: Prisma.TransactionClient,
+    id: string,
+    data: Prisma.UserUncheckedUpdateInput,
+  ): Promise<UserWithRelations | null> {
+    const claimed = await tx.user.updateMany({
+      where: { id, deleted_at: { not: null } },
+      data: { deleted_at: null, group_id: null },
+    });
+    if (claimed.count === 0) return null;
+
+    return tx.user.update({ where: { id }, data, include: USER_INCLUDE });
   }
 
   /** Compare-and-swap on the hash. Returns how many rows changed: 0 or 1. */

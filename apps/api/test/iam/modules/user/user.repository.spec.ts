@@ -1,13 +1,17 @@
+import { ErrorCode } from '@repo/backend/errors';
 import type { PrismaService } from '@repo/backend/prisma';
 import { Role } from '@repo/db';
 import { UserRepository } from '../../../../src/iam/modules/user/user.repository';
+import { errorWith } from '../../../helpers/error-with';
+import { invitationRow } from '../../../helpers/rows';
 
 describe('UserRepository', () => {
   let user: Record<
     'createMany' | 'findMany' | 'count' | 'update' | 'updateMany',
     jest.Mock
   >;
-  let academyMember: Record<'findFirst' | 'updateMany', jest.Mock>;
+  let academyMember: Record<'findFirst' | 'updateMany' | 'upsert', jest.Mock>;
+  let academyInvitation: { updateMany: jest.Mock };
   let $queryRaw: jest.Mock;
   let $transaction: jest.Mock;
   let repository: UserRepository;
@@ -20,10 +24,17 @@ describe('UserRepository', () => {
       update: jest.fn(),
       updateMany: jest.fn(),
     };
-    academyMember = { findFirst: jest.fn(), updateMany: jest.fn() };
+    academyMember = {
+      findFirst: jest.fn(),
+      updateMany: jest.fn(),
+      upsert: jest.fn(),
+    };
+    academyInvitation = {
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    };
     $queryRaw = jest.fn().mockResolvedValue([{ id: 'user-1' }]);
     $transaction = jest.fn((run: (tx: unknown) => unknown) =>
-      run({ user, academyMember, $queryRaw }),
+      run({ user, academyMember, academyInvitation, $queryRaw }),
     );
     repository = new UserRepository({
       client: { user, academyMember, $transaction },
@@ -82,6 +93,58 @@ describe('UserRepository', () => {
 
       await expect(repository.create(data)).resolves.toBeNull();
       expect(user.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createInvited', () => {
+    const data = { email: 'new@beltacourses.com', name: 'New' };
+
+    beforeEach(() => {
+      user.createMany.mockResolvedValue({ count: 1 });
+      user.updateMany.mockResolvedValue({ count: 1 });
+      user.update.mockResolvedValue({ id: 'user-1' });
+    });
+
+    it.each([
+      ['a new', undefined],
+      ['a re-created', 'user-1'],
+    ])('accepts the invitation as %s account', async (_, deletedId) => {
+      await expect(
+        repository.createInvited(data, invitationRow(), deletedId),
+      ).resolves.toEqual({ id: 'user-1' });
+
+      const claim = deletedId ? user.updateMany : user.createMany;
+      expect(claim).toHaveBeenCalledTimes(1);
+      expect(academyInvitation.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { status: 'accepted' } }),
+      );
+      expect(academyMember.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          create: {
+            academy_id: 'academy-1',
+            user_id: 'user-1',
+            role: 'teacher',
+          },
+        }),
+      );
+    });
+
+    it('refuses an email that was just taken', async () => {
+      user.createMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        repository.createInvited(data, invitationRow()),
+      ).rejects.toThrow(errorWith(ErrorCode.EMAIL_ALREADY_EXISTS));
+      expect(academyInvitation.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('refuses an invitation that was just answered', async () => {
+      academyInvitation.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        repository.createInvited(data, invitationRow()),
+      ).rejects.toThrow(errorWith(ErrorCode.INVALID_INVITATION_TOKEN));
+      expect(academyMember.upsert).not.toHaveBeenCalled();
     });
   });
 

@@ -3,11 +3,18 @@ import { Role } from '@repo/db';
 import type { AcademyInvitationsRepository } from '../../src/academies/academy-invitations.repository';
 import { InvitationAnswersService } from '../../src/academies/invitation-answers.service';
 import { hashInvitationToken } from '../../src/academies/invitation-token.util';
+import type { PasswordService } from '../../src/iam/modules/auth/password.service';
+import type { UserService } from '../../src/iam/modules/user/user.service';
 import { errorWith } from '../helpers/error-with';
-import { academyRow, invitationWithAcademyRow } from '../helpers/rows';
+import { academyRow, invitationWithAcademyRow, userRow } from '../helpers/rows';
 
 const EMAIL = 'new@beltacourses.com';
 const caller = { id: 'user-1', email: 'New@BeltaCourses.com' };
+const registration = {
+  invitation_token: 'a-token',
+  name: 'Jane',
+  password: 'correcthorse',
+};
 const account = (email: string, role: Role = Role.student) => ({
   id: 'user-1',
   email,
@@ -19,6 +26,7 @@ describe('InvitationAnswersService', () => {
     'findByTokenHash' | 'findAccounts' | 'accept' | 'decline',
     jest.Mock
   >;
+  let users: { createInvited: jest.Mock };
   let service: InvitationAnswersService;
 
   beforeEach(() => {
@@ -28,8 +36,11 @@ describe('InvitationAnswersService', () => {
       accept: jest.fn().mockResolvedValue(undefined),
       decline: jest.fn().mockResolvedValue(true),
     };
+    users = { createInvited: jest.fn().mockResolvedValue(userRow()) };
     service = new InvitationAnswersService(
       repository as unknown as AcademyInvitationsRepository,
+      { hash: () => Promise.resolve('hashed') } as unknown as PasswordService,
+      users as unknown as UserService,
     );
   });
 
@@ -37,6 +48,7 @@ describe('InvitationAnswersService', () => {
     ['lookup', () => service.lookup('a-token')],
     ['accept', () => service.accept(caller, 'a-token')],
     ['decline', () => service.decline(caller, 'a-token')],
+    ['register', () => service.register(registration)],
   ])('%s', (_, run) => {
     it('finds the invitation by the hash of the token', async () => {
       await run();
@@ -60,6 +72,7 @@ describe('InvitationAnswersService', () => {
       );
       expect(repository.accept).not.toHaveBeenCalled();
       expect(repository.decline).not.toHaveBeenCalled();
+      expect(users.createInvited).not.toHaveBeenCalled();
     });
   });
 
@@ -119,6 +132,35 @@ describe('InvitationAnswersService', () => {
       errorWith(ErrorCode.STAFF_CANNOT_JOIN_ACADEMY),
     );
     expect(repository.accept).not.toHaveBeenCalled();
+  });
+
+  describe('register', () => {
+    const avatar = {
+      buffer: Buffer.from('avatar'),
+      originalname: 'avatar.png',
+      mimetype: 'image/png',
+      size: 6,
+    };
+
+    it('creates the account from the invitation', async () => {
+      await expect(service.register(registration, avatar)).resolves.toEqual(
+        userRow(),
+      );
+      expect(users.createInvited).toHaveBeenCalledWith(
+        invitationWithAcademyRow(),
+        { name: 'Jane', hashedPassword: 'hashed' },
+        avatar,
+      );
+    });
+
+    it('refuses an email that has an account, however it is typed', async () => {
+      repository.findAccounts.mockResolvedValue([account(caller.email)]);
+
+      await expect(service.register(registration)).rejects.toThrow(
+        errorWith(ErrorCode.EMAIL_ALREADY_EXISTS),
+      );
+      expect(users.createInvited).not.toHaveBeenCalled();
+    });
   });
 
   it('refuses to decline an invitation that was answered meanwhile', async () => {

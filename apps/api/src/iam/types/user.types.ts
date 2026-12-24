@@ -20,6 +20,12 @@ export type UserDetails = UserWithRelations & {
   academy_memberships: UserWithAcademies['academy_memberships'] | null;
 };
 
+/** The columns of an account to create. */
+export type NewUser = Prisma.UserUncheckedUpdateInput & {
+  email: string;
+  name: string;
+};
+
 /** An academy created together with its owner's account. */
 export type NewAcademy = {
   name: string;
