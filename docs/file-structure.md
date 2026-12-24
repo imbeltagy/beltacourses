@@ -147,8 +147,13 @@ apps/api/src/
 │   └── modules/platform-fees/            PlatformFeesService + repository
 ├── utils/                                helpers of several features
 ├── events/                               outbox: OutboxService + repository, processor, saveEvents
+├── ledger/                               ledger.facade is the only export; ledger.service holds the rules,
+│                                         formance.adapter is the only code that knows Formance
 └── email/                                email.module, account-emails.service, URL envs, role names
 ```
+
+`ledger/` is flat, as `storage/` is, and has no repository: Formance keeps its data. `apps/api/scripts/` holds commands
+that run by hand, such as `ledger:create`, and is not part of the API build.
 
 In `iam/`: `controllers → IamFacade → sub-services`. Sub-services never inject each other; the
 facade owns every rule that crosses them (loading permissions, revoking sessions, sending the

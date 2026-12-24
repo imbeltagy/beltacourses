@@ -58,6 +58,12 @@ nothing. With `NODE_ENV=production` it adds only the admin:
 pnpm dlx turbo run db:seed
 ```
 
+Create the ledger. The API does not start when Formance runs without it:
+
+```sh
+pnpm --filter api run ledger:create
+```
+
 Start the apps:
 
 ```sh
@@ -75,6 +81,9 @@ pnpm dlx turbo run dev
 | **3002** | `apps/admin` — the staff control panel.      |
 | **3004** | `apps/files` — the static images.            |
 | **3005** | `apps/uploads` — the upload service.         |
+
+Formance, which holds the wallets, runs in Docker on port **3068**, only on this machine. Its address and the name of
+the ledger are `FORMANCE_URL` and `FORMANCE_LEDGER` in `apps/api/.env`.
 
 Both frontends read the API's location from `NEXT_PUBLIC_API_BASE_URL` and the upload service's from
 `NEXT_PUBLIC_UPLOADS_API_URL`; each has a `.env.example` to copy. `NEXT_PUBLIC_COOKIES_PREFIX` must differ between them: it starts the name of every

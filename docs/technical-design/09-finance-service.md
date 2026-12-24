@@ -1,8 +1,8 @@
 # Finance and the ledger
 
 - **Implements:** `010-wallets`, and the money movement of `012`, `013`, `015` and `020`
-- **Status:** Accepted for the ledger module (T-009), not built yet. The parts under
-  [Later modules](#later-modules) are decided in outline and get their own plan.
+- **Status:** The ledger module (T-009) is built, API only. No other module uses it yet, and it has no screens. The
+  parts under [Later modules](#later-modules) are decided in outline and get their own plan.
 - **Builds on:** [12](./12-services-and-modules.md), [14](./14-purchases.md)
 
 Finance is a set of modules inside `apps/api`, not an app of its own: the ledger, purchases, billing, payouts and
@@ -60,6 +60,9 @@ The adapter sends `reference` both as the Formance transaction reference and as 
 
 - The same request sent again returns the first transaction and moves no money.
 - The same `reference` with different data is refused.
+- When the same request is sent twice at the same moment, Formance refuses the second with a conflict. The adapter then
+  sends it once more and gets the first transaction.
+- A `reference` cannot start with `revert:`, because it would take the key of a revert.
 - Metadata is part of the data. **A caller saves the exact request before it sends it** and repeats it unchanged. A new
   timestamp in the metadata of a retry makes it a different request.
 
@@ -68,6 +71,8 @@ The adapter sends `reference` both as the Formance transaction reference and as 
 A revert is a new transaction with every posting turned around. Formance reverts a whole transaction, never a part of
 it, and only once.
 
+- The same revert sent again returns the first one. With other data, such as another reason, it fails with
+  `LEDGER_ALREADY_REVERTED`.
 - It fails if an account no longer holds the money, unless the caller sets `force`. A refund sets it, because the
   seller may already have withdrawn.
 - `reverts` is the id of the original transaction. Formance stores it in the metadata of the revert.
@@ -79,8 +84,8 @@ it, and only once.
 Metadata is a set of string pairs in snake_case, such as `course_id`, `purchase_id` and `fx_rate`. It can be added
 when the transaction is created, and added or changed later.
 
-The keys `created_by`, `reason`, `reverts`, `reverted_by` and everything under `com.formance.` are reserved. The module
-sets them, and refuses them from a caller.
+A key that is not in snake_case is refused. The keys `created_by`, `reason`, `reverts`, `reverted_by` and everything
+under `com.formance.` are reserved. The module sets them, and refuses them from a caller.
 
 ## Assets and amounts
 
@@ -115,11 +120,17 @@ later (T-047).
 | `PATCH /ledger/transactions/:id/metadata` | `ledger:update_metadata`    |
 
 - The list filters by account, reference, metadata and date. It is paged with Formance's cursors, next and previous,
-  and not with the page numbers used elsewhere in this API.
-- The list also returns the total, which Formance counts in a second request.
+  and not with the page numbers used elsewhere in this API: `page_size` and `cursor` in, `meta.next` and
+  `meta.previous` out.
+- `from` is inclusive and `to` is not. A metadata filter is `metadata=type:sale`, repeated for more keys.
+- The list also returns the total, which Formance counts in a second request. A cursor cannot be used for the count, so
+  the client sends its filters again with every cursor.
+- The module checks a cursor before it sends it. Formance answers some malformed ones with a 500, and
+  puts a part of others in its SQL.
 - A transaction carries `balances_after`: the balance of each of its accounts right after it. The wallet screens show it
   in every row.
-- An account is returned with its balance in each asset. An account that was never used is empty, not missing.
+- An account is returned with its balance in each asset. An account that was never used has zero balances, it is not
+  missing.
 - Creating and reverting need a `reason`. It is saved in the metadata with the admin's id as `created_by`.
 - A transaction made over HTTP cannot use `overdraft`. A revert can use `force`, which the admin sets explicitly.
 
@@ -147,13 +158,13 @@ Checked against the Figma screens of the teacher, student, academy and platform 
 The rest of the API keeps working: a missing ledger stops the start, but an unreachable Formance does not.
 
 - If Formance was unreachable at the start, the check of the ledger's name runs before the first ledger call.
-- The health check shows the ledger as `down`.
+- The health check shows the ledger as `down`, and still answers 200.
 - Every ledger call fails with `LEDGER_UNAVAILABLE`, status 500. Wallet and transaction pages show that error.
 - Purchases are locked until it is back. Login, courses and everything else work as usual.
 
-The ledger module calls Formance once and returns a clear error. **The calling module retries**, because only it knows
-what is unfinished: it saves the pending action with the exact request, and the outbox
-([12](./12-services-and-modules.md)) repeats it until it succeeds.
+Formance has five seconds to answer. The ledger module then returns a clear error and does not try again. **The calling
+module retries**, because only it knows what is unfinished: it saves the pending action with the exact request, and the
+outbox ([12](./12-services-and-modules.md)) repeats it until it succeeds.
 
 | Error                          | Status | When                                         |
 | ------------------------------ | ------ | -------------------------------------------- |
@@ -162,6 +173,12 @@ what is unfinished: it saves the pending action with the exact request, and the 
 | `LEDGER_REFERENCE_CONFLICT`    | 409    | the `reference` was used with different data |
 | `LEDGER_ALREADY_REVERTED`      | 409    | the transaction was reverted before          |
 | `LEDGER_TRANSACTION_NOT_FOUND` | 404    | no transaction has this id                   |
+
+A malformed address, asset, amount, metadata key or cursor is a `VALIDATION_FAILED`, status 400.
+
+**Opposite movements wait for each other.** Two requests at the same moment that move money from A to B and from B to A
+lock each other's accounts, and Formance needs about a second to resolve it. With ten or more at once, most of them time
+out with `LEDGER_UNAVAILABLE` and must be repeated. Movements in the same direction are not affected.
 
 ## Running Formance
 
@@ -176,6 +193,8 @@ what is unfinished: it saves the pending action with the exact request, and the 
 
 Unit tests mock the adapter. Integration tests run against a real Formance and cover an atomic list that fails halfway,
 a repeated request, a changed request with an old `reference`, a revert with and without `force`, and an overdraft.
+They also cover the endpoints. Each run creates its own ledger. The other integration tests start the whole API, so the
+ledger in `FORMANCE_LEDGER` must exist or Formance must be stopped.
 
 ## Later modules
 
