@@ -73,8 +73,10 @@ export class FormanceAdapter implements OnModuleInit {
     if (!exists) throw new Error(this.missingLedgerMessage());
   }
 
-  async ledgerExists(): Promise<boolean> {
-    const { status, body } = await this.send('');
+  async ledgerExists(timeoutMs = FORMANCE_TIMEOUT_MS): Promise<boolean> {
+    const { status, body } = await this.send('', {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
     if (status === 200) {
       this.ledgerConfirmed = true;
       return true;
@@ -257,13 +259,13 @@ export class FormanceAdapter implements OnModuleInit {
     let body: unknown;
     try {
       response = await fetch(`${this.ledgerUrl}${path}`, {
-        ...init,
         signal: AbortSignal.timeout(FORMANCE_TIMEOUT_MS),
       });
       const text = await response.text();
       body = text ? JSON.parse(text) : undefined;
     } catch (error) {
       throw this.unavailable('no readable answer', error);
+        ...init,
     }
     if (response.status >= 500)
       throw this.unavailable(`status ${response.status}`);

@@ -129,6 +129,22 @@ describe('FormanceAdapter', () => {
       expect(call(0).init.method).toBeUndefined();
     });
 
+    it('stops waiting for a frozen Formance after the given time', async () => {
+      fetchMock.mockImplementation(
+        (_, { signal }: RequestInit) =>
+          new Promise((_, reject) =>
+            signal!.addEventListener('abort', () =>
+              reject(signal!.reason as Error),
+            ),
+          ),
+      );
+      const start = Date.now();
+      await expect(adapter.ledgerExists(50)).rejects.toMatchObject({
+        error: ErrorCode.LEDGER_UNAVAILABLE,
+      });
+      expect(Date.now() - start).toBeLessThan(1000);
+    });
+
     it('starts when Formance is unreachable, and checks before the first call', async () => {
       fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
       await expect(adapter.onModuleInit()).resolves.toBeUndefined();

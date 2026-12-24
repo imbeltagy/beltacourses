@@ -44,6 +44,7 @@ describe('LedgerService', () => {
     it.each([true, false])('is %s as the ledger exists', async (exists) => {
       formance.ledgerExists.mockResolvedValue(exists);
       await expect(service.isAvailable()).resolves.toBe(exists);
+      expect(formance.ledgerExists).toHaveBeenCalledWith(1000);
     });
 
     it('is false when Formance is unreachable', async () => {

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { FormanceAdapter } from './formance.adapter';
+import { FORMANCE_HEALTH_TIMEOUT_MS } from './formance.constants';
 import {
   ACCOUNT_ADDRESS_PATTERN,
   Asset,
@@ -26,7 +27,7 @@ export class LedgerService {
 
   async isAvailable(): Promise<boolean> {
     try {
-      return await this.formance.ledgerExists();
+      return await this.formance.ledgerExists(FORMANCE_HEALTH_TIMEOUT_MS);
     } catch {
       return false;
     }
