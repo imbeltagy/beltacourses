@@ -14,12 +14,11 @@ export function useSendAcademyInvitation(academyId: string) {
   return useMutation({
     mutationFn: (input: SendAcademyInvitationInput) =>
       sendAcademyInvitationAction({ academyId, input, locale }),
-    onSuccess: (result) => {
-      if (result.success) {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.academies.invitationLists(academyId),
-        });
-      }
+    // A refused request can also mean that the list is out of date.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.academies.invitationLists(academyId),
+      });
     },
   });
 }

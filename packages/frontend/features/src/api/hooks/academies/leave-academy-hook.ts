@@ -13,9 +13,13 @@ export function useLeaveAcademy(academyId: string) {
   return useMutation({
     mutationFn: () => leaveAcademyAction(academyId, locale),
     onSuccess: (result) => {
-      if (result.success) {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.users.current(),
+      });
+      // A refused request can also mean that the academy is out of date.
+      if (!result.success) {
         void queryClient.invalidateQueries({
-          queryKey: queryKeys.users.current(),
+          queryKey: queryKeys.academies.detail(academyId),
         });
       }
     },
