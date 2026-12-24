@@ -52,7 +52,7 @@ export function PermissionPicker({
                     {resource.toLowerCase()}
                   </div>
                   <div className="flex flex-col gap-2">
-                    {Object.entries(actions).map(([action, permission]) => (
+                    {Object.entries(actions).map(([action, { permission }]) => (
                       <Checkbox
                         key={permission}
                         isSelected={selected.includes(permission)}

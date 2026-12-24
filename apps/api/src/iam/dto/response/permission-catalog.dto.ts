@@ -1,8 +1,11 @@
-import { PERMISSION_GROUPS } from '../../constants/permissions.constants';
+import {
+  ALL_PERMISSIONS,
+  PERMISSION_GROUPS,
+} from '../../constants/permissions.constants';
 
 /**
  * Documents the shape of `PERMISSION_GROUPS` — a nested object of
- * resource -> action -> permission string. This is the hardcoded catalog of
+ * resource -> action -> entry. This is the hardcoded catalog of
  * every assignable permission; a UI renders one section per resource.
  *
  * A decorator cannot be attached to a TS index signature, so this stays a
@@ -15,8 +18,19 @@ export const PERMISSION_CATALOG_SCHEMA = {
   type: 'object' as const,
   additionalProperties: {
     type: 'object' as const,
-    additionalProperties: { type: 'string' as const },
+    additionalProperties: {
+      type: 'object' as const,
+      required: ['permission', 'depends_on'],
+      properties: {
+        permission: { type: 'string' as const, enum: [...ALL_PERMISSIONS] },
+        depends_on: {
+          type: 'array' as const,
+          items: { type: 'string' as const, enum: [...ALL_PERMISSIONS] },
+        },
+      },
+    },
   },
-  example: { RESOURCE: { ACTION: 'resource:action' } },
-  description: 'The hardcoded catalog of every assignable permission.',
+  example: PERMISSION_GROUPS,
+  description:
+    'The hardcoded catalog of every assignable permission. `depends_on` lists the permissions a group form should select with it; the API does not enforce it.',
 };
