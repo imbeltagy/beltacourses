@@ -16,7 +16,9 @@ export function AuthCard({
       {icon}
 
       <Card.Header className="gap-1 p-0">
-        <h1 className="mb-0 text-2xl font-bold md:text-4xl">{title}</h1>
+        <h1 className="mb-0 text-2xl font-bold wrap-anywhere md:text-4xl">
+          {title}
+        </h1>
         <p className="text-muted max-w-full wrap-anywhere">{subtitle}</p>
       </Card.Header>
 
