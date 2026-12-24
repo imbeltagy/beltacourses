@@ -103,6 +103,22 @@ export class UserRepository {
     });
   }
 
+  /** Reuses the row of a deleted account. `null` when it is no longer deleted. */
+  restore(
+    id: string,
+    data: Prisma.UserUncheckedUpdateInput,
+  ): Promise<UserWithRelations | null> {
+    return this.prisma.client.$transaction(async (tx) => {
+      const claimed = await tx.user.updateMany({
+        where: { id, deleted_at: { not: null } },
+        data: { deleted_at: null, group_id: null },
+      });
+      if (claimed.count === 0) return null;
+
+      return tx.user.update({ where: { id }, data, include: USER_INCLUDE });
+    });
+  }
+
   /** Compare-and-swap on the hash. Returns how many rows changed: 0 or 1. */
   async updatePassword(
     id: string,

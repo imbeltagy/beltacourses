@@ -30,6 +30,8 @@ super admins) may leave them empty.
 - `email` stays unique across soft-deleted rows, so creating a user with a deleted account's email
   updates that row: it clears `deleted_at`, `group_id` and `confirmed`, stores the new password value, and
   overwrites every profile field, with `null` for those not given. The old avatar file is soft-deleted.
+  The row is claimed only while it is still deleted, so of two simultaneous sign-ups the second gets `409`
+  `EMAIL_ALREADY_EXISTS`.
 - `POST /auth/register/academy` saves the user, the academy and its `owner` membership in one nested write,
   also when it reuses a deleted row. Memberships that ended with the old account stay ended. If the write
   fails, the uploaded avatar and logo are soft-deleted.

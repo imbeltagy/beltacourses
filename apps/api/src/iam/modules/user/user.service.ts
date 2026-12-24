@@ -99,13 +99,12 @@ export class UserService {
           : {}),
       };
 
-      entity = existing
-        ? await this.usersRepository.update(existing.id, {
-            ...fields,
-            group_id: null,
-            deleted_at: null,
-          })
+      const saved = existing
+        ? await this.usersRepository.restore(existing.id, fields)
         : await this.usersRepository.create({ email: input.email, ...fields });
+      // Someone else reused the deleted account since it was read.
+      if (!saved) throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+      entity = saved;
     } catch (error) {
       for (const id of uploadedIds) {
         await this.storageService.softDelete(id).catch(() => {});

@@ -2,15 +2,24 @@ import type { PrismaService } from '@repo/backend/prisma';
 import { UserRepository } from '../../../../src/iam/modules/user/user.repository';
 
 describe('UserRepository', () => {
-  let user: Record<'findMany' | 'count' | 'updateMany', jest.Mock>;
+  let user: Record<'findMany' | 'count' | 'update' | 'updateMany', jest.Mock>;
   let academyMember: Record<'findFirst' | 'updateMany', jest.Mock>;
+  let $queryRaw: jest.Mock;
   let $transaction: jest.Mock;
   let repository: UserRepository;
 
   beforeEach(() => {
-    user = { findMany: jest.fn(), count: jest.fn(), updateMany: jest.fn() };
+    user = {
+      findMany: jest.fn(),
+      count: jest.fn(),
+      update: jest.fn(),
+      updateMany: jest.fn(),
+    };
     academyMember = { findFirst: jest.fn(), updateMany: jest.fn() };
-    $transaction = jest.fn();
+    $queryRaw = jest.fn().mockResolvedValue([{ id: 'user-1' }]);
+    $transaction = jest.fn((run: (tx: unknown) => unknown) =>
+      run({ user, academyMember, $queryRaw }),
+    );
     repository = new UserRepository({
       client: { user, academyMember, $transaction },
     } as unknown as PrismaService);
@@ -41,6 +50,33 @@ describe('UserRepository', () => {
     expect(academyMember.findFirst).toHaveBeenCalledWith({
       where: { user_id: 'user-1', role: 'owner', deleted_at: null },
       select: { id: true },
+    });
+  });
+
+  describe('restore', () => {
+    it('claims the deleted row before writing the new account', async () => {
+      user.updateMany.mockResolvedValue({ count: 1 });
+      user.update.mockResolvedValue('restored');
+
+      await expect(repository.restore('user-1', { name: 'New' })).resolves.toBe(
+        'restored',
+      );
+      expect(user.updateMany).toHaveBeenCalledWith({
+        where: { id: 'user-1', deleted_at: { not: null } },
+        data: { deleted_at: null, group_id: null },
+      });
+      expect(user.update).toHaveBeenCalledWith({
+        where: { id: 'user-1' },
+        data: { name: 'New' },
+        include: { avatar: true, group: true },
+      });
+    });
+
+    it('writes nothing when the account is live again', async () => {
+      user.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(repository.restore('user-1', {})).resolves.toBeNull();
+      expect(user.update).not.toHaveBeenCalled();
     });
   });
 

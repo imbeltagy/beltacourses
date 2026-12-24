@@ -347,6 +347,22 @@ describe('Academies (integration)', () => {
     expect(files[0]?.deleted_at).not.toBeNull();
   });
 
+  it('gives a deleted email to only one of two simultaneous sign-ups', async () => {
+    const deleted = await prisma.client.user.create({
+      data: { email: email('reused'), name: 'Old', deleted_at: new Date() },
+    });
+
+    const responses = await Promise.all([
+      registerAcademy('reused', 'One'),
+      registerAcademy('reused', 'Two'),
+    ]);
+
+    expect(responses.map(({ status }) => status).sort()).toEqual([201, 409]);
+    await expect(
+      prisma.client.academyMember.count({ where: { user_id: deleted.id } }),
+    ).resolves.toBe(1);
+  });
+
   it('allows one owner per academy', async () => {
     const first = await createUser('first', Role.student);
     const second = await createUser('second', Role.student);

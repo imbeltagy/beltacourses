@@ -30,6 +30,7 @@ describe('UserService', () => {
     findByEmailWithPassword: jest.Mock;
     findMany: jest.Mock;
     update: jest.Mock;
+    restore: jest.Mock;
     updatePassword: jest.Mock;
     confirmEmail: jest.Mock;
     softDelete: jest.Mock;
@@ -47,6 +48,7 @@ describe('UserService', () => {
       findByEmailWithPassword: jest.fn(),
       findMany: jest.fn(),
       update: jest.fn(),
+      restore: jest.fn(),
       updatePassword: jest.fn(),
       confirmEmail: jest.fn(),
       softDelete: jest.fn(),
@@ -75,11 +77,11 @@ describe('UserService', () => {
     ])('stores %s account as unconfirmed', async (_, existing) => {
       repository.findIdByEmail.mockResolvedValue(existing);
       repository.create.mockResolvedValue(user());
-      repository.update.mockResolvedValue(user());
+      repository.restore.mockResolvedValue(user());
 
       await service.create({ ...input, confirmed: true } as never, null);
 
-      const write = existing ? repository.update : repository.create;
+      const write = existing ? repository.restore : repository.create;
       expect(write).toHaveBeenCalledTimes(1);
       expect((write.mock.calls[0] as unknown[]).at(-1)).toMatchObject({
         confirmed: false,
@@ -170,36 +172,44 @@ describe('UserService', () => {
 
       beforeEach(() => {
         repository.findIdByEmail.mockResolvedValue(deleted);
-        repository.update.mockResolvedValue(user());
+        repository.restore.mockResolvedValue(user());
       });
 
-      it('restores the row with the new hash and no group', async () => {
+      it('restores the row with the new hash', async () => {
         await service.create(input, 'hashed-value');
 
         expect(repository.create).not.toHaveBeenCalled();
-        expect(repository.update).toHaveBeenCalledWith(
+        expect(repository.restore).toHaveBeenCalledWith(
           'deleted-user',
           expect.objectContaining({
             hashed_password: 'hashed-value',
-            deleted_at: null,
-            group_id: null,
           }),
         );
+      });
+
+      it('refuses the email when another sign-up reused the row first', async () => {
+        repository.restore.mockResolvedValue(null);
+        storageService.upload.mockResolvedValue({ id: 'file-1', url: 'url' });
+
+        await expect(
+          service.create(input, 'hashed-value', avatarFile()),
+        ).rejects.toThrow(errorWith(ErrorCode.EMAIL_ALREADY_EXISTS));
+        expect(storageService.softDelete.mock.calls).toEqual([['file-1']]);
       });
 
       it('drops the old hash when the new account has no password', async () => {
         await service.create(input, null);
 
-        expect(repository.update).toHaveBeenCalledWith(
+        expect(repository.restore).toHaveBeenCalledWith(
           'deleted-user',
-          expect.objectContaining({ hashed_password: null, deleted_at: null }),
+          expect.objectContaining({ hashed_password: null }),
         );
       });
 
       it('clears profile fields the new account did not provide', async () => {
         await service.create(input, 'hashed-value');
 
-        expect(repository.update).toHaveBeenCalledWith(
+        expect(repository.restore).toHaveBeenCalledWith(
           'deleted-user',
           expect.objectContaining({
             bio: null,
@@ -220,7 +230,7 @@ describe('UserService', () => {
           avatarFile(),
         );
 
-        expect(repository.update).toHaveBeenCalledWith(
+        expect(repository.restore).toHaveBeenCalledWith(
           'deleted-user',
           expect.objectContaining({
             bio: 'new bio',
@@ -231,7 +241,7 @@ describe('UserService', () => {
       });
 
       it('keeps the old avatar file when the update fails', async () => {
-        repository.update.mockRejectedValue(new Error('db down'));
+        repository.restore.mockRejectedValue(new Error('db down'));
 
         await expect(service.create(input, 'hashed-value')).rejects.toThrow(
           'db down',
@@ -265,7 +275,7 @@ describe('UserService', () => {
     beforeEach(() => {
       repository.findIdByEmail.mockResolvedValue(null);
       repository.create.mockResolvedValue(user());
-      repository.update.mockResolvedValue(user());
+      repository.restore.mockResolvedValue(user());
       storageService.upload.mockImplementation(
         ({ originalname }: { originalname: string }) =>
           Promise.resolve({
@@ -298,11 +308,10 @@ describe('UserService', () => {
       await service.createAcademyOwner(input, 'hash', academy());
 
       expect(repository.create).not.toHaveBeenCalled();
-      expect(repository.update).toHaveBeenCalledWith(
+      expect(repository.restore).toHaveBeenCalledWith(
         'deleted-user',
         expect.objectContaining({
           role: Role.academy_moderator,
-          deleted_at: null,
           academy_memberships: membership,
         }),
       );
