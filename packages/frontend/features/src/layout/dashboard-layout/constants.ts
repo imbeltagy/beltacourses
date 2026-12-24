@@ -1,3 +1,5 @@
+import { COOKIES_PREFIX } from "@repo/frontend/utils/cookies";
+
 /**
  * Geometry ported from the previous admin project's `config/theme/layout.ts`.
  * The numbers are load-bearing: the header is narrowed by exactly the rail
@@ -25,4 +27,4 @@ export const DESKTOP_BREAKPOINT = 900;
  * server renders the correct rail width on the first paint. The original read
  * localStorage in an effect and visibly snapped from full to mini on load.
  */
-export const NAVBAR_TYPE_COOKIE = "beltacourses-navbar-type";
+export const NAVBAR_TYPE_COOKIE = `${COOKIES_PREFIX}-navbar-type`;

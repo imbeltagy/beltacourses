@@ -29,8 +29,5 @@ export async function deleteCookie(name: Cookies): Promise<void> {
 }
 
 function prefixed(name: Cookies): string {
-  if (!COOKIES_PREFIX) {
-    throw new Error("NEXT_PUBLIC_COOKIES_PREFIX is not set.");
-  }
   return `${COOKIES_PREFIX}-${name}`;
 }
