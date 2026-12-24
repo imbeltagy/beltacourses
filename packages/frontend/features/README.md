@@ -37,13 +37,15 @@ src/
 ├── layout/<name>/       page shells (auth-layout, app-header, dashboard-layout, ...) plus
 │                        auth-provider, auth-guard and email-confirmation-gate
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
+├── api/actions/utils/   steps that several actions share (register-and-login)
 ├── api/hooks/<area>/    react-query hook per action (login-hook.ts → useLogin)
 ├── api/query-keys.ts    every query key
 ├── api/route-handlers/  auth/ (login, moderator-login, refresh, logout,
 │                        reset-password, change-password), utils/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
-├── utils/               localize-error, action-error, decode-reset-token, ...
+├── utils/               localize-error, action-error, decode-reset-token,
+│                        safe-redirect-path, with-query, ...
 └── hooks/               use-query-state, use-hydrated, use-send-reset-link,
                          use-send-confirmation-email
 ```

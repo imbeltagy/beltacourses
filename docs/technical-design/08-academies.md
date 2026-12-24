@@ -1,7 +1,7 @@
 # Academies
 
 - **Implements:** `022-academy-accounts`, `035-academy-staff`; `024-academy-course-workflow` later
-- **Status:** The API is implemented. The pages are not.
+- **Status:** The API and the sign-up and invitation pages are implemented. The academy pages are not.
 - **Builds on:** [02-auth.md](./02-auth.md), [10-resource-access.md](./10-resource-access.md),
   [11-email-confirmation.md](./11-email-confirmation.md)
 
@@ -135,8 +135,11 @@ refused once the account is deleted.
 - The academy page has the tabs Edit, Members and Invitations, and both apps render the same components. A
   tab the caller has no permission for is hidden. Someone who cannot edit sees the details read-only.
 - `/register` keeps the choice in `?role=student|teacher|academy`. `?invitation_token=` shows "register and
-  accept" instead.
-- `/login` accepts `redirect_to`: only a path inside the same app, anything else is ignored.
+  accept" instead, or goes to `/invitation` when someone is signed in.
+- `/login` and `/register` accept `redirect_to`: only a path inside the same app, anything else is ignored. The
+  links between the two pages keep it.
+- `/invitation` needs no session and sits outside the email confirmation gate. After accepting, it refreshes the
+  tokens. `/invitation`, `/login` and `/register` can carry the token in their URL, so they send no `Referer`.
 
 ## Later: courses and profit (024)
 
