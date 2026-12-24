@@ -1,7 +1,8 @@
 # Purchases
 
 - **Implements:** `012`, `015`, `038`, and the split of `024`, without money movement
-- **Status:** Accepted. The API, the client pages and the admin pages are built. Stripe (T-011) and the ledger (T-009) come later.
+- **Status:** Accepted. The API, the client pages and the admin pages are built. Stripe (T-011) and the money movement
+  on the built ledger (T-050) come later.
 - **Builds on:** [09](./09-finance-service.md), [12](./12-services-and-modules.md), [13](./13-courses.md)
 
 One module, `apps/api/src/purchases`.

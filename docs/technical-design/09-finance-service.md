@@ -185,7 +185,8 @@ another.**
 - Creating, reverting and changing metadata wait in one line. Reads never wait.
 - A write that waits longer than five seconds fails with `LEDGER_UNAVAILABLE` and is never sent.
 - Several API processes have a line each, so their writes can still meet inside Formance. Two at once cost about a
-  second, and more can time out. A repeat is safe. A line shared by all processes is not built until this is a real problem.
+  second, and more can time out. A repeat is safe. A line shared by all processes is not built until this is a real
+  problem.
 
 ## Running Formance
 
