@@ -1,7 +1,7 @@
 type FormValue = string | boolean | File | null | undefined;
 
 /**
- * Builds the multipart body the user endpoints take. `undefined` is omitted
+ * Builds the multipart body the sign-up endpoints take. `undefined` is omitted
  * (field untouched); `null` is sent blank, which is how the API clears a
  * nullable field — a form cannot carry JSON `null`.
  */
