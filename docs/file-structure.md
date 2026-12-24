@@ -97,8 +97,9 @@ apps/api/src/
 ├── iam/
 │   ├── iam.module.ts  iam.facade.ts      wiring; the only class controllers inject
 │   ├── controllers/                      auth, users, groups
-│   ├── decorators/                       @Auth, @CurrentUser
+│   ├── decorators/                       @Auth, @CurrentUser, @AccessResource
 │   ├── guards/auth.guard.ts              the one global APP_GUARD
+│   ├── access/                           ResourceAccessService, one resolver + policy per resource
 │   ├── constants/                        env reads, TTLs, issuer paths, permission catalog
 │   ├── types/  utils/  mappers/  dto/
 │   └── modules/
@@ -107,12 +108,14 @@ apps/api/src/
 │       │                                 EmailConfirmationService + repository
 │       ├── user/                         UserService + repository
 │       └── groups/                       GroupsService + repository
+├── academies/                            academies + academy members: controller, service,
+│                                         repository and mapper each, one module
 └── email/                                email.module, account-emails.service, URL envs
 ```
 
 `controllers → IamFacade → sub-services`. Sub-services never inject each other; the facade owns every
 rule that crosses them (loading permissions, revoking sessions, sending the account emails). Other
-features import `@Auth` from `../iam`. See
+features import `@Auth` and `@AccessResource` from `../iam`. See
 [`technical-design/02-auth.md`](./technical-design/02-auth.md).
 
 ### Layering
@@ -473,6 +476,7 @@ for the custom components and the HeroUI API differences (`onPress`, compound pa
 | A validated request body         | `apps/api/src/<feature>/dto/request/<endpoint>.dto.ts`                                                                                                    |
 | A documented response            | `apps/api/src/<feature>/dto/response/<endpoint>.dto.ts`                                                                                                   |
 | A compile-time-only shape        | `<feature>.types.ts`                                                                                                                                      |
+| Access to a new resource         | `apps/api/src/iam/access/`: a type, a resolver, a policy, and an entry in `resource-access.service.ts`                                                    |
 | A database model                 | `packages/database/prisma/schema/<domain>.prisma`                                                                                                         |
 | A scheduled job                  | `<feature>.processor.ts`, scheduled in `onModuleInit`                                                                                                     |
 | A page                           | `packages/frontend/features/src/pages/<area>/<page>/`                                                                                                     |

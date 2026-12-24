@@ -47,8 +47,8 @@ immediately, so a revoked permission can't keep being used for the rest of a liv
 
 ## Rate limiting
 
-Sign-in and the three password endpoints are each limited to 5 attempts per minute per caller, and
-credential refresh to 30; every other request uses the platform's normal, higher limit. The web
+Sign-in, the three password endpoints, both sign-up endpoints and the email check are each limited to 5
+attempts per minute per caller, and credential refresh to 30; every other request uses the platform's normal, higher limit. The web
 apps sign in on the caller's behalf, so they forward the caller's address, and the API believes it
 only from the hosts in `TRUST_PROXY`.
 
@@ -80,6 +80,9 @@ expires_in, refresh_expires_in }`.
   sessions of the same user are untouched.
 - `POST /auth/forgot-password`, `POST /auth/reset-password` and `POST /auth/change-password`: see
   [Passwords](#passwords).
+- `POST /auth/register/academy` signs up an academy moderator together with an academy, and
+  `POST /auth/check-email` answers `204`, or `409` `EMAIL_ALREADY_EXISTS`. See
+  [08-academies.md](./08-academies.md#registration).
 - `DELETE /users/:id/group` (`super_admin`) unassigns an admin's group, next to the existing
   `PUT /users/:id/group`.
 
@@ -204,29 +207,35 @@ to show in this order:
 - One global `AuthGuard` (`APP_GUARD`, provided by `IamModule`) does authentication and authorization.
   Every route declares its access with `@Auth()`; there are no separate roles or permissions guards
   or decorators.
-- `@Auth()` takes one options object: `public`, `roles`, `permissions`, `ignore_email_confirmation`.
+- `@Auth()` takes one options object: `public`, `roles`, `permissions`, `access`,
+  `ignore_email_confirmation`.
   `{ public: true }` lets a request with a missing or invalid token through with `request.user` set to
   `null`; it cannot carry any of the other options.
   `{ public: false }` means any authenticated user with a confirmed email. `@Auth({})` is a type error. It also adds the
   bearer-auth and `401`/`403` Swagger documentation unless the route is public.
+- `access` moves the check of a resource's permissions from global to one resource, so clients can pass too.
+  See [10-resource-access.md](./10-resource-access.md).
 - `ignore_email_confirmation` lets unconfirmed users in: `true` for every main role, or a list of roles.
   [11-email-confirmation.md](./11-email-confirmation.md#enforcement) lists the routes that use it.
 - A route with no `@Auth()` metadata throws a plain error, so a forgotten decorator is a `500` wiring
-  failure, never an open route. Login, register, refresh, forgot-password,
-  reset-password, confirm-email and health are `{ public: true }`.
+  failure, never an open route. Login, both register endpoints, check-email, refresh,
+  forgot-password, reset-password, confirm-email and health are `{ public: true }`.
 - Order of decisions: no bearer token → `UNAUTHORIZED` `401`; verification fails (signature,
   `alg`, `typ`, `iss`, `aud`, role/issuer mismatch) → `UNAUTHORIZED` `401`; role not in the
-  required roles, or a client on a route that requires permissions → `FORBIDDEN` `403`; no live
-  session for `sid` → `SESSION_EXPIRED` `401`; an admin without the required permissions → `FORBIDDEN`
-  `403`; an unconfirmed email on a route that does not ignore it → `EMAIL_NOT_CONFIRMED` `403`.
+  required roles, or a client on a route that requires a global permission → `FORBIDDEN` `403`; no live
+  session for `sid` → `SESSION_EXPIRED` `401`; an admin without the required global permissions → `FORBIDDEN`
+  `403`; an unconfirmed email on a route that does not ignore it → `EMAIL_NOT_CONFIRMED` `403`; then each
+  resource in `access`: malformed or unknown id → `404`, a permission not held on it → `FORBIDDEN` `403`.
 - The session check applies to every role, so ending a session takes effect on the next request.
 - An admin must hold every required permission in the session snapshot, else `403`;
   `super_admin` bypasses the permission check.
 - `request.user` is `{ id, email, emailConfirmed, name, role, sid, groupId, permissions }`; for clients
   `groupId` is `null` and `permissions` is `[]`. `@CurrentUser()` returns it, or `null` on a public route.
 - Permissions are `resource:action` strings with per-segment `*` wildcards (Apache Shiro
-  convention), from a hardcoded catalog covering `users` and `groups`. Matching lives in
+  convention), from a hardcoded catalog covering `users`, `groups` and `academies`. Matching lives in
   `hasAllPermissions`.
+- `GET /groups/permissions` returns each catalog entry as `{ permission, depends_on }`. `depends_on` only
+  helps the group form; `POST` and `PATCH /groups` do not enforce it.
 - An admin belongs to at most one group; their effective permissions are exactly the group's.
   Deleting a group is permanent: its permissions cascade and its admins are left with no group, so
   they hold no permissions.

@@ -2,15 +2,28 @@
 
 - **Implements:** `004-authZ`, and the access rules of `022-academy-accounts`, `024-academy-course-workflow`,
   `035-academy-staff`
-- **Status:** Proposed. The first version covers academies only, with ids read from path params. Body and query
+- **Status:** The first version is implemented: academies only, with ids read from path params. Body and query
   ids, and nested resources, come with courses.
 - **Builds on:** [02-auth.md](./02-auth.md), [07-tenancy-and-courses.md](./07-tenancy-and-courses.md),
   [08-academies.md](./08-academies.md)
 
-Today a service checks access itself (e.g. "is this moderator in this academy?"). This moves every check
-into `@Auth()`: the route declares the permissions it needs and which resources they apply to, and the
-guard decides. Controllers and services hold no access checks. By the time a service runs, the caller is
+Access is checked in `@Auth()`: the route declares the permissions it needs and which resources they apply
+to, and the guard decides. Controllers and services hold no access checks. By the time a service runs, the caller is
 already allowed. Built in-house, no authorization library.
+
+## Implementation
+
+In `apps/api/src/iam/access/`:
+
+- `access.types.ts`: `AccessResources`, the loaded shape of every resource `access` can name.
+- `resource-access.service.ts`: reads the ids, resolves, asks the policy, and adds the global grants. The guard
+  calls it last, after the session, the global permissions and the email confirmation.
+- `academy-access.resolver.ts` and `academy.policy.ts`: the academies pair. The resolver returns
+  `{ academy, role }`, where `role` is the caller's `AcademyRole`, or `null` for someone who is not an active
+  member.
+
+The guard depends on these files, never on the academies module, so there is no circular import. To add a
+resource, add its type, resolver and policy, and register them in the service with its not-found error code.
 
 ## The annotation
 
@@ -37,7 +50,9 @@ For each resource in `access`:
 2. Load it with a **resolver**: the resource plus the fields its policy needs.
 3. Ask its **policy** which permissions this user holds on it.
 
-Add the user's global grants: everything for `super_admin`, the group's strings for an admin. Every
+Add the user's global grants: the whole catalog for `super_admin`, the group's strings for an admin. A
+permission outside the catalog, such as `academies:leave`, comes only from a policy, so a wildcard never grants
+it. Every
 required permission must be held, or the request is refused.
 
 So the policy never answers "which role is this?". It answers "what may this user do with this lecture?",
@@ -99,17 +114,19 @@ Routes:
 ## Rules
 
 - **One resolver and one policy per resource type.** The policy is a pure function,
-  `(user, resource) => Permission[]`, unit-tested without Nest or a database.
+  `(resource) => Permission[]`, unit-tested without Nest or a database.
 - **The loaded resource is attached to the request**, read in the controller with a param decorator
   (e.g. `@AccessResource('lecture')`), so the service does not fetch it again.
 - **Body and query ids are untrusted.** Guards run before pipes, so the value has not been validated yet.
   A malformed id resolves to not found.
-- A missing resource is `NOT_FOUND`. A resource the user holds no permission on is `FORBIDDEN`.
+- An id that is malformed or unknown is `NOT_FOUND`, with the resource's own code (`ACADEMY_NOT_FOUND`).
+  A resource the user holds no permission on is `FORBIDDEN`.
 - A required permission whose resource is neither in `access` nor in the global catalog is a wiring bug.
-  The guard throws a server error, as `AuthGuard` does today for a route with no `@Auth()`
-  (a public route must say `@Auth({ public: true })`).
-- Only some permissions can be put in an admin group (e.g. `lecture:read` for content review). The
-  catalog marks which ones; `POST/PATCH /groups` still accepts only those.
+  The guard throws a server error, as it does for a route with no `@Auth()` (a public route must say
+  `@Auth({ public: true })`). So does an `access` entry with no permission about it, or a param the route does not
+  have.
+- Only some permissions can be put in an admin group (e.g. `lecture:read` for content review): those in the
+  catalog. `POST/PATCH /groups` accepts only those. The others are in `MEMBER_PERMISSIONS`.
 
 ## Nested resources
 

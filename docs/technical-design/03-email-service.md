@@ -43,6 +43,8 @@ Wired:
 - `account-created`: a staff-created account, with a link to set the password that lasts 6 hours.
 - `reset-password`: a forgotten password, with a link that lasts 30 minutes.
 - `verify-email`: a sign-up, or a user who asks for it again, with a link that lasts 24 hours.
+- `academy-member-removed` and `academy-member-left`: sent to the person whose membership ended, in the
+  language of the request. They hold no link.
 
 The first two links are described in [02-auth.md](./02-auth.md#passwords), the third in
 [11-email-confirmation.md](./11-email-confirmation.md). The `login-notification` template exists, waiting

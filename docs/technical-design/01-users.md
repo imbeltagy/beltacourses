@@ -30,3 +30,24 @@ super admins) may leave them empty.
 - `email` stays unique across soft-deleted rows, so creating a user with a deleted account's email
   updates that row: it clears `deleted_at`, `group_id` and `confirmed`, stores the new password value, and
   overwrites every profile field, with `null` for those not given. The old avatar file is soft-deleted.
+- `POST /auth/register/academy` saves the user, the academy and its `owner` membership in one nested write,
+  also when it reuses a deleted row. Memberships that ended with the old account stay ended. If the write
+  fails, the uploaded avatar and logo are soft-deleted.
+
+## Main role
+
+`PATCH /users/me` accepts `role` (`student` or `teacher`) only while the stored role is `academy_moderator`.
+Otherwise it answers `409` `ROLE_CANNOT_BE_CHANGED`. Access tokens show the new role after their next refresh.
+
+## Academies
+
+- `GET /users/me` and `GET /users/:id` add `academies: [{ id, name, logo, role }]`, active memberships only.
+  It is `null` when the caller is an admin without `academies:read`. Other user responses do not have the
+  field.
+- `GET /users?academy_id=` keeps only the active members of that academy. It is ignored without
+  `academies:read`.
+
+## Deletion
+
+`DELETE /users/:id` refuses the owner of an academy with `409` `USER_OWNS_ACADEMY`. Otherwise one transaction
+sets `deleted_at` on the user and on their active memberships.
