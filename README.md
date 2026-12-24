@@ -43,6 +43,13 @@ Start the database:
 docker compose up -d
 ```
 
+Apply the migrations. Repeat this after every pull or branch change that adds one, or the API answers with
+"The table does not exist in the current database":
+
+```sh
+pnpm --filter @repo/db run db:deploy
+```
+
 Start the apps:
 
 ```sh
