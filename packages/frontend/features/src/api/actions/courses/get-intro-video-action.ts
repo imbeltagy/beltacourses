@@ -3,8 +3,13 @@ import { getCourseIntroVideoEndpoint } from "../../../configs/endpoints";
 import type { DataResult } from "../../../types/action";
 import type { Playback } from "../../../types/api/courses";
 
-export async function getIntroVideoAction(courseId: string): Promise<DataResult<Playback>> {
-  const result = await ApiClient.get<Playback>(getCourseIntroVideoEndpoint(courseId), { cache: "no-store" });
+export async function getIntroVideoAction(
+  courseId: string,
+): Promise<DataResult<Playback>> {
+  const result = await ApiClient.get<Playback>(
+    getCourseIntroVideoEndpoint(courseId),
+    { cache: "no-store" },
+  );
 
   if (!result.success) return { success: false, error: result.error };
 
