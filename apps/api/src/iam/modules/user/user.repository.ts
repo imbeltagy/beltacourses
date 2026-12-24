@@ -16,6 +16,11 @@ import {
   type UserName,
   type UserWithAcademies,
 } from '../../types/user.types';
+import { escapeLike } from '../../../utils/escape-like.util';
+import {
+  PUBLIC_PROFILE_SELECT,
+  type PublicProfile,
+} from '../../types/user.types';
 
 @Injectable()
 export class UserRepository {
@@ -45,6 +50,24 @@ export class UserRepository {
       where: { id: { in: ids }, deleted_at: null },
       select: { id: true, name: true },
     });
+  }
+
+  /** Live accounts among `ids`, by name. */
+  findPublicProfiles(
+    ids: string[],
+    { search, skip, take }: { search?: string; skip?: number; take?: number },
+  ): Promise<PublicProfile[]> {
+    return this.prisma.client.user.findMany({
+      where: wherePublic(ids, search),
+      select: PUBLIC_PROFILE_SELECT,
+      skip,
+      take,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  countPublicProfiles(ids: string[], search?: string): Promise<number> {
+    return this.prisma.client.user.count({ where: wherePublic(ids, search) });
   }
 
   findIdByEmail(email: string): Promise<User | null> {
@@ -249,4 +272,14 @@ export class UserRepository {
       return users.count;
     });
   }
+}
+
+function wherePublic(ids: string[], search?: string): Prisma.UserWhereInput {
+  return {
+    id: { in: ids },
+    deleted_at: null,
+    ...(search
+      ? { name: { contains: escapeLike(search), mode: 'insensitive' } }
+      : {}),
+  };
 }

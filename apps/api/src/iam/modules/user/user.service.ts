@@ -50,6 +50,10 @@ function ownedAcademy(
     },
   };
 }
+import type {
+  PublicProfile,
+  PublicProfilesQuery,
+} from '../../types/user.types';
 
 @Injectable()
 export class UserService {
@@ -187,6 +191,25 @@ export class UserService {
 
   findNames(ids: string[]): Promise<UserName[]> {
     return this.usersRepository.findNames(ids);
+  }
+
+  async listPublicProfiles(
+    ids: string[],
+    { search, page, limit }: PublicProfilesQuery,
+  ): Promise<Paginated<PublicProfile>> {
+    const [data, total] = await Promise.all([
+      this.usersRepository.findPublicProfiles(ids, {
+        search,
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.usersRepository.countPublicProfiles(ids, search),
+    ]);
+    return { data, meta: { total, page, limit } };
+  }
+
+  findPublicProfiles(ids: string[]): Promise<PublicProfile[]> {
+    return this.usersRepository.findPublicProfiles(ids, {});
   }
 
   async list(query: ListUsersQueryDto): Promise<Paginated<UserWithRelations>> {

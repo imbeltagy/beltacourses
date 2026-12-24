@@ -12,7 +12,10 @@ const logoFile = {
 };
 
 describe('AcademiesService', () => {
-  let repository: { create: jest.Mock; findMany: jest.Mock; update: jest.Mock };
+  let repository: Record<
+    'create' | 'findMany' | 'update' | 'findPublic' | 'findById',
+    jest.Mock
+  >;
   let storage: { uploadLinkedImage: jest.Mock; release: jest.Mock };
   let service: AcademiesService;
 
@@ -20,6 +23,10 @@ describe('AcademiesService', () => {
     repository = {
       create: jest.fn().mockResolvedValue(academyRow()),
       findMany: jest.fn(),
+      findPublic: jest
+        .fn()
+        .mockResolvedValue({ items: [academyRow()], total: 1 }),
+      findById: jest.fn().mockResolvedValue(academyRow()),
       update: jest.fn().mockResolvedValue(academyRow()),
     };
     storage = {
@@ -115,5 +122,15 @@ describe('AcademiesService', () => {
       ).rejects.toThrow('db down');
       expect(storage.release.mock.calls).toEqual([[['new-logo']]]);
     });
+  });
+
+  it('pages the public academies and finds one', async () => {
+    await expect(
+      service.listPublic(['academy-1'], { page: 1, limit: 5 }),
+    ).resolves.toEqual({
+      data: [academyRow()],
+      meta: { total: 1, page: 1, limit: 5 },
+    });
+    await expect(service.findById('academy-1')).resolves.toEqual(academyRow());
   });
 });

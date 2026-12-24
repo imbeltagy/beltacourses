@@ -36,11 +36,15 @@ describe('UserService', () => {
     confirmEmail: jest.Mock;
     softDelete: jest.Mock;
     findIdsByGroup: jest.Mock;
+    findPublicProfiles: jest.Mock;
+    countPublicProfiles: jest.Mock;
   };
   let storage: { uploadLinkedImage: jest.Mock; release: jest.Mock };
 
   beforeEach(() => {
     repository = {
+      findPublicProfiles: jest.fn().mockResolvedValue([]),
+      countPublicProfiles: jest.fn().mockResolvedValue(7),
       create: jest.fn(),
       createInvited: jest.fn(),
       findById: jest.fn(),
@@ -727,6 +731,29 @@ describe('UserService', () => {
       expect(repository.update).toHaveBeenNthCalledWith(2, 'user-1', {
         group_id: null,
       });
+    });
+  });
+
+  describe('public profiles', () => {
+    it('pages them by name', async () => {
+      await expect(
+        service.listPublicProfiles(['a'], { search: 'j', page: 2, limit: 5 }),
+      ).resolves.toEqual({
+        data: [],
+        meta: { total: 7, page: 2, limit: 5 },
+      });
+      expect(repository.findPublicProfiles).toHaveBeenCalledWith(['a'], {
+        search: 'j',
+        skip: 5,
+        take: 5,
+      });
+      expect(repository.countPublicProfiles).toHaveBeenCalledWith(['a'], 'j');
+    });
+
+    it('finds all of the given ones', async () => {
+      await service.findPublicProfiles(['a']);
+
+      expect(repository.findPublicProfiles).toHaveBeenCalledWith(['a'], {});
     });
   });
 });
