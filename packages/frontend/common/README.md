@@ -19,7 +19,7 @@ page or app does, so a library swap stays a one-package change.
 Custom components, in `src/ui/`:
 
 - `FileInput` — native file input styled with HeroUI field tokens.
-- `StatusBadge` — pill label (`default | secondary | destructive | outline`) over `Chip`.
+- `StatusBadge` — pill label (`default | secondary | destructive | outline | soft-warning | soft-danger`) over `Chip`.
   Not HeroUI's `Badge`, which is an anchored dot or count.
 - `Select` — custom, generic over options: `options`, `identifier`, `onSelect`,
   `renderListItem`, `renderLabel`, `multiple`, `keepListShown`. It shadows HeroUI's own

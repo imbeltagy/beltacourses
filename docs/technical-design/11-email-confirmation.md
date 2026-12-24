@@ -62,7 +62,9 @@
   action goes to the home page, where the guard and the gate decide what to show.
 - The alert sits in both apps' signed-in layout, above the main content. Closing it writes a flag for that
   user to `sessionStorage`. The full page replaces the whole layout, header included, for the other roles. It
-  only sends the email or loads the home page again.
+  only sends the email or, away from the home page, loads the home page again.
+- When the API answers `429` to a resend, the alert says that an email was already sent and keeps only its close
+  button. The full page changes its text and keeps the send button.
 - `layout/email-confirmation-gate` decides from the token's claims when they are enough, so a confirmed user
   waits for nothing. Otherwise it keeps the page unmounted until `GET /users/me` answers, so no other
   request runs.
