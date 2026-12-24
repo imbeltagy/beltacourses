@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Input } from "@repo/frontend/ui";
+import { SEARCH_DEBOUNCE_MS } from "../../configs/search";
 import { useQueryState } from "../../hooks/use-query-state";
-
-const DEBOUNCE_MS = 350;
 
 export function TableSearch({
   placeholder,
@@ -33,7 +32,7 @@ export function TableSearch({
     const timer = setTimeout(() => {
       typing.current = false;
       setQuery({ search: value || undefined });
-    }, DEBOUNCE_MS);
+    }, SEARCH_DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
   }, [value, urlValue, setQuery]);
