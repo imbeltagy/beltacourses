@@ -22,7 +22,7 @@ export type RegisterAcademyRequest = Omit<RegisterRequest, "role"> & {
   academy_logo?: File;
 };
 
-/** The API takes the role from the invitation; `email` is only for the sign-in that follows. */
+/** `email` is not sent: it is only for the sign-in that follows. */
 export type RegisterInvitationRequest = Omit<RegisterRequest, "role"> & {
   invitation_token: string;
 };

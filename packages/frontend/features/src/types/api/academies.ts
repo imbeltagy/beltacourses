@@ -13,7 +13,6 @@ export type InvitationTokenRequest = {
 
 export type InvitationLookup = {
   academy: InvitingAcademy;
-  /** Spelled as the account spells it when there is one. */
   email: string;
   role: InvitableRole;
   has_account: boolean;
