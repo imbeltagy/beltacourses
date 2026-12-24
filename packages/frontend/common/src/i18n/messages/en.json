@@ -161,7 +161,7 @@
     },
     "invalidLink": {
       "title": "This link no longer works",
-      "subtitle": "It has expired or is not valid. Log in and send a new confirmation email."
+      "subtitle": "It has expired or is not valid. If your email is not confirmed yet, send a new confirmation email from your account."
     },
     "failed": {
       "title": "We couldn't confirm your email",
