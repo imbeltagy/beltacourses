@@ -48,7 +48,7 @@ src/
 │                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
-└── hooks/               use-query-state, use-can, use-debounced-value, use-gender-options, use-hydrated,
+└── hooks/               use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email
 ```
 

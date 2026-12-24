@@ -243,6 +243,9 @@ to show in this order:
   (`components/group-form/permission-dependencies.ts`). `resource:*` has no dependencies, so it stands alone.
 - The admin's user page saves the group and the profile from one dialog, with two requests. The group goes first,
   because only a super admin may change it: when it is refused, nothing is saved. A part that did not change is not sent.
+  Everyone else sees the group on the page, but not in the dialog.
+- The user and group pages hide the buttons the admin cannot use: `users:update`, `users:delete`, and super admin for
+  groups.
 - An admin belongs to at most one group; their effective permissions are exactly the group's.
   Deleting a group is permanent: its permissions cascade and its admins are left with no group, so
   they hold no permissions.

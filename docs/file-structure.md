@@ -330,7 +330,7 @@ entry.
 
 ```
 packages/frontend/features/src/         @repo/frontend-features
-├── pages/<area>/<page>/  the page triad — see below
+├── pages/<area>/<page>/  the page triad — see below (`profile` belongs to no area: `pages/profile/`)
 ├── layout/<name>/        auth-layout, main-layout, app-header, dashboard-layout, auth-provider, auth-guard, email-confirmation-gate
 ├── components/<name>/    shared across pages (page-wrapper, auth-card, account-menu, table-search, academy-tabs, edit-dialog, ...)
 ├── api/actions/<area>/   plain browser functions over ApiClient, one file per function (login-action.ts)
@@ -343,7 +343,7 @@ packages/frontend/features/src/         @repo/frontend-features
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
 ├── utils/                localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
-└── hooks/                use-query-state, use-can, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
+└── hooks/                use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 
 ## The page triad
