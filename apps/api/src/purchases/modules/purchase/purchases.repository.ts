@@ -3,8 +3,9 @@ import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { PurchaseStatus, type Prisma, type Purchase } from '@repo/db';
 import { saveEvents } from '../../../events/save-events.util';
+import { toDayRange } from '../../../utils/day-range.util';
 import { escapeLike } from '../../../utils/escape-like.util';
-import type { ListPurchasesQueryDto } from '../../dto/request/list-purchases.dto';
+import type { ListStaffPurchasesQueryDto } from '../../dto/request/list-staff-purchases.dto';
 import {
   PURCHASE_INCLUDE,
   type NewPurchase,
@@ -12,6 +13,7 @@ import {
 } from '../../types/purchases.types';
 import { expireDuePurchases } from '../../utils/expire-purchases.util';
 import { lockPurchases } from '../../utils/lock-purchase.util';
+import { toPurchaseNumber } from '../../utils/purchase-number.util';
 
 const HELD = [PurchaseStatus.pending, PurchaseStatus.completed];
 
@@ -105,21 +107,22 @@ export class PurchasesRepository {
 
   /** The newest first. Without `studentId`, everyone's. */
   async findMany(
-    { status, search, page, limit }: ListPurchasesQueryDto,
+    {
+      status,
+      search,
+      created_from,
+      created_to,
+      page,
+      limit,
+    }: ListStaffPurchasesQueryDto,
     student_id?: string,
   ): Promise<{ items: PurchaseWithRequests[]; total: number }> {
     await expireDuePurchases(this.prisma.client, { student_id });
     const where: Prisma.PurchaseWhereInput = {
       student_id,
       status,
-      ...(search
-        ? {
-            course_title: {
-              contains: escapeLike(search),
-              mode: 'insensitive',
-            },
-          }
-        : {}),
+      created_at: toDayRange(created_from, created_to),
+      ...(search ? { OR: matching(search) } : {}),
     };
     const [items, total] = await this.prisma.client.$transaction([
       this.prisma.client.purchase.findMany({
@@ -161,4 +164,13 @@ export class PurchasesRepository {
       data: { status: PurchaseStatus.expired },
     });
   }
+}
+
+/** By the title of the course, or by the number of the purchase. */
+function matching(search: string): Prisma.PurchaseWhereInput[] {
+  const number = toPurchaseNumber(search);
+  return [
+    { course_title: { contains: escapeLike(search), mode: 'insensitive' } },
+    ...(number === undefined ? [] : [{ number }]),
+  ];
 }

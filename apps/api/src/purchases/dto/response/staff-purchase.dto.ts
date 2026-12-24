@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { PurchaseResponseDto } from './purchase.dto';
+import { MyPurchaseResponseDto } from './my-purchase.dto';
 
 export class StudentRefDto {
   @ApiProperty({ format: 'uuid' })
@@ -16,7 +16,7 @@ export class StudentRefDto {
   name: string | null;
 }
 
-export class StaffPurchaseResponseDto extends PurchaseResponseDto {
+export class StaffPurchaseResponseDto extends MyPurchaseResponseDto {
   @ApiProperty({ type: () => StudentRefDto })
   @Expose()
   @Type(() => StudentRefDto)

@@ -7,7 +7,8 @@ import { IsIn, IsOptional, IsString } from 'class-validator';
 
 export class ListPurchasesQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({
-    description: 'Matches the course title, case-insensitive.',
+    description:
+      'Matches the course title, case-insensitive, or is a purchase number, such as `BC-7` or `7`.',
   })
   @IsOptional()
   @Transform(toCleanText)
