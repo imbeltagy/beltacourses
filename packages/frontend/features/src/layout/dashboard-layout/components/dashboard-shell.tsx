@@ -116,7 +116,7 @@ export function DashboardShell({
           <Drawer.Backdrop isOpen={drawerOpen} onOpenChange={setDrawerOpen}>
             <Drawer.Content
               placement={dir === "rtl" ? "right" : "left"}
-              className="w-[250px] max-w-[95vw]"
+              className="w-[250px] max-w-[95vw] rtl:flex-row-reverse"
             >
               <Drawer.Dialog aria-label={t("navigation")} className="p-0">
                 {/* pt-10 clears the close button, which sits over the top corner. */}
