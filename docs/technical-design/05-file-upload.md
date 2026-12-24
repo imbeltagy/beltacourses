@@ -38,6 +38,7 @@ API     ──app token───▶ internal controller ┴▶ StorageService �
 | ------------------ | --------------------------------------------------- | ------------------------------------------------ |
 | `images`           | multipart `file`, `id`, `name`                      | stores an image of a sign-up; a repeat is a noop |
 | `claim`            | `user_id`, `purpose`, `type`, `at`, `ids?`, `urls?` | takes a user's files for a save                  |
+| `unclaim`          | `ids`, `user_id`, `at`                              | undoes the claim made at `at`                    |
 | `link`             | `ids`, `at`                                         | something saved uses them                        |
 | `release`          | `ids`, `at`                                         | nothing uses them any more                       |
 | `:id/playback-url` |                                                     | a short-lived link to a private file             |
@@ -97,8 +98,9 @@ in a text:
 - Within a purpose the API keeps a file in one place: an avatar or a logo is held by one row, checked in the
   transaction that saves it, and a thumbnail or a video by one course or lecture. Images in texts can be shared by
   the courses that hold them. A text asks the upload service only about images its course does not hold yet.
-- When the save fails, the API releases what it claimed for the first time, with the time of the claim: a later
-  claim of the same file is not undone.
+- When the save fails, the API undoes what it claimed for the first time, naming the time of the claim, so a later
+  claim is not undone. The files are unused again: the save can be tried again, and they run out after 7 days.
+- A released file cannot be claimed again.
 
 **Accepted:** if the API stops between a claim and its save, or the answer of a claim is lost and the save is never
 tried again, the file stays linked and nothing uses it. This needs a crash or a timeout at that moment and costs one
