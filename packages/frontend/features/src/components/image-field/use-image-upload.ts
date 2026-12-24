@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useUploadImage } from "../../api/hooks/storage/upload-image-hook";
-import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "../../configs/courses";
+import { isAcceptedImage } from "../../utils/is-accepted-image";
 import { localizeError } from "../../utils/localize-error";
 import type { ImageValue } from "./types";
 
@@ -26,7 +26,7 @@ export function useImageUpload(
   }, [isUploading, onUploadingChange]);
 
   async function upload(file: File) {
-    if (!IMAGE_TYPES.includes(file.type) || file.size > IMAGE_MAX_BYTES) {
+    if (!isAcceptedImage(file)) {
       setRefusal(t("imageRules"));
       return;
     }

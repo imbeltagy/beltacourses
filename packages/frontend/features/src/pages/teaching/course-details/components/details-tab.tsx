@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Pencil } from "lucide-react";
 import { Button } from "@repo/frontend/ui";
 import { MarkdownView } from "@repo/frontend/components/markdown-view";
@@ -10,13 +10,16 @@ import { VideoPlayer } from "@repo/frontend/components/video-player";
 import { useGetIntroVideo } from "../../../../api/hooks/courses/get-intro-video-hook";
 import { DetailField } from "../../../../components/detail-field";
 import { DetailsCard } from "../../../../components/details-card";
+import { useOwnerLabel } from "../../../../hooks/use-owner-label";
+import { usePriceLabel } from "../../../../hooks/use-price-label";
 import type { CourseDetails } from "../../../../types/api/courses";
 import { DeleteCourseButton } from "./delete-course-button";
 import { EditCourseForm } from "./edit-course-form";
 
 export function DetailsTab({ course }: { course: CourseDetails }) {
   const t = useTranslations("courses");
-  const format = useFormatter();
+  const priceLabel = usePriceLabel();
+  const ownerLabel = useOwnerLabel();
   const [isEditing, setIsEditing] = useState(false);
   const { mutateAsync: getIntroVideo } = useGetIntroVideo(course.id);
   const can = (permission: CourseDetails["permissions"][number]) =>
@@ -27,16 +30,6 @@ export function DetailsTab({ course }: { course: CourseDetails }) {
       <EditCourseForm course={course} onClose={() => setIsEditing(false)} />
     );
   }
-
-  const price =
-    course.price_cents === null
-      ? t("table.notSet")
-      : course.price_cents === 0
-        ? t("table.free")
-        : format.number(course.price_cents / 100, {
-            style: "currency",
-            currency: "USD",
-          });
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
@@ -64,21 +57,17 @@ export function DetailsTab({ course }: { course: CourseDetails }) {
             value={course.description}
           />
           <div className="flex flex-wrap gap-x-12 gap-y-4">
-            <DetailField
-              label={t("table.owner")}
-              value={
-                course.academy
-                  ? (course.academy.name ?? t("table.deletedAcademy"))
-                  : t("table.ownCourse")
-              }
-            />
+            <DetailField label={t("table.owner")} value={ownerLabel(course)} />
             {course.author && (
               <DetailField
                 label={t("table.teacher")}
                 value={course.author.name ?? t("table.deletedUser")}
               />
             )}
-            <DetailField label={t("table.price")} value={price} />
+            <DetailField
+              label={t("table.price")}
+              value={priceLabel(course.price_cents)}
+            />
           </div>
         </dl>
       </DetailsCard>
@@ -94,6 +83,7 @@ export function DetailsTab({ course }: { course: CourseDetails }) {
             key={course.intro_video_id}
             getSource={getIntroVideo}
             title={t("details.introVideo")}
+            poster={course.thumbnail.url}
             className="rounded-xl"
           />
         </DetailsCard>

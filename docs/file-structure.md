@@ -353,8 +353,8 @@ packages/frontend/features/src/         @repo/frontend-features
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
-├── utils/                can-write-courses, file-size, price, localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
-└── hooks/                use-busy-uploads, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
+├── utils/                can-write-courses, file-size, is-accepted-image, price, localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
+└── hooks/                use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label, use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 
 ## The page triad

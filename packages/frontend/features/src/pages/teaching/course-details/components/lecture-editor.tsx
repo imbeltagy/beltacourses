@@ -12,7 +12,7 @@ import { RHFMarkdownEditor } from "@repo/frontend/components/form/rhf-markdown-e
 import { useGetLectureVideo } from "../../../../api/hooks/courses/get-lecture-video-hook";
 import { ConfirmDialog } from "../../../../components/confirm-dialog";
 import { UnsavedChanges } from "../../../../components/unsaved-changes";
-import { useUploadContentImage } from "../../../../components/upload-images";
+import { useUploadContentImage } from "../../../../hooks/use-upload-content-image";
 import { VideoField } from "../../../../components/video-field";
 import { LECTURE_CONTENT_MAX_LENGTH } from "../../../../configs/courses";
 import { useBusyUploads } from "../../../../hooks/use-busy-uploads";

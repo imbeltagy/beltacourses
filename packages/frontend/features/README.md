@@ -49,7 +49,8 @@ src/
 │                        `image-field` and `video-field` upload on pick, `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
-└── hooks/               use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
+└── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label,
+                         use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email
 ```
 
@@ -78,6 +79,8 @@ Client components use the react-query hooks in `api/hooks/<area>/`, one
 `<purpose>-hook.ts` per action. Queries unwrap the result and throw an `ActionError`
 (`errorCode(error)` gives the code for `localizeError`); mutations resolve to the
 `{ success, error }` result and invalidate the related `api/query-keys.ts` keys.
+`useGetLectureVideo` and `useGetIntroVideo` are reads, but mutations that throw: the video player asks on each
+play, needs a fresh link every time (a link expires, so none is cached) and shows "Try again" on a rejection.
 `useGetCurrentUser` loads the signed-in user, and `useCan` tells whether they hold a permission.
 
 `api/route-handlers/` holds the only code that sets or clears the httpOnly auth

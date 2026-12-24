@@ -8,10 +8,12 @@ import type { VideoValue } from "./types";
 export function VideoPreview({
   video,
   title,
+  poster,
   getSavedSource,
 }: {
   video: VideoValue;
   title: string;
+  poster?: string;
   getSavedSource?: () => Promise<{ url: string }>;
 }) {
   const objectUrlRef = useRef<string>(undefined);
@@ -38,6 +40,7 @@ export function VideoPreview({
       key={video.id}
       getSource={getSource}
       title={title}
+      poster={poster}
       className="rounded-xl"
     />
   );

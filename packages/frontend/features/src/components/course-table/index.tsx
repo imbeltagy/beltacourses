@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { buttonVariants, Table } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
+import { usePriceLabel } from "../../hooks/use-price-label";
 import type { Course } from "../../types/api/courses";
 import { CourseStatusBadge } from "../course-status";
 
@@ -21,19 +22,12 @@ export function CoursesTable({
   isPriceHidden?: (course: Course) => boolean;
 }) {
   const t = useTranslations("courses.table");
-  const format = useFormatter();
 
-  function priceOf(course: Course) {
-    if (course.price_cents === null) {
-      return isPriceHidden?.(course) ? t("setByAcademy") : t("notSet");
-    }
-    if (course.price_cents === 0) return t("free");
-
-    return format.number(course.price_cents / 100, {
-      style: "currency",
-      currency: "USD",
-    });
-  }
+  const priceLabel = usePriceLabel();
+  const priceOf = (course: Course) =>
+    course.price_cents === null && isPriceHidden?.(course)
+      ? t("setByAcademy")
+      : priceLabel(course.price_cents);
 
   return (
     <Table>

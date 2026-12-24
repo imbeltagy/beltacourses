@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
-import { useUploadImage } from "../../api/hooks/storage/upload-image-hook";
-import { IMAGE_MAX_BYTES, IMAGE_TYPES } from "../../configs/courses";
-import { localizeError } from "../../utils/localize-error";
+import { useUploadImage } from "../api/hooks/storage/upload-image-hook";
+import { isAcceptedImage } from "../utils/is-accepted-image";
+import { localizeError } from "../utils/localize-error";
 
 /** Uploads an image of a Markdown text. A refusal is told in a toast and rejects, so the text offers a retry. */
 export function useUploadContentImage() {
@@ -13,7 +13,7 @@ export function useUploadContentImage() {
   const { mutateAsync } = useUploadImage();
 
   return async (file: File) => {
-    if (!IMAGE_TYPES.includes(file.type) || file.size > IMAGE_MAX_BYTES) {
+    if (!isAcceptedImage(file)) {
       toast.danger(t("imageRules"));
       throw new Error("IMAGE_REFUSED");
     }

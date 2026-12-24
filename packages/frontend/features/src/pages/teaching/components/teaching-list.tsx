@@ -12,6 +12,7 @@ import { NewCourseLink } from "../../../components/new-course-link";
 import { TableEmpty } from "../../../components/table-empty";
 import { TableFilter } from "../../../components/table-filter";
 import { TablePagination } from "../../../components/table-pagination";
+import { useOwnerLabel } from "../../../hooks/use-owner-label";
 import type { Course, ListCoursesQuery } from "../../../types/api/courses";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
@@ -20,6 +21,7 @@ export function TeachingList({ query }: { query: ListCoursesQuery }) {
   const t = useTranslations("courses");
   const tErrors = useTranslations("errors");
   const { data: user } = useGetCurrentUser();
+  const ownerLabel = useOwnerLabel();
   const { data, error } = useListMyCourses(query);
   const code = errorCode(error);
   const academies = user?.academies ?? [];
@@ -63,10 +65,7 @@ export function TeachingList({ query }: { query: ListCoursesQuery }) {
           label={t("teaching.title")}
           second={{
             title: t("table.owner"),
-            render: (course) =>
-              course.academy
-                ? (course.academy.name ?? t("table.deletedAcademy"))
-                : t("table.ownCourse"),
+            render: ownerLabel,
           }}
           isPriceHidden={isTeacherIn}
         />

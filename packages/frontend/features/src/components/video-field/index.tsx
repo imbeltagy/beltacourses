@@ -16,6 +16,7 @@ import { VideoPreview } from "./video-preview";
 export function VideoField({
   label,
   hint,
+  poster,
   value,
   onChange,
   onUploadingChange,
@@ -23,6 +24,8 @@ export function VideoField({
 }: {
   label: string;
   hint: string;
+  /** Image shown until the video plays. */
+  poster?: string;
   value: VideoValue | null;
   onChange: (value: VideoValue | null) => void;
   onUploadingChange: (isUploading: boolean) => void;
@@ -105,6 +108,7 @@ export function VideoField({
               key={value.id}
               video={value}
               title={value.name ?? label}
+              poster={poster}
               getSavedSource={getSavedSource}
             />
           </div>
