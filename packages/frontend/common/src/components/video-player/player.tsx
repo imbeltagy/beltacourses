@@ -1,25 +1,17 @@
 import { useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
-import {
-  createPlayer,
-  errorFeature,
-  remotePlaybackFeature,
-} from "@videojs/react";
+import { createPlayer, errorFeature } from "@videojs/react";
 import { createI18n } from "@videojs/react/i18n";
 import { Video, videoFeatures, VideoSkin } from "@videojs/react/video";
 import "@videojs/react/i18n/locales/ar/register";
 import "@videojs/react/video/skin.css";
+import "./video-player.css";
 import type { VideoSourceState } from "./use-video-source";
 import { VideoStatus } from "./video-status";
 
-/*
- * Without the library's error dialog, because an expired URL is not an error for the viewer, and without casting,
- * because another device cannot ask for a new URL.
- */
+/* Without the library's error dialog, because an expired URL is not an error for the viewer. */
 const { Player: VideoJsPlayer } = createPlayer({
-  features: videoFeatures.filter(
-    (feature) => feature !== errorFeature && feature !== remotePlaybackFeature,
-  ),
+  features: videoFeatures.filter((feature) => feature !== errorFeature),
 });
 
 /** Knows only the languages registered above; the library's default provider adds a file per language to the build. */
@@ -96,6 +88,8 @@ export default function Player({
             ref={videoRef}
             src={source.url}
             playsInline
+            // Another device cannot ask for a new URL.
+            disableRemotePlayback
             preload="auto"
             fallback={null}
             onLoadedMetadata={(event) => resume(event.currentTarget)}
