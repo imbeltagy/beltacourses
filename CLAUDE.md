@@ -11,7 +11,7 @@ silently. Keep the two in step; do not redraw the tree here.
 
 - Before you change a feature, read its user story and design doc.
 - Before you add or change a Figma screen, read [`FIGMA_RULES.md`](./FIGMA_RULES.md).
-- Commit or push only when asked.
+- Push only when asked.
 - Do not add a dependency without asking.
 - Before you call a task done, `lint`, `check-types` and `test` must pass.
 
@@ -58,7 +58,7 @@ Applies to `/code-review`.
 
 - Do not write a comment unless the code alone does not make the logic or its purpose clear.
 - Business rules and their reasons belong in the user stories (`docs/user-stories/`) and the ADRs
-  (`docs/technical-design/`), not in commit messages.
+  (`docs/technical-design/`), not in commit messages or comments.
 
 ## Next.js
 
