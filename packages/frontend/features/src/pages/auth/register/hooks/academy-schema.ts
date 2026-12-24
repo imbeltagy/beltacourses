@@ -1,7 +1,7 @@
 import type { useTranslations } from "next-intl";
 import * as yup from "yup";
+import { NAME_LENGTH } from "../../../../configs/name";
 
-const NAME = { min: 2, max: 100 };
 const DESCRIPTION = { max: 1000 };
 
 type T = ReturnType<typeof useTranslations<"validation">>;
@@ -11,8 +11,8 @@ export const buildAcademySchema = (t: T) =>
     academy_name: yup
       .string()
       .required(t("nameRequired"))
-      .min(NAME.min, t("nameMin", NAME))
-      .max(NAME.max, t("nameMax", NAME)),
+      .min(NAME_LENGTH.min, t("nameMin", NAME_LENGTH))
+      .max(NAME_LENGTH.max, t("nameMax", NAME_LENGTH)),
     academy_description: yup
       .string()
       .max(DESCRIPTION.max, t("descriptionMax", DESCRIPTION))

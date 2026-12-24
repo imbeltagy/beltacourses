@@ -1,8 +1,7 @@
 import type { useTranslations } from "next-intl";
 import * as yup from "yup";
+import { NAME_LENGTH } from "../../../../configs/name";
 import { PASSWORD_LENGTH } from "../../../../configs/password";
-
-const NAME = { min: 2, max: 100 };
 
 type T = ReturnType<typeof useTranslations<"validation">>;
 
@@ -11,8 +10,8 @@ export const buildAccountSchema = (t: T) =>
     name: yup
       .string()
       .required(t("nameRequired"))
-      .min(NAME.min, t("nameMin", NAME))
-      .max(NAME.max, t("nameMax", NAME)),
+      .min(NAME_LENGTH.min, t("nameMin", NAME_LENGTH))
+      .max(NAME_LENGTH.max, t("nameMax", NAME_LENGTH)),
     email: yup.string().required(t("emailRequired")).email(t("invalidEmail")),
     password: yup
       .string()

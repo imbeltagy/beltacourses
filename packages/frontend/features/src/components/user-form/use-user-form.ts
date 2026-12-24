@@ -8,6 +8,7 @@ import { toast } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { useCreateUser } from "../../api/hooks/users/create-user-hook";
 import { useUpdateUser } from "../../api/hooks/users/update-user-hook";
+import { NAME_LENGTH } from "../../configs/name";
 import {
   ASSIGNABLE_ROLES,
   GENDERS,
@@ -16,7 +17,6 @@ import {
 } from "../../types/api/users";
 import { localizeError } from "../../utils/localize-error";
 
-const NAME = { min: 2, max: 100 };
 const BIO = { max: 1000 };
 
 /** Radix reserves `""` for "no selection", so an unset gender needs a value. */
@@ -28,8 +28,8 @@ const buildSchema = (t: T, isEdit: boolean) =>
   yup.object().shape({
     name: yup
       .string()
-      .min(NAME.min, t("nameMin", NAME))
-      .max(NAME.max, t("nameMax", NAME))
+      .min(NAME_LENGTH.min, t("nameMin", NAME_LENGTH))
+      .max(NAME_LENGTH.max, t("nameMax", NAME_LENGTH))
       .required(t("nameRequired")),
     // Email and role cannot be edited, so
     // the edit form does not collect them.
