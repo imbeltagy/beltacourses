@@ -39,6 +39,12 @@ export const PERMISSIONS = {
   REFUNDS_FULL_ACCESS: 'refunds:*',
   REFUNDS_READ: 'refunds:read',
   REFUNDS_DECIDE: 'refunds:decide',
+
+  LEDGER_FULL_ACCESS: 'ledger:*',
+  LEDGER_READ: 'ledger:read',
+  LEDGER_CREATE_TRANSACTION: 'ledger:create_transaction',
+  LEDGER_REVERT_TRANSACTION: 'ledger:revert_transaction',
+  LEDGER_UPDATE_METADATA: 'ledger:update_metadata',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -184,6 +190,22 @@ export const PERMISSION_GROUPS = {
     DECIDE: {
       permission: PERMISSIONS.REFUNDS_DECIDE,
       depends_on: [PERMISSIONS.REFUNDS_READ],
+    },
+  },
+  LEDGER: {
+    FULL_ACCESS: { permission: PERMISSIONS.LEDGER_FULL_ACCESS, depends_on: [] },
+    READ: { permission: PERMISSIONS.LEDGER_READ, depends_on: [] },
+    CREATE_TRANSACTION: {
+      permission: PERMISSIONS.LEDGER_CREATE_TRANSACTION,
+      depends_on: [PERMISSIONS.LEDGER_READ],
+    },
+    REVERT_TRANSACTION: {
+      permission: PERMISSIONS.LEDGER_REVERT_TRANSACTION,
+      depends_on: [PERMISSIONS.LEDGER_READ],
+    },
+    UPDATE_METADATA: {
+      permission: PERMISSIONS.LEDGER_UPDATE_METADATA,
+      depends_on: [PERMISSIONS.LEDGER_READ],
     },
   },
 } as const satisfies Record<string, Record<string, CatalogEntry>>;
