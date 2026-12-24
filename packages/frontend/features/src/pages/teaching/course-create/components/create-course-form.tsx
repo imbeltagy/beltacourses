@@ -54,7 +54,7 @@ export function CreateCourseForm({
         options={owners}
         helperText={t("ownerHint")}
       />
-      <CourseFields uploads={uploads} />
+      <CourseFields videoForm="new-course" uploads={uploads} />
       {uploads.isUploading && (
         <p className="text-muted text-sm" role="status">
           {t("waitForUploads")}

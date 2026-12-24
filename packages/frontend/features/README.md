@@ -46,7 +46,8 @@ src/
 ├── configs/             endpoints and other per-feature constants
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps,
 │                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page,
-│                        `image-field` and `video-field` upload on pick, `unsaved-changes` asks before leaving
+│                        `image-field` and `video-field` upload on pick (`video-field/upload/` sends a video in
+│                        parts with Uppy, without React), `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
 └── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label,

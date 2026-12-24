@@ -101,6 +101,9 @@ export const queryKeys = {
       [...queryKeys.learning.all, "progress", courseId] as const,
   },
   platformFees: ["platform-fees"] as const,
+  uploads: {
+    detail: (id: string) => ["uploads", "detail", id] as const,
+  },
   invitations: {
     all: ["invitations"] as const,
     lookup: (token: string) =>

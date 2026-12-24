@@ -666,14 +666,17 @@
       "FILE_NOT_FOUND": "That file doesn't exist.",
       "UNSUPPORTED_FILE_TYPE": "This file type isn't supported. Use JPEG, PNG, WebP or GIF for an image, and MP4 for a video.",
       "FILE_ALREADY_USED": "This file is already used. Please upload it again.",
-      "UPLOAD_SERVICE_UNAVAILABLE": "Files cannot be handled right now. Please try again in a moment."
+      "UPLOAD_SERVICE_UNAVAILABLE": "Files cannot be handled right now. Please try again in a moment.",
+      "UPLOAD_NOT_FOUND": "This upload has expired, start again.",
+      "UPLOAD_INCOMPLETE": "A part of the file did not arrive. Please try again.",
+      "UPLOAD_SIZE_MISMATCH": "The file changed while it was being uploaded. Please choose it again.",
+      "UPLOAD_LIMIT_REACHED": "You have too many unfinished uploads. Finish or cancel one, or wait 4 hours."
     },
     "client": {
       "NETWORK_ERROR": "We couldn't reach the server. Please check your internet connection and try again.",
       "INVALID_ERROR_RESPONSE": "The server sent an unexpected response. Please try again.",
       "NO_REFRESH_TOKEN": "Your session has expired. Please log in again.",
-      "ACCOUNT_CREATED_LOGIN_FAILED": "Account created, but signing you in failed. Please log in.",
-      "ABORTED": "The upload was cancelled."
+      "ACCOUNT_CREATED_LOGIN_FAILED": "Account created, but signing you in failed. Please log in."
     },
     "fallback": {
       "login": "Couldn't log in, please try again.",
@@ -899,7 +902,7 @@
       "thumbnail": "Thumbnail",
       "introduction": "Introduction (optional)",
       "introVideo": "Intro video (optional)",
-      "introVideoHint": "MP4 only, up to 200 MB. Shown to everyone on the course page.",
+      "introVideoHint": "MP4 only, up to 5 GB. Shown to everyone on the course page.",
       "price": "Price in US dollars",
       "priceHint": "0 makes the course free. Otherwise at least $1.",
       "createAndAddLectures": "Create and add lectures",
@@ -911,7 +914,7 @@
       "imageHint": "PNG, JPG, WebP or GIF, up to 5 MB",
       "dropVideo": "Drop a video here or choose a file",
       "imageRules": "Choose a PNG, JPG, WebP or GIF image, up to 5 MB",
-      "videoRules": "Choose an MP4 file, up to 200 MB",
+      "videoRules": "Choose an MP4 file, up to 5 GB",
       "uploading": "Uploading…",
       "uploaded": "{size}, uploaded",
       "replace": "Replace",
@@ -922,7 +925,37 @@
       "keepWriting": "You can keep writing while the video uploads.",
       "notUploaded": "{name} was not uploaded",
       "currentImage": "Current image",
-      "currentVideo": "Current video"
+      "currentVideo": "Current video",
+      "startAgain": "Start again",
+      "pause": "Pause",
+      "resume": "Resume",
+      "speed": "{speed} per second. {timeLeft}",
+      "timeLeft": {
+        "seconds": "Less than a minute left",
+        "minutes": "About {count, plural, one {# minute} other {# minutes}} left",
+        "hours": "About {count, plural, one {# hour} other {# hours}} left"
+      },
+      "status": {
+        "waiting": "Getting ready…",
+        "paused": "Paused. An upload that stays paused for 4 hours is discarded.",
+        "offline": "You are offline. The upload goes on by itself when the connection is back.",
+        "finishing": "Checking the video…"
+      },
+      "announce": "Uploading the video, {percent}",
+      "otherFile": "This is not the same file. Choose {name}, not changed since you started. To send another file, discard the unfinished upload.",
+      "unfinished": {
+        "title": "You have an unfinished upload: {name}",
+        "titleElsewhere": "{name} is being uploaded in another tab",
+        "progress": "{loaded} of {total} arrived. Nothing is sent twice.",
+        "elsewhere": "Keep that tab open until it is done.",
+        "expired": "This upload has expired, start again. An upload is kept for 4 hours.",
+        "finished": "The upload is complete. Continue to use the video here.",
+        "pickAgain": "Your browser cannot open the file by itself. Choose the same file again and only the missing part is sent: {name}, {size}, last changed {date}.",
+        "chooseFile": "Choose the file",
+        "continue": "Continue",
+        "discard": "Discard",
+        "dismiss": "OK"
+      }
     },
     "details": {
       "sections": "Course sections",
@@ -969,7 +1002,7 @@
       "freeDemo": "Free demo",
       "freeDemoHint": "Anyone can open this lecture without buying the course.",
       "video": "Video (optional)",
-      "videoHint": "MP4 only, up to 200 MB. Students see it above the text.",
+      "videoHint": "MP4 only, up to 5 GB. Students see it above the text.",
       "content": "Content",
       "save": "Save lecture",
       "saved": "Saved",

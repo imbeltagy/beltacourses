@@ -17,9 +17,6 @@ export type RequestOptions = {
   body?: object | FormData;
   // Skip the access-token cookie and the refresh-and-replay on 401/403.
   guest?: boolean;
-  signal?: AbortSignal;
-  /** Bytes of the body that left the browser. Sends the request with `XMLHttpRequest`, which can tell. */
-  onUploadProgress?: (loaded: number, total: number) => void;
 };
 
 /**
@@ -44,8 +41,6 @@ export const ClientErrorCode = {
   INVALID_ERROR_RESPONSE: "INVALID_ERROR_RESPONSE",
   /** The refresh route handler found no refresh-token cookie to recover with. */
   NO_REFRESH_TOKEN: "NO_REFRESH_TOKEN",
-  /** The caller's `signal` stopped the request. */
-  ABORTED: "ABORTED",
 } as const;
 
 export type ApiClientSuccessResponse<T> = {

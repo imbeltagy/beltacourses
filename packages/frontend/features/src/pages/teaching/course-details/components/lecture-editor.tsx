@@ -100,6 +100,7 @@ export function LectureEditor({
           <VideoField
             label={t("video")}
             hint={t("videoHint")}
+            form={lecture ? `lecture:${lecture.id}` : `new-lecture:${moduleId}`}
             value={field.value}
             onChange={field.onChange}
             onUploadingChange={uploads.setVideo}

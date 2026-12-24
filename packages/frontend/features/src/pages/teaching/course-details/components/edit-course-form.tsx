@@ -40,6 +40,7 @@ export function EditCourseForm({
         description={t("leave.body", { title: course.title })}
       />
       <CourseFields
+        videoForm={`course:${course.id}`}
         uploads={uploads}
         getSavedIntroVideo={course.intro_video_id ? getIntroVideo : undefined}
       />
