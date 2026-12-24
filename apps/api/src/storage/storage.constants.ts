@@ -10,3 +10,16 @@ export const STORAGE_CLEANUP_CRON = '0 0 * * 0';
  * soft-deleted file is gone.
  */
 export const STORAGE_CLEANUP_PAGE_SIZE = 100;
+
+/** How long a file may stay unused before the cleanup removes it. */
+export const UNLINKED_FILE_TTL_DAYS = 7;
+
+export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const IMAGES_MAX_COUNT = 10;
+export const VIDEO_MAX_BYTES = 200 * 1024 * 1024;
+
+export const UPLOAD_THROTTLE_LIMIT = 30;
+export const UPLOAD_THROTTLE_TTL = 60_000; // In milliseconds
+
+export const VIDEO_URL_TTL_SECONDS = process.env.VIDEO_URL_TTL_SECONDS;
+export const DEFAULT_VIDEO_URL_TTL_SECONDS = 15 * 60;

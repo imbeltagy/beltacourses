@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '@repo/backend/prisma';
 import { StorageRepository } from '../../src/storage/storage.repository';
-import { FileMetadata } from '@repo/db';
+import { FileVisibility, type FileMetadata } from '@repo/db';
 
 const file = (overrides: Partial<FileMetadata> = {}): FileMetadata =>
   ({
@@ -70,6 +70,9 @@ describe('StorageRepository', () => {
         size: 1024,
         mime_type: 'image/png',
         bucket: 'my-bucket',
+        visibility: FileVisibility.public,
+        uploaded_by: 'user-1',
+        linked_at: null,
       };
 
       await expect(repository.create(data)).resolves.toBe(row);
@@ -109,24 +112,63 @@ describe('StorageRepository', () => {
     });
   });
 
-  describe('softDelete', () => {
-    it('guards on deleted_at: null so a re-delete cannot move the timestamp', async () => {
-      prisma.client.fileMetadata.updateMany.mockResolvedValue({ count: 1 });
+  it.each([
+    ['findByIds', 'id'],
+    ['findByUrls', 'url'],
+  ] as const)('%s leaves deleted files out', async (method, field) => {
+    prisma.client.fileMetadata.findMany.mockResolvedValue([]);
 
-      await repository.softDelete('file-id');
+    await repository[method](['a', 'b']);
 
-      expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
-        where: { id: 'file-id', deleted_at: null },
-        data: { deleted_at: expect.any(Date) as Date },
-      });
+    expect(prisma.client.fileMetadata.findMany).toHaveBeenCalledWith({
+      where: { [field]: { in: ['a', 'b'] }, deleted_at: null },
     });
+  });
 
-    it('returns the number of rows changed', async () => {
-      prisma.client.fileMetadata.updateMany.mockResolvedValue({ count: 1 });
-      await expect(repository.softDelete('file-id')).resolves.toBe(1);
+  it('link loses against a later release, and against itself', async () => {
+    const at = new Date();
 
-      prisma.client.fileMetadata.updateMany.mockResolvedValue({ count: 0 });
-      await expect(repository.softDelete('file-id')).resolves.toBe(0);
+    await repository.link(['a'], at);
+
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: { in: ['a'] },
+        AND: [
+          { OR: [{ linked_at: null }, { linked_at: { lt: at } }] },
+          { OR: [{ deleted_at: null }, { deleted_at: { lt: at } }] },
+        ],
+      },
+      data: { linked_at: at, deleted_at: null },
+    });
+  });
+
+  it('release loses against a later link', async () => {
+    const at = new Date();
+
+    await repository.release(['a'], at);
+
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: { in: ['a'] },
+        deleted_at: null,
+        OR: [{ linked_at: null }, { linked_at: { lte: at } }],
+      },
+      data: { deleted_at: at },
+    });
+  });
+
+  it('softDeleteUnlinked takes only old files that nothing uses', async () => {
+    const uploadedBefore = new Date();
+
+    await repository.softDeleteUnlinked(uploadedBefore);
+
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: {
+        linked_at: null,
+        deleted_at: null,
+        created_at: { lt: uploadedBefore },
+      },
+      data: { deleted_at: expect.any(Date) as Date },
     });
   });
 

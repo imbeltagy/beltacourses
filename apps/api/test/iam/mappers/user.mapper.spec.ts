@@ -33,17 +33,7 @@ describe('UserMapper', () => {
   it('narrows avatar to id + url and group to id + name', () => {
     const dto = toDto(
       userRow({
-        avatar: {
-          id: 'file-1',
-          url: 'https://cdn/x.png',
-          key: '2026/08/x.png',
-          name: 'x.png',
-          size: 1,
-          mime_type: 'image/png',
-          bucket: 'bucket',
-          created_at: new Date(),
-          deleted_at: null,
-        },
+        avatar: fileRow(),
         group: {
           id: 'group-1',
           name: 'Support',

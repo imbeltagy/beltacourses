@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
 import type { AcademyWithLogo } from '../../../iam/access/access.types';
-import { StorageService } from '../../../storage/storage.service';
+import { StorageFacade } from '../../../storage/storage.facade';
 import type { FileToUpload } from '../../../storage/storage.types';
 import { AcademiesRepository } from './academies.repository';
 import type { CreateAcademyDto } from '../../dto/request/create-academy.dto';
@@ -13,7 +13,7 @@ import type { UpdateAcademyDto } from '../../dto/request/update-academy.dto';
 export class AcademiesService {
   constructor(
     private readonly academiesRepository: AcademiesRepository,
-    private readonly storageService: StorageService,
+    private readonly storage: StorageFacade,
   ) {}
 
   create(
@@ -56,7 +56,7 @@ export class AcademiesService {
     );
 
     if (logo && academy.logo_id) {
-      await this.storageService.softDelete(academy.logo_id).catch(() => {});
+      await this.storage.release([academy.logo_id]).catch(() => {});
     }
     return updated;
   }
@@ -66,12 +66,14 @@ export class AcademiesService {
     logo: FileToUpload | undefined,
     save: (logoId?: string) => Promise<AcademyWithLogo>,
   ): Promise<AcademyWithLogo> {
-    const uploaded = logo ? await this.storageService.upload(logo) : undefined;
+    const uploaded = logo
+      ? await this.storage.uploadLinkedImage(logo)
+      : undefined;
     try {
       return await save(uploaded?.id);
     } catch (error) {
       if (uploaded) {
-        await this.storageService.softDelete(uploaded.id).catch(() => {});
+        await this.storage.release([uploaded.id]).catch(() => {});
       }
       throw error;
     }

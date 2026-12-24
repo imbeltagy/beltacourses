@@ -8,7 +8,10 @@ import {
   STORAGE_CLEANUP_PAGE_SIZE,
   STORAGE_CLEANUP_QUEUE,
   STORAGE_CLEANUP_SCHEDULER_ID,
+  UNLINKED_FILE_TTL_DAYS,
 } from './storage.constants';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 @Processor(STORAGE_CLEANUP_QUEUE)
 export class StorageProcessor extends WorkerHost implements OnModuleInit {
@@ -34,6 +37,10 @@ export class StorageProcessor extends WorkerHost implements OnModuleInit {
   async process(): Promise<{ removed: number; failed: number }> {
     let removed = 0;
     let failed = 0;
+
+    await this.repository.softDeleteUnlinked(
+      new Date(Date.now() - UNLINKED_FILE_TTL_DAYS * DAY_MS),
+    );
 
     // Page and skipp failed until nothing left except for failed to try on next scheduled run.
     for (;;) {

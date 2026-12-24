@@ -20,12 +20,17 @@ const page = (from: number, count: number): FileMetadata[] =>
 describe('StorageProcessor', () => {
   let processor: StorageProcessor;
   let queue: { upsertJobScheduler: jest.Mock };
-  let repository: { findSoftDeleted: jest.Mock; hardDelete: jest.Mock };
+  let repository: {
+    softDeleteUnlinked: jest.Mock;
+    findSoftDeleted: jest.Mock;
+    hardDelete: jest.Mock;
+  };
   let s3: { delete: jest.Mock };
 
   beforeEach(async () => {
     queue = { upsertJobScheduler: jest.fn().mockResolvedValue({}) };
     repository = {
+      softDeleteUnlinked: jest.fn().mockResolvedValue(undefined),
       findSoftDeleted: jest.fn().mockResolvedValue([]),
       hardDelete: jest.fn().mockResolvedValue(undefined),
     };
@@ -74,6 +79,23 @@ describe('StorageProcessor', () => {
   });
 
   describe('process', () => {
+    it('first deletes the files nothing used for 7 days', async () => {
+      const before = Date.now();
+
+      await processor.process();
+
+      const [[uploadedBefore]] = repository.softDeleteUnlinked.mock.calls as [
+        [Date],
+      ];
+      const age = before - uploadedBefore.getTime();
+      expect(Math.round(age / 86_400_000)).toBe(7);
+      expect(
+        repository.softDeleteUnlinked.mock.invocationCallOrder[0],
+      ).toBeLessThan(
+        repository.findSoftDeleted.mock.invocationCallOrder[0] as number,
+      );
+    });
+
     it('does nothing when no file is soft-deleted', async () => {
       repository.findSoftDeleted.mockResolvedValue([]);
 

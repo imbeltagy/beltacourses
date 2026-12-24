@@ -17,7 +17,7 @@ import { USER_INCLUDE } from '../../src/iam/types/auth.types';
 const TEST_REDIS_DB = 15;
 
 const DOMAIN = `${randomUUID()}.integration.test`;
-const PNG = Buffer.from('not really a png');
+const PNG = Buffer.from('89504e470d0a1a0a0000000d', 'hex');
 
 type AcademyBody = { id: string; name: string; role: AcademyRole };
 type UserBody = {

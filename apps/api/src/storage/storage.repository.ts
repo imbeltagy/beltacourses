@@ -2,14 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
 import { FileMetadata } from '@repo/db';
 
-export interface CreateFileData {
-  key: string;
-  url: string;
-  name: string;
-  size: number;
-  mime_type: string;
-  bucket: string;
-}
+export type CreateFileData = Omit<
+  FileMetadata,
+  'id' | 'created_at' | 'deleted_at'
+>;
 
 @Injectable()
 export class StorageRepository {
@@ -29,12 +25,52 @@ export class StorageRepository {
     return this.prisma.client.fileMetadata.findUnique({ where: { id } });
   }
 
-  async softDelete(id: string): Promise<number> {
-    const result = await this.prisma.client.fileMetadata.updateMany({
-      where: { id, deleted_at: null },
+  findByIds(ids: string[]): Promise<FileMetadata[]> {
+    return this.prisma.client.fileMetadata.findMany({
+      where: { id: { in: ids }, deleted_at: null },
+    });
+  }
+
+  findByUrls(urls: string[]): Promise<FileMetadata[]> {
+    return this.prisma.client.fileMetadata.findMany({
+      where: { url: { in: urls }, deleted_at: null },
+    });
+  }
+
+  /** `link` and `release` keep the latest of the two, in whatever order they arrive. */
+  async link(ids: string[], at: Date): Promise<void> {
+    await this.prisma.client.fileMetadata.updateMany({
+      where: {
+        id: { in: ids },
+        AND: [
+          { OR: [{ linked_at: null }, { linked_at: { lt: at } }] },
+          { OR: [{ deleted_at: null }, { deleted_at: { lt: at } }] },
+        ],
+      },
+      data: { linked_at: at, deleted_at: null },
+    });
+  }
+
+  async release(ids: string[], at: Date): Promise<void> {
+    await this.prisma.client.fileMetadata.updateMany({
+      where: {
+        id: { in: ids },
+        deleted_at: null,
+        OR: [{ linked_at: null }, { linked_at: { lte: at } }],
+      },
+      data: { deleted_at: at },
+    });
+  }
+
+  async softDeleteUnlinked(uploadedBefore: Date): Promise<void> {
+    await this.prisma.client.fileMetadata.updateMany({
+      where: {
+        linked_at: null,
+        deleted_at: null,
+        created_at: { lt: uploadedBefore },
+      },
       data: { deleted_at: new Date() },
     });
-    return result.count;
   }
 
   softDeleteMany(ids: string[]): Promise<FileMetadata[]> {

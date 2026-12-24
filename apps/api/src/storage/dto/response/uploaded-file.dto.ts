@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { UploadedFile } from '../../storage.types';
+import type { FileLink } from '../../storage.types';
 
-export class UploadedFileResponseDto implements UploadedFile {
+export class UploadedFileResponseDto implements FileLink {
   @ApiProperty({
     description:
       'Id of the file metadata row. Reference files by this everywhere.',
@@ -13,7 +13,7 @@ export class UploadedFileResponseDto implements UploadedFile {
   @ApiProperty({
     description: 'Public URL of the stored object.',
     example:
-      'https://my-bucket.s3.eu-central-1.amazonaws.com/2026/08/3f6c2b1e-....png',
+      'https://my-bucket.s3.eu-central-1.amazonaws.com/public/2026/08/3f6c2b1e-....png',
   })
   url: string;
 }

@@ -509,6 +509,7 @@
       "UNAUTHORIZED": "Please log in to continue.",
       "FORBIDDEN": "You don't have permission to do that.",
       "TOO_MANY_REQUESTS": "Too many attempts. Please wait a moment and try again.",
+      "PAYLOAD_TOO_LARGE": "This is too large to send. Please choose a smaller file or shorten the text.",
       "INVALID_CREDENTIALS": "Invalid email or password.",
       "MISSING_ACCESS_TOKEN": "Please log in to continue.",
       "INVALID_ACCESS_TOKEN": "Your session is not valid. Please log in again.",
@@ -536,7 +537,8 @@
       "INVITATION_ALREADY_PENDING": "An invitation email has already been sent to this address for this role. If they can't find it, ask them to check their spam folder. If it has expired, resend it from the list.",
       "ALREADY_ACADEMY_MEMBER": "This person is already a member of the academy.",
       "STAFF_CANNOT_JOIN_ACADEMY": "Admins can't join an academy.",
-      "FILE_NOT_FOUND": "That file doesn't exist."
+      "FILE_NOT_FOUND": "That file doesn't exist.",
+      "UNSUPPORTED_FILE_TYPE": "This file type isn't supported. Use JPEG, PNG, WebP or GIF for an image, and MP4 for a video."
     },
     "client": {
       "NETWORK_ERROR": "We couldn't reach the server. Please check your internet connection and try again.",

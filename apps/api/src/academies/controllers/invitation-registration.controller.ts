@@ -23,6 +23,7 @@ import { UserResponseDto } from '../../iam/dto/response/user.dto';
 import { UserMapper } from '../../iam/mappers/user.mapper';
 import { RegisterInvitationDto } from '../dto/request/register-invitation.dto';
 import { InvitationAnswersService } from '../modules/invitations/invitation-answers.service';
+import { IMAGE_UPLOAD } from '../../storage/upload.options';
 
 @ApiTags('auth')
 @Controller('auth/register/invitation')
@@ -32,7 +33,7 @@ export class InvitationRegistrationController {
   @Post()
   @Auth({ public: true })
   @Throttle(AUTH_THROTTLE)
-  @UseInterceptors(FileInterceptor('avatar'))
+  @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Register and accept an academy invitation',

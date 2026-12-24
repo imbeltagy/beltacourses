@@ -46,6 +46,7 @@ import { UserResponseDto } from '../dto/response/user.dto';
 import { IamFacade } from '../iam.facade';
 import { UserMapper } from '../mappers/user.mapper';
 import { UpdateMyProfileDto } from '../dto/request/update-my-profile.dto';
+import { IMAGE_UPLOAD } from '../../storage/upload.options';
 
 @ApiTags('users')
 @Controller('users')
@@ -53,7 +54,7 @@ export class UsersController {
   constructor(private readonly iam: IamFacade) {}
 
   @Post()
-  @UseInterceptors(FileInterceptor('avatar'))
+  @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
   @ApiConsumes('multipart/form-data')
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_CREATE })
   @ApiOperation({
@@ -105,7 +106,7 @@ export class UsersController {
   }
 
   @Patch('me')
-  @UseInterceptors(FileInterceptor('avatar'))
+  @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
   @ApiConsumes('multipart/form-data')
   @Auth({
     public: false,
@@ -149,7 +150,7 @@ export class UsersController {
   }
 
   @Patch(':id')
-  @UseInterceptors(FileInterceptor('avatar'))
+  @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
   @ApiConsumes('multipart/form-data')
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_UPDATE })
   @ApiOperation({ summary: 'Update a user' })

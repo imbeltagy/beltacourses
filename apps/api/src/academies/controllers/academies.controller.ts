@@ -37,6 +37,7 @@ import { UpdateAcademyDto } from '../dto/request/update-academy.dto';
 import { AcademyDetailsResponseDto } from '../dto/response/academy-details.dto';
 import { AcademyResponseDto } from '../dto/response/academy.dto';
 import { ListAcademiesResponseDto } from '../dto/response/list-academies.dto';
+import { IMAGE_UPLOAD } from '../../storage/upload.options';
 
 @ApiTags('academies')
 @Controller('academies')
@@ -45,7 +46,7 @@ export class AcademiesController {
 
   @Post()
   @Auth({ roles: CLIENT_ROLES })
-  @UseInterceptors(FileInterceptor('logo'))
+  @UseInterceptors(FileInterceptor('logo', IMAGE_UPLOAD))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Create an academy',
@@ -99,7 +100,7 @@ export class AcademiesController {
     permissions: PERMISSIONS.ACADEMIES_UPDATE,
     access: { academies: { param: 'academyId' } },
   })
-  @UseInterceptors(FileInterceptor('logo'))
+  @UseInterceptors(FileInterceptor('logo', IMAGE_UPLOAD))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Update an academy',

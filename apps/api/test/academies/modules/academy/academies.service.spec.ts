@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import type { StorageService } from '../../../../src/storage/storage.service';
+import type { StorageFacade } from '../../../../src/storage/storage.facade';
 import type { AcademiesRepository } from '../../../../src/academies/modules/academy/academies.repository';
 import { AcademiesService } from '../../../../src/academies/modules/academy/academies.service';
 import { errorWith } from '../../../helpers/error-with';
@@ -14,7 +14,7 @@ const logoFile = {
 
 describe('AcademiesService', () => {
   let repository: { create: jest.Mock; findMany: jest.Mock; update: jest.Mock };
-  let storage: { upload: jest.Mock; softDelete: jest.Mock };
+  let storage: { uploadLinkedImage: jest.Mock; release: jest.Mock };
   let service: AcademiesService;
 
   beforeEach(() => {
@@ -24,12 +24,12 @@ describe('AcademiesService', () => {
       update: jest.fn().mockResolvedValue(academyRow()),
     };
     storage = {
-      upload: jest.fn().mockResolvedValue({ id: 'new-logo' }),
-      softDelete: jest.fn().mockResolvedValue(undefined),
+      uploadLinkedImage: jest.fn().mockResolvedValue({ id: 'new-logo' }),
+      release: jest.fn().mockResolvedValue(undefined),
     };
     service = new AcademiesService(
       repository as unknown as AcademiesRepository,
-      storage as unknown as StorageService,
+      storage as unknown as StorageFacade,
     );
   });
 
@@ -42,7 +42,7 @@ describe('AcademiesService', () => {
         description: 'About',
         logo_id: undefined,
       });
-      expect(storage.upload).not.toHaveBeenCalled();
+      expect(storage.uploadLinkedImage).not.toHaveBeenCalled();
     });
 
     it('uploads the logo and attaches it', async () => {
@@ -60,7 +60,7 @@ describe('AcademiesService', () => {
       await expect(
         service.create('user-1', { name: 'A' }, logoFile),
       ).rejects.toThrow('db down');
-      expect(storage.softDelete).toHaveBeenCalledWith('new-logo');
+      expect(storage.release).toHaveBeenCalledWith(['new-logo']);
     });
   });
 
@@ -70,7 +70,7 @@ describe('AcademiesService', () => {
     await expect(
       service.create('user-1', { name: 'A' }, logoFile),
     ).rejects.toThrow(errorWith(ErrorCode.USER_NOT_FOUND));
-    expect(storage.softDelete).toHaveBeenCalledWith('new-logo');
+    expect(storage.release).toHaveBeenCalledWith(['new-logo']);
   });
 
   it('list returns the rows with the page metadata', async () => {
@@ -95,7 +95,7 @@ describe('AcademiesService', () => {
         description: null,
         logo_id: undefined,
       });
-      expect(storage.softDelete).not.toHaveBeenCalled();
+      expect(storage.release).not.toHaveBeenCalled();
     });
 
     it('replaces the logo and removes the old file', async () => {
@@ -105,7 +105,7 @@ describe('AcademiesService', () => {
         'academy-1',
         expect.objectContaining({ logo_id: 'new-logo' }),
       );
-      expect(storage.softDelete.mock.calls).toEqual([['old-logo']]);
+      expect(storage.release.mock.calls).toEqual([[['old-logo']]]);
     });
 
     it('keeps the old logo and removes the new one when the write fails', async () => {
@@ -114,7 +114,7 @@ describe('AcademiesService', () => {
       await expect(
         service.update(academyRow({ logo_id: 'old-logo' }), {}, logoFile),
       ).rejects.toThrow('db down');
-      expect(storage.softDelete.mock.calls).toEqual([['new-logo']]);
+      expect(storage.release.mock.calls).toEqual([[['new-logo']]]);
     });
   });
 });

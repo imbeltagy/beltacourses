@@ -80,7 +80,9 @@ describe('OutboxService', () => {
 
   it('leaves a failed event waiting and carries on after it', async () => {
     service.on('files.linked', ({ file_ids }) =>
-      file_ids[0] === 'e1' ? Promise.reject(new Error('no')) : Promise.resolve(),
+      file_ids[0] === 'e1'
+        ? Promise.reject(new Error('no'))
+        : Promise.resolve(),
     );
     repository.findWaiting.mockResolvedValueOnce([event('e1'), event('e2')]);
 

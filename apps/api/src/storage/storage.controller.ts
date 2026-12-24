@@ -1,4 +1,3 @@
-import { ErrorResponseDto } from '@repo/backend/errors';
 import {
   Body,
   Controller,
@@ -7,11 +6,14 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  UploadedFile,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import {
+  ApiBadRequestResponse,
   ApiBody,
   ApiConsumes,
   ApiCreatedResponse,
@@ -19,17 +21,31 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiPayloadTooLargeResponse,
   ApiTags,
+  ApiTooManyRequestsResponse,
+  ApiUnsupportedMediaTypeResponse,
 } from '@nestjs/swagger';
+import {
+  AppException,
+  ErrorCode,
+  ErrorResponseDto,
+} from '@repo/backend/errors';
+import { Role } from '@repo/db';
 import { Auth } from '../iam/decorators/auth.decorator';
-import { MODERATOR_ROLES } from '../iam/constants/auth.constants';
+import { CurrentUser } from '../iam/decorators/current-user.decorator';
+import type { RequestUser } from '../iam/types/auth.types';
+import { UploadThrottlerGuard } from './guards/upload-throttler.guard';
+import { IMAGES_MAX_COUNT } from './storage.constants';
+import { StorageMapper } from './storage.mapper';
 import { StorageService } from './storage.service';
-import type { UploadedFile } from './storage.types';
+import type { FileLink } from './storage.types';
+import { IMAGE_UPLOAD, VIDEO_UPLOAD } from './upload.options';
 import { SoftDeleteFilesDto } from './dto/request/soft-delete-files.dto';
 import { FileMetadataResponseDto } from './dto/response/file-metadata.dto';
 import { SoftDeleteFilesResponseDto } from './dto/response/soft-delete-files.dto';
 import { UploadedFileResponseDto } from './dto/response/uploaded-file.dto';
-import { FileMetadata } from '@repo/db';
+import { UploadedVideoResponseDto } from './dto/response/uploaded-video.dto';
 
 @ApiTags('storage')
 @Controller('storage')
@@ -37,11 +53,13 @@ export class StorageController {
   constructor(private readonly storageService: StorageService) {}
 
   @Post()
-  @UseInterceptors(FilesInterceptor('files'))
   @Auth({ public: false })
+  @UseGuards(UploadThrottlerGuard)
+  @UseInterceptors(FilesInterceptor('files', IMAGES_MAX_COUNT, IMAGE_UPLOAD))
   @ApiOperation({
-    summary: 'Upload one or more files',
-    description: 'returns a list in same order as request',
+    summary: 'Upload one or more images',
+    description:
+      'JPEG, PNG, WebP or GIF, up to 5 MB each and 10 per request. Returns a list in the same order as the request. An image that nothing uses is removed after 7 days.',
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -53,20 +71,80 @@ export class StorageController {
           type: 'array',
           items: { type: 'string', format: 'binary' },
           description:
-            'One or more files. Repeat the field for multiple files.',
+            'One or more images. Repeat the field for multiple images.',
         },
       },
     },
   })
   @ApiCreatedResponse({ type: [UploadedFileResponseDto] })
+  @ApiUnsupportedMediaTypeResponse({
+    type: ErrorResponseDto,
+    description: '`UNSUPPORTED_FILE_TYPE`: one of them is not such an image.',
+  })
+  @ApiPayloadTooLargeResponse({
+    type: ErrorResponseDto,
+    description: '`PAYLOAD_TOO_LARGE`: one of them is over 5 MB.',
+  })
+  @ApiTooManyRequestsResponse({
+    type: ErrorResponseDto,
+    description:
+      'More than 30 uploads in a minute, images and videos together.',
+  })
   upload(
+    @CurrentUser() user: RequestUser,
     @UploadedFiles() files: Express.Multer.File[],
-  ): Promise<UploadedFile[]> {
-    return this.storageService.uploadMany(files);
+  ): Promise<FileLink[]> {
+    return this.storageService.uploadImages(files, user.id);
+  }
+
+  @Post('videos')
+  @Auth({ public: false })
+  @UseGuards(UploadThrottlerGuard)
+  @UseInterceptors(FileInterceptor('file', VIDEO_UPLOAD))
+  @ApiOperation({
+    summary: 'Upload a private video',
+    description:
+      'One MP4, up to 200 MB. It has no URL: it is watched through what uses it. A video that nothing uses is removed after 7 days.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiCreatedResponse({ type: UploadedVideoResponseDto })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: '`VALIDATION_FAILED`: there is no file.',
+  })
+  @ApiUnsupportedMediaTypeResponse({
+    type: ErrorResponseDto,
+    description: '`UNSUPPORTED_FILE_TYPE`: not an MP4.',
+  })
+  @ApiPayloadTooLargeResponse({
+    type: ErrorResponseDto,
+    description: '`PAYLOAD_TOO_LARGE`: over 200 MB.',
+  })
+  @ApiTooManyRequestsResponse({
+    type: ErrorResponseDto,
+    description:
+      'More than 30 uploads in a minute, images and videos together.',
+  })
+  async uploadVideo(
+    @CurrentUser() user: RequestUser,
+    @UploadedFile() file?: Express.Multer.File,
+  ): Promise<UploadedVideoResponseDto> {
+    if (!file) {
+      throw new AppException(ErrorCode.VALIDATION_FAILED, 'file is required');
+    }
+    const video = await this.storageService.uploadVideo(file, user.id);
+    return StorageMapper.toVideoDto(video);
   }
 
   @Delete('soft')
-  @Auth({ roles: MODERATOR_ROLES })
+  @Auth({ roles: Role.super_admin })
   @ApiOperation({
     summary: 'Soft-delete files',
     description: 'hard delete happens throw a background job withing a week',
@@ -83,15 +161,21 @@ export class StorageController {
   @Auth({ public: false })
   @ApiOperation({
     summary: 'Get file metadata by id',
-    description: 'Soft-deleted files are treated as missing and return 404.',
+    description:
+      'Soft-deleted files are treated as missing and return 404, and so is a private file of someone else.',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: FileMetadataResponseDto })
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
-    description: 'Unknown id, or the file was soft-deleted.',
+    description:
+      'Unknown id, the file was soft-deleted, or it is private and not yours.',
   })
-  getById(@Param('id', ParseUUIDPipe) id: string): Promise<FileMetadata> {
-    return this.storageService.getById(id);
+  async getById(
+    @CurrentUser() user: RequestUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<FileMetadataResponseDto> {
+    const file = await this.storageService.getById(id, user.id);
+    return StorageMapper.toMetadataDto(file);
   }
 }
