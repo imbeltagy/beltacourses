@@ -1,7 +1,10 @@
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { CourseFile, Prisma } from '@repo/db';
-import { saveEvents } from '../../events/save-events.util';
-import type { ContentImages } from '../types/courses.types';
+import { saveEvents } from '../../../events/save-events.util';
+import type { ContentImages } from '../../types/courses.types';
+
+// Functions, not a provider: each one runs inside the transaction of the repository that
+// saves the course, the module or the lecture.
 
 type Transaction = Prisma.TransactionClient;
 
