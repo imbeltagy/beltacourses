@@ -5,13 +5,15 @@ import { COURSE_OMIT } from '../../../iam/access/access.types';
 import { escapeLike } from '../../../utils/escape-like.util';
 import type { ListLearnerCoursesQueryDto } from '../../dto/request/list-learner-courses.dto';
 
+const LISTED = { status: CourseStatus.published, deleted_at: null };
+
 @Injectable()
 export class SavedCoursesRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async isPublished(id: string): Promise<boolean> {
     const course = await this.prisma.client.course.findFirst({
-      where: { id, status: CourseStatus.published, deleted_at: null },
+      where: { id, ...LISTED },
       select: { id: true },
     });
     return course !== null;
@@ -37,6 +39,15 @@ export class SavedCoursesRepository {
     return saved !== null;
   }
 
+  /** Of the same courses as `findMany`. */
+  async findIds(user_id: string): Promise<string[]> {
+    const rows = await this.prisma.client.savedCourse.findMany({
+      where: { user_id, course: LISTED },
+      select: { course_id: true },
+    });
+    return rows.map((row) => row.course_id);
+  }
+
   /** The saved courses that are published now, the last saved first. */
   async findMany(
     user_id: string,
@@ -45,8 +56,7 @@ export class SavedCoursesRepository {
     const where: Prisma.SavedCourseWhereInput = {
       user_id,
       course: {
-        status: CourseStatus.published,
-        deleted_at: null,
+        ...LISTED,
         ...(search
           ? { title: { contains: escapeLike(search), mode: 'insensitive' } }
           : {}),
