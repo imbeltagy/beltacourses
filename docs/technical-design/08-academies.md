@@ -1,7 +1,7 @@
 # Academies
 
-- **Implements:** `022-academy-accounts`, `035-academy-staff`; `024-academy-course-workflow` later
-- **Status:** Implemented. Courses and profit (024) come later.
+- **Implements:** `022-academy-accounts`, `035-academy-staff`, and the teacher share of `024`
+- **Status:** Implemented, with the share screens in both apps. The split of a sale (024) comes with [purchases](./14-purchases.md).
 - **Builds on:** [02-auth.md](./02-auth.md), [10-resource-access.md](./10-resource-access.md),
   [11-email-confirmation.md](./11-email-confirmation.md)
 
@@ -161,18 +161,25 @@ refused once the account is deleted.
 - `/invitation` needs no session and sits outside the email confirmation gate. After accepting, it refreshes the
   tokens. `/invitation`, `/login`, `/register` and `/forgot-password` can carry the token in their URL, so they send no `Referer`.
 
-## Later: courses and profit (024)
+## Courses and profit (024)
 
 - `courses.academy_id` is the academy (a tenant later, see [07](./07-tenancy-and-courses.md)); `author_id` is the
-  teacher, or null for a course made by staff. Teachers control content only. Price, publishing, disabling and deletion belong to the owner and
-  moderators.
-- One `share` per teacher per academy, on the membership. The system fee comes off first:
+  teacher, or null for a course made by staff. Teachers control content only. Price, publishing, closing and deletion
+  belong to the owner and moderators.
+- `academy_members.profit_share` is one whole percent per teacher, `null` until set. The system fee comes off first:
   `teacher = share × (price − system fee)`, and the academy keeps the rest. A course whose author has no
   share cannot be published.
-- The split is snapshotted in each transaction, so changing a share affects future sales only.
+- `PUT /academies/:academyId/members/:userId/profit-share` (`academies:set_profit_share`): the owner, an admin, and a
+  moderator for teachers only. It also works for a member who left. A new value emails the member.
+- A share is changed but never emptied, so a published course cannot lose it. Joining again keeps the earlier share,
+  unless the invitation brings one.
+- Staff see every share. A teacher sees only their own.
+- An invitation of a teacher may carry a `profit_share`. Lookup shows it, joining sets it, and resending keeps it.
+  An admin needs `academies:set_profit_share` to send one.
+- The split will be snapshotted in each purchase, so changing a share affects future sales only.
 - When a teacher leaves, their courses stay with the academy, they lose edit access there, and the share
   keeps applying to future sales until staff change it.
-- An invitation may carry a proposed share. Accepting a teacher checks the academy's size tier (023).
+- Accepting a teacher will check the academy's size tier (023).
 
 ## Open
 

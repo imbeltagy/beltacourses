@@ -49,6 +49,12 @@
     "intro": "لم تعد عضواً في {{academyName}} على BeltaCourses. لن يتأثر حسابك ولا أكاديمياتك الأخرى.",
     "rejoin": "للانضمام مجدداً، اطلب دعوة جديدة من الأكاديمية."
   },
+  "profit-share": {
+    "subject": "حصتك في {{academyName}}",
+    "title": "تم تحديد حصتك من الأرباح",
+    "intro": "أصبحت حصتك من مبيعات دوراتك في {{academyName}} ‏{{profitShare}}%، وتُحتسب بعد خصم رسوم المنصة.",
+    "future": "تسري على المبيعات القادمة فقط."
+  },
   "login-notification": {
     "subject": "تسجيل دخول جديد إلى حسابك على BeltaCourses",
     "title": "تسجيل دخول جديد",

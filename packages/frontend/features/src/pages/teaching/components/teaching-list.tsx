@@ -13,7 +13,7 @@ import { TableEmpty } from "../../../components/table-empty";
 import { TableFilter } from "../../../components/table-filter";
 import { TablePagination } from "../../../components/table-pagination";
 import { useOwnerLabel } from "../../../hooks/use-owner-label";
-import type { Course, ListCoursesQuery } from "../../../types/api/courses";
+import type { ListCoursesQuery } from "../../../types/api/courses";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
 
@@ -43,9 +43,6 @@ export function TeachingList({ query }: { query: ListCoursesQuery }) {
     );
   }
 
-  const isTeacherIn = ({ academy }: Course) =>
-    academies.some(({ id, role }) => id === academy?.id && role === "teacher");
-
   return (
     <>
       <CourseFilters>
@@ -67,7 +64,6 @@ export function TeachingList({ query }: { query: ListCoursesQuery }) {
             title: t("table.owner"),
             render: ownerLabel,
           }}
-          isPriceHidden={isTeacherIn}
         />
       ) : (
         <TableEmpty message={t("list.noMatch")} />

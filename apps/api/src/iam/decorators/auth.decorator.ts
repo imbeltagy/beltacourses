@@ -11,7 +11,7 @@ import type { AuthOptions } from '../types/auth.types';
 export type { AuthOptions };
 
 export function Auth(options: AuthOptions) {
-  if (options.public === true) {
+  if (options.public === true && !options.access) {
     return applyDecorators(
       SetMetadata(AUTH_OPTIONS_KEY, options),
       ApiBearerAuth('access-token'),

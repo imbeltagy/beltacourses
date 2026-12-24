@@ -19,6 +19,7 @@ export const PERMISSIONS = {
   ACADEMIES_READ_INVITATIONS: 'academies:read_invitations',
   ACADEMIES_SEND_INVITATION: 'academies:send_invitation',
   ACADEMIES_CANCEL_INVITATION: 'academies:cancel_invitation',
+  ACADEMIES_SET_PROFIT_SHARE: 'academies:set_profit_share',
 
   COURSES_FULL_ACCESS: 'courses:*',
   COURSES_READ: 'courses:read',
@@ -28,6 +29,9 @@ export const PERMISSIONS = {
   COURSES_PUBLISH: 'courses:publish',
   COURSES_CLOSE: 'courses:close',
   COURSES_DELETE: 'courses:delete',
+
+  FEES_FULL_ACCESS: 'fees:*',
+  FEES_UPDATE: 'fees:update',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -114,6 +118,10 @@ export const PERMISSION_GROUPS = {
       permission: PERMISSIONS.ACADEMIES_CANCEL_INVITATION,
       depends_on: [PERMISSIONS.ACADEMIES_READ_INVITATIONS],
     },
+    SET_PROFIT_SHARE: {
+      permission: PERMISSIONS.ACADEMIES_SET_PROFIT_SHARE,
+      depends_on: [PERMISSIONS.ACADEMIES_READ_MEMBERS],
+    },
   },
   COURSES: {
     FULL_ACCESS: {
@@ -144,6 +152,13 @@ export const PERMISSION_GROUPS = {
     DELETE: {
       permission: PERMISSIONS.COURSES_DELETE,
       depends_on: [PERMISSIONS.COURSES_READ],
+    },
+  },
+  FEES: {
+    FULL_ACCESS: { permission: PERMISSIONS.FEES_FULL_ACCESS, depends_on: [] },
+    UPDATE: {
+      permission: PERMISSIONS.FEES_UPDATE,
+      depends_on: [],
     },
   },
 } as const satisfies Record<string, Record<string, CatalogEntry>>;

@@ -13,16 +13,23 @@ const optionsOf = (route: object): unknown =>
   Reflect.getMetadata(AUTH_OPTIONS_KEY, route);
 
 describe('AcademyMembersController', () => {
-  const service = { list: jest.fn(), leave: jest.fn(), remove: jest.fn() };
+  const service = {
+    list: jest.fn(),
+    leave: jest.fn(),
+    remove: jest.fn(),
+    setProfitShare: jest.fn(),
+  };
   const controller = new AcademyMembersController(
     service as unknown as AcademyMembersService,
   );
-  const { list, leave, remove } = AcademyMembersController.prototype;
+  const { list, leave, remove, setProfitShare } =
+    AcademyMembersController.prototype;
 
   it.each([
     ['list', list, 'academies:read_members'],
     ['leave', leave, 'academies:leave'],
     ['remove', remove, 'academies:remove_member'],
+    ['setProfitShare', setProfitShare, 'academies:set_profit_share'],
   ])('%s needs its permission on the academy', (_, route, permissions) => {
     expect(optionsOf(route)).toEqual({ permissions, access: byAcademyId });
   });
@@ -34,9 +41,10 @@ describe('AcademyMembersController', () => {
     });
     const query = { page: 1, limit: 20 };
 
-    const asOwner = await controller.list(access, query);
+    const asOwner = await controller.list(access, user, query);
     const asTeacher = await controller.list(
       { ...access, role: AcademyRole.teacher },
+      user,
       query,
     );
 

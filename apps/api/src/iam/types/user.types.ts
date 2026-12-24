@@ -34,3 +34,21 @@ export type NewAcademy = {
   description?: string;
   logo?: FileToUpload;
 };
+
+/** What anyone may know about a teacher. Never the email. */
+export const PUBLIC_PROFILE_SELECT = {
+  id: true,
+  name: true,
+  bio: true,
+  avatar: { select: { id: true, url: true } },
+} as const satisfies Prisma.UserSelect;
+
+export type PublicProfile = Prisma.UserGetPayload<{
+  select: typeof PUBLIC_PROFILE_SELECT;
+}>;
+
+export type PublicProfilesQuery = {
+  search?: string;
+  page: number;
+  limit: number;
+};

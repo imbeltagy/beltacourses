@@ -40,7 +40,25 @@ export type CourseModule = {
 
 export type OutlineModule = CourseModule & { lectures: OutlineLecture[] };
 
+export const PUBLISH_REQUIREMENTS = [
+  "price",
+  "lectures",
+  "lecture_content",
+  "profit_share",
+] as const;
+export type PublishRequirement = (typeof PUBLISH_REQUIREMENTS)[number];
+
+/** A row of a management list. */
+export type ManagedCourse = Course & {
+  lecture_count: number;
+  permissions: Permission[];
+};
+
 export type CourseDetails = Course & {
+  /** Empty unless the course is a draft. */
+  missing_to_publish: PublishRequirement[];
+  /** Lectures with neither text nor video. Empty unless the course is a draft. */
+  empty_lecture_ids: string[];
   introduction: string | null;
   intro_video_id: string | null;
   modules: OutlineModule[];
@@ -68,9 +86,11 @@ export type ListCoursesQuery = PaginationQuery & {
   search?: string;
   status?: CourseStatus;
   academy_id?: string;
+  /** The teacher of an academy's courses. */
+  author_id?: string;
 };
 
-export type ListCoursesResponse = Paginated<Course>;
+export type ListCoursesResponse = Paginated<ManagedCourse>;
 
 export type CreateCourseInput = {
   title: string;

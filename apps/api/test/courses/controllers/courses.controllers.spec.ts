@@ -5,6 +5,8 @@ import type {
 } from '../../../src/iam/types/auth.types';
 import { AcademyCoursesController } from '../../../src/courses/controllers/academy-courses.controller';
 import { CourseModulesController } from '../../../src/courses/controllers/course-modules.controller';
+import { CatalogueController } from '../../../src/courses/controllers/catalogue.controller';
+import type { PublishingService } from '../../../src/courses/modules/publishing/publishing.service';
 import { CoursesController } from '../../../src/courses/controllers/courses.controller';
 import { LecturesController } from '../../../src/courses/controllers/lectures.controller';
 import type { CoursesService } from '../../../src/courses/modules/course/courses.service';
@@ -29,14 +31,14 @@ describe('access to courses', () => {
     [CoursesController, 'update', 'courses:update', byCourse],
     [CoursesController, 'setPrice', 'courses:set_price', byCourse],
     [CoursesController, 'delete', 'courses:delete', byCourse],
-    [CoursesController, 'getIntroVideo', 'courses:read_content', byCourse],
+    [CoursesController, 'publish', 'courses:publish', byCourse],
+    [CoursesController, 'unpublish', 'courses:publish', byCourse],
+    [CoursesController, 'close', 'courses:close', byCourse],
     [CourseModulesController, 'create', 'courses:update', byCourse],
     [CourseModulesController, 'reorder', 'courses:update', byCourse],
     [CourseModulesController, 'update', 'courses:update', byModule],
     [CourseModulesController, 'delete', 'courses:update', byModule],
     [LecturesController, 'create', 'courses:update', byModule],
-    [LecturesController, 'getById', 'courses:read_content', byLecture],
-    [LecturesController, 'getVideo', 'courses:read_content', byLecture],
     [LecturesController, 'update', 'courses:update', byLecture],
     [LecturesController, 'delete', 'courses:update', byLecture],
     [
@@ -54,6 +56,32 @@ describe('access to courses', () => {
   ])('%p %s needs %s', (controller, method, permissions, access) => {
     expect(authOf(controller, method)).toEqual({ permissions, access });
   });
+
+  it.each([
+    [CoursesController, 'getIntroVideo', byCourse],
+    [LecturesController, 'getById', byLecture],
+    [LecturesController, 'getVideo', byLecture],
+  ])(
+    '%p %s is open to a guest the policy allows',
+    (controller, method, access) => {
+      expect(authOf(controller, method)).toEqual({
+        public: true,
+        permissions: 'courses:read_content',
+        access,
+      });
+    },
+  );
+
+  it.each([
+    'listCourses',
+    'getCourse',
+    'listTeachers',
+    'getTeacher',
+    'listAcademies',
+    'getAcademy',
+  ])('the catalogue %s needs no login', (method) => {
+    expect(authOf(CatalogueController, method)).toEqual({ public: true });
+  });
 });
 
 describe('CoursesController', () => {
@@ -62,8 +90,15 @@ describe('CoursesController', () => {
     const service = {
       findDetails: jest.fn().mockResolvedValue({ ...course, modules: [] }),
     };
+    const publishState = {
+      missing_to_publish: ['price'],
+      empty_lecture_ids: [],
+    };
     const controller = new CoursesController(
       service as unknown as CoursesService,
+      {
+        findPublishState: () => Promise.resolve(publishState),
+      } as unknown as PublishingService,
     );
 
     const dto = await controller.getById(
@@ -72,10 +107,11 @@ describe('CoursesController', () => {
         role: Role.teacher,
         permissions: [],
       } as unknown as RequestUser,
-      { course, is_author: true, role: AcademyRole.teacher },
+      { course, is_author: true, role: AcademyRole.teacher, is_preview: true },
     );
 
     expect(service.findDetails).toHaveBeenCalledWith('course-1');
+    expect(dto).toMatchObject(publishState);
     expect(dto.permissions).toEqual([
       'courses:read',
       'courses:read_content',

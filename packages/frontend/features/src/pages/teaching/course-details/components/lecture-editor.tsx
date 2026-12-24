@@ -24,17 +24,21 @@ export function LectureEditor({
   courseId,
   moduleId,
   lecture,
+  needsBody,
 }: {
   courseId: string;
   moduleId: string;
   /** Left out for a new lecture. */
   lecture?: Lecture;
+  /** The course is published, so the lecture cannot be empty. */
+  needsBody: boolean;
 }) {
   const t = useTranslations("courses.lecture");
   const { form, onSubmit } = useSaveLectureSubmit({
     courseId,
     moduleId,
     lecture,
+    needsBody,
   });
   const { isSubmitting, isDirty } = useFormState({ control: form.control });
   const uploads = useBusyUploads();
@@ -77,6 +81,7 @@ export function LectureEditor({
         </div>
       </div>
 
+      {needsBody && <p className="text-muted text-sm">{t("needsBody")}</p>}
       <RHFInput name="title" label={t("title")} />
       <RHFInput
         name="description"

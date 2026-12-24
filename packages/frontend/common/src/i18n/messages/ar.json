@@ -7,6 +7,22 @@
     "admin": {
       "title": "لوحة إدارة بيلتا كورسز",
       "description": "لوحة تحكم الموظفين لمنصة بيلتا كورسز."
+    },
+    "search": {
+      "title": "البحث · BeltaCourses",
+      "description": "ابحث عن دورات ومعلمين وأكاديميات."
+    },
+    "publicCourse": {
+      "title": "دورة · BeltaCourses",
+      "description": "محتوى الدورة ومحاضراتها وسعرها."
+    },
+    "publicTeacher": {
+      "title": "معلم · BeltaCourses",
+      "description": "المعلم ودوراته المنشورة."
+    },
+    "publicAcademy": {
+      "title": "أكاديمية · BeltaCourses",
+      "description": "الأكاديمية ودوراتها ومعلموها."
     }
   },
   "locale": {
@@ -58,7 +74,13 @@
     "thumbnailRequired": "الصورة المصغرة مطلوبة",
     "textMax": "يجب ألا يتجاوز النص {max, number} حرف",
     "ownerRequired": "اختر المالك",
-    "priceInvalid": "أدخل 0 أو سعرًا من 1 إلى 10,000 دولار"
+    "priceInvalid": "أدخل 0 أو سعرًا من 1 إلى 10,000 دولار",
+    "lectureBodyRequired": "أضف نصًا أو فيديو. هذه الدورة منشورة.",
+    "percentInvalid": "أدخل عددًا صحيحًا من 0 إلى 100",
+    "priceBoundInvalid": "أدخل سعرًا حتى 10,000 دولار",
+    "priceRange": "يجب ألا يقل \"إلى\" عن \"من\"",
+    "dateRange": "يجب ألا يسبق \"إلى\" تاريخ \"من\"",
+    "typeRequired": "اختر واحدًا على الأقل"
   },
   "actions": {
     "welcomeBack": "مرحبًا بعودتك!",
@@ -85,7 +107,13 @@
     "courseSaved": "تم حفظ الدورة.",
     "courseDeleted": "تم حذف الدورة.",
     "lectureSaved": "تم حفظ المحاضرة.",
-    "lectureDeleted": "تم حذف المحاضرة."
+    "lectureDeleted": "تم حذف المحاضرة.",
+    "coursePublished": "تم نشر الدورة",
+    "courseUnpublished": "عادت الدورة مسودة",
+    "courseClosed": "تم إغلاق الدورة",
+    "priceSaved": "تم حفظ السعر",
+    "shareSaved": "تم حفظ نسبة الأرباح",
+    "feesSaved": "تم حفظ الرسوم"
   },
   "roles": {
     "student": "طالب",
@@ -272,7 +300,8 @@
     "failed": {
       "title": "تعذّر فتح دعوتك",
       "subtitle": "قد تكون الدعوة ما زالت صالحة. حاول مرة أخرى."
-    }
+    },
+    "proposedShare": "نسبة الأرباح المقترحة: {percent}٪ من كل عملية بيع بعد رسوم المنصة."
   },
   "academies": {
     "form": {
@@ -311,7 +340,8 @@
         "role": "الدور",
         "status": "الحالة",
         "joined": "تاريخ الانضمام",
-        "left": "تاريخ المغادرة"
+        "left": "تاريخ المغادرة",
+        "share": "نسبة الأرباح"
       },
       "status": {
         "active": "نشط",
@@ -322,7 +352,23 @@
       "removeNamed": "إزالة {name}",
       "removeTitle": "هل تريد إزالة {name}؟",
       "removeBody": "سيفقد هذا العضو الوصول إلى {academy}، وسنرسل إليه بريدًا إلكترونيًا بذلك. يمكنك دعوته مرة أخرى لاحقًا.",
-      "removeConfirm": "نعم، أزِل"
+      "removeConfirm": "نعم، أزِل",
+      "shareNotSet": "غير محددة",
+      "shareMissing": "يوجد معلم بلا نسبة أرباح. لا يمكن نشر دوراته حتى تحددها.",
+      "editShare": "تعديل النسبة",
+      "setShare": "تحديد النسبة",
+      "editShareNamed": "تعديل نسبة {name}",
+      "setShareNamed": "تحديد نسبة {name}",
+      "shareTitle": "نسبة أرباح {name}",
+      "shareScope": "تنطبق على جميع دوراته في هذه الأكاديمية.",
+      "shareLabel": "النسبة ٪",
+      "sharePast": "لا تتغير المبيعات السابقة. النسبة الجديدة للمبيعات القادمة فقط.",
+      "splitExample": "مثال: عملية بيع بقيمة {amount}",
+      "splitPart": {
+        "platform": "المنصة {amount}",
+        "teacher": "المعلم {amount}",
+        "academy": "الأكاديمية {amount}"
+      }
     },
     "invitations": {
       "searchPlaceholder": "ابحث بالبريد الإلكتروني…",
@@ -354,7 +400,9 @@
       "cancelBody": "سيتوقف الرابط المرسل إلى {email} عن العمل. يمكنك إرسال دعوة جديدة لاحقًا.",
       "cancelExpiredBody": "انتهت صلاحية الرابط المرسل إلى {email} بالفعل. يمكنك إرسال دعوة جديدة لاحقًا.",
       "keep": "الإبقاء على الدعوة",
-      "cancelConfirm": "نعم، ألغِها"
+      "cancelConfirm": "نعم، ألغِها",
+      "share": "نسبة الأرباح ٪ (اختياري)",
+      "shareHint": "حصته من كل عملية بيع بعد رسوم المنصة."
     },
     "yourRole": "دورك: {role}",
     "leave": {
@@ -393,13 +441,15 @@
     "logOut": "تسجيل الخروج",
     "signingOut": "جارٍ تسجيل الخروج…",
     "headings": {
-      "administration": "الإدارة"
+      "administration": "الإدارة",
+      "finance": "المالية"
     },
     "items": {
       "home": "الرئيسية",
       "users": "المستخدمون",
       "groups": "المجموعات",
-      "academies": "الأكاديميات"
+      "academies": "الأكاديميات",
+      "fees": "الباقات والرسوم"
     },
     "yourAcademies": "أكاديمياتك",
     "createAcademy": "إنشاء أكاديمية",
@@ -407,7 +457,8 @@
     "logIn": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
     "profile": "الملف الشخصي",
-    "teaching": "التدريس"
+    "teaching": "التدريس",
+    "courses": "الدورات"
   },
   "table": {
     "search": "بحث…",
@@ -517,6 +568,19 @@
       "details": {
         "description": "أُنشئت في {created}"
       }
+    },
+    "fees": {
+      "title": "الباقات والرسوم",
+      "description": "تسري التغييرات من عملية البيع التالية.",
+      "platformFees": "رسوم المنصة",
+      "takenFirst": "تُخصم أولًا من كل عملية بيع.",
+      "edit": "تعديل",
+      "teacher": "رسوم المعلمين",
+      "academy": "رسوم الأكاديميات",
+      "editTitle": "تعديل رسوم المنصة",
+      "editHint": "تسري الرسوم الجديدة على كل عملية بيع قادمة لجميع المعلمين والأكاديميات. لا تتغير المبيعات السابقة.",
+      "teacherPercent": "رسوم المعلمين ٪",
+      "academyPercent": "رسوم الأكاديميات ٪"
     }
   },
   "errors": {
@@ -563,6 +627,9 @@
       "VIDEO_NOT_FOUND": "لا يوجد فيديو هنا.",
       "COURSE_OUTLINE_CHANGED": "تغيّرت وحدات هذه الدورة أو محاضراتها. يرجى إعادة تحميل الصفحة والمحاولة مرة أخرى.",
       "INVALID_CONTENT_IMAGE": "لا يمكن استخدام إحدى الصور الموجودة في النص. ارفع صورك هنا بدلًا من إدراج روابطها أو نسخها من دورة أخرى.",
+      "COURSE_NOT_PUBLISHABLE": "هذه الدورة غير جاهزة للنشر بعد.",
+      "COURSE_STATUS_CONFLICT": "هذا الإجراء غير متاح للدورة في حالتها الحالية. يرجى إعادة تحميل الصفحة.",
+      "PUBLISHED_COURSE_INCOMPLETE": "تحتاج الدورة المنشورة إلى محاضرة واحدة على الأقل، وكل محاضرة تحتاج إلى محتوى أو فيديو. أعدها إلى المسودة لإجراء هذا التغيير.",
       "FILE_NOT_FOUND": "هذا الملف غير موجود.",
       "UNSUPPORTED_FILE_TYPE": "نوع الملف غير مدعوم. استخدم JPEG أو PNG أو WebP أو GIF للصور، وMP4 للفيديو.",
       "FILE_ALREADY_USED": "هذا الملف مستخدم بالفعل. يرجى رفعه مرة أخرى."
@@ -622,7 +689,12 @@
       "getLecture": "تعذر تحميل المحاضرة.",
       "saveLecture": "تعذر حفظ المحاضرة.",
       "deleteLecture": "تعذر حذف المحاضرة.",
-      "uploadFile": "تعذر رفع الملف."
+      "uploadFile": "تعذر رفع الملف.",
+      "changeCourseStatus": "تعذّر تغيير حالة الدورة.",
+      "search": "تعذّر تحميل النتائج.",
+      "setProfitShare": "تعذّر حفظ نسبة الأرباح.",
+      "getFees": "تعذّر تحميل الرسوم.",
+      "updateFees": "تعذّر حفظ الرسوم."
     }
   },
   "genders": {
@@ -728,7 +800,11 @@
       "deletedUser": "مستخدم محذوف",
       "notSet": "غير محدد",
       "setByAcademy": "تحدده الأكاديمية",
-      "free": "مجانية"
+      "free": "مجانية",
+      "lectureCount": "{count, plural, zero {لا محاضرات} one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} many {# محاضرة} other {# محاضرة}}",
+      "moreNamed": "إجراءات أخرى لـ {title}",
+      "priceAndPublish": "السعر والنشر",
+      "priceAndPublishNamed": "السعر والنشر: {title}"
     },
     "list": {
       "newCourse": "دورة جديدة",
@@ -738,7 +814,9 @@
       "allStatuses": "كل الحالات",
       "filterByOwner": "تصفية حسب الأكاديمية",
       "allOwners": "دوراتي والأكاديميات",
-      "noMatch": "لا توجد دورات تطابق هذه التصفية."
+      "noMatch": "لا توجد دورات تطابق هذه التصفية.",
+      "filterByTeacher": "التصفية حسب المعلم",
+      "allTeachers": "كل المعلمين"
     },
     "teaching": {
       "title": "التدريس",
@@ -808,7 +886,8 @@
       "sections": "أقسام الدورة",
       "tabs": {
         "details": "التفاصيل",
-        "curriculum": "المنهج"
+        "curriculum": "المنهج",
+        "publish": "السعر والنشر"
       },
       "edit": "تعديل التفاصيل",
       "introVideo": "الفيديو التعريفي",
@@ -857,13 +936,145 @@
       "delete": "حذف المحاضرة",
       "deleteTitle": "حذف «{title}»؟",
       "deleteBody": "تُحذف صورها وفيديوها أيضًا، ولا يمكن التراجع عن ذلك.",
-      "leaveBody": "ستفقد تغييراتك على «{title}»."
+      "leaveBody": "ستفقد تغييراتك على «{title}».",
+      "needsBody": "هذه الدورة منشورة، لذا تحتاج المحاضرة إلى نص أو فيديو."
     },
     "leave": {
       "title": "المغادرة دون حفظ؟",
       "body": "ستفقد تغييراتك على «{title}».",
       "stay": "البقاء",
       "leave": "مغادرة"
+    },
+    "publish": {
+      "view": "عرض صفحة الدورة",
+      "live": "هذه الدورة منشورة. تظهر تعديلاتك للجميع فورًا.",
+      "priceTitle": "السعر",
+      "price": "سعر الدورة",
+      "academySetsPrice": "الأكاديمية هي التي تحدد السعر.",
+      "savePrice": "حفظ السعر",
+      "checklistTitle": "قبل النشر",
+      "instant": "النشر فوري. يمكنك الرجوع إلى المسودة حتى أول عملية شراء.",
+      "academyPublishes": "مالك الأكاديمية أو أحد المشرفين هو من ينشر هذه الدورة.",
+      "action": "نشر الدورة",
+      "statusTitle": "حالة الدورة",
+      "publishedBody": "هذه الدورة معروضة للجميع ويمكن شراؤها.",
+      "unpublish": "الرجوع إلى المسودة",
+      "close": "إغلاق الدورة",
+      "closedBody": "هذه الدورة مغلقة. لا يمكن لأحد شراؤها، ولا يمكن إعادة فتحها.",
+      "savePriceFirst": "احفظ السعر أولًا."
+    },
+    "split": {
+      "studentPays": "يدفع الطالب",
+      "platformFee": "رسوم المنصة ({percent}٪)",
+      "youReceive": "تستلم",
+      "academy": "الأكاديمية",
+      "teacher": "المعلم ({percent}٪)",
+      "teacherAndAcademy": "المعلم والأكاديمية",
+      "academyShare": "الأكاديمية ({percent}٪)"
+    },
+    "checklist": {
+      "details": "العنوان والوصف والصورة المصغرة",
+      "price": "تم تحديد السعر",
+      "noPrice": "لم يُحدد السعر بعد",
+      "lectures": "محاضرة واحدة على الأقل",
+      "noLectures": "أضف محاضرة واحدة على الأقل",
+      "content": "كل محاضرة لها محتوى",
+      "emptyLecture": "\"{title}\" بلا نص أو فيديو",
+      "share": "للمعلم نسبة من الأرباح",
+      "noShare": "لم تُحدد نسبة المعلم من الأرباح بعد",
+      "done": "مكتمل:",
+      "missing": "ناقص:",
+      "fix": "إصلاح",
+      "fixNamed": "إصلاح: {item}"
+    },
+    "close": {
+      "title": "إغلاق \"{title}\"؟",
+      "body": "ستختفي من قائمة الدورات ولن يتمكن أحد من شرائها. يحتفظ الطلاب الذين يملكونها بإمكانية الوصول. لا يمكن إعادة فتح دورة مغلقة.",
+      "confirm": "إغلاق الدورة"
     }
+  },
+  "catalogue": {
+    "view": "عرض",
+    "viewNamed": "عرض {title}",
+    "teacherAt": "{teacher} في {academy}",
+    "coursesCount": "{count, plural, zero {لا دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}",
+    "publishedCount": "{count, plural, zero {لا دورات منشورة} one {دورة منشورة واحدة} two {دورتان منشورتان} few {# دورات منشورة} many {# دورة منشورة} other {# دورة منشورة}}",
+    "loading": "جارٍ تحميل المزيد…",
+    "end": "هذا كل شيء.",
+    "noCourses": "لا توجد دورات.",
+    "noTeachers": "لا يوجد معلمون.",
+    "noAcademies": "لا توجد أكاديميات.",
+    "teacher": "معلم",
+    "academy": "أكاديمية",
+    "courses": "الدورات",
+    "teachers": "المعلمون",
+    "home": "الرئيسية",
+    "breadcrumb": "مسار التنقل",
+    "about": "عن هذه الدورة",
+    "content": "محتوى الدورة",
+    "moduleTitle": "{number, number}. {title}",
+    "lectures": "{count, plural, zero {لا محاضرات} one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} many {# محاضرة} other {# محاضرة}}",
+    "outlineCounts": "{modules, plural, one {وحدة واحدة} two {وحدتان} few {# وحدات} other {# وحدة}}، {lectures, plural, one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} other {# محاضرة}}",
+    "freeDemo": "معاينة مجانية",
+    "video": "فيديو",
+    "text": "نص",
+    "introVideo": "الفيديو التعريفي",
+    "lectureFacts": "{lectures, plural, one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} other {# محاضرة}}، منها {videos} بالفيديو",
+    "hasDemo": "محاضرة مجانية للتجربة أولًا",
+    "viewProfile": "عرض الملف",
+    "viewProfileNamed": "عرض ملف {name}",
+    "failed": {
+      "title": "تعذّر تحميل الصفحة",
+      "subtitle": "قد تكون مشكلة مؤقتة. حاول مرة أخرى."
+    },
+    "notFound": {
+      "course": {
+        "title": "الدورة غير موجودة",
+        "subtitle": "هذه الدورة غير موجودة أو لم تعد متاحة."
+      },
+      "teacher": {
+        "title": "المعلم غير موجود",
+        "subtitle": "لا يوجد معلم لديه دورات منشورة على هذا العنوان."
+      },
+      "academy": {
+        "title": "الأكاديمية غير موجودة",
+        "subtitle": "لا توجد أكاديمية لديها دورات منشورة على هذا العنوان."
+      }
+    }
+  },
+  "home": {
+    "title": "تعلّم من معلمين مستقلين وأكاديميات",
+    "intro": "اشترِ الدورة مرة واحدة وتابع محاضراتها بالسرعة التي تناسبك.",
+    "browse": "تصفّح الدورات",
+    "newest": "أحدث الدورات",
+    "seeMore": "عرض المزيد",
+    "empty": "لا توجد دورات بعد."
+  },
+  "search": {
+    "open": "بحث",
+    "box": "ابحث عن دورات أو معلمين أو أكاديميات",
+    "placeholder": "ابحث عن دورات أو معلمين أو أكاديميات…",
+    "results": "نتائج البحث",
+    "searching": "جارٍ البحث…",
+    "noMatch": "لا توجد نتائج",
+    "resultCount": "{count, plural, one {نتيجة واحدة} two {نتيجتان} few {# نتائج} other {# نتيجة}}",
+    "showMore": "عرض المزيد من النتائج",
+    "courses": "الدورات",
+    "teachers": "المعلمون",
+    "academies": "الأكاديميات",
+    "resultsFor": "نتائج البحث عن \"{query}\"",
+    "title": "البحث",
+    "seeMore": "عرض المزيد",
+    "seeMoreOf": "عرض المزيد: {type}",
+    "filters": "التصفية",
+    "show": "اعرض",
+    "price": "السعر (دولار)",
+    "from": "من",
+    "to": "إلى",
+    "published": "تاريخ النشر",
+    "apply": "تطبيق",
+    "reset": "استعادة",
+    "clear": "مسح",
+    "coursesOnly": "تصفية السعر والتاريخ للدورات فقط، لذا المعلمون والأكاديميات غير متاحين."
   }
 }

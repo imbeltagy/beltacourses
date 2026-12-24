@@ -9,6 +9,7 @@ import type {
   InvitableRole,
 } from "../../../types/api/academies";
 import { localizeError } from "../../../utils/localize-error";
+import { toPercent } from "../../../utils/percent";
 import type { SendInvitationInputs } from "./send-invitation-schema";
 import { useSendInvitationForm } from "./use-send-invitation-form";
 
@@ -16,11 +17,13 @@ export function useSendInvitationSubmit({
   academyId,
   invitableRoles,
   previous,
+  canSetShare,
   onSent,
 }: {
   academyId: string;
   invitableRoles: readonly InvitableRole[];
   previous?: AcademyInvitation;
+  canSetShare: boolean;
   onSent: () => void;
 }) {
   const tErrors = useTranslations("errors");
@@ -32,10 +35,18 @@ export function useSendInvitationSubmit({
   const submit: SubmitHandler<SendInvitationInputs> = async ({
     email,
     role,
+    share,
   }) => {
     if (!role) return;
 
-    const result = await sendInvitation({ email, role });
+    const result = await sendInvitation({
+      email,
+      role,
+      profit_share:
+        canSetShare && role === "teacher" && share
+          ? toPercent(share)
+          : undefined,
+    });
 
     if (result.success) {
       toast.success(tActions("invitationSent"));

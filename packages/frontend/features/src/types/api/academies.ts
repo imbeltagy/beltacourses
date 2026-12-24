@@ -69,6 +69,8 @@ export type AcademyMember = {
     avatar: { id: string; url: string } | null;
   };
   joined_at: string;
+  /** Percent. `null` until set. A teacher gets it only on their own row. */
+  profit_share?: number | null;
   role?: AcademyRole;
   status?: MemberStatus;
   left_at?: string | null;
@@ -97,6 +99,7 @@ export type AcademyInvitation = {
   email: string;
   role: InvitableRole;
   status: InvitationStatus;
+  profit_share: number | null;
   expires_at: string;
   created_at: string;
 };
@@ -113,6 +116,8 @@ export type ListAcademyInvitationsResponse = Paginated<AcademyInvitation>;
 export type SendAcademyInvitationInput = {
   email: string;
   role: InvitableRole;
+  /** Percent. Teachers only. */
+  profit_share?: number;
 };
 
 export type InvitationTokenRequest = {
@@ -124,4 +129,5 @@ export type InvitationLookup = {
   email: string;
   role: InvitableRole;
   has_account: boolean;
+  profit_share: number | null;
 };

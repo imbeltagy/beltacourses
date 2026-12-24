@@ -1,0 +1,13 @@
+// What the platform takes from each sale, by who sells.
+model PlatformFee {
+  seller_type SellerType @id
+  percent     Int
+  updated_at  DateTime   @default(now()) @updatedAt
+
+  @@map("platform_fees")
+}
+
+enum SellerType {
+  teacher
+  academy
+}

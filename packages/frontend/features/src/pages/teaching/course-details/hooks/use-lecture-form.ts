@@ -6,12 +6,15 @@ import { useTranslations } from "next-intl";
 import type { Lecture } from "../../../../types/api/courses";
 import { buildLectureSchema, type LectureInputs } from "./lecture-schema";
 
-export function useLectureForm(lecture: Lecture | undefined) {
+export function useLectureForm(
+  lecture: Lecture | undefined,
+  needsBody: boolean,
+) {
   const t = useTranslations("validation");
 
   return useForm<LectureInputs>({
     resolver: yupResolver(
-      buildLectureSchema(t),
+      buildLectureSchema(t, needsBody),
     ) as unknown as Resolver<LectureInputs>,
     defaultValues: {
       title: lecture?.title ?? "",

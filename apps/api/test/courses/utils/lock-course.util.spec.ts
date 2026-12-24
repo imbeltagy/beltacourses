@@ -9,10 +9,12 @@ describe('lockCourse', () => {
       $queryRaw: jest.fn().mockResolvedValue(rows),
     }) as unknown as Prisma.TransactionClient;
 
-  it('passes for a live course', async () => {
-    await expect(
-      lockCourse(txWith([{ id: 'course-1' }]), 'course-1'),
-    ).resolves.toBeUndefined();
+  it('gives the status and price of a live course', async () => {
+    const course = { status: 'draft', price_cents: null };
+
+    await expect(lockCourse(txWith([course]), 'course-1')).resolves.toBe(
+      course,
+    );
   });
 
   it('throws for a course that was just deleted', async () => {

@@ -18,17 +18,19 @@ export function useSaveLectureSubmit({
   courseId,
   moduleId,
   lecture,
+  needsBody,
 }: {
   courseId: string;
   moduleId: string;
   lecture: Lecture | undefined;
+  needsBody: boolean;
 }) {
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
   const { setQuery } = useQueryState();
   const { mutateAsync: createLecture } = useCreateLecture(courseId);
   const { mutateAsync: updateLecture } = useUpdateLecture(courseId);
-  const form = useLectureForm(lecture);
+  const form = useLectureForm(lecture, needsBody);
   const isMounted = useIsMounted();
 
   const submit: SubmitHandler<LectureInputs> = async (values) => {

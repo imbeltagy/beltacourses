@@ -4,13 +4,13 @@ import {
   PaginationMetadataDto,
 } from '@repo/backend/pagination';
 import { Expose, Type } from 'class-transformer';
-import { CourseResponseDto } from './course.dto';
+import { ListedCourseResponseDto } from './listed-course.dto';
 
-export class ListCoursesResponseDto implements ListResponseDto<CourseResponseDto> {
-  @ApiProperty({ type: [CourseResponseDto] })
+export class ListCoursesResponseDto implements ListResponseDto<ListedCourseResponseDto> {
+  @ApiProperty({ type: [ListedCourseResponseDto] })
   @Expose()
-  @Type(() => CourseResponseDto)
-  data: CourseResponseDto[];
+  @Type(() => ListedCourseResponseDto)
+  data: ListedCourseResponseDto[];
 
   @ApiProperty({ type: PaginationMetadataDto })
   @Expose()

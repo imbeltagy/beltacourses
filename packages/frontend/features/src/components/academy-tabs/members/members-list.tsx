@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Skeleton } from "@repo/frontend/ui";
+import { Alert, Skeleton } from "@repo/frontend/ui";
 import { useListAcademyMembers } from "../../../api/hooks/academies/list-academy-members-hook";
 import type {
   Academy,
@@ -38,8 +38,21 @@ export function MembersList({
   }
   if (!data) return <Skeleton className="h-64 w-full" />;
 
+  const lacksShare = data.data.some(
+    ({ role, status, profit_share }) =>
+      role === "teacher" && status === "active" && profit_share === null,
+  );
+
   return (
     <>
+      {access.canSetShare && lacksShare && (
+        <Alert status="warning" className="mb-4">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Description>{t("shareMissing")}</Alert.Description>
+          </Alert.Content>
+        </Alert>
+      )}
       {data.data.length > 0 ? (
         <MembersTable academy={academy} access={access} members={data.data} />
       ) : (

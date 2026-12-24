@@ -161,6 +161,22 @@ Courses follow this design. Two details differ from the lecture example above:
 
 The table of who holds what is in [13](./13-courses.md).
 
+## Guests
+
+A route with `public: true` and `access` on a course is open to whoever the policy lets in without a user:
+
+```ts
+@Auth({
+  public: true,
+  permissions: 'courses:read_content',
+  access: { courses: { param: 'lectureId', of: 'lecture' } },
+})
+```
+
+The guard first asks the policy for a guest, without reading the token. If that is not enough, the route behaves like
+a private one: `401` without a token, then the session, the confirmed email and the policy for that user. The resolver
+marks `is_preview` for a published course when the route names the course (its intro video) or a demo lecture.
+
 ## Central access control (open)
 
 Not decided. As the rules grow and services split, no service should know who the caller is or hold rules of its

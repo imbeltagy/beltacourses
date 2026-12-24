@@ -8,6 +8,12 @@ const course = {
   author: { id: 'user-1', name: 'Jane', email: 'hidden' },
   academy: null,
 };
+const listed = {
+  ...course,
+  _count: { lectures: 3 },
+  lecture_count: 3,
+  permissions: ['courses:read' as const],
+};
 
 describe('CourseMapper', () => {
   it('nests the thumbnail and hides internal columns', () => {
@@ -26,12 +32,16 @@ describe('CourseMapper', () => {
 
   it('maps a page', () => {
     const dto = CourseMapper.toListDto({
-      data: [course],
+      data: [listed],
       meta: { total: 1, page: 1, limit: 20 },
     });
 
     expect(dto.meta).toMatchObject({ total: 1, page: 1, limit: 20 });
-    expect(dto.data[0]?.title).toBe('Algebra');
+    expect(dto.data[0]).toMatchObject({
+      title: 'Algebra',
+      lecture_count: 3,
+      permissions: ['courses:read'],
+    });
   });
 
   it('outlines the lectures without their content', () => {
@@ -56,7 +66,11 @@ describe('CourseMapper', () => {
         ],
       },
       ['courses:read'],
+      { missing_to_publish: ['price'], empty_lecture_ids: ['lecture-2'] },
     );
+
+    expect(dto.missing_to_publish).toEqual(['price']);
+    expect(dto.empty_lecture_ids).toEqual(['lecture-2']);
 
     expect(dto.permissions).toEqual(['courses:read']);
     expect(dto.introduction).toBe('Hi');

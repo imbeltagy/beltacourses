@@ -13,6 +13,8 @@ export type AcademyAccess = {
   /** The roles whose members and invitations the caller deals with. */
   manageableRoles: readonly InvitableRole[];
   canRemoveMembers: boolean;
+  /** Sets the profit share of a teacher, also in an invitation. */
+  canSetShare: boolean;
   /** Also covers resending. */
   canSendInvitations: boolean;
   canCancelInvitations: boolean;
@@ -23,4 +25,5 @@ export type AcademyTabsQuery = ListState & {
   tab?: string;
   role?: string;
   status?: string;
+  author_id?: string;
 };

@@ -14,6 +14,7 @@ describe('UserRepository', () => {
   let academyInvitation: { updateMany: jest.Mock };
   let $queryRaw: jest.Mock;
   let $transaction: jest.Mock;
+  let outboxEvent: { createMany: jest.Mock };
   let repository: UserRepository;
 
   beforeEach(() => {
@@ -33,8 +34,9 @@ describe('UserRepository', () => {
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     };
     $queryRaw = jest.fn().mockResolvedValue([{ id: 'user-1' }]);
+    outboxEvent = { createMany: jest.fn() };
     $transaction = jest.fn((run: (tx: unknown) => unknown) =>
-      run({ user, academyMember, academyInvitation, $queryRaw }),
+      run({ user, academyMember, academyInvitation, outboxEvent, $queryRaw }),
     );
     repository = new UserRepository({
       client: { user, academyMember, $transaction },
@@ -230,6 +232,15 @@ describe('UserRepository', () => {
       expect(academyMember.updateMany).toHaveBeenCalledWith({
         where: { user_id: 'user-1', deleted_at: null },
         data,
+      });
+      expect(outboxEvent.createMany).toHaveBeenCalledWith({
+        data: [
+          {
+            name: 'user.deleted',
+            payload: { user_id: 'user-1' },
+            created_at: expect.any(Date) as Date,
+          },
+        ],
       });
     });
 

@@ -26,6 +26,7 @@ export function useSendInvitationForm(
       role:
         previous?.role ??
         (firstRole && otherRoles.length === 0 ? firstRole : ""),
+      share: previous?.profit_share?.toString() ?? "",
     },
   });
 }

@@ -22,7 +22,13 @@ export function LecturePanel({
 }) {
   if (!lectureId) {
     return (
-      moduleId && <LectureEditor courseId={course.id} moduleId={moduleId} />
+      moduleId && (
+        <LectureEditor
+          courseId={course.id}
+          moduleId={moduleId}
+          needsBody={course.status === "published"}
+        />
+      )
     );
   }
 
@@ -53,6 +59,7 @@ function SavedLecture({
       courseId={course.id}
       moduleId={data.module_id}
       lecture={data}
+      needsBody={course.status === "published"}
     />
   ) : (
     <LectureView lecture={data} />

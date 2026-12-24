@@ -1,14 +1,17 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
   ApiConflictResponse,
+  ApiForbiddenResponse,
   ApiHeader,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -32,6 +35,7 @@ import { AcademyMemberMapper } from '../mappers/academy-member.mapper';
 import { AcademyMembersService } from '../modules/members/academy-members.service';
 import { ListAcademyMembersQueryDto } from '../dto/request/list-academy-members.dto';
 import { ListAcademyMembersResponseDto } from '../dto/response/list-academy-members.dto';
+import { SetProfitShareDto } from '../dto/request/set-profit-share.dto';
 
 @ApiTags('academy members')
 @ApiParam({ name: 'academyId', format: 'uuid' })
@@ -56,10 +60,56 @@ export class AcademyMembersController {
   })
   async list(
     @AccessResource('academies') access: AcademyAccess,
+    @CurrentUser() user: RequestUser,
     @Query() query: ListAcademyMembersQueryDto,
   ): Promise<ListAcademyMembersResponseDto> {
     const result = await this.members.list(access, query);
-    return AcademyMemberMapper.toListDto(result, access.role);
+    return AcademyMemberMapper.toListDto(result, {
+      id: user.id,
+      role: access.role,
+    });
+  }
+
+  @Put(':userId/profit-share')
+  @HttpCode(204)
+  @Auth({
+    permissions: PERMISSIONS.ACADEMIES_SET_PROFIT_SHARE,
+    access: { academies: { param: 'academyId' } },
+  })
+  @ApiOperation({
+    summary: "Set a teacher's share of their sales",
+    description:
+      'A moderator sets it only for teachers. It changes future sales only, and emails the teacher when it is new.',
+  })
+  @ApiHeader({
+    name: 'Accept-Language',
+    required: false,
+    description:
+      'Language of the email, `en` or `ar`. Anything else gets `en`.',
+  })
+  @ApiParam({ name: 'userId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @ApiForbiddenResponse({
+    type: ErrorResponseDto,
+    description: '`FORBIDDEN`: also for the owner as the target.',
+  })
+  @ApiNotFoundResponse({
+    type: ErrorResponseDto,
+    description:
+      '`ACADEMY_NOT_FOUND`, or `ACADEMY_MEMBER_NOT_FOUND`: never a member.',
+  })
+  setProfitShare(
+    @AccessResource('academies') access: AcademyAccess,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: SetProfitShareDto,
+    @EmailLocaleParam() locale: EmailLocale,
+  ): Promise<void> {
+    return this.members.setProfitShare(
+      access,
+      userId,
+      dto.profit_share,
+      locale,
+    );
   }
 
   // Declared before `:userId`, which would match `me` too.

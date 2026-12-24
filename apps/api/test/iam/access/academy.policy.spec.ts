@@ -12,6 +12,7 @@ describe('academyPolicy', () => {
       'academies:read_members',
       'academies:remove_member',
       'academies:send_invitation',
+      'academies:set_profit_share',
       'academies:update',
     ]);
   });
@@ -29,6 +30,7 @@ describe('academyPolicy', () => {
       'academies:read_members',
       'academies:remove_member',
       'academies:send_invitation',
+      'academies:set_profit_share',
     ]);
   });
 

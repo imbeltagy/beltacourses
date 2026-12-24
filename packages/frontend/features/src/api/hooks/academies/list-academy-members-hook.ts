@@ -11,11 +11,13 @@ import { useRefreshRefusedAcademy } from "./refresh-refused-academy-hook";
 export function useListAcademyMembers(
   academyId: string,
   query: ListAcademyMembersQuery,
+  { enabled = true }: { enabled?: boolean } = {},
 ) {
   const list = useQuery({
     queryKey: queryKeys.academies.memberList(academyId, query),
     queryFn: () => unwrap(listAcademyMembersAction(academyId, query)),
     placeholderData: keepPreviousData,
+    enabled,
   });
   useRefreshRefusedAcademy(academyId, list.error);
 

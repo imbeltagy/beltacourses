@@ -3,13 +3,11 @@
 import type { SubmitHandler } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
-import { useSetCoursePrice } from "../../../../api/hooks/courses/set-course-price-hook";
 import { useUpdateCourse } from "../../../../api/hooks/courses/update-course-hook";
 import { releaseGuardEntry } from "../../../../components/unsaved-changes/history-guard";
 import type { CourseDetails } from "../../../../types/api/courses";
 import { useSubmitOnce } from "../../../../hooks/use-submit-once";
 import { localizeError } from "../../../../utils/localize-error";
-import { inputToCents } from "../../../../utils/price";
 import type { EditCourseInputs } from "./edit-course-schema";
 import { useEditCourseForm } from "./use-edit-course-form";
 
@@ -23,7 +21,6 @@ export function useUpdateCourseSubmit({
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
   const { mutateAsync: updateCourse } = useUpdateCourse(course.id);
-  const { mutateAsync: setPrice } = useSetCoursePrice(course.id);
   const form = useEditCourseForm(course);
 
   function showError(error: string) {
@@ -39,7 +36,6 @@ export function useUpdateCourseSubmit({
     thumbnail,
     introduction,
     intro_video,
-    price,
   }) => {
     // The schema requires it.
     if (!thumbnail) return;
@@ -52,11 +48,6 @@ export function useUpdateCourseSubmit({
       intro_video_id: intro_video?.id ?? null,
     });
     if (!updated.success) return showError(updated.error);
-
-    if (price && inputToCents(price) !== course.price_cents) {
-      const priced = await setPrice(inputToCents(price));
-      if (!priced.success) return showError(priced.error);
-    }
 
     toast.success(tActions("courseSaved"));
     releaseGuardEntry(onSaved);

@@ -6,7 +6,11 @@ import {
   type AcademyWithLogo,
 } from '../../../iam/access/access.types';
 import { lockLiveUser } from '../../../iam/utils/lock-user.util';
-import type { AcademyName } from '../../types/academies.types';
+import { escapeLike } from '../../../utils/escape-like.util';
+import type {
+  AcademyName,
+  PublicAcademiesQuery,
+} from '../../types/academies.types';
 import type { ListAcademiesQueryDto } from '../../dto/request/list-academies.dto';
 
 @Injectable()
@@ -50,6 +54,39 @@ export class AcademiesRepository {
     ]);
 
     return { items, total };
+  }
+
+  /** Among `ids`, by name. */
+  async findPublic(
+    ids: string[],
+    { search, page, limit }: PublicAcademiesQuery,
+  ): Promise<{ items: AcademyWithLogo[]; total: number }> {
+    const where: Prisma.AcademyWhereInput = {
+      id: { in: ids },
+      ...(search
+        ? { name: { contains: escapeLike(search), mode: 'insensitive' } }
+        : {}),
+    };
+
+    const [items, total] = await this.prisma.client.$transaction([
+      this.prisma.client.academy.findMany({
+        where,
+        include: ACADEMY_INCLUDE,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      }),
+      this.prisma.client.academy.count({ where }),
+    ]);
+
+    return { items, total };
+  }
+
+  findById(id: string): Promise<AcademyWithLogo | null> {
+    return this.prisma.client.academy.findUnique({
+      where: { id },
+      include: ACADEMY_INCLUDE,
+    });
   }
 
   findNames(ids: string[]): Promise<AcademyName[]> {

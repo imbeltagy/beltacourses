@@ -97,6 +97,7 @@ describe('InvitationAnswersService', () => {
         academy: academyRow(),
         email,
         role: 'teacher',
+        profit_share: null,
         has_account,
       });
       expect(repository.findAccounts).toHaveBeenCalledWith(EMAIL);

@@ -31,7 +31,7 @@ export class AcademyCoursesController {
   @ApiOperation({
     summary: 'List the courses of an academy',
     description:
-      'For its members. A teacher gets only the courses they wrote. An admin uses `GET /courses` with `academy_id`.',
+      'For its members. A teacher gets only the courses they wrote, whatever `author_id` says. An admin uses `GET /courses` with `academy_id`.',
   })
   @ApiParam({ name: 'academyId', format: 'uuid' })
   @ApiOkResponse({ type: ListCoursesResponseDto })
@@ -44,7 +44,7 @@ export class AcademyCoursesController {
     @AccessResource('academies') access: AcademyAccess,
     @Query() query: ListAcademyCoursesQueryDto,
   ): Promise<ListCoursesResponseDto> {
-    const page = await this.courses.listOfAcademy(access, user.id, query);
+    const page = await this.courses.listOfAcademy(access, user, query);
     return CourseMapper.toListDto(page);
   }
 }

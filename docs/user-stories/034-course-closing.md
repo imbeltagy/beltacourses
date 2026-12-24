@@ -3,3 +3,4 @@ A teacher closes a published course they no longer want to sell, without hurting
 - Disappears from the catalogue, search and every public listing.
 - New purchases are refused.
 - Students who already bought it keep full access and their progress.
+- Deleting a teacher's account closes their own published courses (001).

@@ -17,6 +17,6 @@ import { CoursesService } from './courses.service';
     CourseFilesModule,
   ],
   providers: [CoursesService, CoursesRepository, CourseNamesService],
-  exports: [CoursesService],
+  exports: [CoursesService, CourseNamesService],
 })
 export class CourseResourceModule {}

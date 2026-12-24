@@ -4,6 +4,7 @@ import type { CourseModule, Prisma } from '@repo/db';
 import type { OutlineOrder } from '../../types/courses.types';
 import { lockFiles, saveFileEvents } from '../files/course-files.repository';
 import { lockCourse } from '../../utils/lock-course.util';
+import { assertStillPublishable } from '../publishing/lecture-state.queries';
 
 @Injectable()
 export class CourseModulesRepository {
@@ -42,7 +43,7 @@ export class CourseModulesRepository {
    */
   delete(courseId: string, id: string): Promise<number> {
     return this.prisma.client.$transaction(async (tx) => {
-      await lockCourse(tx, courseId);
+      const { status } = await lockCourse(tx, courseId);
       const lectures = await tx.lecture.findMany({
         where: { module_id: id },
         select: { video_id: true, files: { select: { file_id: true } } },
@@ -54,6 +55,7 @@ export class CourseModulesRepository {
 
       await lockFiles(tx, dropped);
       const deleted = await tx.courseModule.deleteMany({ where: { id } });
+      await assertStillPublishable(tx, courseId, status);
       await saveFileEvents(tx, [{ added: [], dropped }]);
       return deleted.count;
     });

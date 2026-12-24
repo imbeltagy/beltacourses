@@ -9,6 +9,12 @@ import type { InvitableRole } from '../constants/academies.constants';
 
 export type AcademyName = Pick<Academy, 'id' | 'name'>;
 
+export type PublicAcademiesQuery = {
+  search?: string;
+  page: number;
+  limit: number;
+};
+
 export const ACADEMY_MEMBER_INCLUDE = {
   user: { include: { avatar: true } },
 } as const satisfies Prisma.AcademyMemberInclude;
@@ -42,10 +48,10 @@ export type InvitationWithAcademy = Prisma.AcademyInvitationGetPayload<{
 
 export type InvitationLookup = Pick<
   InvitationWithAcademy,
-  'academy' | 'email' | 'role'
+  'academy' | 'email' | 'role' | 'profit_share'
 > & { has_account: boolean };
 
 export type NewInvitation = Pick<
   AcademyInvitation,
   'academy_id' | 'email' | 'token_hash' | 'expires_at' | 'invited_by'
-> & { role: InvitableRole };
+> & { role: InvitableRole; profit_share?: number };

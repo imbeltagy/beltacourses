@@ -7,7 +7,9 @@ import {
 } from '../../../iam/access/access.types';
 import type { ListCoursesQueryDto } from '../../dto/request/list-courses.dto';
 import {
+  LISTED_COURSE_INCLUDE,
   OUTLINE_INCLUDE,
+  type CountedCourse,
   type CourseChanges,
   type CourseWithOutline,
   type NewCourse,
@@ -67,8 +69,8 @@ export class CoursesRepository {
   }
 
   async findMany(
-    query: ListCoursesQueryDto & { author_id?: string },
-  ): Promise<{ items: CourseSummary[]; total: number }> {
+    query: ListCoursesQueryDto,
+  ): Promise<{ items: CountedCourse[]; total: number }> {
     const where: Prisma.CourseWhereInput = {
       deleted_at: null,
       author_id: query.author_id,
@@ -83,6 +85,7 @@ export class CoursesRepository {
       this.prisma.client.course.findMany({
         where,
         omit: COURSE_OMIT,
+        include: LISTED_COURSE_INCLUDE,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
         orderBy: [{ created_at: 'desc' }, { id: 'desc' }],

@@ -47,7 +47,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
       lang={target}
     >
       <Languages aria-hidden="true" />
-      {t(`names.${target}`)}
+      <span className="locale-name">{t(`names.${target}`)}</span>
     </Button>
   );
 }

@@ -5,29 +5,29 @@ import { useTranslations } from "next-intl";
 import { buttonVariants, Table } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { usePriceLabel } from "../../hooks/use-price-label";
-import type { Course } from "../../types/api/courses";
+import type { ManagedCourse } from "../../types/api/courses";
+import { withQuery } from "../../utils/with-query";
 import { CourseStatusBadge } from "../course-status";
+import { CourseRowMenu } from "./course-row-menu";
 
 export function CoursesTable({
   courses,
   label,
   second,
-  isPriceHidden,
 }: {
-  courses: Course[];
+  courses: ManagedCourse[];
   label: string;
   /** A column beside the title: who the course belongs to, or who writes it. */
-  second: { title: string; render: (course: Course) => string };
-  /** The academy sets the price of this course, not the caller. */
-  isPriceHidden?: (course: Course) => boolean;
+  second: { title: string; render: (course: ManagedCourse) => string };
 }) {
   const t = useTranslations("courses.table");
 
   const priceLabel = usePriceLabel();
-  const priceOf = (course: Course) =>
-    course.price_cents === null && isPriceHidden?.(course)
+  // Without the permission the academy sets the price.
+  const priceOf = ({ price_cents, permissions }: ManagedCourse) =>
+    price_cents === null && !permissions.includes("courses:set_price")
       ? t("setByAcademy")
-      : priceLabel(course.price_cents);
+      : priceLabel(price_cents);
 
   return (
     <Table>
@@ -57,8 +57,11 @@ export function CoursesTable({
                       alt=""
                       className="h-10 w-16 shrink-0 rounded-lg object-cover"
                     />
-                    <span className="min-w-40 font-medium wrap-anywhere">
-                      {course.title}
+                    <span className="min-w-40 wrap-anywhere">
+                      <span className="block font-medium">{course.title}</span>
+                      <span className="text-muted block text-xs">
+                        {t("lectureCount", { count: course.lecture_count })}
+                      </span>
                     </span>
                   </div>
                 </Table.Cell>
@@ -71,17 +74,11 @@ export function CoursesTable({
                 <Table.Cell className="whitespace-nowrap">
                   {priceOf(course)}
                 </Table.Cell>
-                <Table.Cell className="text-end">
-                  <Link
-                    href={`/teaching/${course.id}`}
-                    aria-label={t("editNamed", { title: course.title })}
-                    className={buttonVariants({
-                      variant: "outline",
-                      size: "sm",
-                    })}
-                  >
-                    {t("edit")}
-                  </Link>
+                <Table.Cell>
+                  <div className="flex items-center justify-end gap-2">
+                    <CourseLink course={course} />
+                    <CourseRowMenu course={course} />
+                  </div>
                 </Table.Cell>
               </Table.Row>
             ))}
@@ -89,5 +86,28 @@ export function CoursesTable({
         </Table.Content>
       </Table.ScrollContainer>
     </Table>
+  );
+}
+
+/** The next step of a course: a draft that the caller may publish goes to that tab. */
+function CourseLink({ course }: { course: ManagedCourse }) {
+  const t = useTranslations("courses.table");
+  const toPublish =
+    course.status === "draft" && course.permissions.includes("courses:publish");
+  const page = `/teaching/${course.id}`;
+  const action = toPublish ? "priceAndPublish" : "edit";
+
+  return (
+    <Link
+      href={toPublish ? withQuery(page, { tab: "publish" }) : page}
+      aria-label={t(`${action}Named`, { title: course.title })}
+      className={buttonVariants({
+        variant: "outline",
+        size: "sm",
+        className: "whitespace-nowrap",
+      })}
+    >
+      {t(action)}
+    </Link>
   );
 }

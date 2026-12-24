@@ -114,12 +114,7 @@ export class AcademyInvitationsController {
     @Body() dto: SendAcademyInvitationDto,
     @EmailLocaleParam() locale: EmailLocale,
   ): Promise<AcademyInvitationResponseDto> {
-    const invitation = await this.invitations.send(
-      access,
-      user.id,
-      dto,
-      locale,
-    );
+    const invitation = await this.invitations.send(access, user, dto, locale);
     return AcademyInvitationMapper.toDto(invitation);
   }
 

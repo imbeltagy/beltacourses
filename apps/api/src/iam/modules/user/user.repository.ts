@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { AcademyRole, Role, type Prisma, type User } from '@repo/db';
+import { saveEvents } from '../../../events/save-events.util';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
 import {
@@ -15,6 +16,11 @@ import {
   type NewUser,
   type UserName,
   type UserWithAcademies,
+} from '../../types/user.types';
+import { escapeLike } from '../../../utils/escape-like.util';
+import {
+  PUBLIC_PROFILE_SELECT,
+  type PublicProfile,
 } from '../../types/user.types';
 
 @Injectable()
@@ -45,6 +51,24 @@ export class UserRepository {
       where: { id: { in: ids }, deleted_at: null },
       select: { id: true, name: true },
     });
+  }
+
+  /** Live accounts among `ids`, by name. */
+  findPublicProfiles(
+    ids: string[],
+    { search, skip, take }: { search?: string; skip?: number; take?: number },
+  ): Promise<PublicProfile[]> {
+    return this.prisma.client.user.findMany({
+      where: wherePublic(ids, search),
+      select: PUBLIC_PROFILE_SELECT,
+      skip,
+      take,
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  countPublicProfiles(ids: string[], search?: string): Promise<number> {
+    return this.prisma.client.user.count({ where: wherePublic(ids, search) });
   }
 
   findIdByEmail(email: string): Promise<User | null> {
@@ -246,7 +270,20 @@ export class UserRepository {
         where: { user_id: id, deleted_at: null },
         data: { deleted_at },
       });
+      await saveEvents(tx, [
+        { name: 'user.deleted', payload: { user_id: id } },
+      ]);
       return users.count;
     });
   }
+}
+
+function wherePublic(ids: string[], search?: string): Prisma.UserWhereInput {
+  return {
+    id: { in: ids },
+    deleted_at: null,
+    ...(search
+      ? { name: { contains: escapeLike(search), mode: 'insensitive' } }
+      : {}),
+  };
 }

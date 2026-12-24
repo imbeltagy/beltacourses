@@ -23,3 +23,9 @@ export function toCleanText({ value }: TransformFnParams): unknown {
 export function trim({ value }: TransformFnParams): unknown {
   return typeof value === 'string' ? value.trim() : value;
 }
+
+/** For a number in a query string: `Number('')` would turn a blank one into 0. */
+export function toOptionalNumber({ obj, key }: TransformFnParams): unknown {
+  const raw = (obj as Record<string, unknown>)[key];
+  return raw === '' || raw === undefined ? undefined : Number(raw);
+}
