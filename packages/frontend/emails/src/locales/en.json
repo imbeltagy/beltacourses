@@ -19,7 +19,7 @@
     "title": "Confirm your email",
     "intro": "Thanks for joining BeltaCourses! Please confirm your email address to finish setting up your account.",
     "action": "Confirm my email",
-    "expiry": "This link expires in {{expiresInMinutes}} minutes."
+    "expiry": "This link expires in {{expiresInHours}} hours."
   },
   "reset-password": {
     "subject": "Reset your BeltaCourses password",
@@ -28,6 +28,26 @@
     "action": "Reset password",
     "expiry": "This link expires in {{expiresInMinutes}} minutes.",
     "ignore": "If you didn't ask for this, ignore this email — your password stays the same."
+  },
+  "academy-invitation": {
+    "subject": "You're invited to {{academyName}}",
+    "title": "You're invited to an academy",
+    "greeting": "Hello,",
+    "intro": "{{academyName}} invited you to join it on BeltaCourses. Your role there: {{roleName}}.",
+    "action": "Open the invitation",
+    "expiry": "This link works once and expires in {{expiresInDays}} days."
+  },
+  "academy-member-removed": {
+    "subject": "You were removed from {{academyName}}",
+    "title": "You were removed from an academy",
+    "intro": "You are no longer a member of {{academyName}} on BeltaCourses. Your account and your other academies are not affected.",
+    "rejoin": "To join again, ask the academy for a new invitation."
+  },
+  "academy-member-left": {
+    "subject": "You left {{academyName}}",
+    "title": "You left an academy",
+    "intro": "You are no longer a member of {{academyName}} on BeltaCourses. Your account and your other academies are not affected.",
+    "rejoin": "To join again, ask the academy for a new invitation."
   },
   "login-notification": {
     "subject": "New sign-in to your BeltaCourses account",

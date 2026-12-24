@@ -1,19 +1,47 @@
-import { useTranslations } from "next-intl";
-import { AuthCard } from "../../../components/auth-card";
-import { AuthSwitchLink } from "../../../components/auth-switch-link";
-import { RegisterForm } from "./components/register-form";
+import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@repo/frontend/i18n/navigation";
+import { hasSessionCookie } from "../../../utils/has-session-cookie";
+import { safeRedirectPath } from "../../../utils/safe-redirect-path";
+import { withQuery } from "../../../utils/with-query";
+import { RegisterContent } from "./components/register-content";
+import { RegisterFromInvitation } from "./components/register-from-invitation";
+import { isSignUpRole } from "./constants";
 
-export default function RegisterPage() {
-  const t = useTranslations("auth.register");
+/** The query can hold an invitation token, so the URL must not be sent as a Referer. */
+export const metadata: Metadata = { referrer: "no-referrer" };
+
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const invitationToken = params.invitation_token;
+
+  if (typeof invitationToken === "string") {
+    const [hasSession, locale] = await Promise.all([
+      hasSessionCookie(),
+      getLocale(),
+    ]);
+
+    // The invitation page knows what to do with someone who is signed in.
+    if (hasSession) {
+      redirect({
+        href: withQuery("/invitation", { token: invitationToken }),
+        locale,
+      });
+    }
+
+    return (
+      <RegisterFromInvitation key={invitationToken} token={invitationToken} />
+    );
+  }
 
   return (
-    <AuthCard title={t("title")} subtitle={t("subtitle")}>
-      <RegisterForm />
-      <AuthSwitchLink
-        question={t("haveAccount")}
-        label={t("loginInstead")}
-        href="/login"
-      />
-    </AuthCard>
+    <RegisterContent
+      role={isSignUpRole(params.role) ? params.role : undefined}
+      redirectTo={safeRedirectPath(params.redirect_to)}
+    />
   );
 }

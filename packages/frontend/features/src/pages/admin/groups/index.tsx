@@ -4,27 +4,28 @@ import { buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { PageWrapper } from "../../../components/page-wrapper";
 import { TableSearch } from "../../../components/table-search";
+import { parseListState, type SearchParams } from "../../../utils/list-query";
 import { GroupsList } from "./components/groups-list";
 
 export default async function GroupsPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
   const [params, t] = await Promise.all([
     searchParams,
     getTranslations("admin.groups"),
   ]);
 
-  const page = toPositiveInt(params.page) ?? 1;
-  const search = typeof params.search === "string" ? params.search : undefined;
-
   return (
     <PageWrapper
       title={t("title")}
       description={t("description")}
       action={
-        <Link href="/groups/new" className={buttonVariants({ variant: "primary" })}>
+        <Link
+          href="/groups/new"
+          className={buttonVariants({ variant: "primary" })}
+        >
           <Plus aria-hidden="true" />
           {t("new")}
         </Link>
@@ -37,12 +38,7 @@ export default async function GroupsPage({
         />
       </div>
 
-      <GroupsList page={page} search={search} />
+      <GroupsList {...parseListState(params)} />
     </PageWrapper>
   );
-}
-
-function toPositiveInt(value: unknown): number | undefined {
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }

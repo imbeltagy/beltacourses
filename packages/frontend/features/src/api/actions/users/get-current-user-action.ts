@@ -1,10 +1,10 @@
 import { ApiClient } from "@repo/frontend/utils/api-client";
 import { getMyProfileEndpoint } from "../../../configs/endpoints";
 import type { DataResult } from "../../../types/action";
-import type { User } from "../../../types/api/users";
+import type { CurrentUser } from "../../../types/api/users";
 
-export async function getCurrentUserAction(): Promise<DataResult<User>> {
-  const result = await ApiClient.get<User>(getMyProfileEndpoint());
+export async function getCurrentUserAction(): Promise<DataResult<CurrentUser>> {
+  const result = await ApiClient.get<CurrentUser>(getMyProfileEndpoint());
 
   if (!result.success) {
     return { success: false, error: result.error };

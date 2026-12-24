@@ -29,7 +29,11 @@
     "loading": "Loading…",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "viewImage": "View image: {name}"
+    "viewImage": "View image: {name}",
+    "goHome": "Go to home page",
+    "tryAgain": "Try again",
+    "back": "Back",
+    "continue": "Continue"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -59,7 +63,15 @@
     "groupUpdated": "Group saved.",
     "groupDeleted": "Group deleted.",
     "groupAssignmentUpdated": "Group updated. The admin will be signed out of their sessions.",
-    "passwordSaved": "Your password was saved."
+    "passwordSaved": "Your password was saved.",
+    "roleChanged": "Your account was changed.",
+    "academyCreated": "Academy created.",
+    "memberRemoved": "Member removed.",
+    "invitationSent": "Invitation sent.",
+    "invitationResent": "Invitation sent again.",
+    "invitationCancelled": "Invitation cancelled.",
+    "academyUpdated": "Academy saved.",
+    "academyLeft": "You left the academy."
   },
   "roles": {
     "student": "Student",
@@ -81,10 +93,38 @@
     "register": {
       "title": "Create Account",
       "subtitle": "Please complete your registration",
-      "roleLabel": "I'm a...",
+      "chooseSubtitle": "Choose how you will use BeltaCourses.",
+      "roles": {
+        "student": {
+          "title": "Student",
+          "description": "Learn from courses at your own pace."
+        },
+        "teacher": {
+          "title": "Teacher",
+          "description": "Create and share your own courses."
+        },
+        "academy": {
+          "title": "Academy",
+          "description": "Run an academy with your team."
+        }
+      },
       "submit": "Register",
       "haveAccount": "Already have an account?",
-      "loginInstead": "Login instead"
+      "loginInstead": "Login instead",
+      "academy": {
+        "accountSubtitle": "Step 1 of 2: your account",
+        "detailsTitle": "Your academy",
+        "detailsSubtitle": "Step 2 of 2: tell us about your academy",
+        "submit": "Create account and academy",
+        "emailUsed": "This email already has an account. Log in first, then create your academy.",
+        "logIn": "Log in"
+      },
+      "invitation": {
+        "title": "Join {academy}",
+        "subtitle": "Create your account to accept the invitation.",
+        "emailLocked": "The invitation was sent to this email, so it cannot be changed.",
+        "submit": "Register and accept"
+      }
     },
     "moderatorLogin": {
       "title": "Admin panel",
@@ -130,8 +170,198 @@
     "otherAccount": {
       "title": "You're signed in with another account",
       "subtitle": "You are signed in as {currentEmail}, but this link sets the password for {linkEmail}. Log out to continue.",
-      "logOut": "Log out and continue",
-      "goHome": "Go to home page"
+      "logOut": "Log out and continue"
+    }
+  },
+  "emailConfirmation": {
+    "submit": "Send confirmation email",
+    "alert": {
+      "title": "Your email is not confirmed",
+      "description": "Some features stay locked until you confirm {email}."
+    },
+    "page": {
+      "title": "Confirm your email",
+      "subtitle": "Confirm {email} to continue. If you don't have a confirmation email yet, send one now. The link works for 24 hours."
+    },
+    "sent": {
+      "title": "Check your email",
+      "description": "We sent a confirmation link to {email}. It works for 24 hours.",
+      "sendAgain": "Send again"
+    },
+    "alreadySent": {
+      "title": "We already sent you an email",
+      "description": "We sent a confirmation link to {email} a moment ago. If you can't find it, check your spam folder."
+    },
+    "confirming": {
+      "title": "Confirming your email…",
+      "subtitle": "This takes a moment."
+    },
+    "confirmed": {
+      "title": "Your email is confirmed",
+      "subtitle": "You can now use your whole account."
+    },
+    "invalidLink": {
+      "title": "This link no longer works",
+      "subtitle": "It has expired or is not valid. If your email is not confirmed yet, send a new confirmation email from your account."
+    },
+    "failed": {
+      "title": "We couldn't confirm your email",
+      "subtitle": "Your link may still work. Try again."
+    },
+    "academies": {
+      "title": "Confirm your email first",
+      "description": "You can create and open academies once you confirm {email}."
+    }
+  },
+  "invitation": {
+    "title": "You're invited to {academy}",
+    "invitedAs": "Invited as {role}",
+    "accept": {
+      "subtitle": {
+        "teacher": "Accept to join the academy as a teacher.",
+        "academy_moderator": "Accept to join the academy as a moderator."
+      },
+      "yourAccount": "Your account",
+      "submit": "Accept invitation",
+      "decline": "Decline",
+      "alreadyMember": "You are already a member of this academy, so your role there stays the same."
+    },
+    "otherAccount": "You are signed in as {currentEmail}, but this invitation is for {invitedEmail}. Log out to continue.",
+    "logIn": {
+      "subtitle": "Log in as {email} to accept or decline the invitation.",
+      "submit": "Log in to continue"
+    },
+    "register": {
+      "subtitle": "Create an account for {email} to accept the invitation.",
+      "submit": "Create account"
+    },
+    "accepted": {
+      "title": "You joined {academy}",
+      "subtitle": {
+        "teacher": "You are now a teacher in this academy.",
+        "academy_moderator": "You are now a moderator in this academy."
+      },
+      "submit": "Go to the academy"
+    },
+    "declined": {
+      "title": "Invitation declined",
+      "subtitle": "You did not join {academy}. The academy can invite you again."
+    },
+    "invalidLink": {
+      "title": "This invitation no longer works",
+      "subtitle": "It has expired, was cancelled or replaced, or was already answered. Ask the academy for a new one."
+    },
+    "failed": {
+      "title": "We couldn't open your invitation",
+      "subtitle": "Your invitation may still work. Try again."
+    }
+  },
+  "academies": {
+    "form": {
+      "name": "Academy name",
+      "description": "Description (optional)",
+      "logo": "Logo (optional)",
+      "logoReplaceHint": "Choosing a file replaces the current logo.",
+      "save": "Save changes",
+      "create": "Create academy"
+    },
+    "roles": {
+      "academy_moderator": "Moderator",
+      "teacher": "Teacher",
+      "owner": "Owner"
+    },
+    "create": {
+      "title": "Create academy",
+      "description": "You become its owner and can invite teachers and moderators."
+    },
+    "allRoles": "All roles",
+    "allStatuses": "All statuses",
+    "filterByRole": "Filter by role",
+    "filterByStatus": "Filter by status",
+    "actions": "Actions",
+    "tabs": {
+      "edit": "Edit",
+      "details": "Details",
+      "members": "Members",
+      "invitations": "Invitations",
+      "label": "Academy sections"
+    },
+    "members": {
+      "searchPlaceholder": "Search name or email…",
+      "searchLabel": "Search members",
+      "columns": {
+        "name": "Name",
+        "role": "Role",
+        "status": "Status",
+        "joined": "Joined",
+        "left": "Left"
+      },
+      "status": {
+        "active": "Active",
+        "left": "Left"
+      },
+      "empty": "No members match these filters.",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "They lose access to {academy}, and we email them about it. You can invite them again later.",
+      "removeConfirm": "Yes, remove"
+    },
+    "invitations": {
+      "searchPlaceholder": "Search email…",
+      "searchLabel": "Search invitations",
+      "columns": {
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "created": "Created",
+        "expires": "Expires"
+      },
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      },
+      "empty": "No invitations yet.",
+      "emptyFiltered": "No invitations match these filters.",
+      "resend": "Resend",
+      "resendTo": "Resend the invitation to {email}",
+      "cancel": "Cancel",
+      "cancelTo": "Cancel the invitation to {email}",
+      "send": "Send invitation",
+      "sendDescription": "We email them a link that works for 7 days.",
+      "rolePlaceholder": "Choose a role",
+      "cancelTitle": "Cancel this invitation?",
+      "cancelBody": "The link sent to {email} stops working. You can send a new invitation later.",
+      "cancelExpiredBody": "The link sent to {email} has already expired. You can send a new invitation later.",
+      "keep": "Keep invitation",
+      "cancelConfirm": "Yes, cancel it"
+    },
+    "yourRole": "Your role: {role}",
+    "details": {
+      "name": "Academy name",
+      "description": "Description",
+      "created": "Created"
+    },
+    "leave": {
+      "action": "Leave academy",
+      "title": "Leave {academy}?",
+      "body": "You lose access to this academy, and we email you a confirmation. You can come back only with a new invitation.",
+      "confirm": "Yes, leave"
+    },
+    "notFound": {
+      "title": "Academy not found",
+      "subtitle": "This academy does not exist, or the link is wrong."
+    },
+    "forbidden": {
+      "title": "You can't open this academy",
+      "subtitle": "Only its members can open it. Ask the academy to invite you."
+    },
+    "failed": {
+      "title": "We couldn't load this academy",
+      "subtitle": "This may be a temporary problem. Try again."
     }
   },
   "nav": {
@@ -151,8 +381,12 @@
     "items": {
       "home": "Home",
       "users": "Users",
-      "groups": "Groups"
-    }
+      "groups": "Groups",
+      "academies": "Academies"
+    },
+    "yourAcademies": "Your academies",
+    "createAcademy": "Create academy",
+    "createAccount": "Create student or teacher account"
   },
   "table": {
     "search": "Search…",
@@ -160,7 +394,8 @@
     "showing": "Showing {first}–{last} of {total}",
     "pageOf": "Page {page} of {pageCount}",
     "previous": "Previous page",
-    "next": "Next page"
+    "next": "Next page",
+    "rowsPerPage": "Rows per page"
   },
   "admin": {
     "home": {
@@ -177,6 +412,11 @@
       "searchLabel": "Search users",
       "filterByRole": "Filter by role",
       "allRoles": "All roles",
+      "filterByAcademy": "Filter by academy",
+      "allAcademies": "All academies",
+      "searchAcademies": "Search academies…",
+      "noAcademyFound": "No academies found.",
+      "unknownAcademy": "Unknown academy",
       "empty": "No users match these filters.",
       "columns": {
         "name": "Name",
@@ -198,11 +438,6 @@
       },
       "form": {
         "role": "Role",
-        "gender": "Gender",
-        "dateOfBirth": "Date of birth",
-        "avatar": "Avatar",
-        "avatarReplaceHint": "Choosing a file replaces the current avatar.",
-        "confirmed": "Email confirmed",
         "emailLocked": "The email cannot be changed.",
         "save": "Save changes",
         "create": "Create user"
@@ -211,6 +446,10 @@
         "title": "Permission group",
         "hint": "Changing the group signs the admin out so their permissions refresh.",
         "none": "No group"
+      },
+      "academies": {
+        "title": "Academies",
+        "empty": "This user doesn't belong to any academy."
       }
     },
     "groups": {
@@ -238,8 +477,25 @@
       "form": {
         "description": "Description",
         "permissions": "Permissions",
+        "permissionsHint": "Choosing a permission also chooses what it depends on. Removing one also removes what depends on it.",
         "save": "Save changes",
         "create": "Create group"
+      }
+    },
+    "academies": {
+      "title": "Academies",
+      "description": "Every academy on the platform.",
+      "searchPlaceholder": "Search academy name…",
+      "searchLabel": "Search academies",
+      "empty": "No academies yet.",
+      "emptyFiltered": "No academies match your search.",
+      "columns": {
+        "name": "Name",
+        "description": "Description",
+        "created": "Created"
+      },
+      "details": {
+        "description": "Created {created}"
       }
     }
   },
@@ -261,11 +517,25 @@
       "INVALID_RESET_TOKEN": "This link no longer works. Please request a new one.",
       "INCORRECT_PASSWORD": "Your old password is incorrect.",
       "PASSWORD_UNCHANGED": "The new password must be different from the current one.",
+      "EMAIL_NOT_CONFIRMED": "Please confirm your email to continue.",
+      "INVALID_CONFIRMATION_TOKEN": "This link no longer works. Please request a new one.",
+      "EMAIL_ALREADY_SENT": "An email has already been sent. If you can't find it, check your spam folder.",
       "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
       "USER_NOT_FOUND": "That user doesn't exist.",
       "ONLY_ADMIN_CAN_HAVE_GROUP": "Only an admin can be assigned a permission group.",
+      "ROLE_CANNOT_BE_CHANGED": "This account's role can't be changed.",
+      "USER_OWNS_ACADEMY": "This user owns an academy, so the account can't be deleted.",
       "GROUP_NAME_ALREADY_EXISTS": "A group with this name already exists.",
       "GROUP_NOT_FOUND": "That group doesn't exist.",
+      "ACADEMY_NOT_FOUND": "That academy doesn't exist.",
+      "ACADEMY_MEMBER_NOT_FOUND": "That person isn't a member of this academy.",
+      "ACADEMY_OWNER_CANNOT_LEAVE": "The owner can't leave or be removed from the academy.",
+      "INVALID_INVITATION_TOKEN": "This invitation link no longer works.",
+      "INVITATION_FOR_ANOTHER_ACCOUNT": "This invitation is for another account.",
+      "INVITATION_NOT_FOUND": "That invitation no longer exists or was already answered.",
+      "INVITATION_ALREADY_PENDING": "An invitation email has already been sent to this address for this role. If they can't find it, ask them to check their spam folder. If it has expired, resend it from the list.",
+      "ALREADY_ACADEMY_MEMBER": "This person is already a member of the academy.",
+      "STAFF_CANNOT_JOIN_ACADEMY": "Admins can't join an academy.",
       "FILE_NOT_FOUND": "That file doesn't exist."
     },
     "client": {
@@ -277,10 +547,16 @@
     "fallback": {
       "login": "Couldn't log in, please try again.",
       "register": "Couldn't create your account, please try again.",
+      "checkEmail": "Couldn't check your email, please try again.",
       "logout": "Couldn't log you out, please try again.",
       "forgotPassword": "Couldn't send the link, please try again.",
       "resetPassword": "Couldn't save your password, please try again.",
       "changePassword": "Couldn't change your password, please try again.",
+      "confirmEmail": "Couldn't confirm your email, please try again.",
+      "resendConfirmation": "Couldn't send the confirmation email, please try again.",
+      "lookupInvitation": "Couldn't load the invitation, please try again.",
+      "acceptInvitation": "Couldn't accept the invitation, please try again.",
+      "declineInvitation": "Couldn't decline the invitation, please try again.",
       "listUsers": "Couldn't load the users list.",
       "listGroups": "Couldn't load the groups list.",
       "getUser": "Couldn't load that user.",
@@ -292,12 +568,46 @@
       "createGroup": "Couldn't create the group.",
       "updateGroup": "Couldn't save the group.",
       "deleteGroup": "Couldn't delete the group.",
-      "assignGroup": "Couldn't assign the group."
+      "assignGroup": "Couldn't assign the group.",
+      "listAcademies": "Couldn't load the academies list.",
+      "createAcademy": "Couldn't create the academy, please try again.",
+      "getAcademy": "Couldn't load that academy.",
+      "updateAcademy": "Couldn't save the academy.",
+      "leaveAcademy": "Couldn't leave the academy, please try again.",
+      "listAcademyMembers": "Couldn't load the members list.",
+      "removeAcademyMember": "Couldn't remove the member, please try again.",
+      "listAcademyInvitations": "Couldn't load the invitations list.",
+      "sendAcademyInvitation": "Couldn't send the invitation, please try again.",
+      "resendAcademyInvitation": "Couldn't resend the invitation, please try again.",
+      "cancelAcademyInvitation": "Couldn't cancel the invitation, please try again.",
+      "updateCurrentUser": "Couldn't save your account, please try again."
     }
   },
   "genders": {
     "none": "Not specified",
     "male": "Male",
     "female": "Female"
+  },
+  "profile": {
+    "gender": "Gender",
+    "dateOfBirth": "Date of birth",
+    "avatar": "Avatar",
+    "avatarReplaceHint": "Choosing a file replaces the current avatar."
+  },
+  "changeRole": {
+    "title": "Create student or teacher account",
+    "subtitle": "Choose the account type and complete your profile. You keep your academies.",
+    "accountType": "Account type",
+    "confirm": {
+      "title": {
+        "student": "Change to a student account?",
+        "teacher": "Change to a teacher account?"
+      },
+      "body": {
+        "student": "This cannot be undone. Your main role becomes Student, and you cannot change it again. You keep your academies and your role in each one.",
+        "teacher": "This cannot be undone. Your main role becomes Teacher, and you cannot change it again. You keep your academies and your role in each one."
+      },
+      "submit": "Yes, change my account"
+    }
   }
 }

@@ -2,7 +2,13 @@ import { Chip } from "@heroui/react";
 import type { ComponentProps } from "react";
 import { cn } from "../utils";
 
-type StatusBadgeVariant = "default" | "secondary" | "destructive" | "outline";
+type StatusBadgeVariant =
+  | "default"
+  | "secondary"
+  | "destructive"
+  | "outline"
+  | "soft-warning"
+  | "soft-danger";
 
 const VARIANTS: Record<
   StatusBadgeVariant,
@@ -13,6 +19,8 @@ const VARIANTS: Record<
   default: { color: "accent", variant: "primary" },
   secondary: { color: "default", variant: "secondary" },
   destructive: { color: "danger", variant: "primary" },
+  "soft-warning": { color: "warning", variant: "soft" },
+  "soft-danger": { color: "danger", variant: "soft" },
   outline: {
     color: "default",
     variant: "tertiary",
@@ -33,7 +41,7 @@ export function StatusBadge({
   return (
     <Chip
       size="sm"
-      className={cn(variantClassName, className)}
+      className={cn("whitespace-nowrap", variantClassName, className)}
       {...style}
       {...props}
     >

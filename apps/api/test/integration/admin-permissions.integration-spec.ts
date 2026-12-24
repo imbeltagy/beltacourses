@@ -137,6 +137,12 @@ describe('Admin permission groups (integration)', () => {
 
     let adminAccessToken = await loginAs(adminEmail);
 
+    const me = await request(app.getHttpServer())
+      .get('/users/me')
+      .set('Authorization', `Bearer ${adminAccessToken}`)
+      .expect(200);
+    expect(me.body).toMatchObject({ permissions: ['users:read'] });
+
     // 2. GET /users -> 200; DELETE /users/:id -> 403.
     await request(app.getHttpServer())
       .get('/users')

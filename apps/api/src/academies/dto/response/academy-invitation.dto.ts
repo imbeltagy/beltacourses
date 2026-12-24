@@ -1,0 +1,36 @@
+import { ApiProperty } from '@nestjs/swagger';
+import type { AcademyInvitation } from '@repo/db';
+import { Expose, Transform } from 'class-transformer';
+import { INVITABLE_ROLES, type InvitableRole } from '../../academies.constants';
+import { InvitationStatus } from '../../academies.types';
+import { invitationStatusOf } from '../../invitation-status.util';
+
+export class AcademyInvitationResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  @Expose()
+  id: string;
+
+  @ApiProperty({ example: 'teacher@beltacourses.com' })
+  @Expose()
+  email: string;
+
+  @ApiProperty({ enum: INVITABLE_ROLES })
+  @Expose()
+  role: InvitableRole;
+
+  @ApiProperty({
+    enum: InvitationStatus,
+    description: '`expired` is a pending invitation past its `expires_at`.',
+  })
+  @Expose()
+  @Transform(({ obj }: { obj: AcademyInvitation }) => invitationStatusOf(obj))
+  status: InvitationStatus;
+
+  @ApiProperty({ format: 'date-time' })
+  @Expose()
+  expires_at: Date;
+
+  @ApiProperty({ format: 'date-time' })
+  @Expose()
+  created_at: Date;
+}

@@ -16,6 +16,7 @@ import {
 } from "../constants";
 import { useGetCurrentUser } from "../../../api/hooks/users/get-current-user-hook";
 import { AccountMenu } from "../../../components/account-menu";
+import { EmailNotConfirmedAlert } from "../../../components/email-not-confirmed-alert";
 import { Navbar } from "./navbar";
 
 export function DashboardShell({
@@ -131,6 +132,7 @@ export function DashboardShell({
         </Drawer>
 
         <div className="mt-(--header-h) min-h-[calc(100svh-var(--header-h))] w-full pb-8 min-[900px]:ms-(--rail-w) min-[900px]:w-[calc(100%-var(--rail-w))]">
+          <EmailNotConfirmedAlert />
           {children}
         </div>
       </div>

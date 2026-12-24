@@ -4,30 +4,40 @@ import { buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { PageWrapper } from "../../../components/page-wrapper";
 import { TableSearch } from "../../../components/table-search";
-import { ROLES, type Role } from "../../../types/api/users";
+import { ROLES } from "../../../types/api/users";
+import {
+  parseListState,
+  toOneOf,
+  toUuid,
+  type SearchParams,
+} from "../../../utils/list-query";
+import { AcademyFilter } from "./components/academy-filter";
 import { RoleFilter } from "./components/role-filter";
 import { UsersList } from "./components/users-list";
+import { ACADEMY_PARAM } from "./constants";
 
 export default async function UsersPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Promise<SearchParams>;
 }) {
   const [params, t] = await Promise.all([
     searchParams,
     getTranslations("admin.users"),
   ]);
 
-  const page = toPositiveInt(params.page) ?? 1;
-  const search = typeof params.search === "string" ? params.search : undefined;
-  const role = toRole(params.role);
+  const role = toOneOf(ROLES, params.role);
+  const academyId = toUuid(params[ACADEMY_PARAM]);
 
   return (
     <PageWrapper
       title={t("title")}
       description={t("description")}
       action={
-        <Link href="/users/new" className={buttonVariants({ variant: "primary" })}>
+        <Link
+          href="/users/new"
+          className={buttonVariants({ variant: "primary" })}
+        >
           <Plus aria-hidden="true" />
           {t("new")}
         </Link>
@@ -39,22 +49,14 @@ export default async function UsersPage({
           label={t("searchLabel")}
         />
         <RoleFilter />
+        <AcademyFilter academyId={academyId} />
       </div>
 
-      <UsersList page={page} search={search} role={role} />
+      <UsersList
+        {...parseListState(params)}
+        role={role}
+        academyId={academyId}
+      />
     </PageWrapper>
   );
-}
-
-function toPositiveInt(value: unknown): number | undefined {
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
-}
-
-/** Anything the API would 400 on is dropped rather than forwarded. */
-function toRole(value: unknown): Role | undefined {
-  return typeof value === "string" &&
-    (ROLES as readonly string[]).includes(value)
-    ? (value as Role)
-    : undefined;
 }

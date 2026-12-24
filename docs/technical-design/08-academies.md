@@ -1,85 +1,173 @@
 # Academies
 
-- **Implements:** `022-academy-accounts`, `024-academy-course-workflow`, `035-academy-staff`
-- **Status:** Proposed — nothing is built
-- **Builds on:** [07-tenancy-and-courses.md](./07-tenancy-and-courses.md)
+- **Implements:** `022-academy-accounts`, `035-academy-staff`; `024-academy-course-workflow` later
+- **Status:** Implemented. Courses and profit (024) come later.
+- **Builds on:** [02-auth.md](./02-auth.md), [10-resource-access.md](./10-resource-access.md),
+  [11-email-confirmation.md](./11-email-confirmation.md)
+
+## Two kinds of role
+
+- `Role` is the account's main role: `student`, `teacher`, `academy_moderator`, `admin`, `super_admin`.
+- `AcademyRole` is a member's role in one academy: `owner`, `academy_moderator`, `teacher`. A `student`
+  value is added when students can join.
+
+The two are independent. Rights inside an academy come only from `AcademyRole`, and always for the academy
+in the request: the owner of A has nothing in B.
 
 ## Model
 
-- `academies`: name, `tenant_id` (1:1 with a tenant of type `academy`), one academy wallet.
-- `academy_staff`: `academy_id`, `user_id`, `role` (`owner` | `moderator`). Unique per `(academy, user)`;
-  a partial unique index allows exactly one owner per academy.
-- `academy_teachers`: `academy_id`, `teacher_id`, `status` (`active` | `removed`), `share` (nullable).
-  Unique per `(academy, teacher)`.
-- `invitations`: academy, `kind` (`teacher` | `moderator`), email, `invited_by`, `proposed_share`
-  (teacher only, optional), token, status, expiry.
+- `academies`: `name`, `description?`, `logo_id?` (a file), timestamps. `tenant_id` and the wallet come with
+  [07](./07-tenancy-and-courses.md) and [09](./09-finance-service.md).
+- `academy_members`: `academy_id`, `user_id`, `role`, `joined_at`, `deleted_at?`. Unique per
+  `(academy_id, user_id)`. A partial unique index allows one `owner` per academy.
+- `academy_invitations`: `academy_id`, `email`, `role`, `token_hash` (unique), `status` (`pending`,
+  `accepted`, `declined`, `cancelled`), `expires_at`, `invited_by?`, timestamps. A partial unique index
+  allows one `pending` row per `(academy_id, email, role)`. Expired is not stored: it is `pending` with
+  `expires_at` in the past, and inviting again replaces it.
 
-## Owner and moderator accounts
+`deleted_at` on a member means they left, were removed or their account was deleted. Rejoining clears it on
+the same row, and sets the new `role` and `joined_at`.
 
-Every staff member is a normal account with the account role `academy_moderator`. Owner or moderator is
-**not** an account role: it is the `role` on that person's `academy_staff` row, per academy.
+## Registration
 
-- An account that is a moderator can never be a student, teacher, admin or super admin.
-- One account can be staff of several academies, a moderator in one and the owner of another.
-- Rights are always checked against the academy in the request: owner of A has nothing in B.
-- Sign-up as an academy moderator, then create the academy, which makes the account its owner. Until the
-  academy exists the account can do nothing else.
+| Endpoint                         | Creates, in one transaction                                                |
+| -------------------------------- | -------------------------------------------------------------------------- |
+| `POST /auth/register`            | A student or teacher                                                       |
+| `POST /auth/register/academy`    | An `academy_moderator`, the academy and the `owner` membership             |
+| `POST /auth/register/invitation` | A confirmed account whose main role is the invited one, and its membership |
+| `POST /auth/check-email`         | Nothing. `204`, or `409` `EMAIL_ALREADY_EXISTS`. Used after the first step |
 
-## Who can do what
+- The invitation variant takes `invitation_token`, `name`, `password` and an optional `avatar`. Email and role
+  come from the invitation, never from the body.
+- All four are public and use the sign-in rate limit. Sign-up already reveals whether an email is used, so
+  `check-email` reveals nothing new.
+- Uploaded files are removed if the transaction fails.
 
-| Action                                           | Owner | Moderator | Teacher        |
-| ------------------------------------------------ | ----- | --------- | -------------- |
-| Invite teachers                                  | yes   | yes       | no             |
-| Invite or remove moderators                      | yes   | no        | no             |
-| Plan and billing, wallet withdrawal              | yes   | no        | no             |
-| Set a teacher's share                            | yes   | yes       | no             |
-| Create a course                                  | yes   | yes       | yes, if active |
-| Edit course content                              | yes   | yes       | own, if active |
-| Set price, publish, back to draft, close, delete | yes   | yes       | no             |
+`PATCH /users/me` accepts `role`, only `student` or `teacher`, and only while the main role is
+`academy_moderator`; otherwise `409` `ROLE_CANNOT_BE_CHANGED`. The web app refreshes its tokens afterwards.
+Other sessions pick the role up at their next refresh.
+
+## Endpoints
+
+| Endpoint                                                       | Permission                                        |
+| -------------------------------------------------------------- | ------------------------------------------------- |
+| `GET /academies` (search, pages)                               | `academies:read`, admins only                     |
+| `POST /academies`                                              | main role student, teacher or academy moderator   |
+| `GET /academies/:academyId`                                    | `academies:read`                                  |
+| `PATCH /academies/:academyId`                                  | `academies:update`                                |
+| `GET /academies/:academyId/members` (search, role, status)     | `academies:read_members`                          |
+| `DELETE /academies/:academyId/members/me`                      | `academies:leave`                                 |
+| `DELETE /academies/:academyId/members/:userId`                 | `academies:remove_member`                         |
+| `GET /academies/:academyId/invitations` (search, role, status) | `academies:read_invitations`                      |
+| `POST /academies/:academyId/invitations`                       | `academies:send_invitation`                       |
+| `POST /academies/:academyId/invitations/:invitationId/resend`  | `academies:send_invitation`                       |
+| `DELETE /academies/:academyId/invitations/:invitationId`       | `academies:cancel_invitation`                     |
+| `POST /invitations/lookup`                                     | public, the token is in the body                  |
+| `POST /invitations/accept`, `POST /invitations/decline`        | signed in as the invited email, token in the body |
+
+## Who holds what
+
+The academy policy (see [10](./10-resource-access.md)) grants, to an **active** member:
+
+| `AcademyRole`       | Permissions on the academy                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| `owner`             | every `academies:*` permission, `leave` excepted                                                  |
+| `academy_moderator` | `read`, `read_members`, `remove_member`, `read_invitations`, `send_`/`cancel_invitation`, `leave` |
+| `teacher`           | `read`, `read_members`, `leave`                                                                   |
+
+An admin holds what their group holds, and `super_admin` everything except `leave`. `leave` is not in the
+group catalog.
+
+Some rules depend on the **target's** role, which the guard does not know. The service applies them, from the
+caller's `AcademyRole` that the guard attached to the request:
+
+- A moderator manages only `teacher` members and `teacher` invitations. Their invitation list holds only
+  those.
+- A teacher's member list holds only active teachers, whatever filters are sent.
+- The owner is never removed (`ACADEMY_OWNER_CANNOT_LEAVE`).
+
+A user's detail response has `academies: [{ id, name, logo, role }]`, active memberships only. It is `[]` for
+none, and `null` when an admin without `academies:read` asks. `GET /users` takes `academy_id`, ignored without
+that permission.
 
 ## Invitations
 
-- Teacher invitations: owner or moderator. Moderator invitations: owner only.
-- Existing account: the invitation shows in their account. No account yet: the email link goes to
-  sign-up, then accepting links them.
-- The invitee's account role is checked **when they accept** (`academy_moderator` for a moderator
-  invitation, `teacher` for a teacher one), never when the invitation is sent, so sending reveals nothing
-  about an email's role.
-- Accepting a teacher invitation creates an `active` membership, takes `proposed_share` if present, and
-  checks the academy's size tier (023) at that moment. Accepting a moderator invitation creates the
-  `academy_staff` row.
-- A removed teacher can be invited again: the old membership is reactivated and its share is reset to the
-  new invitation's.
+- The token is 32 random bytes, base64url, and only its SHA-256 is stored. Resending replaces it.
+- The invited email is stored in lowercase. Accounts keep theirs as typed, so the two are always compared without
+  case.
+- **Lookup** returns the academy's id, name and logo, the email, the role, and `has_account`. The email is spelled
+  as the account spells it when there is one, because login needs that. Any token that
+  cannot be used is `400` `INVALID_INVITATION_TOKEN`. The page asks the API instead of decoding a token, so
+  a cancelled invitation or an account created later is always seen.
+- **Accept** checks that the caller's email is the invited one (`403` `INVITATION_FOR_ANOTHER_ACCOUNT`),
+  then in one transaction claims the row while it is still pending, saves the membership and sets
+  `users.confirmed`.
+- **Joining**, by accepting or by registering, also cancels the academy's other `pending` rows of the same email in
+  that transaction, expired ones included.
+- Inviting an active member is `409` `ALREADY_ACADEMY_MEMBER`. A second pending one is `409`
+  `INVITATION_ALREADY_PENDING`.
+- **Staff emails.** For an admin or super admin's email, an owner or moderator gets the same response and
+  row as usual, and the email is skipped. Resending checks again, so no flag is stored. The email is sent
+  after the response, so timing does not tell either. An admin caller gets `400` `STAFF_CANNOT_JOIN_ACADEMY`.
+  Accepting and registering refuse a staff account too.
+- Resending and cancelling work on a pending invitation, expired or not. Any other one, or one the caller may not
+  see, is `404` `INVITATION_NOT_FOUND`.
+- Sending and resending share a limit of 10 per minute per caller. Lookup, accept and decline allow 30 per
+  minute each per IP.
+- Links go to the client app: `/<locale>/invitation?token=`. The email uses the sender's language.
 
-## Profit
+## Deleting a user
 
-- One `share` per teacher per academy, set by the owner or a moderator, applying to all that teacher's
-  courses there. There is no per-course override.
-- The system fee comes off first. `teacher = share × (price − system fee)`, and the academy keeps the rest.
-  `share` is between 0 and 100.
-- A course whose author has no share cannot be published. A course with no author has no teacher share,
-  so the academy keeps the whole remainder.
-- The split is **snapshotted in each transaction**. Changing a share affects future sales only, and
-  refunds (015) reverse the amounts actually paid.
+An owner's account is refused with `409` `USER_OWNS_ACADEMY`. Otherwise the same transaction sets
+`deleted_at` on the user and on their memberships. A re-created account keeps the user id (see
+[01](./01-users.md)), so its old memberships stay ended.
 
-## Courses
+Creating an academy and accepting an invitation lock the user's row in the same way as the deletion does, and are
+refused once the account is deleted.
+
+## Pages
+
+| Page                                               | App    |
+| -------------------------------------------------- | ------ |
+| `/academies/new`, `/academies/[id]`, `/invitation` | client |
+| `/academies`, `/academies/[id]`                    | admin  |
+
+- The academy page has the tabs Edit, Members and Invitations, and both apps render the same components. A
+  tab the caller has no permission for is hidden. Someone who cannot edit sees the details read-only.
+- The components are in `components/academy-tabs`. They never read a role: the page passes an `AcademyAccess`,
+  which says what the caller may do. The client page derives it from the caller's `AcademyRole`, the admin page
+  from the admin's permissions. An admin deals with both invitable roles.
+- The admin app shows "Academies" in the menu, and the academy filter of the users table, only with
+  `academies:read`. The filter searches the API and keeps only `academy_id` in the URL; it loads the academy to
+  show its name after a reload.
+- The admin's user page lists the user's academies, except for staff accounts and when the API returns `null`.
+- The open tab, search, filters, page and page size are in the URL. Changing the tab clears the search and
+  filters, and a tab the caller may not use opens the first one. A page
+  past the last one opens the last.
+- When a list or leaving is refused, the page loads the academy again. Someone who was removed or got another role
+  while the page was open then sees the current state.
+- `/register` keeps the choice in `?role=student|teacher|academy`. `?invitation_token=` shows "register and
+  accept" instead, or goes to `/invitation` when someone is signed in.
+- `/login`, `/register` and `/forgot-password` accept `redirect_to`: only a path inside the same app, anything else
+  is ignored. The links between the pages keep it. The auth guard sets it to the path and query that needed the
+  login; it gets them from a request header that the proxy sets, because a layout cannot read the URL.
+- `/invitation` needs no session and sits outside the email confirmation gate. After accepting, it refreshes the
+  tokens. `/invitation`, `/login`, `/register` and `/forgot-password` can carry the token in their URL, so they send no `Referer`.
+
+## Later: courses and profit (024)
 
 - `courses.tenant_id` is the academy's tenant; `author_id` is the teacher, or null for a course made by
-  staff.
-- Teachers control content only. Price, publishing, disabling and deletion belong to staff, whether or
-  not the teacher is still in the academy. Disabling follows the normal lifecycle: back to draft if
-  nothing has been bought, otherwise close (009, 034).
-
-## Removing a teacher
-
-- The membership becomes `removed`. The teacher can no longer create courses there, and loses edit
-  access to their existing ones there. Staff edit on their behalf.
-- Their courses stay with the academy, and the academy alone decides whether to disable them.
-- The `share` stays on the membership and keeps applying to future sales of their courses until staff
-  change it, which can include setting it to 0.
+  staff. Teachers control content only. Price, publishing, disabling and deletion belong to the owner and
+  moderators.
+- One `share` per teacher per academy, on the membership. The system fee comes off first:
+  `teacher = share × (price − system fee)`, and the academy keeps the rest. A course whose author has no
+  share cannot be published.
+- The split is snapshotted in each transaction, so changing a share affects future sales only.
+- When a teacher leaves, their courses stay with the academy, they lose edit access there, and the share
+  keeps applying to future sales until staff change it.
+- An invitation may carry a proposed share. Accepting a teacher checks the academy's size tier (023).
 
 ## Open
 
-- Transferring ownership, and what happens if the owner's account is deleted.
-- Removing the last moderator, and deleting an academy.
+- Transferring ownership and deleting an academy.
 - Downgrading to a smaller size tier while there are more teachers than it allows.

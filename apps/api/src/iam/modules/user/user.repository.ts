@@ -1,24 +1,41 @@
 import { Injectable } from '@nestjs/common';
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
-import type { Prisma, User } from '@repo/db';
+import { AcademyRole, Role, type Prisma, type User } from '@repo/db';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
+import {
+  claimInvitation,
+  joinInvitedMember,
+  type InvitationToAnswer,
+} from '../../utils/invitation.util';
+import { lockLiveUser } from '../../utils/lock-user.util';
+import {
+  USER_DETAILS_INCLUDE,
+  type NewUser,
+  type UserWithAcademies,
+} from '../../types/user.types';
 
 @Injectable()
 export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: Prisma.UserUncheckedCreateInput): Promise<UserWithRelations> {
-    return this.prisma.client.user.create({
-      data,
-      include: USER_INCLUDE,
-    });
+  /** `null` when another request took the email first. */
+  create(data: NewUser): Promise<UserWithRelations | null> {
+    return this.prisma.client.$transaction((tx) => this.insert(tx, data));
   }
 
   findById(id: string): Promise<UserWithRelations | null> {
     return this.prisma.client.user.findFirst({
       where: { id, deleted_at: null },
       include: USER_INCLUDE,
+    });
+  }
+
+  findDetails(id: string): Promise<UserWithAcademies | null> {
+    return this.prisma.client.user.findFirst({
+      where: { id, deleted_at: null },
+      include: USER_DETAILS_INCLUDE,
     });
   }
 
@@ -41,6 +58,13 @@ export class UserRepository {
     const where: Prisma.UserWhereInput = {
       deleted_at: null,
       ...(query.role ? { role: query.role } : {}),
+      ...(query.academy_id
+        ? {
+            academy_memberships: {
+              some: { academy_id: query.academy_id, deleted_at: null },
+            },
+          }
+        : {}),
       ...(query.search
         ? {
             OR: [
@@ -85,24 +109,136 @@ export class UserRepository {
     });
   }
 
+  /** `update` for a new main role. `null` when the user is no longer an academy moderator. */
+  changeRole(
+    id: string,
+    data: Prisma.UserUncheckedUpdateInput & { role: Role },
+  ): Promise<UserWithRelations | null> {
+    return this.prisma.client.$transaction(async (tx) => {
+      const claimed = await tx.user.updateMany({
+        where: { id, role: Role.academy_moderator, deleted_at: null },
+        data: { role: data.role },
+      });
+      if (claimed.count === 0) return null;
+
+      return tx.user.update({ where: { id }, data, include: USER_INCLUDE });
+    });
+  }
+
+  /** Reuses the row of a deleted account. `null` when it is no longer deleted. */
+  restore(
+    id: string,
+    data: Prisma.UserUncheckedUpdateInput,
+  ): Promise<UserWithRelations | null> {
+    return this.prisma.client.$transaction((tx) => this.revive(tx, id, data));
+  }
+
+  /**
+   * `create`, or `restore` when there is a `deletedId`, that also accepts the
+   * invitation. Throws when the email or the invitation was just taken.
+   */
+  createInvited(
+    data: NewUser,
+    invitation: InvitationToAnswer,
+    deletedId?: string,
+  ): Promise<UserWithRelations> {
+    return this.prisma.client.$transaction(async (tx) => {
+      const user = deletedId
+        ? await this.revive(tx, deletedId, data)
+        : await this.insert(tx, data);
+      if (!user) throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+      if (!(await claimInvitation(tx, invitation, 'accepted'))) {
+        throw new AppException(ErrorCode.INVALID_INVITATION_TOKEN);
+      }
+
+      await joinInvitedMember(tx, user.id, invitation);
+      return user;
+    });
+  }
+
+  private async insert(
+    tx: Prisma.TransactionClient,
+    data: NewUser,
+  ): Promise<UserWithRelations | null> {
+    const { email, name } = data;
+    const claimed = await tx.user.createMany({
+      data: { email, name },
+      skipDuplicates: true,
+    });
+    if (claimed.count === 0) return null;
+
+    return tx.user.update({ where: { email }, data, include: USER_INCLUDE });
+  }
+
+  private async revive(
+    tx: Prisma.TransactionClient,
+    id: string,
+    data: Prisma.UserUncheckedUpdateInput,
+  ): Promise<UserWithRelations | null> {
+    const claimed = await tx.user.updateMany({
+      where: { id, deleted_at: { not: null } },
+      data: { deleted_at: null, group_id: null },
+    });
+    if (claimed.count === 0) return null;
+
+    return tx.user.update({ where: { id }, data, include: USER_INCLUDE });
+  }
+
   /** Compare-and-swap on the hash. Returns how many rows changed: 0 or 1. */
   async updatePassword(
     id: string,
     currentHash: string | null,
-    newHash: string,
+    data: { hashed_password: string; confirmed?: true },
   ): Promise<number> {
     const result = await this.prisma.client.user.updateMany({
       where: { id, hashed_password: currentHash, deleted_at: null },
-      data: { hashed_password: newHash },
+      data,
     });
     return result.count;
   }
 
-  async softDelete(id: string): Promise<number> {
+  /** Returns how many rows changed: 0 when the user is deleted or has another email. */
+  async confirmEmail(id: string, email: string): Promise<number> {
     const result = await this.prisma.client.user.updateMany({
-      where: { id, deleted_at: null },
-      data: { deleted_at: new Date() },
+      where: { id, email, deleted_at: null },
+      data: { confirmed: true },
     });
     return result.count;
+  }
+
+  async ownsAcademy(id: string): Promise<boolean> {
+    const ownership = await this.prisma.client.academyMember.findFirst({
+      where: { user_id: id, role: AcademyRole.owner, deleted_at: null },
+      select: { id: true },
+    });
+    return ownership !== null;
+  }
+
+  /**
+   * Also ends the user's academy memberships. Returns how many users changed:
+   * 0 when the user is unknown, already deleted or owns an academy.
+   */
+  softDelete(id: string): Promise<number> {
+    const deleted_at = new Date();
+    return this.prisma.client.$transaction(async (tx) => {
+      if (!(await lockLiveUser(tx, id))) return 0;
+
+      const users = await tx.user.updateMany({
+        where: {
+          id,
+          academy_memberships: {
+            none: { role: AcademyRole.owner, deleted_at: null },
+          },
+        },
+        data: { deleted_at },
+      });
+      if (users.count === 0) return 0;
+
+      await tx.academyMember.updateMany({
+        where: { user_id: id, deleted_at: null },
+        data: { deleted_at },
+      });
+      return users.count;
+    });
   }
 }

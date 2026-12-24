@@ -1,20 +1,29 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Role } from '@repo/db';
-import type { RequestUser } from '../../../src/iam/types/auth.types';
+import { AUTH_OPTIONS_KEY } from '../../../src/iam/constants/auth.constants';
+import type {
+  AuthOptions,
+  RequestUser,
+} from '../../../src/iam/types/auth.types';
 import { UsersController } from '../../../src/iam/controllers/users.controller';
 import { IamFacade } from '../../../src/iam/iam.facade';
+import { CurrentUserResponseDto } from '../../../src/iam/dto/response/current-user.dto';
+import { UserDetailsResponseDto } from '../../../src/iam/dto/response/user-details.dto';
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
 import { userRow } from '../../helpers/rows';
 
 const REQUEST_USER: RequestUser = {
   id: 'user-1',
   email: 'student@beltacourses.com',
+  emailConfirmed: true,
   name: 'Jane',
   role: Role.student,
   sid: 'sid-1',
   groupId: null,
   permissions: [],
 };
+
+const details = () => ({ ...userRow(), academy_memberships: [] });
 
 describe('UsersController', () => {
   let controller: UsersController;
@@ -47,6 +56,19 @@ describe('UsersController', () => {
     controller = module.get(UsersController);
   });
 
+  it.each([
+    ['getMe', true],
+    ['updateMe', [Role.student, Role.teacher]],
+    ['list', undefined],
+  ] as const)('%s sets ignore_email_confirmation to %s', (method, expected) => {
+    const options = Reflect.getMetadata(
+      AUTH_OPTIONS_KEY,
+      controller[method],
+    ) as AuthOptions;
+
+    expect(options.ignore_email_confirmation).toEqual(expected);
+  });
+
   it('create delegates to the service', async () => {
     const dto = { email: 'a@example.com', name: 'A' };
     iam.createUser.mockResolvedValue(userRow());
@@ -74,23 +96,24 @@ describe('UsersController', () => {
       meta: { total: 1, page: 1, limit: 20 },
     });
 
-    const result = await controller.list(query as never);
+    const result = await controller.list(REQUEST_USER, query);
 
-    expect(iam.listUsers).toHaveBeenCalledWith(query);
+    expect(iam.listUsers).toHaveBeenCalledWith(query, REQUEST_USER);
     expect(result.data[0]).toBeInstanceOf(UserResponseDto);
     expect(result.data[0]).not.toHaveProperty('hashed_password');
     expect({ ...result.meta }).toEqual({ total: 1, page: 1, limit: 20 });
   });
 
   it('getById delegates to findById', async () => {
-    iam.getUser.mockResolvedValue(userRow());
+    iam.getUser.mockResolvedValue(details());
 
-    const result = await controller.getById('user-1');
+    const result = await controller.getById(REQUEST_USER, 'user-1');
 
-    expect(result).toBeInstanceOf(UserResponseDto);
+    expect(result).toBeInstanceOf(UserDetailsResponseDto);
     expect(result).toMatchObject({ id: 'user-1' });
     expect(result).not.toHaveProperty('hashed_password');
-    expect(iam.getUser).toHaveBeenCalledWith('user-1');
+    expect(result).not.toHaveProperty('permissions');
+    expect(iam.getUser).toHaveBeenCalledWith('user-1', REQUEST_USER);
   });
 
   it('update delegates to the service with the path id', async () => {
@@ -120,11 +143,24 @@ describe('UsersController', () => {
   });
 
   it('getMe resolves the profile through the token-derived user id', async () => {
-    iam.getUser.mockResolvedValue(userRow());
+    iam.getUser.mockResolvedValue(details());
 
     await controller.getMe(REQUEST_USER);
 
-    expect(iam.getUser).toHaveBeenCalledWith('user-1');
+    expect(iam.getUser).toHaveBeenCalledWith('user-1', REQUEST_USER);
+  });
+
+  it('getMe returns the permissions the guard put on the request', async () => {
+    iam.getUser.mockResolvedValue(details());
+
+    const result = await controller.getMe({
+      ...REQUEST_USER,
+      role: Role.admin,
+      permissions: ['academies:*'],
+    });
+
+    expect(result).toBeInstanceOf(CurrentUserResponseDto);
+    expect(result.permissions).toEqual(['academies:*']);
   });
 
   it('updateMe updates the token-derived user, never a path id', async () => {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@repo/frontend/i18n/navigation";
 import { hasSessionCookie } from "../../../utils/has-session-cookie";
+import { withQuery } from "../../../utils/with-query";
 import { ResetPasswordContent } from "./components/reset-password-content";
 
 /** The token is in the URL, so the URL must not be sent as a Referer. */
@@ -19,7 +20,12 @@ export default async function ResetPasswordPage({
   ]);
   const token = typeof params.token === "string" ? params.token : "";
 
-  if (!token && !hasSession) redirect({ href: "/login", locale });
+  if (!token && !hasSession) {
+    redirect({
+      href: withQuery("/login", { redirect_to: "/reset-password" }),
+      locale,
+    });
+  }
 
   return (
     <ResetPasswordContent

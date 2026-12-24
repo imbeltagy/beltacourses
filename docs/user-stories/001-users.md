@@ -15,9 +15,26 @@ Only created by super admin. Receives an email to set a password, see [First pas
 
 ### Student, Teacher, Academy Moderator
 
-Regular sign up and choose one of the three roles
+At sign-up a person chooses one of three options: **student**, **teacher** or **academy**.
 
-- The academy owner or a moderator invites already existing teachers, or people without an account, to join the academy. Only the owner invites moderators.
+- Nothing is chosen at first. The form appears after the choice, and going back returns to it. Coming back
+  to a different option empties the form.
+- **Academy** has two steps: the account, then the academy with all its fields (022). An email that is
+  already used is reported at the end of the first step, and the person is told to log in instead. Nothing
+  is saved until the last step. The new account's main role is academy moderator.
+- A person can also register from an academy invitation (035). The email and role are then fixed by the
+  invitation.
+
+Everyone logs in the same way, whatever their role.
+
+### Main role and academy role
+
+- The **main role** belongs to the account. The **academy role** (owner, moderator or teacher) belongs to
+  one person in one academy. See [035](./035-academy-staff.md).
+- Joining, leaving or creating an academy never changes the main role.
+- An academy moderator can turn their account into a **student** or **teacher** account, once. They fill in
+  their profile and choose the role, then confirm a warning that it cannot be undone. They keep their
+  academies. No other role can change this way.
 
 ### First password
 

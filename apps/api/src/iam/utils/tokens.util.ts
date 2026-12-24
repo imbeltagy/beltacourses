@@ -82,6 +82,7 @@ export class TokensUtil {
         role: user.role,
         email: user.email,
         name: user.name,
+        email_confirmed: user.confirmed,
       },
       {
         algorithm: ALGORITHM,

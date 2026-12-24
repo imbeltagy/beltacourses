@@ -15,13 +15,21 @@ export interface EmailTemplates {
   'verify-email': {
     name: string;
     verifyUrl: string;
-    expiresInMinutes: number;
+    expiresInHours: number;
   };
   'reset-password': {
     name: string;
     resetUrl: string;
     expiresInMinutes: number;
   };
+  'academy-invitation': {
+    academyName: string;
+    roleName: string;
+    invitationUrl: string;
+    expiresInDays: number;
+  };
+  'academy-member-removed': { name: string; academyName: string };
+  'academy-member-left': { name: string; academyName: string };
   'login-notification': { name: string; time: string };
 }
 

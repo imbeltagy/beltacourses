@@ -1,4 +1,5 @@
-export type RegisterableRole = "student" | "teacher";
+export const REGISTERABLE_ROLES = ["student", "teacher"] as const;
+export type RegisterableRole = (typeof REGISTERABLE_ROLES)[number];
 
 export type LoginRequest = {
   email: string;
@@ -12,6 +13,23 @@ export type RegisterRequest = {
   /** 2–100 characters, enforced by the API. */
   name: string;
   role: RegisterableRole;
+};
+
+export type RegisterAcademyRequest = Omit<RegisterRequest, "role"> & {
+  /** 2–100 characters, enforced by the API. */
+  academy_name: string;
+  /** At most 1000 characters, enforced by the API. */
+  academy_description?: string;
+  academy_logo?: File;
+};
+
+/** `email` is not sent: it is only for the sign-in that follows. */
+export type RegisterInvitationRequest = Omit<RegisterRequest, "role"> & {
+  invitation_token: string;
+};
+
+export type CheckEmailRequest = {
+  email: string;
 };
 
 export type ForgotPasswordRequest = {
@@ -28,6 +46,10 @@ export type ChangePasswordRequest = {
   old_password: string;
   new_password: string;
   logout_other_sessions: boolean;
+};
+
+export type ConfirmEmailRequest = {
+  token: string;
 };
 
 export type LoginResponse = {

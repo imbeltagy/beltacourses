@@ -1,59 +1,34 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Button, Card } from "@repo/frontend/ui";
-import { Form } from "@repo/frontend/components/form/form-provider";
-import { RHFInput } from "@repo/frontend/components/form/rhf-input";
-import { RHFRadioGroup } from "@repo/frontend/components/form/rhf-radio-group";
-import { useRegisterForm } from "../hooks/use-register-form";
+import { AuthForm } from "../../../../components/auth-form";
+import type { RegisterableRole } from "../../../../types/api/auth";
+import { useBackToRoleChoice } from "../hooks/use-back-to-role-choice";
+import { useRegisterSubmit } from "../hooks/use-register-submit";
+import { AccountFields } from "./account-fields";
+import { RegisterCard } from "./register-card";
 
-const FORM_ID = "register-form";
-
-export function RegisterForm() {
-  const t = useTranslations();
-  const { form, onSubmit, isTeacher, roleOptions } = useRegisterForm();
-  const { isSubmitting } = form.formState;
+export function RegisterForm({
+  role,
+  redirectTo,
+}: {
+  role: RegisterableRole;
+  redirectTo: string | undefined;
+}) {
+  const t = useTranslations("auth.register");
+  const submission = useRegisterSubmit({ role, redirectTo });
+  const backToRoleChoice = useBackToRoleChoice(redirectTo);
 
   return (
-    <>
-      <Card.Content className="p-0">
-        <Form
-          onSubmit={onSubmit}
-          methods={form}
-          id={FORM_ID}
-          className="flex flex-col gap-6"
-        >
-          <RHFInput name="name" label={t("common.fullName")} type="text" />
-          <RHFInput name="email" label={t("common.email")} type="email" />
-          <RHFInput
-            name="password"
-            label={t("common.password")}
-            type="password"
-          />
-          <RHFRadioGroup
-            name="role"
-            label={t("auth.register.roleLabel")}
-            options={roleOptions}
-          />
-
-          {isTeacher && (
-            <RHFInput name="bio" label={t("common.bio")} multiline />
-          )}
-        </Form>
-      </Card.Content>
-
-      <Card.Footer className="flex-col gap-3 p-0">
-        <Button
-          type="submit"
-          className="w-full cursor-pointer"
-          form={FORM_ID}
-          isPending={isSubmitting}
-          size="lg"
-          variant="primary"
-        >
-          {t("auth.register.submit")}
-        </Button>
-      </Card.Footer>
-    </>
+    <RegisterCard
+      title={t("title")}
+      subtitle={t("subtitle")}
+      redirectTo={redirectTo}
+      onBack={backToRoleChoice}
+    >
+      <AuthForm {...submission} submitLabel={t("submit")}>
+        <AccountFields />
+      </AuthForm>
+    </RegisterCard>
   );
 }

@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
-import { RHFCheckbox } from "@repo/frontend/components/form/rhf-checkbox";
 import { RHFDatePicker } from "@repo/frontend/components/form/rhf-date-picker";
 import { RHFFileInput } from "@repo/frontend/components/form/rhf-file-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
@@ -14,6 +13,7 @@ import { useUserForm } from "./use-user-form";
 export function UserForm({ user }: { user?: User }) {
   const t = useTranslations("admin.users.form");
   const tCommon = useTranslations("common");
+  const tProfile = useTranslations("profile");
   const { form, isEdit, onSubmit, roleOptions, genderOptions } =
     useUserForm(user);
   const { isSubmitting, isDirty } = form.formState;
@@ -42,10 +42,14 @@ export function UserForm({ user }: { user?: User }) {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <RHFSelect name="gender" label={t("gender")} options={genderOptions} />
+        <RHFSelect
+          name="gender"
+          label={tProfile("gender")}
+          options={genderOptions}
+        />
         <RHFDatePicker
           name="date_of_birth"
-          label={t("dateOfBirth")}
+          label={tProfile("dateOfBirth")}
           maxDate={new Date().toISOString().slice(0, 10)}
         />
       </div>
@@ -53,11 +57,10 @@ export function UserForm({ user }: { user?: User }) {
       <RHFInput name="bio" label={tCommon("bio")} multiline rows={4} />
       <RHFFileInput
         name="avatar"
-        label={t("avatar")}
+        label={tProfile("avatar")}
         accept="image/*"
-        helperText={isEdit ? t("avatarReplaceHint") : undefined}
+        helperText={isEdit ? tProfile("avatarReplaceHint") : undefined}
       />
-      <RHFCheckbox name="confirmed" label={t("confirmed")} />
 
       <div>
         <Button

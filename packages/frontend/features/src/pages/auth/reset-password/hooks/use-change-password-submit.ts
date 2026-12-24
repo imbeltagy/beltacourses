@@ -24,7 +24,9 @@ export function useChangePasswordSubmit() {
     });
 
     if (!result.success) {
-      toast.danger(localizeError(tErrors, result.error, "changePassword"));
+      form.setError("root", {
+        message: localizeError(tErrors, result.error, "changePassword"),
+      });
       return;
     }
 

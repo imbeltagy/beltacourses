@@ -1,9 +1,15 @@
 "use client";
 
+import { useId, useMemo } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Checkbox, Label } from "@repo/frontend/ui";
 import type { PermissionCatalog } from "../../types/api/groups";
+import {
+  deselectPermission,
+  selectPermission,
+  toPermissionDependencies,
+} from "./permission-dependencies";
 
 /**
  * One section per catalog resource, one checkbox per permission. The form
@@ -19,6 +25,11 @@ export function PermissionPicker({
 }) {
   const t = useTranslations("admin.groups.form");
   const { control } = useFormContext();
+  const hintId = useId();
+  const dependencies = useMemo(
+    () => toPermissionDependencies(catalog),
+    [catalog],
+  );
 
   return (
     <Controller
@@ -29,12 +40,12 @@ export function PermissionPicker({
         const toggle = (permission: string, checked: boolean) =>
           onChange(
             checked
-              ? [...selected, permission]
-              : selected.filter((p) => p !== permission),
+              ? selectPermission(selected, permission, dependencies)
+              : deselectPermission(selected, permission, dependencies),
           );
 
         return (
-          <fieldset className="flex flex-col gap-3">
+          <fieldset className="flex flex-col gap-3" aria-describedby={hintId}>
             <legend
               className={
                 error
@@ -44,6 +55,9 @@ export function PermissionPicker({
             >
               {t("permissions")}
             </legend>
+            <p id={hintId} className="text-muted text-sm">
+              {t("permissionsHint")}
+            </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
               {Object.entries(catalog).map(([resource, actions]) => (
@@ -52,7 +66,7 @@ export function PermissionPicker({
                     {resource.toLowerCase()}
                   </div>
                   <div className="flex flex-col gap-2">
-                    {Object.entries(actions).map(([action, permission]) => (
+                    {Object.entries(actions).map(([action, { permission }]) => (
                       <Checkbox
                         key={permission}
                         isSelected={selected.includes(permission)}
@@ -63,6 +77,7 @@ export function PermissionPicker({
                             <Checkbox.Indicator />
                           </Checkbox.Control>
                           <Label
+                            dir="ltr"
                             className="cursor-pointer font-mono text-xs font-normal"
                             title={action}
                           >

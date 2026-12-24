@@ -9,9 +9,13 @@ import { useModeratorLoginForm } from "../hooks/use-moderator-login-form";
 
 const FORM_ID = "moderator-login-form";
 
-export function ModeratorLoginForm() {
+export function ModeratorLoginForm({
+  redirectTo,
+}: {
+  redirectTo: string | undefined;
+}) {
   const t = useTranslations();
-  const { form, onSubmit } = useModeratorLoginForm();
+  const { form, onSubmit } = useModeratorLoginForm({ redirectTo });
   const { isSubmitting } = form.formState;
 
   return (
@@ -30,7 +34,7 @@ export function ModeratorLoginForm() {
               label={t("common.password")}
               type="password"
             />
-            <ForgotPasswordLink />
+            <ForgotPasswordLink redirectTo={redirectTo} />
           </div>
         </Form>
       </Card.Content>

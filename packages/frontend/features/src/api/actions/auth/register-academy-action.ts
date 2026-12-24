@@ -1,0 +1,31 @@
+import { postRegisterAcademyEndpoint } from "../../../configs/endpoints";
+import type { ActionResult } from "../../../types/action";
+import type { RegisterAcademyRequest } from "../../../types/api/auth";
+import { toFormData } from "../../../utils/to-form-data";
+import { registerAndLogin } from "../utils/register-and-login";
+
+export function registerAcademyAction(
+  {
+    email,
+    password,
+    name,
+    academy_name,
+    academy_description,
+    academy_logo,
+  }: RegisterAcademyRequest,
+  locale: string,
+): Promise<ActionResult> {
+  return registerAndLogin({
+    endpoint: postRegisterAcademyEndpoint(),
+    body: toFormData({
+      email,
+      password,
+      name,
+      academy_name,
+      academy_description,
+      academy_logo,
+    }),
+    credentials: { email, password },
+    locale,
+  });
+}

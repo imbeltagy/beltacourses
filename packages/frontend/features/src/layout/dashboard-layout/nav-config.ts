@@ -1,4 +1,5 @@
-import { Home, Shield, Users, type LucideIcon } from "lucide-react";
+import { Building2, Home, Shield, Users, type LucideIcon } from "lucide-react";
+import type { Permission } from "../../types/api/permissions";
 
 /**
  * Labels are message keys under `nav.items` / `nav.headings`, not strings —
@@ -10,13 +11,15 @@ import { Home, Shield, Users, type LucideIcon } from "lucide-react";
  */
 export type NavItem = {
   path: string;
-  id: "home" | "users" | "groups";
+  id: "home" | "users" | "groups" | "academies";
   icon: LucideIcon;
   /**
    * Highlight the item for any path beneath it, not just an exact match.
    * Off for `/`, or it would match everything.
    */
   matchNested?: boolean;
+  /** The item is shown only to an admin who holds it. */
+  permission?: Permission;
 };
 
 export type NavSection = {
@@ -33,6 +36,13 @@ export const navigation: NavSection[] = [
     items: [
       { path: "/users", id: "users", icon: Users, matchNested: true },
       { path: "/groups", id: "groups", icon: Shield, matchNested: true },
+      {
+        path: "/academies",
+        id: "academies",
+        icon: Building2,
+        matchNested: true,
+        permission: "academies:read",
+      },
     ],
   },
 ];

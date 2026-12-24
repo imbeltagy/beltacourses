@@ -39,7 +39,9 @@ import { AssignUserGroupDto } from '../dto/request/assign-user-group.dto';
 import { CreateUserDto } from '../dto/request/create-user.dto';
 import { ListUsersQueryDto } from '../dto/request/list-users.dto';
 import { UpdateUserDto } from '../dto/request/update-user.dto';
+import { CurrentUserResponseDto } from '../dto/response/current-user.dto';
 import { ListUsersResponseDto } from '../dto/response/list-users.dto';
+import { UserDetailsResponseDto } from '../dto/response/user-details.dto';
 import { UserResponseDto } from '../dto/response/user.dto';
 import { IamFacade } from '../iam.facade';
 import { UserMapper } from '../mappers/user.mapper';
@@ -83,26 +85,43 @@ export class UsersController {
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_READ })
   @ApiOperation({ summary: 'List users' })
   @ApiOkResponse({ type: ListUsersResponseDto })
-  async list(@Query() query: ListUsersQueryDto): Promise<ListUsersResponseDto> {
-    const result = await this.iam.listUsers(query);
+  async list(
+    @CurrentUser() caller: RequestUser,
+    @Query() query: ListUsersQueryDto,
+  ): Promise<ListUsersResponseDto> {
+    const result = await this.iam.listUsers(query, caller);
     return UserMapper.toListDto(result);
   }
 
   @Get('me')
-  @Auth({ public: false })
+  @Auth({ public: false, ignore_email_confirmation: true })
   @ApiOperation({ summary: 'Get my own profile' })
-  @ApiOkResponse({ type: UserResponseDto })
-  async getMe(@CurrentUser() user: RequestUser): Promise<UserResponseDto> {
-    const profile = await this.iam.getUser(user.id);
-    return UserMapper.toDto(profile);
+  @ApiOkResponse({ type: CurrentUserResponseDto })
+  async getMe(
+    @CurrentUser() user: RequestUser,
+  ): Promise<CurrentUserResponseDto> {
+    const profile = await this.iam.getUser(user.id, user);
+    return UserMapper.toCurrentUserDto(profile, user.permissions);
   }
 
   @Patch('me')
   @UseInterceptors(FileInterceptor('avatar'))
   @ApiConsumes('multipart/form-data')
-  @Auth({ public: false })
-  @ApiOperation({ summary: 'Update my own profile' })
+  @Auth({
+    public: false,
+    ignore_email_confirmation: [Role.student, Role.teacher],
+  })
+  @ApiOperation({
+    summary: 'Update my own profile',
+    description:
+      'An academy moderator can also turn their account into a student or teacher account, once. Refresh the tokens afterwards.',
+  })
   @ApiOkResponse({ type: UserResponseDto })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description:
+      '`ROLE_CANNOT_BE_CHANGED`: `role` was sent and the main role is not academy moderator.',
+  })
   async updateMe(
     @CurrentUser() user: RequestUser,
     @Body() dto: UpdateMyProfileDto,
@@ -116,16 +135,17 @@ export class UsersController {
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_READ })
   @ApiOperation({ summary: 'Get a user by id' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiOkResponse({ type: UserResponseDto })
+  @ApiOkResponse({ type: UserDetailsResponseDto })
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
     description: 'Unknown id, or the user was soft-deleted.',
   })
   async getById(
+    @CurrentUser() caller: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<UserResponseDto> {
-    const user = await this.iam.getUser(id);
-    return UserMapper.toDto(user);
+  ): Promise<UserDetailsResponseDto> {
+    const user = await this.iam.getUser(id, caller);
+    return UserMapper.toDetailsDto(user);
   }
 
   @Patch(':id')
@@ -155,11 +175,18 @@ export class UsersController {
   @Delete(':id')
   @HttpCode(204)
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_DELETE })
-  @ApiOperation({ summary: 'Soft-delete a user' })
+  @ApiOperation({
+    summary: 'Soft-delete a user',
+    description: 'Also ends their academy memberships.',
+  })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
     description: 'Unknown id, or already deleted.',
+  })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: '`USER_OWNS_ACADEMY`: the user owns an academy.',
   })
   delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.iam.deleteUser(id);

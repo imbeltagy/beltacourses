@@ -35,16 +35,20 @@ src/
 │   ├── components/      markup used by this page only
 │   └── hooks/           this page's state and submit handlers
 ├── layout/<name>/       page shells (auth-layout, app-header, dashboard-layout, ...) plus
-│                        auth-provider and auth-guard
+│                        auth-provider, auth-guard and email-confirmation-gate
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
+├── api/actions/utils/   steps that several actions share (register-and-login)
 ├── api/hooks/<area>/    react-query hook per action (login-hook.ts → useLogin)
 ├── api/query-keys.ts    every query key
 ├── api/route-handlers/  auth/ (login, moderator-login, refresh, logout,
 │                        reset-password, change-password), utils/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
-├── utils/               localize-error, action-error, decode-reset-token, ...
-└── hooks/               use-query-state, use-hydrated, use-send-reset-link
+├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps
+├── utils/               localize-error, action-error, has-permission, decode-reset-token,
+│                        safe-redirect-path, with-query, ...
+└── hooks/               use-query-state, use-can, use-debounced-value, use-gender-options, use-hydrated,
+                         use-send-reset-link, use-send-confirmation-email
 ```
 
 ### The page triad
@@ -72,13 +76,15 @@ Client components use the react-query hooks in `api/hooks/<area>/`, one
 `<purpose>-hook.ts` per action. Queries unwrap the result and throw an `ActionError`
 (`errorCode(error)` gives the code for `localizeError`); mutations resolve to the
 `{ success, error }` result and invalidate the related `api/query-keys.ts` keys.
-`useGetCurrentUser` loads the signed-in user.
+`useGetCurrentUser` loads the signed-in user, and `useCan` tells whether they hold a permission.
 
 `api/route-handlers/` holds the only code that sets or clears the httpOnly auth
 cookies (login, moderator-login, refresh, logout, reset-password, change-password), each exported as `POST` and
 re-exported by the apps as `app/api/auth/**/route.ts`. Cookies expire with their
 tokens. `layout/auth-provider` hydrates `useAuthStore` from the access cookie;
 `layout/auth-guard` redirects to `/login` when neither cookie exists.
+`layout/email-confirmation-gate` shows the "Confirm your email" page instead of the app
+to users who can do nothing until they confirm.
 
 `types/api/` mirrors the API's wire shapes. These are hand-written rather than
 generated from the OpenAPI schema for now; if that becomes a drift problem the

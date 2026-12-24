@@ -2,13 +2,13 @@
 
 import { useTranslations } from "next-intl";
 import { AuthCard } from "../../../../components/auth-card";
+import { CheckingSession } from "../../../../components/checking-session";
+import { OtherAccount } from "../../../../components/other-account";
+import { SessionCheckError } from "../../../../components/session-check-error";
 import { useResetLink } from "../hooks/use-reset-link";
-import { CheckingSession } from "./checking-session";
 import { InvalidLink } from "./invalid-link";
 import { LogoutOtherSessionsField } from "./logout-other-sessions-field";
-import { OtherAccount } from "./other-account";
 import { ResetPasswordForm } from "./reset-password-form";
-import { SessionCheckError } from "./session-check-error";
 
 export function ResetLink({
   token,
@@ -22,6 +22,7 @@ export function ResetLink({
   const t = useTranslations(
     isFirstPassword ? "auth.setPassword" : "auth.resetPassword",
   );
+  const tOtherAccount = useTranslations("auth.otherAccount");
   const { state, onRejected } = useResetLink({ token, hasSession });
 
   switch (state.status) {
@@ -32,8 +33,10 @@ export function ResetLink({
     case "otherAccount":
       return (
         <OtherAccount
-          currentEmail={state.currentEmail}
-          linkEmail={state.linkEmail}
+          subtitle={tOtherAccount("subtitle", {
+            currentEmail: state.currentEmail,
+            linkEmail: state.linkEmail,
+          })}
         />
       );
     case "sessionCheckFailed":

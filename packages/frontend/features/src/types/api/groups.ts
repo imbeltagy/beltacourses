@@ -25,12 +25,21 @@ export type ListGroupsQuery = PaginationQuery & {
 
 export type ListGroupsResponse = Paginated<Group>;
 
+export type PermissionCatalogEntry = {
+  permission: string;
+  /** Permissions this one makes no sense without. The API does not enforce it. */
+  depends_on: string[];
+};
+
 /**
- * `GET /groups/permissions` — resource -> action -> permission string, e.g.
- * `{ USERS: { READ: "users:read", ... }, GROUPS: { ... } }`. A UI renders one
- * section per resource.
+ * `GET /groups/permissions` — resource -> action -> entry, e.g.
+ * `{ USERS: { READ: { permission: "users:read", depends_on: [] }, ... } }`.
+ * A UI renders one section per resource.
  */
-export type PermissionCatalog = Record<string, Record<string, string>>;
+export type PermissionCatalog = Record<
+  string,
+  Record<string, PermissionCatalogEntry>
+>;
 
 export type CreateGroupInput = {
   name: string;

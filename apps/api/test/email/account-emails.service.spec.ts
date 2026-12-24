@@ -89,6 +89,71 @@ describe('AccountEmailsService', () => {
     });
   });
 
+  describe('sendEmailConfirmation', () => {
+    it.each([
+      ['a client to the public app', student, 'https://app.example.com'],
+      ['an admin to the admin app', admin, 'https://admin.example.com'],
+    ])('links %s for 24 hours', async (_, user, frontend) => {
+      await expect(
+        service.sendEmailConfirmation(user, 'a-token', 'ar'),
+      ).resolves.toBe(true);
+
+      expect(emailService.send).toHaveBeenCalledWith('verify-email', {
+        to: user.email,
+        locale: 'ar',
+        variables: {
+          name: user.name,
+          verifyUrl: `${frontend}/ar/confirm-email?token=a-token`,
+          expiresInHours: 24,
+        },
+      });
+    });
+  });
+
+  it.each([
+    ['sendAcademyMemberRemoved', 'academy-member-removed'],
+    ['sendAcademyMemberLeft', 'academy-member-left'],
+  ] as const)('%s sends %s', async (method, template) => {
+    await service[method](student, 'Belta Academy', 'ar');
+
+    expect(emailService.send).toHaveBeenCalledWith(template, {
+      to: 'j@x.com',
+      locale: 'ar',
+      variables: { name: 'Jane', academyName: 'Belta Academy' },
+    });
+  });
+
+  it.each([
+    ['en', 'teacher', 'teacher'],
+    ['en', 'academy_moderator', 'moderator'],
+    ['ar', 'teacher', 'معلّم'],
+    ['ar', 'academy_moderator', 'مشرف'],
+  ] as const)(
+    'invites in %s as %s, linking to the public app',
+    async (locale, role, roleName) => {
+      await service.sendAcademyInvitation(
+        {
+          email: 'new@x.com',
+          role,
+          academyName: 'Belta Academy',
+          token: 'a-token',
+        },
+        locale,
+      );
+
+      expect(emailService.send).toHaveBeenCalledWith('academy-invitation', {
+        to: 'new@x.com',
+        locale,
+        variables: {
+          academyName: 'Belta Academy',
+          roleName,
+          invitationUrl: `https://app.example.com/${locale}/invitation?token=a-token`,
+          expiresInDays: 7,
+        },
+      });
+    },
+  );
+
   it('swallows a send failure so the request still succeeds', async () => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     emailService.send.mockRejectedValue(new Error('mail down'));
@@ -98,6 +163,12 @@ describe('AccountEmailsService', () => {
     ).resolves.toBeUndefined();
     await expect(
       service.sendPasswordReset(student, 'a.b.c', 'en'),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.sendEmailConfirmation(student, 'a-token', 'en'),
+    ).resolves.toBe(false);
+    await expect(
+      service.sendAcademyMemberRemoved(student, 'Belta Academy', 'en'),
     ).resolves.toBeUndefined();
   });
 });

@@ -18,8 +18,14 @@ export function Auth(options: AuthOptions) {
     );
   }
 
-  const restricted =
-    options.roles !== undefined || options.permissions !== undefined;
+  const forbiddenReasons = [
+    ...(options.roles !== undefined || options.permissions !== undefined
+      ? ['`FORBIDDEN`: the role or permissions do not allow this.']
+      : []),
+    ...(options.ignore_email_confirmation !== true
+      ? ['`EMAIL_NOT_CONFIRMED`: the email must be confirmed first.']
+      : []),
+  ];
 
   return applyDecorators(
     SetMetadata(AUTH_OPTIONS_KEY, options),
@@ -29,12 +35,11 @@ export function Auth(options: AuthOptions) {
       description:
         'Missing, invalid or expired access token, or the session was revoked.',
     }),
-    ...(restricted
+    ...(forbiddenReasons.length > 0
       ? [
           ApiForbiddenResponse({
             type: ErrorResponseDto,
-            description:
-              'Authenticated, but the role or permissions do not allow this.',
+            description: forbiddenReasons.join(' '),
           }),
         ]
       : []),

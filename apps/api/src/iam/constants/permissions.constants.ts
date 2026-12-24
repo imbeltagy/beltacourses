@@ -10,27 +10,101 @@ export const PERMISSIONS = {
   GROUPS_CREATE: 'groups:create',
   GROUPS_UPDATE: 'groups:update',
   GROUPS_DELETE: 'groups:delete',
+
+  ACADEMIES_FULL_ACCESS: 'academies:*',
+  ACADEMIES_READ: 'academies:read',
+  ACADEMIES_UPDATE: 'academies:update',
+  ACADEMIES_READ_MEMBERS: 'academies:read_members',
+  ACADEMIES_REMOVE_MEMBER: 'academies:remove_member',
+  ACADEMIES_READ_INVITATIONS: 'academies:read_invitations',
+  ACADEMIES_SEND_INVITATION: 'academies:send_invitation',
+  ACADEMIES_CANCEL_INVITATION: 'academies:cancel_invitation',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
+/** Granted only by a resource's policy, never by an admin group. */
+export const MEMBER_PERMISSIONS = {
+  ACADEMIES_LEAVE: 'academies:leave',
+} as const;
+
+/** What `@Auth()` can require. */
+export type RoutePermission =
+  | Permission
+  | (typeof MEMBER_PERMISSIONS)[keyof typeof MEMBER_PERMISSIONS];
+
+export type CatalogEntry = {
+  permission: Permission;
+  /** For the group form only: the API does not enforce it. */
+  depends_on: readonly Permission[];
+};
+
 /** The shape `GET /groups/permissions` returns */
 export const PERMISSION_GROUPS = {
   USERS: {
-    FULL_ACCESS: PERMISSIONS.USERS_FULL_ACCESS,
-    READ: PERMISSIONS.USERS_READ,
-    CREATE: PERMISSIONS.USERS_CREATE,
-    UPDATE: PERMISSIONS.USERS_UPDATE,
-    DELETE: PERMISSIONS.USERS_DELETE,
+    FULL_ACCESS: { permission: PERMISSIONS.USERS_FULL_ACCESS, depends_on: [] },
+    READ: { permission: PERMISSIONS.USERS_READ, depends_on: [] },
+    CREATE: {
+      permission: PERMISSIONS.USERS_CREATE,
+      depends_on: [PERMISSIONS.USERS_READ],
+    },
+    UPDATE: {
+      permission: PERMISSIONS.USERS_UPDATE,
+      depends_on: [PERMISSIONS.USERS_READ],
+    },
+    DELETE: {
+      permission: PERMISSIONS.USERS_DELETE,
+      depends_on: [PERMISSIONS.USERS_READ],
+    },
   },
   GROUPS: {
-    FULL_ACCESS: PERMISSIONS.GROUPS_FULL_ACCESS,
-    READ: PERMISSIONS.GROUPS_READ,
-    CREATE: PERMISSIONS.GROUPS_CREATE,
-    UPDATE: PERMISSIONS.GROUPS_UPDATE,
-    DELETE: PERMISSIONS.GROUPS_DELETE,
+    FULL_ACCESS: { permission: PERMISSIONS.GROUPS_FULL_ACCESS, depends_on: [] },
+    READ: { permission: PERMISSIONS.GROUPS_READ, depends_on: [] },
+    CREATE: {
+      permission: PERMISSIONS.GROUPS_CREATE,
+      depends_on: [PERMISSIONS.GROUPS_READ],
+    },
+    UPDATE: {
+      permission: PERMISSIONS.GROUPS_UPDATE,
+      depends_on: [PERMISSIONS.GROUPS_READ],
+    },
+    DELETE: {
+      permission: PERMISSIONS.GROUPS_DELETE,
+      depends_on: [PERMISSIONS.GROUPS_READ],
+    },
   },
-} as const;
+  ACADEMIES: {
+    FULL_ACCESS: {
+      permission: PERMISSIONS.ACADEMIES_FULL_ACCESS,
+      depends_on: [],
+    },
+    READ: { permission: PERMISSIONS.ACADEMIES_READ, depends_on: [] },
+    UPDATE: {
+      permission: PERMISSIONS.ACADEMIES_UPDATE,
+      depends_on: [PERMISSIONS.ACADEMIES_READ],
+    },
+    READ_MEMBERS: {
+      permission: PERMISSIONS.ACADEMIES_READ_MEMBERS,
+      depends_on: [PERMISSIONS.ACADEMIES_READ],
+    },
+    REMOVE_MEMBER: {
+      permission: PERMISSIONS.ACADEMIES_REMOVE_MEMBER,
+      depends_on: [PERMISSIONS.ACADEMIES_READ_MEMBERS],
+    },
+    READ_INVITATIONS: {
+      permission: PERMISSIONS.ACADEMIES_READ_INVITATIONS,
+      depends_on: [PERMISSIONS.ACADEMIES_READ],
+    },
+    SEND_INVITATION: {
+      permission: PERMISSIONS.ACADEMIES_SEND_INVITATION,
+      depends_on: [PERMISSIONS.ACADEMIES_READ_INVITATIONS],
+    },
+    CANCEL_INVITATION: {
+      permission: PERMISSIONS.ACADEMIES_CANCEL_INVITATION,
+      depends_on: [PERMISSIONS.ACADEMIES_READ_INVITATIONS],
+    },
+  },
+} as const satisfies Record<string, Record<string, CatalogEntry>>;
 
 /** Flat allow-list. `POST/PATCH /groups` validates every incoming string against this. */
 export const ALL_PERMISSIONS: readonly Permission[] = Object.values(

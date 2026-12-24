@@ -47,8 +47,8 @@ immediately, so a revoked permission can't keep being used for the rest of a liv
 
 ## Rate limiting
 
-Sign-in and the three password endpoints are each limited to 5 attempts per minute per caller, and
-credential refresh to 30; every other request uses the platform's normal, higher limit. The web
+Sign-in, the three password endpoints, both sign-up endpoints and the email check are each limited to 5
+attempts per minute per caller, and credential refresh to 30; every other request uses the platform's normal, higher limit. The web
 apps sign in on the caller's behalf, so they forward the caller's address, and the API believes it
 only from the hosts in `TRUST_PROXY`.
 
@@ -80,6 +80,9 @@ expires_in, refresh_expires_in }`.
   sessions of the same user are untouched.
 - `POST /auth/forgot-password`, `POST /auth/reset-password` and `POST /auth/change-password`: see
   [Passwords](#passwords).
+- `POST /auth/register/academy` signs up an academy moderator together with an academy, and
+  `POST /auth/check-email` answers `204`, or `409` `EMAIL_ALREADY_EXISTS`. See
+  [08-academies.md](./08-academies.md#registration).
 - `DELETE /users/:id/group` (`super_admin`) unassigns an admin's group, next to the existing
   `PUT /users/:id/group`.
 
@@ -91,8 +94,8 @@ expires_in, refresh_expires_in }`.
 - Header `alg` is pinned to `HS256` on sign and verify; any other algorithm is rejected. Header `typ`
   is `at+jwt` for access and `rt+jwt` for refresh, and verify rejects a mismatch, so one cannot be
   used as the other. No `kid`: there is one key per token kind.
-- Access claims: `sub`, `sid`, `role`, `email`, `name`, `iss`, `aud`, `iat`, `exp`. Refresh claims:
-  `sid`, `userId`, `jti`, `iss`, `aud`, `iat`, `exp`. The refresh `jti` is a random UUID per token:
+- Access claims: `sub`, `sid`, `role`, `email`, `name`, `email_confirmed`, `iss`, `aud`, `iat`, `exp`.
+  Refresh claims: `sid`, `userId`, `jti`, `iss`, `aud`, `iat`, `exp`. The refresh `jti` is a random UUID per token:
   without it two refreshes in the same second would sign identical tokens (same hash), which would
   defeat single-use rotation.
 - `aud` is the `API_DOMAIN` env. `iss` is `${API_DOMAIN}/auth/login` for clients and
@@ -162,6 +165,8 @@ follow the user's role, as in login.
 - Order: verify the JWT, load the user, check the `jti`, check that the password differs, hash, then
   compare-and-delete the `jti` atomically. Only then update the password and the sessions. A rejected
   password therefore does not use up the link, and of two parallel submits exactly one wins.
+- A successful reset also confirms the user's email, in the same write as the password. See
+  [11-email-confirmation.md](./11-email-confirmation.md).
 
 ### Races
 
@@ -202,26 +207,40 @@ to show in this order:
 - One global `AuthGuard` (`APP_GUARD`, provided by `IamModule`) does authentication and authorization.
   Every route declares its access with `@Auth()`; there are no separate roles or permissions guards
   or decorators.
-- `@Auth()` takes one options object: `public`, `roles`, `permissions`. `{ public: true }` lets a
-  request with a missing or invalid token through with `request.user` set to `null`; it cannot carry
-  `roles` or `permissions`.
-  `{ public: false }` means any authenticated user. `@Auth({})` is a type error. It also adds the
+- `@Auth()` takes one options object: `public`, `roles`, `permissions`, `access`,
+  `ignore_email_confirmation`.
+  `{ public: true }` lets a request with a missing or invalid token through with `request.user` set to
+  `null`; it cannot carry any of the other options.
+  `{ public: false }` means any authenticated user with a confirmed email. `@Auth({})` is a type error. It also adds the
   bearer-auth and `401`/`403` Swagger documentation unless the route is public.
+- `access` moves the check of a resource's permissions from global to one resource, so clients can pass too.
+  See [10-resource-access.md](./10-resource-access.md).
+- `ignore_email_confirmation` lets unconfirmed users in: `true` for every main role, or a list of roles.
+  [11-email-confirmation.md](./11-email-confirmation.md#enforcement) lists the routes that use it.
 - A route with no `@Auth()` metadata throws a plain error, so a forgotten decorator is a `500` wiring
-  failure, never an open route. Login, register, refresh, forgot-password,
-  reset-password and health are `{ public: true }`.
+  failure, never an open route. Login, all three register endpoints, check-email, refresh,
+  forgot-password, reset-password, confirm-email, the invitation lookup and health are `{ public: true }`.
 - Order of decisions: no bearer token → `UNAUTHORIZED` `401`; verification fails (signature,
   `alg`, `typ`, `iss`, `aud`, role/issuer mismatch) → `UNAUTHORIZED` `401`; role not in the
-  required roles, or a client on a route that requires permissions → `FORBIDDEN` `403`; no live
-  session for `sid` → `SESSION_EXPIRED` `401`.
+  required roles, or a client on a route that requires a global permission → `FORBIDDEN` `403`; no live
+  session for `sid` → `SESSION_EXPIRED` `401`; an admin without the required global permissions → `FORBIDDEN`
+  `403`; an unconfirmed email on a route that does not ignore it → `EMAIL_NOT_CONFIRMED` `403`; then each
+  resource in `access`: malformed or unknown id → `404`, a permission not held on it → `FORBIDDEN` `403`.
 - The session check applies to every role, so ending a session takes effect on the next request.
 - An admin must hold every required permission in the session snapshot, else `403`;
   `super_admin` bypasses the permission check.
-- `request.user` is `{ id, email, name, role, sid, groupId, permissions }`; for clients `groupId` is
-  `null` and `permissions` is `[]`. `@CurrentUser()` returns it, or `null` on a public route.
+- `request.user` is `{ id, email, emailConfirmed, name, role, sid, groupId, permissions }`; for clients
+  `groupId` is `null` and `permissions` is `[]`. `@CurrentUser()` returns it, or `null` on a public route.
+- `GET /users/me` also returns `permissions`, taken from the session, so the admin app knows what to show. It is
+  empty for clients and for `super_admin`, whose role stands for everything. No other user response has it.
+  The admin app checks them with `hasPermission`, directly or through `useCan`, which honours `resource:*` as
+  the guard does. Hiding something is only a convenience: the API decides.
 - Permissions are `resource:action` strings with per-segment `*` wildcards (Apache Shiro
-  convention), from a hardcoded catalog covering `users` and `groups`. Matching lives in
+  convention), from a hardcoded catalog covering `users`, `groups` and `academies`. Matching lives in
   `hasAllPermissions`.
+- `GET /groups/permissions` returns each catalog entry as `{ permission, depends_on }`. `depends_on` only
+  helps the group form; `POST` and `PATCH /groups` do not enforce it. The form follows it through all levels
+  (`components/group-form/permission-dependencies.ts`). `resource:*` has no dependencies, so it stands alone.
 - An admin belongs to at most one group; their effective permissions are exactly the group's.
   Deleting a group is permanent: its permissions cascade and its admins are left with no group, so
   they hold no permissions.
@@ -237,11 +256,13 @@ are used by one app. Nothing here is shared through `@repo/backend`.
 ```
 controllers (auth, users, groups)  →  IamFacade  →  AuthService, SessionService,
                                                     PasswordService, PasswordResetService,
+                                                    EmailConfirmationService,
                                                     UserService, GroupsService,
                                                     AccountEmailsService
 AuthService     →  TokensUtil, PasswordService, SessionService
 SessionService  →  SessionRepository  →  Redis
 PasswordResetService  →  TokensUtil, PasswordResetRepository  →  Redis
+EmailConfirmationService  →  EmailConfirmationRepository  →  Redis
 UserService     →  UserRepository, StorageService
 GroupsService   →  GroupsRepository
 ```
@@ -250,8 +271,8 @@ GroupsService   →  GroupsRepository
 - Sub-services never inject each other. `IamFacade` holds every rule that crosses them: loading
   permissions at login and refresh, revoking sessions, sending the account emails. The modules for
   auth, user and groups export only their services; `IamModule` provides the facade, the three
-  controllers and the global guard.
-- The account-created and reset-password emails are sent from the facade by `AccountEmailsService`
+  controllers and the global guard, and exports only the facade. Registering from an academy invitation calls it.
+- The account-created, reset-password and verify-email emails are sent from the facade by `AccountEmailsService`
   (`apps/api/src/email/`), which also builds the link. A failure is logged and swallowed; it never
   fails the request.
 
@@ -263,25 +284,11 @@ The facade calls `SessionService.removeAllForUser` for every affected user when:
 - a group's permissions change (the user ids are read first), or a group is deleted (the user ids
   are read before the delete, because the foreign key then sets `group_id` to null);
 - a user is soft-deleted;
-- a user's role changes;
+- a user's role is changed by staff;
 - a password is reset or changed with `logout_other_sessions: true`.
 
 Deploy note: the session keys and the token claims changed, so every session that existed before the
 rollout is invalidated once.
-
-## Proposed: verify before saving (to do later)
-
-Not built. Sign-up does not create a user until the email is verified.
-
-- Registering stores a **pending registration** (email, tenant, hashed password, profile, expiry) or an
-  equivalent signed token, and sends the verification email. No `users` row exists yet.
-- Clicking the link creates the user, already confirmed.
-- Nobody can squat someone else's email, and unverified attempts leave no junk rows.
-- A registration for an email that already has an account gets the same response as a new one, so the
-  form never reveals who has an account.
-- Replaces the current flow, which creates the row first and sets `confirmed` later.
-- Accounts stay separate per tenant (see [07-tenancy-and-courses.md](./07-tenancy-and-courses.md)), so
-  the pending registration and its link carry the tenant.
 
 ## Glossary
 

@@ -2,7 +2,6 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Gender } from '@repo/db';
 import { Transform } from 'class-transformer';
 import {
-  IsBoolean,
   IsDateString,
   IsIn,
   IsOptional,
@@ -11,14 +10,14 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
-import { blankToNull, toBoolean } from '@repo/backend/transforms';
+import { blankToNull, toUnixLineBreaks } from '@repo/backend/transforms';
 
 /**
  * Forms can't send JSON `null`, so a nullable field is cleared by sending it blank.
  */
 export class UpdateUserDto {
   @ApiPropertyOptional({ minLength: 2, maxLength: 100 })
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
@@ -33,15 +32,10 @@ export class UpdateUserDto {
   @IsString()
   avatar?: Express.Multer.File;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @Transform(toBoolean)
-  @IsBoolean()
-  confirmed?: boolean;
-
   @ApiPropertyOptional({ maxLength: 1000, nullable: true })
   @IsOptional()
   @Transform(blankToNull)
+  @Transform(toUnixLineBreaks)
   @ValidateIf((_, value) => value !== null)
   @IsString()
   @MaxLength(1000)

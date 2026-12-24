@@ -1,1 +1,1 @@
-export { default } from "@repo/frontend-features/pages/auth/login";
+export { default, metadata } from "@repo/frontend-features/pages/auth/login";

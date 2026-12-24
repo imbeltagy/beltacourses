@@ -1,11 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { toast } from "@repo/frontend/ui";
 import { useForgotPassword } from "../api/hooks/auth/forgot-password-hook";
 import { localizeError } from "../utils/localize-error";
 
-export function useSendResetLink({ onSent }: { onSent: () => void }) {
+export function useSendResetLink({
+  onSent,
+  onError,
+}: {
+  onSent: () => void;
+  onError: (message: string) => void;
+}) {
   const { mutateAsync: forgotPassword, isPending } = useForgotPassword();
   const tErrors = useTranslations("errors");
 
@@ -13,7 +18,7 @@ export function useSendResetLink({ onSent }: { onSent: () => void }) {
     const result = await forgotPassword({ email });
 
     if (!result.success) {
-      toast.danger(localizeError(tErrors, result.error, "forgotPassword"));
+      onError(localizeError(tErrors, result.error, "forgotPassword"));
       return;
     }
 

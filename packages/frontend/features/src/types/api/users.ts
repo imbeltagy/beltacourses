@@ -1,3 +1,5 @@
+import type { UserAcademy } from "./academies";
+import type { RegisterableRole } from "./auth";
 import type { Paginated, PaginationQuery } from "./common";
 
 export const ROLES = [
@@ -47,10 +49,21 @@ export type User = {
   updated_at: string;
 };
 
+export type UserDetails = User & {
+  /** `null` when the caller may not read academies. */
+  academies: UserAcademy[] | null;
+};
+
+export type CurrentUser = UserDetails & {
+  permissions: string[];
+};
+
 export type ListUsersQuery = PaginationQuery & {
   role?: Role;
   /** Matches name or email, case-insensitive. */
   search?: string;
+  /** Current members of this academy. */
+  academy_id?: string;
 };
 
 export type ListUsersResponse = Paginated<User>;
@@ -59,7 +72,6 @@ export type CreateUserInput = {
   email: string;
   name: string;
   role?: Exclude<Role, "super_admin">;
-  confirmed?: boolean;
   bio?: string;
   gender?: Gender;
   date_of_birth?: string;
@@ -68,9 +80,12 @@ export type CreateUserInput = {
 
 export type UpdateUserInput = {
   name?: string;
-  confirmed?: boolean;
   bio?: string | null;
   gender?: Gender | null;
   date_of_birth?: string | null;
   avatar?: File;
+};
+
+export type UpdateCurrentUserInput = UpdateUserInput & {
+  role?: RegisterableRole;
 };

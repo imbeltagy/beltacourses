@@ -1,0 +1,71 @@
+model Academy {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+
+  logo_id String?
+  logo    FileMetadata? @relation(fields: [logo_id], references: [id], onDelete: SetNull)
+
+  members     AcademyMember[]
+  invitations AcademyInvitation[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("academies")
+}
+
+// The migration adds a partial unique index Prisma cannot express: one `owner` per academy.
+model AcademyMember {
+  id   String      @id @default(uuid())
+  role AcademyRole
+
+  academy_id String
+  academy    Academy @relation(fields: [academy_id], references: [id], onDelete: Cascade)
+
+  user_id String
+  user    User   @relation(fields: [user_id], references: [id])
+
+  joined_at  DateTime  @default(now())
+  deleted_at DateTime?
+
+  @@unique([academy_id, user_id])
+  @@index([user_id])
+  @@map("academy_members")
+}
+
+// The migration adds a partial unique index Prisma cannot express: one `pending` row per
+// (academy_id, email, role).
+model AcademyInvitation {
+  id         String                  @id @default(uuid())
+  email      String
+  role       AcademyRole
+  token_hash String                  @unique
+  status     AcademyInvitationStatus @default(pending)
+  expires_at DateTime
+
+  academy_id String
+  academy    Academy @relation(fields: [academy_id], references: [id], onDelete: Cascade)
+
+  invited_by String?
+  inviter    User?   @relation(fields: [invited_by], references: [id], onDelete: SetNull)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([academy_id])
+  @@map("academy_invitations")
+}
+
+enum AcademyRole {
+  owner
+  academy_moderator
+  teacher
+}
+
+enum AcademyInvitationStatus {
+  pending
+  accepted
+  declined
+  cancelled
+}

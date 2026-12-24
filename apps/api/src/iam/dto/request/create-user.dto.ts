@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Gender, Role } from '@repo/db';
 import { Transform } from 'class-transformer';
 import {
-  IsBoolean,
   IsDateString,
   IsEmail,
   IsIn,
@@ -10,9 +9,10 @@ import {
   IsString,
   MaxLength,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 import { ASSIGNABLE_ROLES } from '../../constants/auth.constants';
-import { blankToUndefined, toBoolean } from '@repo/backend/transforms';
+import { blankToUndefined, toUnixLineBreaks } from '@repo/backend/transforms';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'student@beltacourses.com' })
@@ -35,19 +35,14 @@ export class CreateUserDto {
   avatar?: Express.Multer.File;
 
   @ApiPropertyOptional({ enum: ASSIGNABLE_ROLES, default: Role.student })
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsIn(ASSIGNABLE_ROLES)
   role: Role = Role.student;
-
-  @ApiPropertyOptional({ default: false })
-  @IsOptional()
-  @Transform(toBoolean)
-  @IsBoolean()
-  confirmed: boolean = false;
 
   @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
   @Transform(blankToUndefined)
+  @Transform(toUnixLineBreaks)
   @IsString()
   @MaxLength(1000)
   bio?: string;

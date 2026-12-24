@@ -19,7 +19,7 @@ page or app does, so a library swap stays a one-package change.
 Custom components, in `src/ui/`:
 
 - `FileInput` — native file input styled with HeroUI field tokens.
-- `StatusBadge` — pill label (`default | secondary | destructive | outline`) over `Chip`.
+- `StatusBadge` — pill label (`default | secondary | destructive | outline | soft-warning | soft-danger`) over `Chip`.
   Not HeroUI's `Badge`, which is an anchored dot or count.
 - `Select` — custom, generic over options: `options`, `identifier`, `onSelect`,
   `renderListItem`, `renderLabel`, `multiple`, `keepListShown`. It shadows HeroUI's own
@@ -36,7 +36,10 @@ HeroUI differs from the shadcn habits: handlers are `onPress`, not `onClick`
 Add a component HeroUI lacks as `src/ui/<name>.tsx`, with one line in
 `src/ui/index.ts`: `export * from "./<name>.tsx";`. Import `cn` from `../utils`.
 
+`Alert` and `toast` take their background and border from their status, in `src/styles/theme.css`.
 A `password` field from `FormInput` or `RHFInput` always has its own show/hide button.
+`Form` shows the form's `root` error in an alert above the fields, and a new submit clears it. Every API error of
+a form goes there with `form.setError("root", { message })`; a toast is for errors outside a form.
 For a date use `RHFDatePicker`, never `type="date"`: its form value is a `YYYY-MM-DD` string.
 
 ## Theme
@@ -75,6 +78,7 @@ a second tsconfig and a second entry in every consumer's `transpilePackages`.
   401 it refreshes the token once through the same-origin refresh route and
   replays the request. If refresh fails, or the replay is 401 again, the session
   ends and the page reloads. Concurrent refreshes share one in-flight promise.
+  `ApiClient.refreshSession()` does the same refresh on demand.
 - `src/utils/auth-store` → `@repo/frontend/utils/auth-store`. `useAuthStore`, a
   zustand store holding the access token in memory only. React code subscribes;
   `ApiClient` reads it with `useAuthStore.getState()`. A reload re-hydrates it
@@ -82,7 +86,7 @@ a second tsconfig and a second entry in every consumer's `transpilePackages`.
 - `src/utils/img-url` → `@repo/frontend/utils/img-url`. `imgUrl(path)` builds an image URL from
   `NEXT_PUBLIC_STATIC_IMAGES_URL` (the files app; default `/`) and a path, with one `/` between.
 - `src/utils/cookies` → `@repo/frontend/utils/cookies`. `"use server"` accessors
-  over `next/headers`, keyed by the `Cookies` enum. Auth tokens are stored
+  over `next/headers`, keyed by the `Cookies` enum and named `<NEXT_PUBLIC_COOKIES_PREFIX>-<key>`. Auth tokens are stored
   httpOnly, so they are readable from the server only — never from the
   browser — and are set or cleared only by the route handlers in features.
 

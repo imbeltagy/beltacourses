@@ -43,6 +43,13 @@ Start the database:
 docker compose up -d
 ```
 
+Apply the migrations. Repeat this after every pull or branch change that adds one, or the API answers with
+"The table does not exist in the current database":
+
+```sh
+pnpm --filter @repo/db run db:deploy
+```
+
 Start the apps:
 
 ```sh
@@ -61,7 +68,8 @@ pnpm dlx turbo run dev
 | **3003** | Prisma Studio (`@repo/db`'s `dev` script).   |
 
 Both frontends read the API's location from `NEXT_PUBLIC_API_BASE_URL`; each has
-a `.env.example` to copy.
+a `.env.example` to copy. `NEXT_PUBLIC_COOKIES_PREFIX` must differ between them: it starts the name of every
+session, language and menu cookie, so signing in to one app does not sign you in to the other.
 
 ### API URLs
 
@@ -126,7 +134,8 @@ Copy `apps/admin` as the template, then:
    which declares the `@source` roots for both packages. **Without those,
    Tailwind silently emits no CSS for any class used only inside a package** —
    no error, just unstyled elements.
-4. Copy `.env.example` to `.env` and set `NEXT_PUBLIC_API_BASE_URL`.
+4. Copy `.env.example` to `.env` and set `NEXT_PUBLIC_API_BASE_URL` and a
+   `NEXT_PUBLIC_COOKIES_PREFIX` that no other app uses.
 5. Put pages in `@repo/frontend-features`, not in the app. Only what genuinely
    cannot leave the app stays: `middleware.ts`, route handlers, `not-found.tsx`,
    the root layout, and route-group layouts that guard access.

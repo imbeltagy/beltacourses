@@ -7,6 +7,9 @@ import {
   FIRST_PASSWORD_TOKEN_TTL_SECONDS,
   FORGOT_PASSWORD_TOKEN_TTL_SECONDS,
 } from './constants/token.constants';
+import { isModerator } from './constants/auth.constants';
+import { PERMISSIONS } from './constants/permissions.constants';
+import { hasGlobalPermission } from './utils/permissions.util';
 import { AccountEmailsService } from '../email/account-emails.service';
 import type { FileToUpload } from '../storage/storage.types';
 import { AuthService } from './modules/auth/auth.service';
@@ -19,9 +22,11 @@ import type { CreateUserDto } from './dto/request/create-user.dto';
 import type { ListGroupsQueryDto } from './dto/request/list-groups.dto';
 import type { ListUsersQueryDto } from './dto/request/list-users.dto';
 import type { LoginDto } from './dto/request/login.dto';
+import type { RegisterAcademyDto } from './dto/request/register-academy.dto';
 import type { RegisterDto } from './dto/request/register.dto';
 import type { ResetPasswordDto } from './dto/request/reset-password.dto';
 import type { UpdateGroupDto } from './dto/request/update-group.dto';
+import type { UpdateMyProfileDto } from './dto/request/update-my-profile.dto';
 import type { UpdateUserDto } from './dto/request/update-user.dto';
 import type { LoginResponseDto } from './dto/response/login.dto';
 import type { PermissionCatalogResponse } from './dto/response/permission-catalog.dto';
@@ -32,11 +37,14 @@ import type {
   RequestUser,
   UserWithRelations,
 } from './types/auth.types';
+import type { UserDetails } from './types/user.types';
+import type { InvitationToAnswer } from './utils/invitation.util';
+import { EmailConfirmationService } from './modules/auth/email-confirmation.service';
 import { PasswordResetService } from './modules/auth/password-reset.service';
 import { PasswordService } from './modules/auth/password.service';
 
 /**
- * The only entry point controllers use. Holds every rule that spans more
+ * The only entry point controllers and other features use. Holds every rule that spans more
  * than one sub-service; the sub-services never inject each other.
  */
 @Injectable()
@@ -47,6 +55,7 @@ export class IamFacade {
     private readonly authService: AuthService,
     private readonly passwordService: PasswordService,
     private readonly passwordResetService: PasswordResetService,
+    private readonly emailConfirmationService: EmailConfirmationService,
     private readonly sessionService: SessionService,
     private readonly userService: UserService,
     private readonly groupsService: GroupsService,
@@ -57,19 +66,113 @@ export class IamFacade {
 
   async register(
     dto: RegisterDto,
-    avatar?: FileToUpload,
+    avatar: FileToUpload | undefined,
+    locale: EmailLocale,
   ): Promise<UserWithRelations> {
     const hashedPassword = await this.passwordService.hash(dto.password);
-    return this.userService.create(
+    const user = await this.userService.create(
       {
         email: dto.email,
         name: dto.name,
         role: dto.role,
-        confirmed: false,
       },
       hashedPassword,
       avatar,
     );
+    await this.sendFirstConfirmationLink(user, locale);
+    return user;
+  }
+
+  async registerAcademy(
+    dto: RegisterAcademyDto,
+    files: { avatar?: FileToUpload; logo?: FileToUpload },
+    locale: EmailLocale,
+  ): Promise<UserWithRelations> {
+    const hashedPassword = await this.passwordService.hash(dto.password);
+    const user = await this.userService.createAcademyOwner(
+      { email: dto.email, name: dto.name },
+      hashedPassword,
+      {
+        name: dto.academy_name,
+        description: dto.academy_description,
+        logo: files.logo,
+      },
+      files.avatar,
+    );
+    await this.sendFirstConfirmationLink(user, locale);
+    return user;
+  }
+
+  /** The invitation confirms the email, so no confirmation link is sent. */
+  async registerInvited(
+    invitation: InvitationToAnswer,
+    { name, password }: Pick<RegisterDto, 'name' | 'password'>,
+    avatar?: FileToUpload,
+  ): Promise<UserWithRelations> {
+    const hashedPassword = await this.passwordService.hash(password);
+    return this.userService.createInvited(
+      invitation,
+      { name, hashedPassword },
+      avatar,
+    );
+  }
+
+  checkEmail(email: string): Promise<void> {
+    return this.userService.assertEmailIsFree(email);
+  }
+
+  async confirmEmail(token: string): Promise<void> {
+    const { userId, email } =
+      await this.emailConfirmationService.verifyToken(token);
+    const confirmed = await this.userService.confirmEmail(userId, email);
+    if (!confirmed) {
+      throw new AppException(ErrorCode.INVALID_CONFIRMATION_TOKEN);
+    }
+  }
+
+  async resendConfirmation(
+    caller: RequestUser,
+    locale: EmailLocale,
+  ): Promise<void> {
+    const user = await this.userService.findById(caller.id);
+    if (user.confirmed) return;
+
+    const sent = await this.sendConfirmationLink(user, locale);
+    if (!sent) throw new AppException(ErrorCode.EMAIL_ALREADY_SENT);
+  }
+
+  /** Never throws: the account exists, and the user can ask for a new link. */
+  private async sendFirstConfirmationLink(
+    user: UserWithRelations,
+    locale: EmailLocale,
+  ): Promise<void> {
+    try {
+      await this.sendConfirmationLink(user, locale);
+    } catch (error) {
+      this.logger.error(
+        `Could not issue a confirmation link: ${String(error)}`,
+      );
+    }
+  }
+
+  /** False when the user was already emailed a moment ago. */
+  private async sendConfirmationLink(
+    user: UserWithRelations,
+    locale: EmailLocale,
+  ): Promise<boolean> {
+    const mayEmail = await this.emailConfirmationService.startEmailCooldown(
+      user.id,
+    );
+    if (!mayEmail) return false;
+
+    const token = await this.emailConfirmationService.issueToken(user);
+    const sent = await this.accountEmails.sendEmailConfirmation(
+      user,
+      token,
+      locale,
+    );
+    if (!sent) await this.emailConfirmationService.clearEmailCooldown(user.id);
+    return true;
   }
 
   async login(dto: LoginDto): Promise<LoginResponseDto> {
@@ -126,7 +229,7 @@ export class IamFacade {
     );
     await this.passwordResetService.consume(claims);
 
-    const updated = await this.userService.updatePassword(user, hashedPassword);
+    const updated = await this.userService.resetPassword(user, hashedPassword);
     if (!updated) throw new AppException(ErrorCode.INVALID_RESET_TOKEN);
 
     if (dto.logout_other_sessions) {
@@ -276,17 +379,35 @@ export class IamFacade {
     }
   }
 
-  listUsers(query: ListUsersQueryDto): Promise<Paginated<UserWithRelations>> {
-    return this.userService.list(query);
+  listUsers(
+    query: ListUsersQueryDto,
+    caller: RequestUser,
+  ): Promise<Paginated<UserWithRelations>> {
+    return this.userService.list(
+      this.canSeeAcademies(caller)
+        ? query
+        : { ...query, academy_id: undefined },
+    );
   }
 
-  getUser(id: string): Promise<UserWithRelations> {
-    return this.userService.findById(id);
+  async getUser(id: string, caller: RequestUser): Promise<UserDetails> {
+    const user = await this.userService.findDetails(id);
+    return this.canSeeAcademies(caller)
+      ? user
+      : { ...user, academy_memberships: null };
+  }
+
+  /** A client only ever asks about themselves. */
+  private canSeeAcademies(caller: RequestUser): boolean {
+    return (
+      !isModerator(caller.role) ||
+      hasGlobalPermission(caller, PERMISSIONS.ACADEMIES_READ)
+    );
   }
 
   updateUser(
     id: string,
-    dto: UpdateUserDto,
+    dto: UpdateUserDto | UpdateMyProfileDto,
     avatar?: FileToUpload,
   ): Promise<UserWithRelations> {
     return this.userService.update(id, dto, avatar);

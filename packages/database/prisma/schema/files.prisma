@@ -11,6 +11,7 @@ model FileMetadata {
   deleted_at        DateTime?
 
   avatar_of User[]
+  logo_of   Academy[]
 
   @@map("files")
 }

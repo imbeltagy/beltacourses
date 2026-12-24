@@ -1,11 +1,11 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { Cookies } from "./cookies.constants";
+import { Cookies, COOKIES_PREFIX } from "./cookies.constants";
 
 export async function getCookie(name: Cookies): Promise<string | undefined> {
   const store = await cookies();
-  return store.get(name)?.value;
+  return store.get(prefixed(name))?.value;
 }
 
 export async function setCookie(
@@ -14,7 +14,7 @@ export async function setCookie(
   maxAge: number,
 ): Promise<void> {
   const store = await cookies();
-  store.set(name, value, {
+  store.set(prefixed(name), value, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -25,5 +25,9 @@ export async function setCookie(
 
 export async function deleteCookie(name: Cookies): Promise<void> {
   const store = await cookies();
-  store.delete(name);
+  store.delete(prefixed(name));
+}
+
+function prefixed(name: Cookies): string {
+  return `${COOKIES_PREFIX}-${name}`;
 }

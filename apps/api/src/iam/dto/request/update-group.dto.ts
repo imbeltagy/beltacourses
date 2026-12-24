@@ -5,17 +5,19 @@ import {
 } from '../../constants/permissions.constants';
 import {
   ArrayNotEmpty,
+  ArrayUnique,
   IsArray,
   IsIn,
   IsOptional,
   IsString,
   MaxLength,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 export class UpdateGroupDto {
   @ApiPropertyOptional({ minLength: 2, maxLength: 100 })
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
@@ -33,9 +35,10 @@ export class UpdateGroupDto {
     description:
       'Every value must be a permission from the hardcoded catalog. Replaces the whole set.',
   })
-  @IsOptional()
+  @ValidateIf((_, value) => value !== undefined)
   @IsArray()
   @ArrayNotEmpty()
+  @ArrayUnique()
   @IsIn(ALL_PERMISSIONS, { each: true })
   permissions?: Permission[];
 }

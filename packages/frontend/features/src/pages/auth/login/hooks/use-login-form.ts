@@ -19,7 +19,11 @@ const buildSchema = (t: T) =>
 
 export type LoginFormInputs = yup.InferType<ReturnType<typeof buildSchema>>;
 
-export function useLoginForm() {
+export function useLoginForm({
+  redirectTo = "/",
+}: {
+  redirectTo: string | undefined;
+}) {
   const router = useRouter();
   const { mutateAsync: login } = useLogin();
   const t = useTranslations("validation");
@@ -33,13 +37,15 @@ export function useLoginForm() {
     const result = await login(data);
 
     if (!result.success) {
-      toast.danger(localizeError(tErrors, result.error, "login"));
+      form.setError("root", {
+        message: localizeError(tErrors, result.error, "login"),
+      });
       return;
     }
 
     toast.success(tActions("welcomeBack"));
 
-    router.replace("/");
+    router.replace(redirectTo);
     router.refresh();
   };
 

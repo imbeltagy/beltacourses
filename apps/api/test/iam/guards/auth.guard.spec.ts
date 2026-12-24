@@ -1,10 +1,12 @@
 import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Role } from '@repo/db';
+import { AcademyRole, Role } from '@repo/db';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { SessionService } from '../../../src/iam/modules/auth/session.service';
 import type { TokensUtil } from '../../../src/iam/utils/tokens.util';
 import { AUTH_OPTIONS_KEY } from '../../../src/iam/constants/auth.constants';
+import type { AcademyAccessResolver } from '../../../src/iam/access/academy-access.resolver';
+import { ResourceAccessService } from '../../../src/iam/access/resource-access.service';
 import { AuthGuard } from '../../../src/iam/guards/auth.guard';
 import type { AccessClaims } from '../../../src/iam/types/token.types';
 import type { AuthOptions } from '../../../src/iam/types/auth.types';
@@ -15,11 +17,21 @@ class Controller {
   route() {}
 }
 
-function contextFor(header?: string): {
+type FakeRequest = {
+  headers: { authorization?: string };
+  params: Record<string, string>;
+  user?: unknown;
+  access?: unknown;
+};
+
+function contextFor(
+  header?: string,
+  params: Record<string, string> = {},
+): {
   context: ExecutionContext;
-  request: { headers: { authorization?: string }; user?: unknown };
+  request: FakeRequest;
 } {
-  const request = { headers: { authorization: header } };
+  const request: FakeRequest = { headers: { authorization: header }, params };
   const context = {
     getHandler: () => Controller.prototype.route,
     getClass: () => Controller,
@@ -37,6 +49,7 @@ const claims = (
   role,
   email: 'u@example.com',
   name: 'U',
+  email_confirmed: true,
   iss: 'iss',
   aud: 'aud',
   iat: 0,
@@ -57,9 +70,11 @@ describe('AuthGuard', () => {
   let options: AuthOptions | undefined;
   let tokens: { verifyAccess: jest.Mock };
   let sessions: { get: jest.Mock };
+  let resolver: { resolve: jest.Mock };
   let guard: AuthGuard;
 
   beforeEach(() => {
+    resolver = { resolve: jest.fn() };
     options = { public: false };
     tokens = { verifyAccess: jest.fn() };
     sessions = { get: jest.fn() };
@@ -72,6 +87,7 @@ describe('AuthGuard', () => {
       reflector,
       tokens as unknown as TokensUtil,
       sessions as unknown as SessionService,
+      new ResourceAccessService(resolver as unknown as AcademyAccessResolver),
     );
   });
 
@@ -147,6 +163,7 @@ describe('AuthGuard', () => {
     expect(request.user).toEqual({
       id: 'user-1',
       email: 'u@example.com',
+      emailConfirmed: true,
       name: 'U',
       role: Role.student,
       sid: 'sid-1',
@@ -230,6 +247,72 @@ describe('AuthGuard', () => {
     ).resolves.toBe(true);
   });
 
+  describe('with an unconfirmed email', () => {
+    const activateAs = (role: Role, over: Partial<AccessClaims> = {}) => {
+      tokens.verifyAccess.mockReturnValue(
+        claims(role, { email_confirmed: false, ...over }),
+      );
+      sessions.get.mockResolvedValue(
+        session({ role, groupId: null, permissions: [] }),
+      );
+      const { context, request } = contextFor('Bearer t');
+      return { activated: guard.canActivate(context), request };
+    };
+
+    it.each(Object.values(Role))(
+      '403s a %s EMAIL_NOT_CONFIRMED by default',
+      async (role) => {
+        await expect(activateAs(role).activated).rejects.toThrow(
+          errorWith(ErrorCode.EMAIL_NOT_CONFIRMED),
+        );
+      },
+    );
+
+    it('treats a token without the claim as unconfirmed', async () => {
+      await expect(
+        activateAs(Role.student, { email_confirmed: undefined }).activated,
+      ).rejects.toThrow(errorWith(ErrorCode.EMAIL_NOT_CONFIRMED));
+    });
+
+    it.each(Object.values(Role))(
+      'passes a %s when the route ignores confirmation',
+      async (role) => {
+        options = { public: false, ignore_email_confirmation: true };
+
+        const { activated, request } = activateAs(role);
+
+        await expect(activated).resolves.toBe(true);
+        expect(request.user).toMatchObject({ emailConfirmed: false });
+      },
+    );
+
+    it('passes only the roles the route lists', async () => {
+      options = {
+        public: false,
+        ignore_email_confirmation: [Role.student, Role.teacher],
+      };
+
+      await expect(activateAs(Role.teacher).activated).resolves.toBe(true);
+      await expect(
+        activateAs(Role.academy_moderator).activated,
+      ).rejects.toThrow(errorWith(ErrorCode.EMAIL_NOT_CONFIRMED));
+    });
+
+    it('passes on a public route', async () => {
+      options = { public: true };
+
+      await expect(activateAs(Role.student).activated).resolves.toBe(true);
+    });
+
+    it('still answers FORBIDDEN for a role the route refuses', async () => {
+      options = { roles: Role.admin };
+
+      await expect(activateAs(Role.student).activated).rejects.toThrow(
+        errorWith(ErrorCode.FORBIDDEN),
+      );
+    });
+  });
+
   it('lets super_admin bypass permissions', async () => {
     options = {
       roles: [Role.admin, Role.super_admin],
@@ -243,5 +326,109 @@ describe('AuthGuard', () => {
     await expect(
       guard.canActivate(contextFor('Bearer t').context),
     ).resolves.toBe(true);
+  });
+
+  describe('with `access`', () => {
+    const academyId = '7f0d8a52-6a0e-4b8f-9d0e-0a4b8f3c2d11';
+
+    const activateAs = (
+      role: Role,
+      permissions: string[] = [],
+      over: Partial<AccessClaims> = {},
+    ) => {
+      tokens.verifyAccess.mockReturnValue(claims(role, over));
+      sessions.get.mockResolvedValue(session({ role, permissions }));
+      const { context, request } = contextFor('Bearer t', { academyId });
+      return { activated: guard.canActivate(context), request };
+    };
+
+    const member = (role: AcademyRole | null) => {
+      const access = { academy: { id: academyId }, role };
+      resolver.resolve.mockResolvedValue(access);
+      return access;
+    };
+
+    beforeEach(() => {
+      options = {
+        permissions: 'academies:update',
+        access: { academies: { param: 'academyId' } },
+      };
+    });
+
+    it('passes a client their membership allows and attaches the resource', async () => {
+      const access = member(AcademyRole.owner);
+
+      const { activated, request } = activateAs(Role.student);
+
+      await expect(activated).resolves.toBe(true);
+      expect(resolver.resolve).toHaveBeenCalledWith(academyId, 'user-1');
+      expect(request.access).toEqual({ academies: access });
+      expect(request.user).toMatchObject({ id: 'user-1' });
+    });
+
+    it('403s a member whose role does not grant the permission', async () => {
+      member(AcademyRole.teacher);
+
+      await expect(activateAs(Role.teacher).activated).rejects.toThrow(
+        errorWith(ErrorCode.FORBIDDEN),
+      );
+    });
+
+    it('passes an admin whose group holds the permission', async () => {
+      member(null);
+
+      await expect(
+        activateAs(Role.admin, ['academies:update']).activated,
+      ).resolves.toBe(true);
+    });
+
+    it('403s an admin without the permission', async () => {
+      member(null);
+
+      await expect(
+        activateAs(Role.admin, ['academies:read']).activated,
+      ).rejects.toThrow(errorWith(ErrorCode.FORBIDDEN));
+    });
+
+    it('404s an academy that does not exist', async () => {
+      resolver.resolve.mockResolvedValue(null);
+
+      await expect(activateAs(Role.super_admin).activated).rejects.toThrow(
+        errorWith(ErrorCode.ACADEMY_NOT_FOUND),
+      );
+    });
+
+    it('refuses an unconfirmed member before loading the academy', async () => {
+      const { activated } = activateAs(Role.student, [], {
+        email_confirmed: false,
+      });
+
+      await expect(activated).rejects.toThrow(
+        errorWith(ErrorCode.EMAIL_NOT_CONFIRMED),
+      );
+      expect(resolver.resolve).not.toHaveBeenCalled();
+    });
+
+    it('checks a permission of another resource globally', async () => {
+      options = {
+        permissions: ['academies:update', 'users:read'],
+        access: { academies: { param: 'academyId' } },
+      };
+      member(AcademyRole.owner);
+
+      await expect(activateAs(Role.student).activated).rejects.toThrow(
+        errorWith(ErrorCode.FORBIDDEN),
+      );
+      expect(resolver.resolve).not.toHaveBeenCalled();
+    });
+
+    it('throws a plain Error for a member permission without `access`', async () => {
+      options = { permissions: 'academies:leave' };
+
+      const { activated } = activateAs(Role.student);
+
+      await expect(activated).rejects.toThrow(/needs `access`/);
+      await expect(activated).rejects.not.toHaveProperty('error');
+    });
   });
 });

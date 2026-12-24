@@ -28,6 +28,26 @@ When a **Group** is deleted all linked **Admins'** sessions will be ended
 
 When an **Admin** changes the linked group, or is removed from it, their sessions will be ended
 
+### Permissions that depend on others
+
+A permission can depend on another one: updating users makes no sense without seeing them. When a group is
+edited, choosing a permission also chooses what it depends on, and removing one also removes what depends on
+it. This only helps the person editing the group. It does not change what the API allows.
+
+- Full access to a resource (`academies:*`) already includes its other permissions. It stands alone: choosing or
+  removing it changes no other choice, and changing another one does not remove it.
+- Opening a group never changes it. If a permission misses something it depends on, it stays that way until
+  someone changes a related choice.
+
+### Academies
+
+- Seeing an academy's members or invitations depends on seeing academies.
+- Removing a member depends on seeing members. Sending or cancelling an invitation depends on seeing
+  invitations.
+- Each action on the academy pages is shown only to an admin who holds its permission.
+- An admin who cannot see academies does not see a user's academies either, and filtering users by academy
+  has no effect.
+
 ## Routes
 
 Every route says who may use it. A route that says nothing is never open by accident: it fails

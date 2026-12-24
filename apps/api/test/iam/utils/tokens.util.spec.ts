@@ -16,12 +16,14 @@ const CLIENT = {
   email: 'student@beltacourses.com',
   name: 'Jane Doe',
   role: Role.student,
+  confirmed: false,
 };
 const MODERATOR = {
   id: 'admin-1',
   email: 'admin@beltacourses.com',
   name: 'Admin Doe',
   role: Role.admin,
+  confirmed: true,
 };
 
 /** constants read process.env at import time, so each scenario reloads the module. */
@@ -123,6 +125,7 @@ describe('TokensUtil', () => {
         role: Role.student,
         email: CLIENT.email,
         name: CLIENT.name,
+        email_confirmed: false,
         iss: `${DOMAIN}/auth/login`,
         aud: DOMAIN,
         iat: expect.any(Number) as number,
@@ -169,6 +172,7 @@ describe('TokensUtil', () => {
         sub: 'admin-1',
         sid: 'sid-1',
         role: Role.admin,
+        email_confirmed: true,
         iss: `${DOMAIN}/auth/moderators/login`,
       });
     });

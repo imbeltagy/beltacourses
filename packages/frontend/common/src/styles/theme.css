@@ -101,4 +101,51 @@
   .checkbox__control::before {
     border-radius: 0.25rem;
   }
+
+  /* HeroUI stretches a picture that is not square. */
+  .avatar__image {
+    object-fit: cover;
+  }
+
+  /* HeroUI colours only the text. Mixed with the surface, so a toast stays opaque over the page. */
+  .alert--accent,
+  .toast--accent {
+    --status-color: var(--accent);
+  }
+
+  .alert--success,
+  .toast--success {
+    --status-color: var(--success);
+  }
+
+  .alert--warning,
+  .toast--warning {
+    --status-color: var(--warning);
+  }
+
+  .alert--danger,
+  .toast--danger {
+    --status-color: var(--danger);
+  }
+
+  :is(.alert--accent, .alert--success, .alert--warning, .alert--danger),
+  :is(.toast--accent, .toast--success, .toast--warning, .toast--danger) {
+    background-color: color-mix(
+      in oklab,
+      var(--status-color) 12%,
+      var(--surface)
+    );
+    border: 1px solid
+      color-mix(in oklab, var(--status-color) 40%, var(--surface));
+    /* The usual muted text is too light to read on the tint. */
+    --muted: color-mix(
+      in oklab,
+      var(--muted-foreground) 75%,
+      var(--foreground)
+    );
+  }
+
+  .alert {
+    box-shadow: none;
+  }
 }
