@@ -7,8 +7,40 @@ services:
       POSTGRES_DB: postgres
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      retries: 30
 
   redis:
     image: redis:alpine
     ports:
       - "6379:6379"
+
+  # Postgres runs its init scripts only on an empty volume, so an existing one
+  # gets the database of Formance from here.
+  formance-database:
+    image: postgres:16-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    command:
+      - sh
+      - -c
+      - psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'formance'" | grep -q 1 || createdb formance
+
+  formance:
+    image: ghcr.io/formancehq/ledger:v2.4.19
+    depends_on:
+      formance-database:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_URI: postgresql://postgres:postgres@postgres:5432/formance?sslmode=disable
+      AUTO_UPGRADE: "true"
+    ports:
+      # It has no authentication.
+      - "127.0.0.1:3068:3068"
