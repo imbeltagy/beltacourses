@@ -1,10 +1,8 @@
 import { getOptionsToken, getStorageToken } from '@nestjs/throttler';
-import { ErrorCode } from '@repo/backend/errors';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StorageService } from '../../src/storage/storage.service';
 import type { RequestUser } from '../../src/auth/auth.types';
 import { StorageController } from '../../src/storage/storage.controller';
-import { errorWith } from '../helpers/error-with';
 import { fileRow } from '../helpers/rows';
 
 const user = { id: 'user-1' } as RequestUser;
@@ -24,7 +22,6 @@ describe('StorageController', () => {
     uploadAvatar: jest.Mock;
     getById: jest.Mock;
     softDeleteMany: jest.Mock;
-    uploadVideo: jest.Mock;
   };
 
   beforeEach(async () => {
@@ -33,7 +30,6 @@ describe('StorageController', () => {
       uploadAvatar: jest.fn(),
       getById: jest.fn(),
       softDeleteMany: jest.fn(),
-      uploadVideo: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -66,23 +62,6 @@ describe('StorageController', () => {
       url: 'url-a',
     });
     expect(storageService.uploadAvatar).toHaveBeenCalledWith(file, 'user-1');
-  });
-
-  it('uploads the video as the caller', async () => {
-    storageService.uploadVideo.mockResolvedValue(fileRow({ name: 'a.mp4' }));
-    const video = multerFile('a.mp4');
-
-    await expect(controller.uploadVideo(user, video)).resolves.toMatchObject({
-      id: 'file-1',
-      name: 'a.mp4',
-    });
-    expect(storageService.uploadVideo).toHaveBeenCalledWith(video, 'user-1');
-  });
-
-  it('refuses a video request without a file', async () => {
-    await expect(controller.uploadVideo(user)).rejects.toThrow(
-      errorWith(ErrorCode.VALIDATION_FAILED),
-    );
   });
 
   it('reads the metadata as the caller', async () => {
@@ -127,7 +106,6 @@ describe('StorageController', () => {
           'softDelete',
           'upload',
           'uploadAvatar',
-          'uploadVideo',
         ].sort(),
       );
     });

@@ -9,7 +9,6 @@ import { PlaybackUrlResponseDto } from './dto/response/playback-url.dto';
 import { ClaimedFileResponseDto } from './dto/response/claimed-file.dto';
 import { FileMetadataResponseDto } from './dto/response/file-metadata.dto';
 import { UploadedFileResponseDto } from './dto/response/uploaded-file.dto';
-import { UploadedVideoResponseDto } from './dto/response/uploaded-video.dto';
 
 export class StorageMapper {
   static toMetadataDto(file: FileMetadata): FileMetadataResponseDto {
@@ -38,12 +37,6 @@ export class StorageMapper {
 
   static toPlaybackDto(playback: PlaybackUrl): PlaybackUrlResponseDto {
     return plainToInstance(PlaybackUrlResponseDto, playback, {
-      excludeExtraneousValues: true,
-    });
-  }
-
-  static toVideoDto(file: FileMetadata): UploadedVideoResponseDto {
-    return plainToInstance(UploadedVideoResponseDto, file, {
       excludeExtraneousValues: true,
     });
   }

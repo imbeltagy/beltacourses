@@ -21,10 +21,27 @@ export const PURGE_GRACE_MS = 60 * 60 * 1000;
 export const UNLINKED_FILE_TTL_DAYS = 7;
 
 export const IMAGES_MAX_COUNT = 10;
-export const VIDEO_MAX_BYTES = 200 * 1024 * 1024;
 
 export const UPLOAD_THROTTLE_LIMIT = 30;
 export const UPLOAD_THROTTLE_TTL = 60_000; // In milliseconds
 
 export const VIDEO_URL_TTL_SECONDS = process.env.VIDEO_URL_TTL_SECONDS;
 export const DEFAULT_VIDEO_URL_TTL_SECONDS = 15 * 60;
+
+export const VIDEO_MAX_BYTES = 5 * 1024 ** 3;
+
+/** S3 takes at least 5 MB, except in the last part, and at most 10,000 parts: 5 GB is 640 of these. */
+export const UPLOAD_PART_BYTES = 8 * 1024 * 1024;
+export const UPLOAD_PARTS_PER_REQUEST = 100;
+export const PART_URL_TTL_SECONDS = 60 * 60;
+
+export const OPEN_UPLOADS_MAX = 10;
+/** Starting an upload, signing and recording a part keep it alive. */
+export const UPLOAD_IDLE_MS = 4 * 60 * 60 * 1000;
+
+/** Room for two uploads at once on a fast connection. */
+export const UPLOAD_PARTS_THROTTLE_LIMIT = 600;
+
+export const IDLE_UPLOADS_QUEUE = 'idle-uploads';
+export const IDLE_UPLOADS_SCHEDULER_ID = 'idle-uploads-hourly';
+export const IDLE_UPLOADS_CRON = '0 * * * *';

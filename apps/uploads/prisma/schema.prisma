@@ -18,9 +18,10 @@ model FileMetadata {
   visibility FileVisibility
   url        String? // only a public file has one
   name       String
-  size       Int
+  size       BigInt // up to 5 GB
   mime_type  String
   bucket     String
+  status     FileStatus     @default(ready)
 
   // The id of a user. Empty once the file has a sole use, and for a file sent inside another
   // request of the API, such as the avatar of a new account.
@@ -37,6 +38,8 @@ model FileMetadata {
   // When the clean-up took the file. From then on nothing can bring it back.
   purge_claimed_at DateTime?
 
+  multipart_upload MultiPartUpload?
+
   @@index([url])
   @@map("files")
 }
@@ -44,4 +47,37 @@ model FileMetadata {
 enum FileVisibility {
   public
   private
+}
+
+// Only a `ready` file can be found, used or played.
+enum FileStatus {
+  uploading
+  ready
+}
+
+// A file that a browser is sending to S3 in parts. Removed when the file is ready.
+model MultiPartUpload {
+  file_id          String    @id
+  s3_upload_id     String
+  part_size        Int
+  last_activity_at DateTime  @default(now())
+  // From then on the upload can only be removed.
+  aborting_at      DateTime?
+
+  file  FileMetadata   @relation(fields: [file_id], references: [id], onDelete: Cascade)
+  parts UploadedPart[]
+
+  @@index([last_activity_at])
+  @@map("multipart_uploads")
+}
+
+model UploadedPart {
+  file_id     String
+  part_number Int
+  etag        String
+
+  upload MultiPartUpload @relation(fields: [file_id], references: [file_id], onDelete: Cascade)
+
+  @@id([file_id, part_number])
+  @@map("uploaded_parts")
 }

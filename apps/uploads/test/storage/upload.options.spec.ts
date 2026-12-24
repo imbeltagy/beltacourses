@@ -1,8 +1,6 @@
-import { rm } from 'node:fs/promises';
 import {
   Controller,
   Post,
-  UploadedFile,
   UseInterceptors,
   type INestApplication,
 } from '@nestjs/common';
@@ -12,7 +10,6 @@ import {
   IMAGE_LIST_UPLOAD,
   AVATAR_UPLOAD,
   FORWARDED_IMAGE_UPLOAD,
-  VIDEO_UPLOAD,
 } from '../../src/storage/upload.options';
 
 @Controller()
@@ -28,12 +25,6 @@ class UploadController {
   @Post('images')
   @UseInterceptors(FilesInterceptor('files', 10, IMAGE_LIST_UPLOAD))
   images() {}
-
-  @Post('video')
-  @UseInterceptors(FileInterceptor('file', VIDEO_UPLOAD))
-  video(@UploadedFile() file: Express.Multer.File) {
-    return rm(file.path);
-  }
 }
 
 describe('multipart limits', () => {
@@ -74,7 +65,6 @@ describe('multipart limits', () => {
     );
     await expect(send('avatar', [], ['file', 1])).resolves.toBe(201);
     await expect(send('images', [], ['files', 10])).resolves.toBe(201);
-    await expect(send('video', [], ['file', 1])).resolves.toBe(201);
   });
 
   it.each([
@@ -83,8 +73,6 @@ describe('multipart limits', () => {
     ['a second avatar', 'avatar', [], ['file', 2]],
     ['too many images', 'images', [], ['files', 11]],
     ['a field beside images', 'images', ['x'], ['files', 1]],
-    ['a second video', 'video', [], ['file', 2]],
-    ['a field beside a video', 'video', ['x'], ['file', 1]],
   ] as const)('refuses %s', async (_, path, fields, file) => {
     await expect(send(path, [...fields], [...file])).resolves.toBe(400);
   });

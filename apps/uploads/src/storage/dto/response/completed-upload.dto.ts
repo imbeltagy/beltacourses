@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Expose } from 'class-transformer';
+import { Expose, Transform } from 'class-transformer';
+import type { FileMetadata } from '../../../../generated/prisma/client';
 
-export class UploadedVideoResponseDto {
+export class CompletedUploadResponseDto {
   @ApiProperty({ format: 'uuid' })
   @Expose()
   id: string;
@@ -12,5 +13,6 @@ export class UploadedVideoResponseDto {
 
   @ApiProperty({ description: 'Size in bytes.', example: 73400320 })
   @Expose()
+  @Transform(({ obj }: { obj: FileMetadata }) => Number(obj.size))
   size: number;
 }

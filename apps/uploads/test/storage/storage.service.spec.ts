@@ -1,7 +1,3 @@
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import type { Readable } from 'node:stream';
 import { Logger } from '@nestjs/common';
 import { ErrorCode } from '@repo/backend/errors';
 import type { FileToUpload } from '@repo/backend/multipart';
@@ -12,8 +8,8 @@ import { StorageService } from '../../src/storage/storage.service';
 import { errorWith } from '../helpers/error-with';
 import { fileRow as file } from '../helpers/rows';
 
+const MP4 = Buffer.from('\0\0\0\x18ftypmp42', 'latin1');
 const PNG = Buffer.from('89504e470d0a1a0a0000000d', 'hex');
-const MP4 = Buffer.from('\0\0\0\x18ftypmp42 and the rest', 'latin1');
 
 const upload = (overrides: Partial<FileToUpload> = {}): FileToUpload => ({
   buffer: PNG,
@@ -87,7 +83,7 @@ describe('StorageService', () => {
         ) as string,
         url: `https://my-bucket.s3.r.example/${data.key}`,
         name: 'my cover.JPG',
-        size: PNG.length,
+        size: BigInt(PNG.length),
         mime_type: 'image/png',
         bucket: 'my-bucket',
         visibility: FileVisibility.public,
@@ -277,64 +273,6 @@ describe('StorageService', () => {
     repository.findById.mockResolvedValue(row);
 
     await expect(service.getById('file-1', 'user-1')).resolves.toBe(row);
-  });
-
-  describe('uploadVideo', () => {
-    let folder: string;
-
-    const onDisk = async (content: Buffer) => {
-      const path = join(folder, 'upload');
-      await writeFile(path, content);
-      return { path, originalname: 'lesson.mov', size: content.length };
-    };
-
-    beforeEach(async () => {
-      folder = await mkdtemp(join(tmpdir(), 'storage-spec-'));
-    });
-
-    afterEach(() => rm(folder, { recursive: true }));
-
-    it('streams a private file that has no url, then clears the disk', async () => {
-      s3.upload.mockImplementation(async ({ body }: { body: Readable }) => {
-        const chunks = await body.toArray();
-        expect(Buffer.concat(chunks as Buffer[])).toEqual(MP4);
-      });
-
-      await service.uploadVideo(await onDisk(MP4), 'user-1');
-
-      expect(repository.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          key: expect.stringMatching(/^private\/.*\.mp4$/) as string,
-          url: null,
-          mime_type: 'video/mp4',
-          size: MP4.length,
-          visibility: FileVisibility.private,
-          uploaded_by: 'user-1',
-          linked_at: null,
-        }),
-      );
-      await expect(readdir(folder)).resolves.toEqual([]);
-    });
-
-    it('refuses what is not an MP4, and clears the disk', async () => {
-      await expect(
-        service.uploadVideo(await onDisk(PNG), 'user-1'),
-      ).rejects.toThrow(errorWith(ErrorCode.UNSUPPORTED_FILE_TYPE));
-      expect(s3.upload).not.toHaveBeenCalled();
-      await expect(readdir(folder)).resolves.toEqual([]);
-    });
-
-    it('clears the disk when S3 fails', async () => {
-      s3.upload.mockImplementation(async ({ body }: { body: Readable }) => {
-        await body.toArray();
-        throw new Error('s3 down');
-      });
-
-      await expect(
-        service.uploadVideo(await onDisk(MP4), 'user-1'),
-      ).rejects.toThrow('s3 down');
-      await expect(readdir(folder)).resolves.toEqual([]);
-    });
   });
 
   describe('getById', () => {

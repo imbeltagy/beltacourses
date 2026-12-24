@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { ClaimPurpose } from '@repo/backend/uploads-contract';
-import type { FileMetadata } from '../../generated/prisma/client';
+import { FileStatus, type FileMetadata } from '../../generated/prisma/client';
 import { DatabaseService } from '../database/database.service';
 
 export type CreateFileData = Omit<
   FileMetadata,
   | 'id'
+  | 'status'
   | 'created_at'
   | 'deleted_at'
   | 'purge_claimed_at'
@@ -26,7 +27,7 @@ export class StorageRepository {
 
   findById(id: string): Promise<FileMetadata | null> {
     return this.database.client.fileMetadata.findFirst({
-      where: { id, deleted_at: null },
+      where: { id, status: FileStatus.ready, deleted_at: null },
     });
   }
 
@@ -34,6 +35,7 @@ export class StorageRepository {
   findClaimable(ids: string[], urls: string[]): Promise<FileMetadata[]> {
     return this.database.client.fileMetadata.findMany({
       where: {
+        status: FileStatus.ready,
         purge_claimed_at: null,
         OR: [{ id: { in: ids } }, { url: { in: urls } }],
       },
@@ -139,6 +141,7 @@ export class StorageRepository {
   async softDeleteUnlinked(uploadedBefore: Date): Promise<void> {
     await this.database.client.fileMetadata.updateMany({
       where: {
+        status: FileStatus.ready,
         linked_at: null,
         deleted_at: null,
         created_at: { lt: uploadedBefore },
@@ -150,7 +153,11 @@ export class StorageRepository {
 
   softDeleteMany(ids: string[]): Promise<FileMetadata[]> {
     return this.database.client.fileMetadata.updateManyAndReturn({
-      where: { id: { in: ids }, deleted_at: null },
+      where: {
+        id: { in: ids },
+        status: FileStatus.ready,
+        deleted_at: null,
+      },
       data: { deleted_at: new Date() },
     });
   }

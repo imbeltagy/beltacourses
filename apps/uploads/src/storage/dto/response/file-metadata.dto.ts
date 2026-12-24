@@ -3,10 +3,12 @@ import {
   FileVisibility,
   type FileMetadata,
 } from '../../../../generated/prisma/client';
-import { Expose } from 'class-transformer';
+import { Expose, Transform } from 'class-transformer';
 
 export class FileMetadataResponseDto implements Omit<
   FileMetadata,
+  | 'size'
+  | 'status'
   | 'uploaded_by'
   | 'claimed_by'
   | 'claimed_for'
@@ -46,6 +48,7 @@ export class FileMetadataResponseDto implements Omit<
 
   @ApiProperty({ description: 'Size in bytes.', example: 184320 })
   @Expose()
+  @Transform(({ obj }: { obj: FileMetadata }) => Number(obj.size))
   size: number;
 
   @ApiProperty({
