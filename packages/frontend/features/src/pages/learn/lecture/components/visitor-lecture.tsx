@@ -4,8 +4,6 @@ import { useTranslations } from "next-intl";
 import { Lock, Play } from "lucide-react";
 import { buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
-import { useListMyPurchases } from "../../../../api/hooks/purchases/list-my-purchases-hook";
-import { useGetCurrentUser } from "../../../../api/hooks/users/get-current-user-hook";
 import { useIsSignedIn } from "../../../../components/session";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import type { LearnCourse } from "../../../../types/api/learn-course";
@@ -20,9 +18,11 @@ import { LectureBody } from "./lecture-body";
 export function VisitorLecture({
   course,
   lecture,
+  wasRefunded,
 }: {
   course: LearnCourse;
   lecture: PlacedLecture;
+  wasRefunded: boolean;
 }) {
   const t = useTranslations("learning");
   const priceLabel = usePriceLabel();
@@ -57,7 +57,11 @@ export function VisitorLecture({
             </h1>
           </LectureBody>
         ) : (
-          <NoAccess courseId={course.id} lectureId={lecture.id} />
+          <NoAccess
+            courseId={course.id}
+            lectureId={lecture.id}
+            wasRefunded={wasRefunded}
+          />
         )}
       </main>
     </>
@@ -67,20 +71,14 @@ export function VisitorLecture({
 function NoAccess({
   courseId,
   lectureId,
+  wasRefunded,
 }: {
   courseId: string;
   lectureId: string;
+  wasRefunded: boolean;
 }) {
   const t = useTranslations("learning");
   const isSignedIn = useIsSignedIn();
-  const { data: user } = useGetCurrentUser({ enabled: isSignedIn });
-  const refunded = useListMyPurchases(
-    { status: "refunded", limit: 100 },
-    { enabled: user?.confirmed === true },
-  );
-  const wasRefunded = refunded.data?.data.some(
-    ({ course_id }) => course_id === courseId,
-  );
 
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border px-4 py-12 text-center">

@@ -8,16 +8,18 @@ import { useGetPublicIntroVideo } from "../../../../api/hooks/catalogue/get-publ
 import { SaveButton } from "../../../../components/save-button";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import type { CatalogueCourseDetails } from "../../../../types/api/catalogue";
+import type { CourseViewer } from "../../../../types/api/learning";
 import { BuyPanel } from "./buy-panel";
 import { ManageCourse } from "./manage-course";
 
 /** The poster or intro video, the price and what the course holds. */
 export function CourseSummary({
   course,
-  canWatch,
+  viewer,
 }: {
   course: CatalogueCourseDetails;
-  canWatch: boolean;
+  /** `null` for a guest. */
+  viewer: CourseViewer | null;
 }) {
   const t = useTranslations("catalogue");
   const priceLabel = usePriceLabel();
@@ -44,10 +46,13 @@ export function CourseSummary({
         />
       )}
       <p className="text-3xl font-bold">{priceLabel(course.price_cents)}</p>
-      {canWatch ? (
+      {viewer?.can_watch ? (
         <ManageCourse courseId={course.id} />
       ) : (
-        <BuyPanel course={course} />
+        <BuyPanel
+          course={course}
+          wasRefunded={viewer?.purchase?.status === "refunded"}
+        />
       )}
       <SaveButton course={course} />
       <ul className="text-muted border-separator flex flex-col gap-2 border-t pt-4 text-sm">

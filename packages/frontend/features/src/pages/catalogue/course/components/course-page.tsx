@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { MarkdownView } from "@repo/frontend/components/markdown-view";
 import type { CatalogueCourseDetails } from "../../../../types/api/catalogue";
+import type { CourseViewer } from "../../../../types/api/learning";
 import { CourseCrumbs } from "./course-crumbs";
 import { CourseSummary } from "./course-summary";
 import { CourseOutline } from "./course-outline";
@@ -10,11 +11,11 @@ import { CourseOwner } from "./course-owner";
 
 export function CoursePage({
   course,
-  canWatch,
+  viewer,
 }: {
   course: CatalogueCourseDetails;
-  /** Wrote it or runs its academy, so there is nothing to buy. */
-  canWatch: boolean;
+  /** `null` for a guest. */
+  viewer: CourseViewer | null;
 }) {
   const t = useTranslations("catalogue");
 
@@ -39,7 +40,7 @@ export function CoursePage({
           )}
           <CourseOutline courseId={course.id} modules={course.modules} />
         </div>
-        <CourseSummary course={course} canWatch={canWatch} />
+        <CourseSummary course={course} viewer={viewer} />
       </div>
     </>
   );
