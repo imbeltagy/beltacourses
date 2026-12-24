@@ -137,6 +137,12 @@
     );
     border: 1px solid
       color-mix(in oklab, var(--status-color) 40%, var(--surface));
+    /* The usual muted text is too light to read on the tint. */
+    --muted: color-mix(
+      in oklab,
+      var(--muted-foreground) 75%,
+      var(--foreground)
+    );
   }
 
   .alert {
