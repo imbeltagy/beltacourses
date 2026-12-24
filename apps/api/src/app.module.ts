@@ -13,6 +13,7 @@ import { IamModule } from './iam/iam.module';
 import { AcademiesModule } from './iam/academies.module';
 import { CoursesModule } from './courses/courses.module';
 import { PurchasesModule } from './purchases/purchases.module';
+import { LedgerModule } from './ledger/ledger.module';
 import { EmailModule } from './email/email.module';
 
 @Module({
@@ -37,6 +38,7 @@ import { EmailModule } from './email/email.module';
     AcademiesModule,
     CoursesModule,
     PurchasesModule,
+    LedgerModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
