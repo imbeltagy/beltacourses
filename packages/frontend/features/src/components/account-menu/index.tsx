@@ -10,6 +10,7 @@ import {
   StatusBadge,
 } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
+import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import { useLogout } from "../../api/hooks/auth/logout-hook";
 import type { User } from "../../types/api/users";
 import { initials } from "../../utils/initials";
@@ -63,8 +64,10 @@ export function AccountMenu({
 
         <Dropdown.Menu
           onAction={(key) => {
-            if (key === "change-password") router.push("/reset-password");
-            if (key === "logout") signOut();
+            if (key === "change-password") {
+              guardLeave(() => router.push("/reset-password"));
+            }
+            if (key === "logout") guardLeave(() => signOut());
           }}
         >
           {children}

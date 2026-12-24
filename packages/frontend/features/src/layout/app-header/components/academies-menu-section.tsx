@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Avatar, Dropdown, Header, Separator } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
+import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import type { UserAcademy } from "../../../types/api/academies";
 import { initials } from "../../../utils/initials";
 
@@ -26,7 +27,7 @@ export function AcademiesMenuSection({
             key={id}
             id={`academy-${id}`}
             textValue={name}
-            onAction={() => router.push(`/academies/${id}`)}
+            onAction={() => guardLeave(() => router.push(`/academies/${id}`))}
           >
             <Avatar className="size-8 shrink-0">
               {logo && <Avatar.Image src={logo.url} alt="" />}

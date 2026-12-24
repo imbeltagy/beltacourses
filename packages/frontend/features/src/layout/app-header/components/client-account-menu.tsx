@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Building2, UserCircle, UserPlus } from "lucide-react";
 import { Dropdown, Label } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
+import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import { AccountMenu } from "../../../components/account-menu";
 import { MODERATOR_ROLES, type UserDetails } from "../../../types/api/users";
 import { AcademiesMenuSection } from "./academies-menu-section";
@@ -25,7 +26,7 @@ export function ClientAccountMenu({ user }: { user: UserDetails }) {
         <Dropdown.Item
           id="profile"
           textValue={t("profile")}
-          onAction={() => router.push("/profile")}
+          onAction={() => guardLeave(() => router.push("/profile"))}
         >
           <UserCircle aria-hidden="true" className="size-4" />
           <Label>{t("profile")}</Label>
@@ -34,7 +35,7 @@ export function ClientAccountMenu({ user }: { user: UserDetails }) {
           <Dropdown.Item
             id="create-academy"
             textValue={t("createAcademy")}
-            onAction={() => router.push("/academies/new")}
+            onAction={() => guardLeave(() => router.push("/academies/new"))}
           >
             <Building2 aria-hidden="true" className="size-4" />
             <Label>{t("createAcademy")}</Label>
