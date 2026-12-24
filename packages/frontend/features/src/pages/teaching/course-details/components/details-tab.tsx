@@ -84,7 +84,7 @@ export function DetailsTab({ course }: { course: CourseDetails }) {
       </DetailsCard>
 
       {course.introduction && (
-        <DetailsCard title={t("form.introduction")}>
+        <DetailsCard title={t("details.introduction")}>
           <MarkdownView>{course.introduction}</MarkdownView>
         </DetailsCard>
       )}

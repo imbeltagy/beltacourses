@@ -223,9 +223,7 @@ export function Outline({
                     >
                       {canEdit &&
                         (isFixed(key) ? (
-                          <span className="size-7">
-                            {placeholder("drag")}
-                          </span>
+                          <span className="size-7">{placeholder("drag")}</span>
                         ) : (
                           handle(t("moveLecture", { title }))
                         ))}

@@ -811,7 +811,8 @@
       },
       "edit": "Edit details",
       "introVideo": "Intro video",
-      "backToTeaching": "Back to Teaching"
+      "backToTeaching": "Back to Teaching",
+      "introduction": "Introduction"
     },
     "delete": {
       "action": "Delete course",

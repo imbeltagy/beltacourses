@@ -45,7 +45,8 @@ src/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps,
-│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page
+│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page,
+│                        `image-field` and `video-field` upload on pick, `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
 └── hooks/               use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,

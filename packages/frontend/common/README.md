@@ -26,6 +26,8 @@ Custom components, in `src/ui/`:
   `Select` (the explicit export in `src/ui/index.ts` wins over `export *`), so
   `Select` from `@repo/frontend/ui` is always this one.
 - `Toaster` — `Toast.Provider` with the app's default placement; mounted once by `AppTheme`.
+- `Tree`, `TreeItem`, `TreeItemContent`, `useDragAndDrop`, `DropIndicator` — React Aria's tree with drag and drop
+  (mouse and keyboard), which HeroUI does not offer.
 
 HeroUI differs from the shadcn habits: handlers are `onPress`, not `onClick`
 (`isDisabled`, `isPending`, `isIconOnly`); parts are compound (`Table.Row`,
@@ -78,11 +80,14 @@ a second tsconfig and a second entry in every consumer's `transpilePackages`.
   401 it refreshes the token once through the same-origin refresh route and
   replays the request. If refresh fails, or the replay is 401 again, the session
   ends and the page reloads. Concurrent refreshes share one in-flight promise.
-  `ApiClient.refreshSession()` does the same refresh on demand.
+  `ApiClient.refreshSession()` does the same refresh on demand. A call may pass `signal` to stop it
+  (`error: "ABORTED"`) and `onUploadProgress` to follow its body, which sends it with `XMLHttpRequest`.
 - `src/utils/auth-store` → `@repo/frontend/utils/auth-store`. `useAuthStore`, a
   zustand store holding the access token in memory only. React code subscribes;
   `ApiClient` reads it with `useAuthStore.getState()`. A reload re-hydrates it
   from the httpOnly cookie (see `layout/auth-provider` in features).
+- `src/utils/leave-guard` → `@repo/frontend/utils/leave-guard`. `guardLeave(action)` runs a navigation that
+  does not use a link (menu items, the locale switcher), so a page with unsaved changes can ask first.
 - `src/utils/img-url` → `@repo/frontend/utils/img-url`. `imgUrl(path)` builds an image URL from
   `NEXT_PUBLIC_STATIC_IMAGES_URL` (the files app; default `/`) and a path, with one `/` between.
 - `src/utils/cookies` → `@repo/frontend/utils/cookies`. `"use server"` accessors

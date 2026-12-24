@@ -811,7 +811,8 @@
       },
       "edit": "تعديل التفاصيل",
       "introVideo": "الفيديو التعريفي",
-      "backToTeaching": "العودة إلى التدريس"
+      "backToTeaching": "العودة إلى التدريس",
+      "introduction": "المقدمة"
     },
     "delete": {
       "action": "حذف الدورة",
