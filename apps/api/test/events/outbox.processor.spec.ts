@@ -21,13 +21,13 @@ describe('OutboxProcessor', () => {
   });
 
   it('succeeds when nothing failed', async () => {
-    outbox.processWaiting.mockResolvedValue({ processed: 2, failed: 0 });
+    outbox.processWaiting.mockResolvedValue(0);
 
     await expect(processor.process()).resolves.toBeUndefined();
   });
 
   it('fails the job when an event failed, so it is retried', async () => {
-    outbox.processWaiting.mockResolvedValue({ processed: 1, failed: 1 });
+    outbox.processWaiting.mockResolvedValue(1);
 
     await expect(processor.process()).rejects.toThrow('1 event(s)');
   });

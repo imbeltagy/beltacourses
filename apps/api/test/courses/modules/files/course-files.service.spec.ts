@@ -96,4 +96,14 @@ describe('CourseFilesService', () => {
     });
     expect(storage.findByUrls).not.toHaveBeenCalled();
   });
+
+  it('reads nothing from a text left out, and no image from a cleared one', async () => {
+    await expect(service.readImages(undefined, 'user-1')).resolves.toBe(
+      undefined,
+    );
+    await expect(service.readImages(null, 'user-1')).resolves.toEqual({
+      urls: [],
+      uploads: [],
+    });
+  });
 });

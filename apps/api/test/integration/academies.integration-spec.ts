@@ -10,6 +10,7 @@ import type { App } from 'supertest/types';
 import { AppModule } from '../../src/app.module';
 import { AuthService } from '../../src/iam/modules/auth/auth.service';
 import { SessionService } from '../../src/iam/modules/auth/session.service';
+import { UserRepository } from '../../src/iam/modules/user/user.repository';
 import { S3Adapter } from '../../src/storage/s3.adapter';
 import { USER_INCLUDE } from '../../src/iam/types/auth.types';
 
@@ -327,16 +328,20 @@ describe('Academies (integration)', () => {
   it('leaves nothing behind when the sign-up cannot be saved', async () => {
     const name = `${randomUUID()}.png`;
 
-    // PostgreSQL refuses a NUL byte, so the write fails after the upload.
+    // The write fails after the upload.
+    const write = jest
+      .spyOn(app.get(UserRepository, { strict: false }), 'create')
+      .mockRejectedValueOnce(new Error('db down'));
     await call('post', '/auth/register/academy')
       .field({
         email: email('unsaved'),
         password: 'correcthorsebattery',
         name: 'unsaved',
-        academy_name: 'Broken\0Academy',
+        academy_name: 'Unsaved Academy',
       })
       .attach('academy_logo', PNG, name)
       .expect(500);
+    write.mockRestore();
 
     const user = await prisma.client.user.findUnique({
       where: { email: email('unsaved') },

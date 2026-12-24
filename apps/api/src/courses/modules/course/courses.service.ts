@@ -28,7 +28,6 @@ export class CoursesService {
     private readonly outbox: OutboxService,
   ) {}
 
-  /** Without an academy, the course is the caller's own. */
   async create(
     callerId: string,
     dto: CreateCourseDto,
@@ -42,7 +41,6 @@ export class CoursesService {
       await this.files.assertVideo(dto.intro_video_id, callerId);
     }
 
-    // The academy's staff write for the academy, not in their own name.
     const isWriter = !access || access.role === AcademyRole.teacher;
     const course = await this.coursesRepository.create({
       title: dto.title,
@@ -50,7 +48,7 @@ export class CoursesService {
       introduction: dto.introduction,
       intro_video_id: dto.intro_video_id,
       thumbnail,
-      images: await this.readImages(dto.introduction, callerId),
+      images: await this.files.readImages(dto.introduction, callerId),
       author_id: isWriter ? callerId : null,
       academy_id: access?.academy.id ?? null,
     });
@@ -75,7 +73,6 @@ export class CoursesService {
     return this.findPage({ ...query, author_id: authorId });
   }
 
-  /** A teacher gets only the courses they wrote. */
   listOfAcademy(
     { academy, role }: AcademyAccess,
     callerId: string,
@@ -108,7 +105,7 @@ export class CoursesService {
       ...dto,
       intro_video_id,
       thumbnail,
-      images: await this.readImages(dto.introduction, callerId),
+      images: await this.files.readImages(dto.introduction, callerId),
     });
     this.outbox.deliver();
     return this.addNames(updated);
@@ -129,16 +126,6 @@ export class CoursesService {
   }: CourseSummary): Promise<PlaybackUrl> {
     if (!intro_video_id) throw new AppException(ErrorCode.VIDEO_NOT_FOUND);
     return this.storage.signPlaybackUrl(intro_video_id);
-  }
-
-  /** Left out: the introduction does not change. Cleared: it has no images. */
-  private async readImages(
-    introduction: string | null | undefined,
-    callerId: string,
-  ) {
-    return introduction === undefined
-      ? undefined
-      : this.files.readImages(introduction ?? '', callerId);
   }
 
   private async findPage(

@@ -40,7 +40,9 @@ describe('CoursesService', () => {
     files = {
       findThumbnail: jest.fn().mockResolvedValue(thumbnail),
       assertVideo: jest.fn().mockResolvedValue(undefined),
-      readImages: jest.fn().mockResolvedValue(images),
+      readImages: jest.fn((text?: string | null) =>
+        Promise.resolve(text === undefined ? undefined : images),
+      ),
     };
     storage = { signPlaybackUrl: jest.fn() };
     outbox = { deliver: jest.fn() };
@@ -152,7 +154,7 @@ describe('CoursesService', () => {
     it('drops the images of a cleared introduction', async () => {
       await service.update(current, 'user-1', { introduction: null });
 
-      expect(files.readImages).toHaveBeenCalledWith('', 'user-1');
+      expect(files.readImages).toHaveBeenCalledWith(null, 'user-1');
       expect(repository.update).toHaveBeenCalledWith(
         'course-1',
         expect.objectContaining({ introduction: null, images }),

@@ -70,19 +70,27 @@ every page's `components/` and `hooks/` subdirectories.
 apps/api/src/storage/
 ├── storage.controller.ts      HTTP surface. Swagger lives here.
 ├── storage.module.ts          this app's wiring: imports, providers, exports
+├── storage.facade.ts          the only class other modules use
 ├── storage.service.ts         orchestration — the only class that knows both sides exist
 ├── storage.repository.ts      Prisma, and nothing else
 ├── s3.adapter.ts              one external system, and nothing else
 ├── storage.processor.ts       BullMQ WorkerHost
+├── storage-events.handler.ts  what it does when an event of another module arrives
+├── upload.options.ts          multer limits, for every route that takes a file
+├── temp-file.storage.ts       multer storage engine for files that wait on disk
 ├── storage.constants.ts       env reads, queue and cron names
 ├── s3.constants.ts
 ├── storage.types.ts           compile-time shapes
-├── <feature>.mapper.ts        row → response DTO (static toDto / toListDto)
+├── storage.mapper.ts          row → response DTO (static toDto / toListDto)
+├── guards/                    UploadThrottlerGuard
+├── utils/                     the file type, read from its first bytes
 └── dto/
     ├── request/               validated bodies — class-validator + @ApiProperty
     │   └── soft-delete-files.dto.ts
     └── response/              documented schemas — @ApiProperty + @Expose
         ├── uploaded-file.dto.ts        POST   /storage
+        ├── uploaded-video.dto.ts       POST   /storage/videos
+        ├── file-link.dto.ts            a file nested in another resource
         ├── file-metadata.dto.ts        GET    /storage/:id
         └── soft-delete-files.dto.ts    DELETE /storage/soft
 ```
@@ -99,7 +107,8 @@ apps/api/src/
 │   ├── iam.module.ts  iam.facade.ts      wiring; the only class controllers inject
 │   ├── controllers/                      auth, users, groups
 │   ├── decorators/                       @Auth, @CurrentUser, @AccessResource
-│   ├── guards/auth.guard.ts              the one global APP_GUARD
+│   ├── guards/                           auth.guard (the one global APP_GUARD) and
+│   │                                     CallerThrottlerGuard, the base of per-caller limits
 │   ├── access/                           ResourceAccessService, one resolver + policy per resource
 │   ├── constants/                        env reads, TTLs, issuer paths, permission catalog
 │   ├── types/  utils/  mappers/  dto/
@@ -110,7 +119,8 @@ apps/api/src/
 │       ├── user/                         UserService + repository
 │       └── groups/                       GroupsService + repository
 ├── academies/
-│   ├── academies.module.ts               wiring; no facade, controllers inject the services
+│   ├── academies.module.ts               wiring
+│   ├── academies.facade.ts               the only class other modules use
 │   ├── controllers/                      academies, members, invitations, and the invited person's
 │   │                                     /invitations and /auth/register/invitation
 │   ├── guards/                           SendInvitationThrottlerGuard
@@ -128,15 +138,15 @@ apps/api/src/
 │       ├── course/                       CoursesService + repository, CourseNamesService
 │       ├── course-modules/               CourseModulesService + repository
 │       ├── lectures/                     LecturesService + repository
-│       └── files/                        CourseFilesService
+│       └── files/                        CourseFilesService, and the queries of course files
 ├── events/                               outbox: OutboxService + repository, processor, saveEvents
 └── email/                                email.module, account-emails.service, URL envs, role names
 ```
 
 In `iam/`: `controllers → IamFacade → sub-services`. Sub-services never inject each other; the
 facade owns every rule that crosses them (loading permissions, revoking sessions, sending the
-account emails). Other features import `@Auth`, `@AccessResource` and `IamFacade` from `../iam`,
-never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
+account emails). Other features import `@Auth`, `@AccessResource`, `CallerThrottlerGuard` and `IamFacade`
+from `../iam`, never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
 
 ### Layering
 

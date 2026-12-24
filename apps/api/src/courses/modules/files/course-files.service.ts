@@ -6,7 +6,6 @@ import type { FileLink, StoredFile } from '../../../storage/storage.types';
 import type { ContentImages } from '../../types/courses.types';
 import { extractImageUrls } from '../../utils/markdown-images.util';
 
-/** Finds the files a caller wants to add. Everyone can add only their own uploads. */
 @Injectable()
 export class CourseFilesService {
   constructor(private readonly storage: StorageFacade) {}
@@ -27,11 +26,13 @@ export class CourseFilesService {
     }
   }
 
+  /** Left out: the text does not change. `null`: it is cleared, so it has no images. */
   async readImages(
-    markdown: string,
+    markdown: string | null | undefined,
     uploaderId: string,
-  ): Promise<ContentImages> {
-    const urls = extractImageUrls(markdown);
+  ): Promise<ContentImages | undefined> {
+    if (markdown === undefined) return undefined;
+    const urls = extractImageUrls(markdown ?? '');
     if (urls.length === 0) return { urls, uploads: [] };
 
     const files = await this.storage.findByUrls(urls);

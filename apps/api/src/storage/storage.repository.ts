@@ -4,7 +4,7 @@ import { FileMetadata } from '@repo/db';
 
 export type CreateFileData = Omit<
   FileMetadata,
-  'id' | 'created_at' | 'deleted_at'
+  'id' | 'created_at' | 'deleted_at' | 'purge_claimed_at'
 >;
 
 @Injectable()
@@ -19,10 +19,6 @@ export class StorageRepository {
     return this.prisma.client.fileMetadata.findFirst({
       where: { id, deleted_at: null },
     });
-  }
-
-  findByIdIncludingDeleted(id: string): Promise<FileMetadata | null> {
-    return this.prisma.client.fileMetadata.findUnique({ where: { id } });
   }
 
   findByIds(ids: string[]): Promise<FileMetadata[]> {
@@ -42,6 +38,7 @@ export class StorageRepository {
     await this.prisma.client.fileMetadata.updateMany({
       where: {
         id: { in: ids },
+        purge_claimed_at: null,
         AND: [
           { OR: [{ linked_at: null }, { linked_at: { lt: at } }] },
           { OR: [{ deleted_at: null }, { deleted_at: { lt: at } }] },
@@ -69,7 +66,8 @@ export class StorageRepository {
         deleted_at: null,
         created_at: { lt: uploadedBefore },
       },
-      data: { deleted_at: new Date() },
+      // Dated when the file ran out of time, so that any save after that brings it back.
+      data: { deleted_at: uploadedBefore },
     });
   }
 
@@ -80,22 +78,33 @@ export class StorageRepository {
     });
   }
 
-  async hardDelete(id: string): Promise<void> {
-    await this.prisma.client.fileMetadata.delete({ where: { id } });
-  }
-
   findSoftDeleted({
+    deletedBefore,
     take,
     skip,
   }: {
+    deletedBefore: Date;
     take: number;
     skip: number;
   }): Promise<FileMetadata[]> {
     return this.prisma.client.fileMetadata.findMany({
-      where: { deleted_at: { not: null } },
-      orderBy: { deleted_at: 'asc' },
+      where: { deleted_at: { lt: deletedBefore } },
+      orderBy: [{ deleted_at: 'asc' }, { id: 'asc' }],
       take,
       skip,
     });
+  }
+
+  /** False when a link brought the file back. A claimed file can be claimed again. */
+  async claimForPurge(id: string, deletedBefore: Date): Promise<boolean> {
+    const { count } = await this.prisma.client.fileMetadata.updateMany({
+      where: { id, deleted_at: { lt: deletedBefore } },
+      data: { purge_claimed_at: new Date() },
+    });
+    return count === 1;
+  }
+
+  async hardDelete(id: string): Promise<void> {
+    await this.prisma.client.fileMetadata.deleteMany({ where: { id } });
   }
 }

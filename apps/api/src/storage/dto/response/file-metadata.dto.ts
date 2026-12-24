@@ -4,7 +4,7 @@ import { Expose } from 'class-transformer';
 
 export class FileMetadataResponseDto implements Omit<
   FileMetadata,
-  'uploaded_by' | 'linked_at'
+  'uploaded_by' | 'linked_at' | 'purge_claimed_at'
 > {
   @ApiProperty({ format: 'uuid' })
   @Expose()

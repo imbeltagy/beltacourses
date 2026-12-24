@@ -1,7 +1,10 @@
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { CourseFile, Prisma } from '@repo/db';
-import { saveEvents } from '../../events/save-events.util';
-import type { ContentImages } from '../types/courses.types';
+import { saveEvents } from '../../../events/save-events.util';
+import type { ContentImages } from '../../types/courses.types';
+
+// Functions, not a provider: each one runs inside the transaction of the repository that
+// saves the course, the module or the lecture.
 
 type Transaction = Prisma.TransactionClient;
 
@@ -31,7 +34,6 @@ export async function lockFiles(tx: Transaction, ids: string[]): Promise<void> {
   }
 }
 
-/** A thumbnail and a video are used once, so sending a form twice creates one course. */
 export async function assertUnused(
   tx: Transaction,
   ids: string[],
@@ -49,10 +51,7 @@ export async function findTextFiles(
   return rows.map(({ file_id }) => file_id);
 }
 
-/**
- * Makes `course_files` match the images of a text. An image must be a new upload of the
- * caller, or already in a text of the same course.
- */
+/** Makes `course_files` match the images of a text. */
 export async function replaceImages(
   tx: Transaction,
   owner: TextOwner,

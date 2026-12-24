@@ -1,3 +1,5 @@
+import { Transform } from 'class-transformer';
+import { toCleanText } from '@repo/backend/transforms';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Role } from '@repo/db';
 import {
@@ -30,6 +32,7 @@ export class RegisterDto {
   password: string;
 
   @ApiProperty({ minLength: 2, maxLength: 100, example: 'Jane Doe' })
+  @Transform(toCleanText)
   @IsString()
   @MinLength(2)
   @MaxLength(100)

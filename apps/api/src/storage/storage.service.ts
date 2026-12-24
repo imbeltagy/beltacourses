@@ -53,7 +53,6 @@ export class StorageService {
     }
   }
 
-  /** Waits to be linked: the cleanup removes an image that nothing used in time. */
   async uploadImages(
     files: FileToUpload[],
     uploaderId: string,
@@ -82,13 +81,15 @@ export class StorageService {
     file: FileOnDisk,
     uploaderId: string,
   ): Promise<FileMetadata> {
+    let body: Readable | undefined;
     try {
       const type = detectFileType(await readHead(file.path));
       if (type !== 'video/mp4') {
         throw new AppException(ErrorCode.UNSUPPORTED_FILE_TYPE);
       }
+      body = createReadStream(file.path);
       return await this.save({
-        body: createReadStream(file.path),
+        body,
         type,
         name: file.originalname,
         size: file.size,
@@ -97,13 +98,14 @@ export class StorageService {
         linked_at: null,
       });
     } finally {
+      // S3 may fail without reading to the end, which would leave the file open.
+      body?.destroy();
       await unlink(file.path).catch((error: unknown) =>
         this.logger.error(`Could not remove ${file.path}`, error),
       );
     }
   }
 
-  /** A private file exists only for its uploader. */
   async getById(id: string, callerId: string): Promise<FileMetadata> {
     const file = await this.repository.findById(id);
     const visible =
@@ -125,15 +127,6 @@ export class StorageService {
   async softDeleteMany(ids: string[]): Promise<string[]> {
     const deleted = await this.repository.softDeleteMany(ids);
     return deleted.map(({ id }) => id);
-  }
-
-  // Delete metadata and delete S3 object
-  async hardDelete(id: string): Promise<void> {
-    const file = await this.repository.findByIdIncludingDeleted(id);
-    if (!file) throw new AppException(ErrorCode.FILE_NOT_FOUND);
-
-    await this.s3.delete(file.key);
-    await this.repository.hardDelete(id);
   }
 
   private toImage({ buffer, originalname, size }: FileToUpload) {

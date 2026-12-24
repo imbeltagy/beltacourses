@@ -28,7 +28,9 @@ describe('LecturesService', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    files.readImages.mockResolvedValue(images);
+    files.readImages.mockImplementation((text?: string) =>
+      Promise.resolve(text === undefined ? undefined : images),
+    );
     repository.create.mockResolvedValue(lectureRow());
     repository.findById.mockResolvedValue(lectureRow({ video_id: 'video-1' }));
     repository.update.mockResolvedValue(lectureRow());
@@ -57,7 +59,6 @@ describe('LecturesService', () => {
     await service.update('lecture-1', 'user-1', { title: 'L' });
 
     expect(files.assertVideo).not.toHaveBeenCalled();
-    expect(files.readImages).not.toHaveBeenCalled();
     expect(repository.update).toHaveBeenCalledWith('course-1', 'lecture-1', {
       title: 'L',
       video_id: undefined,

@@ -18,7 +18,6 @@ const MP4 = Buffer.from('\0\0\0\x18ftypmp42 and the rest', 'latin1');
 const upload = (overrides: Partial<FileToUpload> = {}): FileToUpload => ({
   buffer: PNG,
   originalname: 'my cover.JPG',
-  mimetype: 'image/jpeg',
   size: PNG.length,
   ...overrides,
 });
@@ -28,9 +27,7 @@ describe('StorageService', () => {
   let repository: {
     create: jest.Mock;
     findById: jest.Mock;
-    findByIdIncludingDeleted: jest.Mock;
     softDeleteMany: jest.Mock;
-    hardDelete: jest.Mock;
   };
   let s3: {
     upload: jest.Mock;
@@ -44,9 +41,7 @@ describe('StorageService', () => {
     repository = {
       create: jest.fn().mockResolvedValue(file()),
       findById: jest.fn(),
-      findByIdIncludingDeleted: jest.fn(),
       softDeleteMany: jest.fn(),
-      hardDelete: jest.fn(),
     };
     s3 = {
       upload: jest.fn().mockResolvedValue(undefined),
@@ -293,55 +288,6 @@ describe('StorageService', () => {
       repository.softDeleteMany.mockResolvedValue([]);
 
       await expect(service.softDeleteMany(['nope'])).resolves.toEqual([]);
-    });
-  });
-
-  describe('hardDelete', () => {
-    it('removes the object from S3 before removing the row', async () => {
-      repository.findByIdIncludingDeleted.mockResolvedValue(
-        file({ key: '2026/08/abc.png' }),
-      );
-      const order: string[] = [];
-      s3.delete.mockImplementation(() => {
-        order.push('s3');
-        return Promise.resolve();
-      });
-      repository.hardDelete.mockImplementation(() => {
-        order.push('db');
-        return Promise.resolve();
-      });
-
-      await service.hardDelete('file-id');
-
-      expect(order).toEqual(['s3', 'db']);
-      expect(s3.delete).toHaveBeenCalledWith('2026/08/abc.png');
-    });
-
-    it('finds the row even though it is soft-deleted', async () => {
-      repository.findByIdIncludingDeleted.mockResolvedValue(
-        file({ deleted_at: new Date() }),
-      );
-
-      await service.hardDelete('file-id');
-
-      expect(repository.findById).not.toHaveBeenCalled();
-    });
-
-    it('keeps the row when the S3 delete fails, so the next run can retry', async () => {
-      repository.findByIdIncludingDeleted.mockResolvedValue(file());
-      s3.delete.mockRejectedValue(new Error('s3 down'));
-
-      await expect(service.hardDelete('file-id')).rejects.toThrow('s3 down');
-      expect(repository.hardDelete).not.toHaveBeenCalled();
-    });
-
-    it('throws missing resource for an unknown id', async () => {
-      repository.findByIdIncludingDeleted.mockResolvedValue(null);
-
-      await expect(service.hardDelete('file-id')).rejects.toThrow(
-        errorWith(ErrorCode.FILE_NOT_FOUND),
-      );
-      expect(s3.delete).not.toHaveBeenCalled();
     });
   });
 });

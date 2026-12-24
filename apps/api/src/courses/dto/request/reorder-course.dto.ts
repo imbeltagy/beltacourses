@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsArray, IsUUID, ValidateNested } from 'class-validator';
+import { IsArray, IsObject, IsUUID, ValidateNested } from 'class-validator';
 
 class ModuleOrderDto {
   @ApiProperty({ format: 'uuid' })
@@ -23,6 +23,8 @@ export class ReorderCourseDto {
     description: 'Every module and every lecture of the course, in order.',
   })
   @IsArray()
+  // Without it an array in the list passes as a module.
+  @IsObject({ each: true })
   @ValidateNested({ each: true })
   @Type(() => ModuleOrderDto)
   modules: ModuleOrderDto[];

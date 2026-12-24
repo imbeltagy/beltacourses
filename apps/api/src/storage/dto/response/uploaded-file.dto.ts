@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Expose } from 'class-transformer';
 import type { FileLink } from '../../storage.types';
 
 export class UploadedFileResponseDto implements FileLink {
@@ -8,6 +9,7 @@ export class UploadedFileResponseDto implements FileLink {
     example: '3f6c2b1e-2f2a-4d6e-9d1a-2b7c9e8f1234',
     format: 'uuid',
   })
+  @Expose()
   id: string;
 
   @ApiProperty({
@@ -15,5 +17,6 @@ export class UploadedFileResponseDto implements FileLink {
     example:
       'https://my-bucket.s3.eu-central-1.amazonaws.com/public/2026/08/3f6c2b1e-....png',
   })
+  @Expose()
   url: string;
 }

@@ -28,7 +28,7 @@ export class LecturesService {
     const lecture = await this.lecturesRepository.create(
       place.courseId,
       place.moduleId,
-      { ...dto, images: await this.readImages(dto.content, callerId) },
+      { ...dto, images: await this.files.readImages(dto.content, callerId) },
     );
     this.outbox.deliver();
     return lecture;
@@ -57,7 +57,7 @@ export class LecturesService {
       {
         ...dto,
         video_id,
-        images: await this.readImages(dto.content, callerId),
+        images: await this.files.readImages(dto.content, callerId),
       },
     );
     if (!updated) throw new AppException(ErrorCode.LECTURE_NOT_FOUND);
@@ -75,11 +75,5 @@ export class LecturesService {
     const { video_id } = await this.findById(id);
     if (!video_id) throw new AppException(ErrorCode.VIDEO_NOT_FOUND);
     return this.storage.signPlaybackUrl(video_id);
-  }
-
-  private async readImages(content: string | undefined, callerId: string) {
-    return content === undefined
-      ? undefined
-      : this.files.readImages(content, callerId);
   }
 }

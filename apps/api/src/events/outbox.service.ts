@@ -46,9 +46,8 @@ export class OutboxService {
       );
   }
 
-  /** Hands every waiting event to its handlers. A failed one keeps waiting. */
-  async processWaiting(): Promise<{ processed: number; failed: number }> {
-    let processed = 0;
+  /** Hands every waiting event to its handlers. A failed one keeps waiting and is counted. */
+  async processWaiting(): Promise<number> {
     let failed = 0;
 
     for (;;) {
@@ -56,15 +55,12 @@ export class OutboxService {
         take: OUTBOX_PAGE_SIZE,
         skip: failed,
       });
-      if (page.length === 0) break;
+      if (page.length === 0) return failed;
 
       for (const event of page) {
-        if (await this.process(event)) processed += 1;
-        else failed += 1;
+        if (!(await this.process(event))) failed += 1;
       }
     }
-
-    return { processed, failed };
   }
 
   private async process(event: OutboxEvent): Promise<boolean> {

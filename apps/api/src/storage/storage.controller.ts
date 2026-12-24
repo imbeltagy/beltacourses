@@ -39,8 +39,7 @@ import { UploadThrottlerGuard } from './guards/upload-throttler.guard';
 import { IMAGES_MAX_COUNT } from './storage.constants';
 import { StorageMapper } from './storage.mapper';
 import { StorageService } from './storage.service';
-import type { FileLink } from './storage.types';
-import { IMAGE_UPLOAD, VIDEO_UPLOAD } from './upload.options';
+import { IMAGE_LIST_UPLOAD, VIDEO_UPLOAD } from './upload.options';
 import { SoftDeleteFilesDto } from './dto/request/soft-delete-files.dto';
 import { FileMetadataResponseDto } from './dto/response/file-metadata.dto';
 import { SoftDeleteFilesResponseDto } from './dto/response/soft-delete-files.dto';
@@ -55,7 +54,9 @@ export class StorageController {
   @Post()
   @Auth({ public: false })
   @UseGuards(UploadThrottlerGuard)
-  @UseInterceptors(FilesInterceptor('files', IMAGES_MAX_COUNT, IMAGE_UPLOAD))
+  @UseInterceptors(
+    FilesInterceptor('files', IMAGES_MAX_COUNT, IMAGE_LIST_UPLOAD),
+  )
   @ApiOperation({
     summary: 'Upload one or more images',
     description:
@@ -90,11 +91,12 @@ export class StorageController {
     description:
       'More than 30 uploads in a minute, images and videos together.',
   })
-  upload(
+  async upload(
     @CurrentUser() user: RequestUser,
     @UploadedFiles() files: Express.Multer.File[],
-  ): Promise<FileLink[]> {
-    return this.storageService.uploadImages(files, user.id);
+  ): Promise<UploadedFileResponseDto[]> {
+    const images = await this.storageService.uploadImages(files, user.id);
+    return StorageMapper.toUploadedDtos(images);
   }
 
   @Post('videos')
@@ -147,7 +149,7 @@ export class StorageController {
   @Auth({ roles: Role.super_admin })
   @ApiOperation({
     summary: 'Soft-delete files',
-    description: 'hard delete happens throw a background job withing a week',
+    description: 'A background job removes them for good, within two weeks.',
   })
   @ApiOkResponse({ type: SoftDeleteFilesResponseDto })
   async softDelete(

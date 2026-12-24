@@ -16,7 +16,6 @@ export type PlaybackUrl = { url: string; expires_at: Date };
 export interface FileToUpload {
   buffer: Buffer;
   originalname: string;
-  mimetype: string;
   size: number;
 }
 

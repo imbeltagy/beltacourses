@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
 import type { CourseModule, Prisma } from '@repo/db';
 import type { OutlineOrder } from '../../types/courses.types';
-import { lockFiles, saveFileEvents } from '../../utils/course-files.util';
+import { lockFiles, saveFileEvents } from '../files/course-files.repository';
 import { lockCourse } from '../../utils/lock-course.util';
 
 @Injectable()

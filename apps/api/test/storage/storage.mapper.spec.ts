@@ -17,4 +17,12 @@ describe('StorageMapper', () => {
       size: 1,
     });
   });
+
+  it('answers an upload with the id and the url only', () => {
+    const dtos = StorageMapper.toUploadedDtos([
+      fileRow() as { id: string; url: string },
+    ]);
+
+    expect({ ...dtos[0] }).toEqual({ id: 'file-1', url: 'https://cdn/x.png' });
+  });
 });

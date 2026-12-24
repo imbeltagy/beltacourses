@@ -11,9 +11,11 @@ model FileMetadata {
   // The id of a user. Empty for a file sent inside another request, such as an avatar.
   uploaded_by String?
 
-  created_at DateTime  @default(now())
-  linked_at  DateTime? // when something saved started to use the file
-  deleted_at DateTime?
+  created_at       DateTime  @default(now())
+  linked_at        DateTime? // when something saved started to use the file
+  deleted_at       DateTime?
+  // When the clean-up took the file. From then on nothing can bring it back.
+  purge_claimed_at DateTime?
 
   avatar_of User[]
   logo_of   Academy[]

@@ -8,7 +8,6 @@ import { academyRow } from '../../../helpers/rows';
 const logoFile = {
   buffer: Buffer.from('logo'),
   originalname: 'logo.png',
-  mimetype: 'image/png',
   size: 4,
 };
 

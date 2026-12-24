@@ -10,7 +10,7 @@ import {
   replaceFile,
   replaceImages,
   saveFileEvents,
-} from '../../utils/course-files.util';
+} from '../files/course-files.repository';
 import { lockCourse } from '../../utils/lock-course.util';
 
 @Injectable()

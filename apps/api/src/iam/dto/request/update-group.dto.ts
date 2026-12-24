@@ -1,3 +1,5 @@
+import { Transform } from 'class-transformer';
+import { toCleanText } from '@repo/backend/transforms';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ALL_PERMISSIONS,
@@ -18,6 +20,7 @@ import {
 export class UpdateGroupDto {
   @ApiPropertyOptional({ minLength: 2, maxLength: 100 })
   @ValidateIf((_, value) => value !== undefined)
+  @Transform(toCleanText)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
@@ -25,6 +28,7 @@ export class UpdateGroupDto {
 
   @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
+  @Transform(toCleanText)
   @IsString()
   @MaxLength(1000)
   description?: string | null;
