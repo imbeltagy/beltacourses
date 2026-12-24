@@ -18,6 +18,31 @@ type NewAccount = {
   academy?: NewAcademy;
 };
 
+/** Explicit nulls: a re-created user must not inherit the deleted account's profile. */
+function accountFields(input: CreateUserDto, hashedPassword: string | null) {
+  return {
+    hashed_password: hashedPassword,
+    name: input.name,
+    role: input.role,
+    confirmed: false,
+    bio: input.bio ?? null,
+    gender: input.gender ?? null,
+    date_of_birth: input.date_of_birth ? new Date(input.date_of_birth) : null,
+  };
+}
+
+function ownedAcademy(
+  { name, description }: NewAcademy,
+  logoId: string | null,
+) {
+  return {
+    create: {
+      role: AcademyRole.owner,
+      academy: { create: { name, description, logo_id: logoId } },
+    },
+  };
+}
+
 @Injectable()
 export class UserService {
   constructor(
@@ -69,32 +94,15 @@ export class UserService {
 
     let entity: UserWithRelations;
     try {
-      // Explicit nulls: a re-created user must not inherit the deleted account's profile.
       const fields = {
-        hashed_password: hashedPassword,
-        name: input.name,
-        role: input.role,
-        confirmed: false,
-        bio: input.bio ?? null,
-        gender: input.gender ?? null,
-        date_of_birth: input.date_of_birth
-          ? new Date(input.date_of_birth)
-          : null,
+        ...accountFields(input, hashedPassword),
         avatar_id: await upload(avatar),
         ...(academy
           ? {
-              academy_memberships: {
-                create: {
-                  role: AcademyRole.owner,
-                  academy: {
-                    create: {
-                      name: academy.name,
-                      description: academy.description,
-                      logo_id: await upload(academy.logo),
-                    },
-                  },
-                },
-              },
+              academy_memberships: ownedAcademy(
+                academy,
+                await upload(academy.logo),
+              ),
             }
           : {}),
       };
