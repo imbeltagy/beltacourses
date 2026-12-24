@@ -29,7 +29,8 @@
 - Using it changes nothing but `confirmed`, so it stays valid until it expires. A repeated request, such as
   a double click, succeeds again. A newer link does not cancel an older one.
 - It is refused if the user is deleted or their email differs from the stored one.
-- `email-confirmation-cooldown:{userId}` in Redis, 60 seconds, limits how often it is sent.
+- `email-confirmation-cooldown:{userId}` in Redis, 60 seconds, limits how often it is sent. It is
+  cleared when the email could not be sent, so the user can ask again at once.
 - It is opaque rather than a JWT, so it needs no signing secret, and the page has nothing to decode.
 
 ## Enforcement

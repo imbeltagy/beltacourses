@@ -5,10 +5,14 @@ const CONFIRMATION = { userId: 'user-1', email: 'j@x.com' };
 
 describe('EmailConfirmationRepository', () => {
   let repository: EmailConfirmationRepository;
-  let client: { set: jest.Mock; get: jest.Mock };
+  let client: { set: jest.Mock; get: jest.Mock; del: jest.Mock };
 
   beforeEach(() => {
-    client = { set: jest.fn().mockResolvedValue('OK'), get: jest.fn() };
+    client = {
+      set: jest.fn().mockResolvedValue('OK'),
+      get: jest.fn(),
+      del: jest.fn(),
+    };
     repository = new EmailConfirmationRepository({
       client,
     } as unknown as RedisService);
@@ -53,6 +57,14 @@ describe('EmailConfirmationRepository', () => {
       'EX',
       60,
       'NX',
+    );
+  });
+
+  it('clearCooldown deletes the key', async () => {
+    await repository.clearCooldown('user-1');
+
+    expect(client.del).toHaveBeenCalledWith(
+      'email-confirmation-cooldown:user-1',
     );
   });
 });

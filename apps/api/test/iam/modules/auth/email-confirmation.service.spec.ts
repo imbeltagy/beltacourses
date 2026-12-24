@@ -16,6 +16,7 @@ describe('EmailConfirmationService', () => {
     save: jest.Mock;
     find: jest.Mock;
     startCooldown: jest.Mock;
+    clearCooldown: jest.Mock;
   };
 
   beforeEach(() => {
@@ -23,6 +24,7 @@ describe('EmailConfirmationService', () => {
       save: jest.fn().mockResolvedValue(undefined),
       find: jest.fn(),
       startCooldown: jest.fn(),
+      clearCooldown: jest.fn().mockResolvedValue(undefined),
     };
     service = new EmailConfirmationService(
       repository as unknown as EmailConfirmationRepository,
@@ -72,5 +74,11 @@ describe('EmailConfirmationService', () => {
 
     await expect(service.startEmailCooldown('user-1')).resolves.toBe(true);
     expect(repository.startCooldown).toHaveBeenCalledWith('user-1', 60);
+  });
+
+  it('clearEmailCooldown clears it for the user', async () => {
+    await service.clearEmailCooldown('user-1');
+
+    expect(repository.clearCooldown).toHaveBeenCalledWith('user-1');
   });
 });

@@ -94,7 +94,9 @@ describe('AccountEmailsService', () => {
       ['a client to the public app', student, 'https://app.example.com'],
       ['an admin to the admin app', admin, 'https://admin.example.com'],
     ])('links %s for 24 hours', async (_, user, frontend) => {
-      await service.sendEmailConfirmation(user, 'a-token', 'ar');
+      await expect(
+        service.sendEmailConfirmation(user, 'a-token', 'ar'),
+      ).resolves.toBe(true);
 
       expect(emailService.send).toHaveBeenCalledWith('verify-email', {
         to: user.email,
@@ -120,6 +122,6 @@ describe('AccountEmailsService', () => {
     ).resolves.toBeUndefined();
     await expect(
       service.sendEmailConfirmation(student, 'a-token', 'en'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(false);
   });
 });

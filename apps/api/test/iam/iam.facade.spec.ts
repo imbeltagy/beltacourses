@@ -42,6 +42,7 @@ describe('IamFacade', () => {
     issueToken: jest.Mock;
     verifyToken: jest.Mock;
     startEmailCooldown: jest.Mock;
+    clearEmailCooldown: jest.Mock;
   };
   let sessionService: {
     remove: jest.Mock;
@@ -98,6 +99,7 @@ describe('IamFacade', () => {
       issueToken: jest.fn().mockResolvedValue('a-confirmation-token'),
       verifyToken: jest.fn(),
       startEmailCooldown: jest.fn().mockResolvedValue(true),
+      clearEmailCooldown: jest.fn().mockResolvedValue(undefined),
     };
     sessionService = {
       remove: jest.fn().mockResolvedValue(undefined),
@@ -126,7 +128,7 @@ describe('IamFacade', () => {
     accountEmails = {
       sendAccountCreated: jest.fn().mockResolvedValue(undefined),
       sendPasswordReset: jest.fn().mockResolvedValue(undefined),
-      sendEmailConfirmation: jest.fn().mockResolvedValue(undefined),
+      sendEmailConfirmation: jest.fn().mockResolvedValue(true),
     };
 
     facade = new IamFacade(
@@ -269,6 +271,28 @@ describe('IamFacade', () => {
         emailConfirmationService.startEmailCooldown,
       ).not.toHaveBeenCalled();
       expect(accountEmails.sendEmailConfirmation).not.toHaveBeenCalled();
+    });
+
+    it('keeps the cooldown after a sent email', async () => {
+      userService.findById.mockResolvedValue(user());
+
+      await facade.resendConfirmation(caller, 'en');
+
+      expect(
+        emailConfirmationService.clearEmailCooldown,
+      ).not.toHaveBeenCalled();
+    });
+
+    it('clears the cooldown when the email could not be sent', async () => {
+      userService.findById.mockResolvedValue(user());
+      accountEmails.sendEmailConfirmation.mockResolvedValue(false);
+
+      await expect(
+        facade.resendConfirmation(caller, 'en'),
+      ).resolves.toBeUndefined();
+      expect(emailConfirmationService.clearEmailCooldown).toHaveBeenCalledWith(
+        'user-1',
+      );
     });
 
     it('refuses within the cooldown', async () => {

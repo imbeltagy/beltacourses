@@ -48,6 +48,11 @@ export class EmailConfirmationService {
     );
   }
 
+  /** Lets the user ask again at once, for when no email went out. */
+  clearEmailCooldown(userId: string): Promise<void> {
+    return this.emailConfirmationRepository.clearCooldown(userId);
+  }
+
   private hash(token: string): string {
     return createHash('sha256').update(token).digest('base64url');
   }

@@ -62,13 +62,14 @@ export class AccountEmailsService {
     });
   }
 
+  /** False when the email could not be sent. */
   async sendEmailConfirmation(
     user: Recipient,
     token: string,
     locale: EmailLocale,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const query = new URLSearchParams({ token });
-    await this.send('verify-email', {
+    return this.send('verify-email', {
       to: user.email,
       locale,
       variables: {
@@ -105,13 +106,15 @@ export class AccountEmailsService {
   private async send<T extends EmailTemplateName>(
     template: T,
     input: SendEmailInput<T>,
-  ): Promise<void> {
+  ): Promise<boolean> {
     try {
       await this.emailService.send(template, input);
+      return true;
     } catch (error) {
       this.logger.error(
         `Could not send the ${template} email: ${(error as Error).message}`,
       );
+      return false;
     }
   }
 }

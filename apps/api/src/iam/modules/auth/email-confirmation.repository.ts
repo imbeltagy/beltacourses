@@ -48,4 +48,10 @@ export class EmailConfirmationRepository {
       ttlSeconds,
     );
   }
+
+  async clearCooldown(userId: string): Promise<void> {
+    await this.redis.client.del(
+      EmailConfirmationRepository.cooldownKey(userId),
+    );
+  }
 }

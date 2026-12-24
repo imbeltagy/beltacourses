@@ -121,7 +121,12 @@ export class IamFacade {
     if (!mayEmail) return false;
 
     const token = await this.emailConfirmationService.issueToken(user);
-    await this.accountEmails.sendEmailConfirmation(user, token, locale);
+    const sent = await this.accountEmails.sendEmailConfirmation(
+      user,
+      token,
+      locale,
+    );
+    if (!sent) await this.emailConfirmationService.clearEmailCooldown(user.id);
     return true;
   }
 
