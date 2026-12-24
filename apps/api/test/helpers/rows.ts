@@ -1,16 +1,21 @@
 import {
   AcademyInvitationStatus,
   AcademyRole,
+  CourseStatus,
   FileVisibility,
   Role,
   type AcademyInvitation,
   type FileMetadata,
+  type Lecture,
 } from '@repo/db';
 import type {
   AcademyMemberWithUser,
   InvitationWithAcademy,
 } from '../../src/academies/types/academies.types';
-import type { AcademyWithLogo } from '../../src/iam/access/access.types';
+import type {
+  AcademyWithLogo,
+  CourseSummary,
+} from '../../src/iam/access/access.types';
 import type {
   GroupWithRelations,
   UserWithRelations,
@@ -130,6 +135,41 @@ export const invitationRow = (
   status: AcademyInvitationStatus.pending,
   expires_at: new Date('2999-01-01T00:00:00.000Z'),
   invited_by: 'user-1',
+  created_at: DATE,
+  updated_at: DATE,
+  ...overrides,
+});
+
+/** A teacher's own draft, as the access check loads it. */
+export const courseRow = (
+  overrides: Partial<CourseSummary> = {},
+): CourseSummary => ({
+  id: 'course-1',
+  title: 'Algebra',
+  description: 'From zero',
+  status: CourseStatus.draft,
+  price_cents: null,
+  thumbnail_id: 'thumbnail-1',
+  thumbnail_url: 'https://cdn/thumbnail.png',
+  intro_video_id: null,
+  author_id: 'user-1',
+  academy_id: null,
+  created_at: DATE,
+  updated_at: DATE,
+  deleted_at: null,
+  ...overrides,
+});
+
+export const lectureRow = (overrides: Partial<Lecture> = {}): Lecture => ({
+  id: 'lecture-1',
+  course_id: 'course-1',
+  module_id: 'module-1',
+  title: 'Equations',
+  description: null,
+  content: '',
+  is_demo: false,
+  position: 0,
+  video_id: null,
   created_at: DATE,
   updated_at: DATE,
   ...overrides,

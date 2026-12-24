@@ -6,6 +6,7 @@ import type { SessionService } from '../../../src/iam/modules/auth/session.servi
 import type { TokensUtil } from '../../../src/iam/utils/tokens.util';
 import { AUTH_OPTIONS_KEY } from '../../../src/iam/constants/auth.constants';
 import type { AcademyAccessResolver } from '../../../src/iam/access/academy-access.resolver';
+import type { CourseAccessResolver } from '../../../src/iam/access/course-access.resolver';
 import { ResourceAccessService } from '../../../src/iam/access/resource-access.service';
 import { AuthGuard } from '../../../src/iam/guards/auth.guard';
 import type { AccessClaims } from '../../../src/iam/types/token.types';
@@ -20,6 +21,7 @@ class Controller {
 type FakeRequest = {
   headers: { authorization?: string };
   params: Record<string, string>;
+  body?: unknown;
   user?: unknown;
   access?: unknown;
 };
@@ -87,7 +89,10 @@ describe('AuthGuard', () => {
       reflector,
       tokens as unknown as TokensUtil,
       sessions as unknown as SessionService,
-      new ResourceAccessService(resolver as unknown as AcademyAccessResolver),
+      new ResourceAccessService(
+        resolver as unknown as AcademyAccessResolver,
+        {} as CourseAccessResolver,
+      ),
     );
   });
 
@@ -364,6 +369,23 @@ describe('AuthGuard', () => {
       expect(resolver.resolve).toHaveBeenCalledWith(academyId, 'user-1');
       expect(request.access).toEqual({ academies: access });
       expect(request.user).toMatchObject({ id: 'user-1' });
+    });
+
+    it('reads an id from the body', async () => {
+      options = {
+        permissions: 'academies:create_course',
+        access: {
+          academies: { body: 'academy_id', otherwise: Role.teacher },
+        },
+      };
+      const access = member(AcademyRole.teacher);
+      tokens.verifyAccess.mockReturnValue(claims(Role.student));
+      sessions.get.mockResolvedValue(session({ role: Role.student }));
+      const { context, request } = contextFor('Bearer t');
+      request.body = { academy_id: academyId };
+
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+      expect(request.access).toEqual({ academies: access });
     });
 
     it('403s a member whose role does not grant the permission', async () => {

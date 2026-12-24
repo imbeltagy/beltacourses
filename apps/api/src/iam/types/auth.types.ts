@@ -1,6 +1,6 @@
 import type { Prisma, Role } from '@repo/db';
 import type { Request } from 'express';
-import type { AccessOptions, AccessResources } from '../access/access.types';
+import type { AccessOptions, LoadedResources } from '../access/access.types';
 import type { RoutePermission } from '../constants/permissions.constants';
 
 export const USER_INCLUDE = {
@@ -42,7 +42,7 @@ export type RequestUser = {
 /** The request after `AuthGuard`. */
 export type AuthorizedRequest = Request & {
   user: RequestUser | null;
-  access?: Partial<AccessResources>;
+  access?: LoadedResources;
 };
 
 type PublicAuthOptions = {

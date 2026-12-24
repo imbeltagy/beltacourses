@@ -12,89 +12,119 @@ import { academyPolicy } from './academy.policy';
 import type {
   AccessOptions,
   AccessResources,
+  AccessSources,
+  LoadedResources,
   ResourceName,
 } from './access.types';
+import { CourseAccessResolver } from './course-access.resolver';
+import { coursePolicy } from './course.policy';
 
-type ResourceDefinition<T> = {
-  resolve: (id: string, userId: string) => Promise<T | null>;
-  policy: (resource: T) => readonly RoutePermission[];
-  notFound: ErrorCode;
+type ResourceDefinition<R extends ResourceName> = {
+  resolve: (
+    id: string,
+    userId: string,
+    source: AccessSources[R],
+  ) => Promise<AccessResources[R] | null>;
+  policy: (resource: AccessResources[R]) => readonly RoutePermission[];
+  notFound: (source: AccessSources[R]) => ErrorCode;
 };
 
 type AccessRequest = {
   access: AccessOptions;
   required: readonly RoutePermission[];
   params: Record<string, unknown>;
+  body: unknown;
   user: RequestUser;
+};
+
+const COURSE_NOT_FOUND = {
+  course: ErrorCode.COURSE_NOT_FOUND,
+  module: ErrorCode.COURSE_MODULE_NOT_FOUND,
+  lecture: ErrorCode.LECTURE_NOT_FOUND,
 };
 
 @Injectable()
 export class ResourceAccessService {
-  private readonly definitions: {
-    [R in ResourceName]: ResourceDefinition<AccessResources[R]>;
-  };
+  private readonly definitions: { [R in ResourceName]: ResourceDefinition<R> };
 
-  constructor(academies: AcademyAccessResolver) {
+  constructor(academies: AcademyAccessResolver, courses: CourseAccessResolver) {
     this.definitions = {
       academies: {
         resolve: (id, userId) => academies.resolve(id, userId),
         policy: academyPolicy,
-        notFound: ErrorCode.ACADEMY_NOT_FOUND,
+        notFound: () => ErrorCode.ACADEMY_NOT_FOUND,
+      },
+      courses: {
+        resolve: (id, userId, { of }) => courses.resolve(id, userId, of),
+        policy: coursePolicy,
+        notFound: ({ of }) => COURSE_NOT_FOUND[of ?? 'course'],
       },
     };
   }
 
   /** Loads every resource in `access`, or throws when one is missing or refused. */
-  async authorize({
-    access,
-    required,
-    params,
-    user,
-  }: AccessRequest): Promise<Partial<AccessResources>> {
-    const resources: Partial<AccessResources> = {};
-
-    for (const name of Object.keys(access) as ResourceName[]) {
-      const id = this.readId(params, access[name]?.param);
-      const permissions = required.filter((p) => resourceOf(p) === name);
-      if (permissions.length === 0) {
-        throw new Error(`\`access.${name}\` has no permission to check`);
-      }
-      resources[name] = await this.authorizeOne(name, id, permissions, user);
+  async authorize(request: AccessRequest): Promise<LoadedResources> {
+    const resources: LoadedResources = {};
+    for (const name of Object.keys(request.access) as ResourceName[]) {
+      await this.authorizeOne(name, request, resources);
     }
-
     return resources;
   }
 
   private async authorizeOne<R extends ResourceName>(
     name: R,
-    id: string,
-    required: readonly RoutePermission[],
-    user: RequestUser,
-  ): Promise<AccessResources[R]> {
-    const { resolve, policy, notFound } = this.definitions[name];
+    request: AccessRequest,
+    resources: LoadedResources,
+  ): Promise<void> {
+    const { required, user } = request;
+    const source = request.access[name] as AccessSources[R];
+    const permissions = required.filter((p) => resourceOf(p) === name);
+    if (permissions.length === 0) {
+      throw new Error(`\`access.${name}\` has no permission to check`);
+    }
 
-    const resource = isUUID(id) ? await resolve(id, user.id) : null;
-    if (!resource) throw new AppException(notFound);
+    const id = this.readId(source, request);
+    if (id === null) {
+      resources[name] = null;
+      return;
+    }
+
+    const { resolve, policy, notFound } = this.definitions[name];
+    const resource =
+      typeof id === 'string' && isUUID(id)
+        ? await resolve(id, user.id, source)
+        : null;
+    if (!resource) throw new AppException(notFound(source));
 
     const granted = policy(resource);
-    const allowed = required.every(
+    const allowed = permissions.every(
       (permission) =>
         granted.includes(permission) ||
         (isPermission(permission) && hasGlobalPermission(user, permission)),
     );
     if (!allowed) throw new AppException(ErrorCode.FORBIDDEN);
 
-    return resource;
+    resources[name] = resource;
   }
 
+  /** Not validated yet. `null` when an optional id was not sent and is not needed. */
   private readId(
-    params: Record<string, unknown>,
-    param: string | undefined,
-  ): string {
-    const id = param === undefined ? undefined : params[param];
-    if (typeof id !== 'string') {
-      throw new Error(`The route has no "${param}" path param`);
+    source: AccessSources[ResourceName],
+    { params, body, user }: AccessRequest,
+  ): unknown {
+    if ('param' in source) {
+      const id = params[source.param];
+      if (typeof id !== 'string') {
+        throw new Error(`The route has no "${source.param}" path param`);
+      }
+      return id;
     }
-    return id;
+
+    const id = (body as Record<string, unknown> | undefined)?.[source.body];
+    if (id !== undefined && id !== null) return id;
+    if (user.role !== source.otherwise) {
+      throw new AppException(ErrorCode.FORBIDDEN);
+    }
+    return null;
   }
 }

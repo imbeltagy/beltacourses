@@ -19,6 +19,15 @@ export const PERMISSIONS = {
   ACADEMIES_READ_INVITATIONS: 'academies:read_invitations',
   ACADEMIES_SEND_INVITATION: 'academies:send_invitation',
   ACADEMIES_CANCEL_INVITATION: 'academies:cancel_invitation',
+
+  COURSES_FULL_ACCESS: 'courses:*',
+  COURSES_READ: 'courses:read',
+  COURSES_READ_CONTENT: 'courses:read_content',
+  COURSES_UPDATE: 'courses:update',
+  COURSES_SET_PRICE: 'courses:set_price',
+  COURSES_PUBLISH: 'courses:publish',
+  COURSES_CLOSE: 'courses:close',
+  COURSES_DELETE: 'courses:delete',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -26,6 +35,8 @@ export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 /** Granted only by a resource's policy, never by an admin group. */
 export const MEMBER_PERMISSIONS = {
   ACADEMIES_LEAVE: 'academies:leave',
+  ACADEMIES_CREATE_COURSE: 'academies:create_course',
+  ACADEMIES_READ_COURSES: 'academies:read_courses',
 } as const;
 
 /** What `@Auth()` can require. */
@@ -102,6 +113,37 @@ export const PERMISSION_GROUPS = {
     CANCEL_INVITATION: {
       permission: PERMISSIONS.ACADEMIES_CANCEL_INVITATION,
       depends_on: [PERMISSIONS.ACADEMIES_READ_INVITATIONS],
+    },
+  },
+  COURSES: {
+    FULL_ACCESS: {
+      permission: PERMISSIONS.COURSES_FULL_ACCESS,
+      depends_on: [],
+    },
+    READ: { permission: PERMISSIONS.COURSES_READ, depends_on: [] },
+    READ_CONTENT: {
+      permission: PERMISSIONS.COURSES_READ_CONTENT,
+      depends_on: [PERMISSIONS.COURSES_READ],
+    },
+    UPDATE: {
+      permission: PERMISSIONS.COURSES_UPDATE,
+      depends_on: [PERMISSIONS.COURSES_READ_CONTENT],
+    },
+    SET_PRICE: {
+      permission: PERMISSIONS.COURSES_SET_PRICE,
+      depends_on: [PERMISSIONS.COURSES_READ],
+    },
+    PUBLISH: {
+      permission: PERMISSIONS.COURSES_PUBLISH,
+      depends_on: [PERMISSIONS.COURSES_READ],
+    },
+    CLOSE: {
+      permission: PERMISSIONS.COURSES_CLOSE,
+      depends_on: [PERMISSIONS.COURSES_READ],
+    },
+    DELETE: {
+      permission: PERMISSIONS.COURSES_DELETE,
+      depends_on: [PERMISSIONS.COURSES_READ],
     },
   },
 } as const satisfies Record<string, Record<string, CatalogEntry>>;
