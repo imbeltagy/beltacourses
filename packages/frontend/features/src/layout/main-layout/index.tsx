@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { EmailNotConfirmedAlert } from "../../components/email-not-confirmed-alert";
 import { hasSessionCookie } from "../../utils/has-session-cookie";
 import { AppHeader } from "../app-header";
+import { CoursesLink } from "../app-header/components/courses-link";
+import { HeaderSearch } from "../app-header/components/header-search";
 import { GuestLinks } from "../app-header/components/guest-links";
 import { SignedInMenu } from "../app-header/components/signed-in-menu";
 import { TeachingLink } from "../app-header/components/teaching-link";
@@ -12,7 +14,7 @@ export async function MainLayout({ children }: { children: ReactNode }) {
   if (!(await hasSessionCookie())) {
     return (
       <>
-        <AppHeader>
+        <AppHeader nav={<CoursesLink />} search={<HeaderSearch />}>
           <GuestLinks />
         </AppHeader>
         {children}
@@ -22,7 +24,15 @@ export async function MainLayout({ children }: { children: ReactNode }) {
 
   return (
     <EmailConfirmationGate>
-      <AppHeader nav={<TeachingLink />}>
+      <AppHeader
+        nav={
+          <>
+            <CoursesLink />
+            <TeachingLink />
+          </>
+        }
+        search={<HeaderSearch />}
+      >
         <SignedInMenu />
       </AppHeader>
       <EmailNotConfirmedAlert />

@@ -1,3 +1,1 @@
-export default function Page() {
-  return null;
-}
+export { default, generateMetadata } from "@repo/frontend-features/pages/home";
