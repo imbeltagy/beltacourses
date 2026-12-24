@@ -4,20 +4,24 @@ import { useFormatter, useTranslations } from "next-intl";
 import { StatusBadge, Table } from "@repo/frontend/ui";
 import { DATE_FORMAT } from "../../../configs/formats";
 import type { AcademyInvitation } from "../../../types/api/academies";
+import type { AcademyAccess } from "../types";
 import { CancelInvitationButton } from "./cancel-invitation-button";
 import { STATUS_VARIANTS } from "./constants";
 import { ResendInvitationButton } from "./resend-invitation-button";
 
 export function InvitationsTable({
   academyId,
+  access: { canSendInvitations, canCancelInvitations },
   invitations,
 }: {
   academyId: string;
+  access: AcademyAccess;
   invitations: AcademyInvitation[];
 }) {
   const t = useTranslations("academies.invitations");
   const tAcademies = useTranslations("academies");
   const format = useFormatter();
+  const hasActions = canSendInvitations || canCancelInvitations;
 
   return (
     <Table>
@@ -31,9 +35,11 @@ export function InvitationsTable({
             <Table.Column id="status">{t("columns.status")}</Table.Column>
             <Table.Column id="created">{t("columns.created")}</Table.Column>
             <Table.Column id="expires">{t("columns.expires")}</Table.Column>
-            <Table.Column id="actions">
-              <span className="sr-only">{tAcademies("actions")}</span>
-            </Table.Column>
+            {hasActions && (
+              <Table.Column id="actions">
+                <span className="sr-only">{tAcademies("actions")}</span>
+              </Table.Column>
+            )}
           </Table.Header>
           <Table.Body>
             {invitations.map((invitation) => {
@@ -65,22 +71,25 @@ export function InvitationsTable({
                       DATE_FORMAT,
                     )}
                   </Table.Cell>
-                  <Table.Cell>
-                    <div className="flex justify-end gap-2">
-                      {(isPending || status === "expired") && (
-                        <ResendInvitationButton
-                          academyId={academyId}
-                          invitation={invitation}
-                        />
-                      )}
-                      {isPending && (
-                        <CancelInvitationButton
-                          academyId={academyId}
-                          invitation={invitation}
-                        />
-                      )}
-                    </div>
-                  </Table.Cell>
+                  {hasActions && (
+                    <Table.Cell>
+                      <div className="flex justify-end gap-2">
+                        {canSendInvitations &&
+                          (isPending || status === "expired") && (
+                            <ResendInvitationButton
+                              academyId={academyId}
+                              invitation={invitation}
+                            />
+                          )}
+                        {canCancelInvitations && isPending && (
+                          <CancelInvitationButton
+                            academyId={academyId}
+                            invitation={invitation}
+                          />
+                        )}
+                      </div>
+                    </Table.Cell>
+                  )}
                 </Table.Row>
               );
             })}

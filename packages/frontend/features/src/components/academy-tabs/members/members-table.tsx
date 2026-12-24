@@ -10,7 +10,7 @@ import { RemoveMemberButton } from "./remove-member-button";
 
 export function MembersTable({
   academy,
-  access: { canReadMemberDetails, manageableRoles },
+  access: { canReadMemberDetails, canRemoveMembers, manageableRoles },
   members,
 }: {
   academy: Academy;
@@ -20,7 +20,6 @@ export function MembersTable({
   const t = useTranslations("academies.members");
   const tAcademies = useTranslations("academies");
   const format = useFormatter();
-  const canRemoveSomeone = manageableRoles.length > 0;
 
   const formatDate = (date: string) =>
     format.dateTime(new Date(date), DATE_FORMAT);
@@ -46,7 +45,7 @@ export function MembersTable({
             {canReadMemberDetails && (
               <Table.Column id="left">{t("columns.left")}</Table.Column>
             )}
-            {canRemoveSomeone && (
+            {canRemoveMembers && (
               <Table.Column id="actions">
                 <span className="sr-only">{tAcademies("actions")}</span>
               </Table.Column>
@@ -98,7 +97,7 @@ export function MembersTable({
                     {member.left_at ? formatDate(member.left_at) : "—"}
                   </Table.Cell>
                 )}
-                {canRemoveSomeone && (
+                {canRemoveMembers && (
                   <Table.Cell className="text-end">
                     {canRemove(member) && (
                       <RemoveMemberButton academy={academy} member={member} />

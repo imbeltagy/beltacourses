@@ -9,13 +9,16 @@ import { localizeError } from "../../../utils/localize-error";
 import { ErrorAlert } from "../../error-alert";
 import { TableEmpty } from "../../table-empty";
 import { TablePagination } from "../../table-pagination";
+import type { AcademyAccess } from "../types";
 import { InvitationsTable } from "./invitations-table";
 
 export function InvitationsList({
   academyId,
+  access,
   query,
 }: {
   academyId: string;
+  access: AcademyAccess;
   query: ListAcademyInvitationsQuery;
 }) {
   const t = useTranslations("academies.invitations");
@@ -37,7 +40,11 @@ export function InvitationsList({
   return (
     <>
       {data.data.length > 0 ? (
-        <InvitationsTable academyId={academyId} invitations={data.data} />
+        <InvitationsTable
+          academyId={academyId}
+          access={access}
+          invitations={data.data}
+        />
       ) : (
         <TableEmpty message={isFiltered ? t("emptyFiltered") : t("empty")} />
       )}

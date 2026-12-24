@@ -11,7 +11,7 @@ import { SendInvitationButton } from "./send-invitation-button";
 
 export function InvitationsTab({
   academyId,
-  access: { manageableRoles },
+  access,
   query: { page, limit, search, role, status },
 }: {
   academyId: string;
@@ -20,6 +20,7 @@ export function InvitationsTab({
 }) {
   const t = useTranslations("academies.invitations");
   const tAcademies = useTranslations("academies");
+  const { manageableRoles, canSendInvitations } = access;
 
   return (
     <>
@@ -48,16 +49,19 @@ export function InvitationsTab({
             label: t(`status.${id}`),
           }))}
         />
-        <div className="sm:ms-auto">
-          <SendInvitationButton
-            academyId={academyId}
-            invitableRoles={manageableRoles}
-          />
-        </div>
+        {canSendInvitations && (
+          <div className="sm:ms-auto">
+            <SendInvitationButton
+              academyId={academyId}
+              invitableRoles={manageableRoles}
+            />
+          </div>
+        )}
       </div>
 
       <InvitationsList
         academyId={academyId}
+        access={access}
         query={{
           page,
           limit,

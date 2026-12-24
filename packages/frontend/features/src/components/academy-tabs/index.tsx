@@ -5,7 +5,7 @@ import { Tabs } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
 import type { Academy } from "../../types/api/academies";
 import { toOneOf } from "../../utils/list-query";
-import { ACADEMY_TABS, FIRST_TAB } from "./constants";
+import { ACADEMY_TABS, FIRST_TAB, type AcademyTab } from "./constants";
 import { DetailsTab } from "./details/details-tab";
 import { InvitationsTab } from "./invitations/invitations-tab";
 import { MembersTab } from "./members/members-tab";
@@ -22,9 +22,12 @@ export function AcademyTabs({
 }) {
   const t = useTranslations("academies.tabs");
   const { setQuery } = useQueryState();
-  const tabs = ACADEMY_TABS.filter(
-    (tab) => tab !== "invitations" || access.canReadInvitations,
-  );
+  const isShown: Record<AcademyTab, boolean> = {
+    details: true,
+    members: access.canReadMembers,
+    invitations: access.canReadInvitations,
+  };
+  const tabs = ACADEMY_TABS.filter((tab) => isShown[tab]);
   const selectedTab = toOneOf(tabs, query.tab) ?? FIRST_TAB;
 
   function selectTab(tab: React.Key) {
@@ -60,10 +63,12 @@ export function AcademyTabs({
       >
         <DetailsTab academy={academy} canEdit={access.canEdit} />
       </Tabs.Panel>
-      <Tabs.Panel id="members" className="px-0 pt-4">
-        <MembersTab academy={academy} access={access} query={query} />
-      </Tabs.Panel>
-      {access.canReadInvitations && (
+      {isShown.members && (
+        <Tabs.Panel id="members" className="px-0 pt-4">
+          <MembersTab academy={academy} access={access} query={query} />
+        </Tabs.Panel>
+      )}
+      {isShown.invitations && (
         <Tabs.Panel id="invitations" className="px-0 pt-4">
           <InvitationsTab
             academyId={academy.id}
