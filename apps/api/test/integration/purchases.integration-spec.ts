@@ -88,7 +88,7 @@ describe('Purchases, lists and progress (integration)', () => {
         title,
         content: 'text',
       });
-      ids.push(lecture!.id);
+      ids.push(lecture.id);
     }
     await publishingRepository.publish(course.id, false);
     return { id: course.id, module: module.id, lectures: ids };
