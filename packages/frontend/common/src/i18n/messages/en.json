@@ -537,6 +537,7 @@
       "updateGroup": "Couldn't save the group.",
       "deleteGroup": "Couldn't delete the group.",
       "assignGroup": "Couldn't assign the group.",
+      "listAcademies": "Couldn't load the academies list.",
       "createAcademy": "Couldn't create the academy, please try again.",
       "getAcademy": "Couldn't load that academy.",
       "updateAcademy": "Couldn't save the academy.",

@@ -18,6 +18,9 @@ export function useUpdateAcademy(academyId: string) {
           queryKey: queryKeys.academies.detail(academyId),
         });
         void queryClient.invalidateQueries({
+          queryKey: queryKeys.academies.lists(),
+        });
+        void queryClient.invalidateQueries({
           queryKey: queryKeys.users.current(),
         });
       }

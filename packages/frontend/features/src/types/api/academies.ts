@@ -33,6 +33,13 @@ export type Academy = {
   updated_at: string;
 };
 
+export type ListAcademiesQuery = PaginationQuery & {
+  /** Matches the name, case-insensitive. */
+  search?: string;
+};
+
+export type ListAcademiesResponse = Paginated<Academy>;
+
 export type AcademyDetails = Academy & {
   /** The caller's own role. `null` for someone who is not a member. */
   role: AcademyRole | null;

@@ -48,6 +48,7 @@ export const postResendConfirmationEndpoint = () =>
   `${apiBaseUrl}/auth/resend-confirmation`;
 
 // Academies
+export const getAcademiesListEndpoint = () => `${apiBaseUrl}/academies`;
 export const postCreateAcademyEndpoint = () => `${apiBaseUrl}/academies`;
 export const getAcademyByIdEndpoint = (academyId: string) =>
   `${apiBaseUrl}/academies/${academyId}`;

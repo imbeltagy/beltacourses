@@ -1,4 +1,5 @@
 import type {
+  ListAcademiesQuery,
   ListAcademyInvitationsQuery,
   ListAcademyMembersQuery,
 } from "../types/api/academies";
@@ -32,6 +33,9 @@ export const queryKeys = {
   },
   academies: {
     all: ["academies"] as const,
+    lists: () => [...queryKeys.academies.all, "list"] as const,
+    list: (query: ListAcademiesQuery) =>
+      [...queryKeys.academies.lists(), query] as const,
     details: () => [...queryKeys.academies.all, "detail"] as const,
     detail: (id: string) => [...queryKeys.academies.details(), id] as const,
     memberLists: (id: string) =>
