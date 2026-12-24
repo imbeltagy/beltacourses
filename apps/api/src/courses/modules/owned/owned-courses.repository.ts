@@ -3,6 +3,7 @@ import { PrismaService } from '@repo/backend/prisma';
 import type { Prisma } from '@repo/db';
 import { COURSE_OMIT } from '../../../iam/access/access.types';
 import { escapeLike } from '../../../utils/escape-like.util';
+import { isCourseOwned } from '../../utils/owned.queries';
 import type { ListLearnerCoursesQueryDto } from '../../dto/request/list-learner-courses.dto';
 
 export type PurchasedCourse = {
@@ -38,12 +39,8 @@ export class OwnedCoursesRepository {
     ]);
   }
 
-  async isOwned(user_id: string, course_id: string): Promise<boolean> {
-    const owned = await this.prisma.client.ownedCourse.findFirst({
-      where: { user_id, course_id, revoked_at: null },
-      select: { purchase_id: true },
-    });
-    return owned !== null;
+  isOwned(userId: string, courseId: string): Promise<boolean> {
+    return isCourseOwned(this.prisma.client, userId, courseId);
   }
 
   /** Closed ones too, the last bought first. */

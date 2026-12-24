@@ -1,10 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
 import { CourseStatus, type AcademyRole, type Prisma } from '@repo/db';
-import {
-  findCompletionRows,
-  findCourseSteps,
-} from '../../courses/utils/progress.queries';
+import { isCourseOwned } from '../../courses/utils/owned.queries';
+import { openReached } from '../../courses/utils/progress.queries';
 import { progressOf } from '../../courses/utils/progress.util';
 import {
   COURSE_OMIT,
@@ -28,7 +26,9 @@ export class CourseAccessResolver {
     });
     if (!course) return null;
 
-    const is_owned = userId !== null && (await this.isOwned(course.id, userId));
+    const is_owned =
+      userId !== null &&
+      (await isCourseOwned(this.prisma.client, userId, course.id));
     return {
       course,
       is_owned,
@@ -59,24 +59,16 @@ export class CourseAccessResolver {
     return demo !== null;
   }
 
-  private async isOwned(course_id: string, user_id: string): Promise<boolean> {
-    const owned = await this.prisma.client.ownedCourse.findFirst({
-      where: { course_id, user_id, revoked_at: null },
-      select: { purchase_id: true },
-    });
-    return owned !== null;
-  }
-
+  /** Stores what the sequence opens, see `openReached`. */
   private async isLocked(
     courseId: string,
     lectureId: string,
     userId: string,
   ): Promise<boolean> {
-    const [lectures, rows] = await Promise.all([
-      findCourseSteps(this.prisma.client, [courseId]),
-      findCompletionRows(this.prisma.client, userId, [courseId]),
+    const { steps, rows } = await openReached(this.prisma.client, userId, [
+      courseId,
     ]);
-    return !progressOf(lectures, rows).unlocked_lecture_ids.includes(lectureId);
+    return !progressOf(steps, rows).unlocked_lecture_ids.includes(lectureId);
   }
 
   private async findRole(

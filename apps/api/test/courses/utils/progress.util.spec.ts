@@ -1,8 +1,14 @@
 import { progressOf } from '../../../src/courses/utils/progress.util';
 
 const step = (id: string, is_demo = false) => ({ id, title: id, is_demo });
-const done = (lecture_id: string) => ({ lecture_id, completed_at: new Date() });
-const undone = (lecture_id: string) => ({ lecture_id, completed_at: null });
+const row = (
+  lecture_id: string,
+  first_completed_at: Date | null,
+  completed_at: Date | null,
+) => ({ lecture_id, first_completed_at, completed_at });
+const done = (id: string) => row(id, new Date(), new Date());
+const undone = (id: string) => row(id, new Date(), null);
+const opened = (id: string) => row(id, null, null);
 
 const STEPS = [step('a'), step('b'), step('c'), step('d', true)];
 
@@ -51,6 +57,33 @@ describe('progressOf', () => {
     expect(progressOf([], [])).toMatchObject({
       percent: 0,
       next_lecture: null,
+    });
+  });
+
+  it('keeps an opened lecture open, without opening the next', () => {
+    expect(progressOf(STEPS, [opened('b')])).toMatchObject({
+      percent: 0,
+      unlocked_lecture_ids: ['a', 'b', 'd'],
+    });
+  });
+
+  const withDemo = [step('a'), step('x', true), step('b'), step('c')];
+
+  it('lets a completed demo open nothing', () => {
+    expect(progressOf(withDemo, [done('x')])).toMatchObject({
+      unlocked_lecture_ids: ['a', 'x'],
+    });
+  });
+
+  it('reads the sequence past a demo', () => {
+    expect(progressOf(withDemo, [done('a')])).toMatchObject({
+      unlocked_lecture_ids: ['a', 'x', 'b'],
+    });
+  });
+
+  it('opens the first lecture that is not a demo', () => {
+    expect(progressOf([step('x', true), step('a')], [])).toMatchObject({
+      unlocked_lecture_ids: ['x', 'a'],
     });
   });
 });

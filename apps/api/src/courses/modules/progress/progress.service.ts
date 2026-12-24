@@ -47,10 +47,10 @@ export class ProgressService {
     userId: string,
     courseIds: string[],
   ): Promise<(courseId: string) => Progress> {
-    const [steps, rows] = await Promise.all([
-      this.progressRepository.findSteps(courseIds),
-      this.progressRepository.findRows(userId, courseIds),
-    ]);
+    const { steps, rows } = await this.progressRepository.openReached(
+      userId,
+      courseIds,
+    );
     return (courseId) =>
       progressOf(
         steps.filter((step) => step.course_id === courseId),

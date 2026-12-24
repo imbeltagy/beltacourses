@@ -1,8 +1,15 @@
 /** A lecture in the order of the course. */
 export type Step = { id: string; title: string; is_demo: boolean };
 
-/** `completed_at` is `null` when the completion was undone. */
-export type CompletionRow = { lecture_id: string; completed_at: Date | null };
+/**
+ * A lecture that is open to the student. `first_completed_at` stays when the completion is
+ * undone; both are `null` for one that was only opened.
+ */
+export type CompletionRow = {
+  lecture_id: string;
+  first_completed_at: Date | null;
+  completed_at: Date | null;
+};
 
 export type Progress = {
   percent: number;
@@ -13,17 +20,19 @@ export type Progress = {
 };
 
 /**
- * A lecture is open when it is a demo, the first one, was completed once itself, or the one
- * before it was.
+ * A lecture is open when it is a demo, was opened before, is the first that is not a demo,
+ * or follows a completed one. Demos are outside the sequence: they open nothing.
  */
 export function progressOf(steps: Step[], rows: CompletionRow[]): Progress {
-  const seen = new Map(rows.map((row) => [row.lecture_id, row.completed_at]));
-  const unlocked = steps.filter(
-    ({ id, is_demo }, index) =>
-      index === 0 || is_demo || seen.has(id) || seen.has(steps[index - 1]?.id ?? ''),
-  );
-  const completed = steps.filter(({ id }) => seen.get(id));
-  const next = unlocked.find(({ id }) => !seen.get(id));
+  const seen = new Map(rows.map((row) => [row.lecture_id, row]));
+  let previousDone = true;
+  const unlocked = steps.filter(({ id, is_demo }) => {
+    const open = is_demo || seen.has(id) || previousDone;
+    if (!is_demo) previousDone = Boolean(seen.get(id)?.first_completed_at);
+    return open;
+  });
+  const completed = steps.filter(({ id }) => seen.get(id)?.completed_at);
+  const next = unlocked.find(({ id }) => !seen.get(id)?.completed_at);
 
   return {
     percent: steps.length

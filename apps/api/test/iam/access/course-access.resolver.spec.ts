@@ -8,7 +8,7 @@ describe('CourseAccessResolver', () => {
   let academyMember: { findFirst: jest.Mock };
   let lecture: { findFirst: jest.Mock; findMany: jest.Mock };
   let ownedCourse: { findFirst: jest.Mock };
-  let lectureCompletion: { findMany: jest.Mock };
+  let lectureCompletion: { findMany: jest.Mock; createMany: jest.Mock };
   let resolver: CourseAccessResolver;
 
   beforeEach(() => {
@@ -16,12 +16,16 @@ describe('CourseAccessResolver', () => {
     academyMember = { findFirst: jest.fn().mockResolvedValue(null) };
     lecture = {
       findFirst: jest.fn().mockResolvedValue(null),
-      findMany: jest
-        .fn()
-        .mockResolvedValue([{ id: 'first' }, { id: 'second' }]),
+      findMany: jest.fn().mockResolvedValue([
+        { id: 'first', course_id: 'course-1', is_demo: false },
+        { id: 'second', course_id: 'course-1', is_demo: false },
+      ]),
     };
     ownedCourse = { findFirst: jest.fn().mockResolvedValue(null) };
-    lectureCompletion = { findMany: jest.fn().mockResolvedValue([]) };
+    lectureCompletion = {
+      findMany: jest.fn().mockResolvedValue([]),
+      createMany: jest.fn(),
+    };
     resolver = new CourseAccessResolver({
       client: {
         course,
@@ -139,6 +143,17 @@ describe('CourseAccessResolver', () => {
     expect(ownedCourse.findFirst).toHaveBeenCalledWith({
       where: { course_id: 'course-1', user_id: 'user-2', revoked_at: null },
       select: { purchase_id: true },
+    });
+  });
+
+  it('stores what the sequence opens', async () => {
+    ownedCourse.findFirst.mockResolvedValue({ purchase_id: 'purchase-1' });
+
+    await resolver.resolve('first', 'user-2', 'lecture');
+
+    expect(lectureCompletion.createMany).toHaveBeenCalledWith({
+      data: [{ user_id: 'user-2', course_id: 'course-1', lecture_id: 'first' }],
+      skipDuplicates: true,
     });
   });
 

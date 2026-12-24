@@ -6,8 +6,7 @@ import { errorWith } from '../../../helpers/error-with';
 describe('ProgressService', () => {
   const repository = {
     isOwned: jest.fn(),
-    findSteps: jest.fn(),
-    findRows: jest.fn(),
+    openReached: jest.fn(),
     complete: jest.fn(),
     undo: jest.fn(),
   };
@@ -18,13 +17,21 @@ describe('ProgressService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     repository.isOwned.mockResolvedValue(true);
-    repository.findSteps.mockResolvedValue([
-      { id: 'a', course_id: 'course-1', title: 'A', is_demo: false },
-      { id: 'x', course_id: 'course-2', title: 'X', is_demo: false },
-    ]);
-    repository.findRows.mockResolvedValue([
-      { lecture_id: 'a', course_id: 'course-1', completed_at: new Date() },
-    ]);
+    const completed_at = new Date();
+    repository.openReached.mockResolvedValue({
+      steps: [
+        { id: 'a', course_id: 'course-1', title: 'A', is_demo: false },
+        { id: 'x', course_id: 'course-2', title: 'X', is_demo: false },
+      ],
+      rows: [
+        {
+          lecture_id: 'a',
+          course_id: 'course-1',
+          first_completed_at: completed_at,
+          completed_at,
+        },
+      ],
+    });
   });
 
   it('counts each course of a list alone', async () => {
