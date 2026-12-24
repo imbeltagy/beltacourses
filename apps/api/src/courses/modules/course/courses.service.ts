@@ -9,11 +9,18 @@ import type {
 } from '../../../iam/access/access.types';
 import { StorageFacade } from '../../../storage/storage.facade';
 import type { PlaybackUrl } from '../../../storage/storage.types';
+import { AcademiesFacade } from '../../../academies/academies.facade';
+import { heldCoursePermissions } from '../../../iam/access/course.policy';
+import type { RequestUser } from '../../../iam/types/auth.types';
 import type { CreateCourseDto } from '../../dto/request/create-course.dto';
 import type { ListAcademyCoursesQueryDto } from '../../dto/request/list-academy-courses.dto';
 import type { ListCoursesQueryDto } from '../../dto/request/list-courses.dto';
 import type { UpdateCourseDto } from '../../dto/request/update-course.dto';
-import type { CourseDetails, CourseWithNames } from '../../types/courses.types';
+import type {
+  CourseDetails,
+  CourseWithNames,
+  ListedCourse,
+} from '../../types/courses.types';
 import { CourseFilesService } from '../files/course-files.service';
 import { CourseNamesService } from './course-names.service';
 import { CoursesRepository } from './courses.repository';
@@ -26,6 +33,7 @@ export class CoursesService {
     private readonly names: CourseNamesService,
     private readonly storage: StorageFacade,
     private readonly outbox: OutboxService,
+    private readonly academies: AcademiesFacade,
   ) {}
 
   async create(
@@ -62,26 +70,30 @@ export class CoursesService {
     return this.addNames(course);
   }
 
-  list(query: ListCoursesQueryDto): Promise<Paginated<CourseWithNames>> {
-    return this.findPage(query);
+  list(
+    caller: RequestUser,
+    query: ListCoursesQueryDto,
+  ): Promise<Paginated<ListedCourse>> {
+    return this.findPage(caller, query);
   }
 
   listWrittenBy(
-    authorId: string,
+    caller: RequestUser,
     query: ListCoursesQueryDto,
-  ): Promise<Paginated<CourseWithNames>> {
-    return this.findPage({ ...query, author_id: authorId });
+  ): Promise<Paginated<ListedCourse>> {
+    return this.findPage(caller, { ...query, author_id: caller.id });
   }
 
   listOfAcademy(
     { academy, role }: AcademyAccess,
-    callerId: string,
+    caller: RequestUser,
     query: ListAcademyCoursesQueryDto,
-  ): Promise<Paginated<CourseWithNames>> {
-    return this.findPage({
+  ): Promise<Paginated<ListedCourse>> {
+    return this.findPage(caller, {
       ...query,
       academy_id: academy.id,
-      author_id: role === AcademyRole.teacher ? callerId : undefined,
+      // A teacher's filter cannot show another teacher's courses.
+      author_id: role === AcademyRole.teacher ? caller.id : query.author_id,
     });
   }
 
@@ -129,14 +141,43 @@ export class CoursesService {
   }
 
   private async findPage(
-    query: ListCoursesQueryDto & { author_id?: string },
-  ): Promise<Paginated<CourseWithNames>> {
+    caller: RequestUser,
+    query: ListCoursesQueryDto,
+  ): Promise<Paginated<ListedCourse>> {
     const { items, total } = await this.coursesRepository.findMany(query);
     const namesOf = await this.names.loadFor(items);
+    const roleIn = await this.findRoles(caller.id, items);
     return {
-      data: items.map((course) => ({ ...course, ...namesOf(course) })),
+      data: items.map((course) => ({
+        ...course,
+        ...namesOf(course),
+        lecture_count: course._count.lectures,
+        permissions: heldCoursePermissions(
+          {
+            course,
+            is_author: course.author_id === caller.id,
+            role: roleIn(course.academy_id),
+            is_preview: false,
+          },
+          caller,
+        ),
+      })),
       meta: { total, page: query.page, limit: query.limit },
     };
+  }
+
+  /** The caller's role in the academy of each course, with one question for a whole list. */
+  private async findRoles(
+    userId: string,
+    courses: CourseSummary[],
+  ): Promise<(academyId: string | null) => AcademyRole | null> {
+    const ids = [
+      ...new Set(courses.map((c) => c.academy_id).filter((id) => id !== null)),
+    ];
+    const rows =
+      ids.length > 0 ? await this.academies.findRoles(userId, ids) : [];
+    const roles = new Map(rows.map((row) => [row.academy_id, row.role]));
+    return (academyId) => (academyId && roles.get(academyId)) || null;
   }
 
   private async addNames<C extends CourseSummary>(course: C) {

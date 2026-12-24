@@ -6,9 +6,15 @@ import { LecturesController } from './controllers/lectures.controller';
 import { CourseResourceModule } from './modules/course/course.module';
 import { CourseModulesModule } from './modules/course-modules/course-modules.module';
 import { LecturesModule } from './modules/lectures/lectures.module';
+import { PublishingModule } from './modules/publishing/publishing.module';
 
 @Module({
-  imports: [CourseResourceModule, CourseModulesModule, LecturesModule],
+  imports: [
+    CourseResourceModule,
+    CourseModulesModule,
+    LecturesModule,
+    PublishingModule,
+  ],
   controllers: [
     CoursesController,
     AcademyCoursesController,

@@ -8,7 +8,12 @@ import { CourseModuleResponseDto } from '../dto/response/course-module.dto';
 import { CourseResponseDto } from '../dto/response/course.dto';
 import { ListCoursesResponseDto } from '../dto/response/list-courses.dto';
 import { PlaybackUrlResponseDto } from '../dto/response/playback-url.dto';
-import type { CourseDetails, CourseWithNames } from '../types/courses.types';
+import type {
+  CourseDetails,
+  CourseWithNames,
+  ListedCourse,
+  PublishState,
+} from '../types/courses.types';
 
 const OPTIONS = { excludeExtraneousValues: true };
 
@@ -20,15 +25,16 @@ export class CourseMapper {
   static toDetailsDto(
     course: CourseDetails,
     permissions: Permission[],
+    publishState: PublishState,
   ): CourseDetailsResponseDto {
     return plainToInstance(
       CourseDetailsResponseDto,
-      { ...course, permissions },
+      { ...course, ...publishState, permissions },
       OPTIONS,
     );
   }
 
-  static toListDto(page: Paginated<CourseWithNames>): ListCoursesResponseDto {
+  static toListDto(page: Paginated<ListedCourse>): ListCoursesResponseDto {
     return plainToInstance(ListCoursesResponseDto, page, OPTIONS);
   }
 

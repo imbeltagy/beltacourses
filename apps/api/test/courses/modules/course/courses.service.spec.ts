@@ -1,5 +1,7 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole, Role } from '@repo/db';
+import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
+import type { RequestUser } from '../../../../src/iam/types/auth.types';
 import type { CourseNamesService } from '../../../../src/courses/modules/course/course-names.service';
 import type { CoursesRepository } from '../../../../src/courses/modules/course/courses.repository';
 import { CoursesService } from '../../../../src/courses/modules/course/courses.service';
@@ -12,6 +14,16 @@ import { academyRow, courseRow } from '../../../helpers/rows';
 const thumbnail = { id: 'new-thumbnail', url: 'https://cdn/new.png' };
 const images = { urls: [], uploads: [] };
 const names = { author: { id: 'user-1', name: 'Jane' }, academy: null };
+
+const counted = (overrides = {}) => ({
+  ...courseRow(overrides),
+  _count: { lectures: 2 },
+});
+const writer = {
+  id: 'user-1',
+  role: Role.teacher,
+  permissions: [],
+} as unknown as RequestUser;
 
 describe('CoursesService', () => {
   let repository: Record<
@@ -26,13 +38,14 @@ describe('CoursesService', () => {
   let files: Record<'findThumbnail' | 'assertVideo' | 'readImages', jest.Mock>;
   let storage: { signPlaybackUrl: jest.Mock };
   let outbox: { deliver: jest.Mock };
+  let academies: { findRoles: jest.Mock };
   let service: CoursesService;
 
   beforeEach(() => {
     repository = {
       create: jest.fn().mockResolvedValue(courseRow()),
       findWithOutline: jest.fn(),
-      findMany: jest.fn().mockResolvedValue({ items: [courseRow()], total: 1 }),
+      findMany: jest.fn().mockResolvedValue({ items: [counted()], total: 1 }),
       update: jest.fn().mockResolvedValue(courseRow()),
       setPrice: jest.fn().mockResolvedValue(1),
       softDelete: jest.fn().mockResolvedValue(1),
@@ -46,6 +59,7 @@ describe('CoursesService', () => {
     };
     storage = { signPlaybackUrl: jest.fn() };
     outbox = { deliver: jest.fn() };
+    academies = { findRoles: jest.fn().mockResolvedValue([]) };
     service = new CoursesService(
       repository as unknown as CoursesRepository,
       files as unknown as CourseFilesService,
@@ -54,6 +68,7 @@ describe('CoursesService', () => {
       } as unknown as CourseNamesService,
       storage as unknown as StorageFacade,
       outbox as unknown as OutboxService,
+      academies as unknown as AcademiesFacade,
     );
   });
 
@@ -175,15 +190,48 @@ describe('CoursesService', () => {
   describe('lists', () => {
     const query = { page: 2, limit: 5 };
 
-    it('adds the names and the page', async () => {
-      await expect(service.list(query)).resolves.toEqual({
-        data: [{ ...courseRow(), ...names }],
+    it('adds the names, the lecture count, what the caller may do and the page', async () => {
+      await expect(service.list(writer, query)).resolves.toEqual({
+        data: [
+          {
+            ...counted(),
+            ...names,
+            lecture_count: 2,
+            permissions: expect.arrayContaining([
+              'courses:publish',
+            ]) as string[],
+          },
+        ],
         meta: { total: 1, page: 2, limit: 5 },
       });
+      expect(academies.findRoles).not.toHaveBeenCalled();
+    });
+
+    it('asks once for the roles in the academies of the list', async () => {
+      repository.findMany.mockResolvedValue({
+        items: [
+          counted({ academy_id: 'academy-1' }),
+          counted({ academy_id: 'academy-1', id: 'course-2' }),
+        ],
+        total: 2,
+      });
+      academies.findRoles.mockResolvedValue([
+        { academy_id: 'academy-1', role: AcademyRole.teacher },
+      ]);
+
+      const { data } = await service.list(writer, query);
+
+      expect(academies.findRoles).toHaveBeenCalledTimes(1);
+      expect(academies.findRoles).toHaveBeenCalledWith('user-1', ['academy-1']);
+      expect(data[1]?.permissions).toEqual([
+        'courses:read',
+        'courses:read_content',
+        'courses:update',
+      ]);
     });
 
     it('of a writer holds only their courses', async () => {
-      await service.listWrittenBy('user-1', query);
+      await service.listWrittenBy(writer, query);
 
       expect(repository.findMany).toHaveBeenCalledWith({
         ...query,
@@ -192,22 +240,24 @@ describe('CoursesService', () => {
     });
 
     it.each([
-      [AcademyRole.owner, undefined],
-      [AcademyRole.academy_moderator, undefined],
+      [AcademyRole.owner, 'user-9'],
+      [AcademyRole.academy_moderator, 'user-9'],
       [AcademyRole.teacher, 'user-1'],
-    ])('of an academy, for its %s, has the author %s', async (role, author) => {
-      await service.listOfAcademy(
-        { academy: academyRow(), role },
-        'user-1',
-        query,
-      );
+    ])(
+      'of an academy, for its %s filtering by user-9, has the author %s',
+      async (role, author) => {
+        await service.listOfAcademy({ academy: academyRow(), role }, writer, {
+          ...query,
+          author_id: 'user-9',
+        });
 
-      expect(repository.findMany).toHaveBeenCalledWith({
-        ...query,
-        academy_id: 'academy-1',
-        author_id: author,
-      });
-    });
+        expect(repository.findMany).toHaveBeenCalledWith({
+          ...query,
+          academy_id: 'academy-1',
+          author_id: author,
+        });
+      },
+    );
   });
 
   it('findDetails throws for a course that was just deleted', async () => {
