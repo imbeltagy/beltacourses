@@ -131,15 +131,6 @@ export class StorageService {
     return deleted.map(({ id }) => id);
   }
 
-  // Delete metadata and delete S3 object
-  async hardDelete(id: string): Promise<void> {
-    const file = await this.repository.findByIdIncludingDeleted(id);
-    if (!file) throw new AppException(ErrorCode.FILE_NOT_FOUND);
-
-    await this.s3.delete(file.key);
-    await this.repository.hardDelete(id);
-  }
-
   private toImage({ buffer, originalname, size }: FileToUpload) {
     const type = detectFileType(buffer);
     if (!type?.startsWith('image/')) {

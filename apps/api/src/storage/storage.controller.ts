@@ -149,7 +149,7 @@ export class StorageController {
   @Auth({ roles: Role.super_admin })
   @ApiOperation({
     summary: 'Soft-delete files',
-    description: 'hard delete happens throw a background job withing a week',
+    description: 'A background job removes them for good, within two weeks.',
   })
   @ApiOkResponse({ type: SoftDeleteFilesResponseDto })
   async softDelete(

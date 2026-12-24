@@ -24,7 +24,6 @@ describe('StorageController', () => {
     getById: jest.Mock;
     softDeleteMany: jest.Mock;
     uploadVideo: jest.Mock;
-    hardDelete: jest.Mock;
   };
 
   beforeEach(async () => {
@@ -33,7 +32,6 @@ describe('StorageController', () => {
       getById: jest.fn(),
       softDeleteMany: jest.fn(),
       uploadVideo: jest.fn(),
-      hardDelete: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -99,14 +97,6 @@ describe('StorageController', () => {
       await expect(
         controller.softDelete({ ids: ['unknown'] }),
       ).resolves.toEqual({ deleted: [] });
-    });
-
-    it('calls the soft delete, never the hard one', async () => {
-      storageService.softDeleteMany.mockResolvedValue([]);
-
-      await controller.softDelete({ ids: ['a'] });
-
-      expect(storageService.hardDelete).not.toHaveBeenCalled();
     });
   });
 

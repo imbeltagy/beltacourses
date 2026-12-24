@@ -11,6 +11,12 @@ export const STORAGE_CLEANUP_CRON = '0 0 * * 0';
  */
 export const STORAGE_CLEANUP_PAGE_SIZE = 100;
 
+/**
+ * A file stays this long after its delete, so that a save that was already under way can
+ * still bring it back.
+ */
+export const PURGE_GRACE_MS = 60 * 60 * 1000;
+
 /** How long a file may stay unused before the cleanup removes it. */
 export const UNLINKED_FILE_TTL_DAYS = 7;
 

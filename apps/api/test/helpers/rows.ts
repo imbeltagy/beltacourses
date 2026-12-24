@@ -83,6 +83,7 @@ export const fileRow = (
   linked_at: DATE,
   created_at: DATE,
   deleted_at: null,
+  purge_claimed_at: null,
   ...overrides,
 });
 

@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { getQueueToken } from '@nestjs/bullmq';
 import { Test, TestingModule } from '@nestjs/testing';
+import { OutboxService } from '../../src/events/outbox.service';
 import { S3Adapter } from '../../src/storage/s3.adapter';
 import { STORAGE_CLEANUP_QUEUE } from '../../src/storage/storage.constants';
 import { StorageProcessor } from '../../src/storage/storage.processor';
@@ -23,8 +24,10 @@ describe('StorageProcessor', () => {
   let repository: {
     softDeleteUnlinked: jest.Mock;
     findSoftDeleted: jest.Mock;
+    claimForPurge: jest.Mock;
     hardDelete: jest.Mock;
   };
+  let outbox: { processWaiting: jest.Mock };
   let s3: { delete: jest.Mock };
 
   beforeEach(async () => {
@@ -32,8 +35,10 @@ describe('StorageProcessor', () => {
     repository = {
       softDeleteUnlinked: jest.fn().mockResolvedValue(undefined),
       findSoftDeleted: jest.fn().mockResolvedValue([]),
+      claimForPurge: jest.fn().mockResolvedValue(true),
       hardDelete: jest.fn().mockResolvedValue(undefined),
     };
+    outbox = { processWaiting: jest.fn().mockResolvedValue(0) };
     s3 = { delete: jest.fn().mockResolvedValue(undefined) };
 
     // The processor logs expected failures; keep the test output readable.
@@ -46,6 +51,7 @@ describe('StorageProcessor', () => {
         { provide: getQueueToken(STORAGE_CLEANUP_QUEUE), useValue: queue },
         { provide: StorageRepository, useValue: repository },
         { provide: S3Adapter, useValue: s3 },
+        { provide: OutboxService, useValue: outbox },
       ],
     }).compile();
 
@@ -79,7 +85,7 @@ describe('StorageProcessor', () => {
   });
 
   describe('process', () => {
-    it('first deletes the files nothing used for 7 days', async () => {
+    it('delivers, then removes, then expires the files unused for 7 days', async () => {
       const before = Date.now();
 
       await processor.process();
@@ -89,11 +95,50 @@ describe('StorageProcessor', () => {
       ];
       const age = before - uploadedBefore.getTime();
       expect(Math.round(age / 86_400_000)).toBe(7);
-      expect(
-        repository.softDeleteUnlinked.mock.invocationCallOrder[0],
-      ).toBeLessThan(
-        repository.findSoftDeleted.mock.invocationCallOrder[0] as number,
+      const order = [
+        outbox.processWaiting,
+        repository.findSoftDeleted,
+        repository.softDeleteUnlinked,
+      ].map((mock) => mock.mock.invocationCallOrder[0]);
+      expect(order).toEqual([...order].sort());
+    });
+
+    it('removes nothing while an event is waiting', async () => {
+      outbox.processWaiting.mockResolvedValue(1);
+      repository.findSoftDeleted.mockResolvedValue([row(1)]);
+
+      await expect(processor.process()).rejects.toThrow('still waiting');
+      expect(repository.claimForPurge).not.toHaveBeenCalled();
+      expect(repository.softDeleteUnlinked).not.toHaveBeenCalled();
+      expect(s3.delete).not.toHaveBeenCalled();
+    });
+
+    it('leaves a file that was deleted within the last hour', async () => {
+      const before = Date.now();
+
+      await processor.process();
+
+      const [[{ deletedBefore }]] = repository.findSoftDeleted.mock.calls as [
+        [{ deletedBefore: Date }],
+      ];
+      expect(before - deletedBefore.getTime()).toBeLessThanOrEqual(3_600_000);
+      expect(Date.now() - deletedBefore.getTime()).toBeGreaterThanOrEqual(
+        3_600_000,
       );
+    });
+
+    it('keeps the object of a file that a link took back', async () => {
+      repository.findSoftDeleted
+        .mockResolvedValueOnce([row(1), row(2)])
+        .mockResolvedValueOnce([]);
+      repository.claimForPurge.mockResolvedValueOnce(false);
+
+      await expect(processor.process()).resolves.toEqual({
+        removed: 1,
+        failed: 0,
+      });
+      expect(s3.delete.mock.calls).toEqual([['2026/08/key-2.png']]);
+      expect(repository.hardDelete.mock.calls).toEqual([['id-2']]);
     });
 
     it('does nothing when no file is soft-deleted', async () => {
@@ -127,16 +172,21 @@ describe('StorageProcessor', () => {
       await processor.process();
 
       expect(repository.findSoftDeleted).toHaveBeenCalledWith({
+        deletedBefore: expect.any(Date) as Date,
         take: 100,
         skip: 0,
       });
     });
 
-    it('removes the object before the row', async () => {
+    it('claims the row, removes the object, then the row', async () => {
       repository.findSoftDeleted
         .mockResolvedValueOnce([row(1)])
         .mockResolvedValueOnce([]);
       const order: string[] = [];
+      repository.claimForPurge.mockImplementation(() => {
+        order.push('claim');
+        return Promise.resolve(true);
+      });
       s3.delete.mockImplementation(() => {
         order.push('s3');
         return Promise.resolve();
@@ -148,7 +198,7 @@ describe('StorageProcessor', () => {
 
       await processor.process();
 
-      expect(order).toEqual(['s3', 'db']);
+      expect(order).toEqual(['claim', 's3', 'db']);
       expect(s3.delete).toHaveBeenCalledWith('2026/08/key-1.png');
       expect(repository.hardDelete).toHaveBeenCalledWith('id-1');
     });

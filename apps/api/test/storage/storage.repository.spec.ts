@@ -28,7 +28,7 @@ describe('StorageRepository', () => {
         findMany: jest.Mock;
         updateMany: jest.Mock;
         updateManyAndReturn: jest.Mock;
-        delete: jest.Mock;
+        deleteMany: jest.Mock;
       };
     };
   };
@@ -43,7 +43,7 @@ describe('StorageRepository', () => {
           findMany: jest.fn(),
           updateMany: jest.fn(),
           updateManyAndReturn: jest.fn(),
-          delete: jest.fn(),
+          deleteMany: jest.fn(),
         },
       },
     };
@@ -98,20 +98,6 @@ describe('StorageRepository', () => {
     });
   });
 
-  describe('findByIdIncludingDeleted', () => {
-    it('does not filter on deleted_at', async () => {
-      const row = file({ deleted_at: new Date() });
-      prisma.client.fileMetadata.findUnique.mockResolvedValue(row);
-
-      await expect(
-        repository.findByIdIncludingDeleted('file-id'),
-      ).resolves.toBe(row);
-      expect(prisma.client.fileMetadata.findUnique).toHaveBeenCalledWith({
-        where: { id: 'file-id' },
-      });
-    });
-  });
-
   it.each([
     ['findByIds', 'id'],
     ['findByUrls', 'url'],
@@ -133,6 +119,7 @@ describe('StorageRepository', () => {
     expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
       where: {
         id: { in: ['a'] },
+        purge_claimed_at: null,
         AND: [
           { OR: [{ linked_at: null }, { linked_at: { lt: at } }] },
           { OR: [{ deleted_at: null }, { deleted_at: { lt: at } }] },
@@ -168,7 +155,7 @@ describe('StorageRepository', () => {
         deleted_at: null,
         created_at: { lt: uploadedBefore },
       },
-      data: { deleted_at: expect.any(Date) as Date },
+      data: { deleted_at: uploadedBefore },
     });
   });
 
@@ -197,26 +184,41 @@ describe('StorageRepository', () => {
   });
 
   describe('hardDelete', () => {
-    it('removes the row and never touches S3', async () => {
-      prisma.client.fileMetadata.delete.mockResolvedValue(file());
+    it('removes the row, and accepts that another run did', async () => {
+      prisma.client.fileMetadata.deleteMany.mockResolvedValue({ count: 0 });
 
       await repository.hardDelete('file-id');
 
-      expect(prisma.client.fileMetadata.delete).toHaveBeenCalledWith({
+      expect(prisma.client.fileMetadata.deleteMany).toHaveBeenCalledWith({
         where: { id: 'file-id' },
       });
     });
   });
 
-  describe('findSoftDeleted', () => {
-    it('selects deleted rows oldest first, limited to the page size', async () => {
-      prisma.client.fileMetadata.findMany.mockResolvedValue([]);
+  it.each([
+    [1, true],
+    [0, false],
+  ])('claimForPurge with %i row changed is %s', async (count, claimed) => {
+    prisma.client.fileMetadata.updateMany.mockResolvedValue({ count });
+    const before = new Date();
 
-      await repository.findSoftDeleted({ skip: 0, take: 100 });
+    await expect(repository.claimForPurge('a', before)).resolves.toBe(claimed);
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: { id: 'a', deleted_at: { lt: before } },
+      data: { purge_claimed_at: expect.any(Date) as Date },
+    });
+  });
+
+  describe('findSoftDeleted', () => {
+    it('selects rows deleted before the time, oldest first, one page', async () => {
+      prisma.client.fileMetadata.findMany.mockResolvedValue([]);
+      const deletedBefore = new Date();
+
+      await repository.findSoftDeleted({ deletedBefore, skip: 0, take: 100 });
 
       expect(prisma.client.fileMetadata.findMany).toHaveBeenCalledWith({
-        where: { deleted_at: { not: null } },
-        orderBy: { deleted_at: 'asc' },
+        where: { deleted_at: { lt: deletedBefore } },
+        orderBy: [{ deleted_at: 'asc' }, { id: 'asc' }],
         take: 100,
         skip: 0,
       });

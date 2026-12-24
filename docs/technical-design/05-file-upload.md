@@ -32,8 +32,7 @@ controller (api) → StorageService → StorageRepository → Prisma
   fast: a hard delete is one S3 round trip per object and would grow with the request size.
 - Bulk and tolerant: unknown or already-deleted ids are skipped, the response lists the ids that changed.
   The `where` includes `deleted_at: null` so the original timestamp is never overwritten.
-- **Hard delete** (object + row) has no HTTP endpoint. Only the cleanup worker calls it. With no auth at
-  the time of writing, an HTTP hard delete would have been a public irreversible operation.
+- **Hard delete** (object + row) has no HTTP endpoint and no service method. Only the cleanup worker does it.
 
 ## Links
 
@@ -54,12 +53,28 @@ linked on save, and the one it replaces is released.
 
 ## Cleanup worker
 
-- BullMQ `FileCleanupProcessor`, schedule registered with `upsertJobScheduler` in `onModuleInit`
-  (weekly, Sunday 00:00). It removes a file when `deleted_at` is set, or when `linked_at` is empty and the file is
-  older than 7 days. The 7 days protect an editor that stays open for days before it is saved.
+BullMQ `StorageProcessor`, schedule registered with `upsertJobScheduler` in `onModuleInit` (weekly, Sunday
+00:00). One run does three steps, in this order:
+
+1. **Deliver** the waiting outbox events, so that a link that is already saved wins. If one fails, the run stops
+   and removes nothing.
+2. **Remove** the files that were soft-deleted more than an hour before. The hour lets a save that was already
+   under way link its file again. For each file it first **claims** the row (`purge_claimed_at`), in one
+   statement that applies only while the row is still soft-deleted, then deletes the object, then the row.
+   `link` ignores a claimed row, so a late link can never bring back a file whose object is gone.
+3. **Expire**: soft-delete the files with an empty `linked_at` that are older than 7 days. `deleted_at` is the
+   time they ran out, not now, so any save after that still links them. The next run removes them.
+
+| Order                              | Result                                               |
+| ---------------------------------- | ---------------------------------------------------- |
+| link, then claim                   | the file is live again and the claim changes nothing |
+| claim, then link                   | the link is ignored                                  |
+| release, then a later link         | the link wins, in whatever order they are delivered  |
+| crash after the claim, or after S3 | the next run claims the row again and finishes       |
+| crash between the steps            | the next run starts over; every step can be repeated |
+
 - Pages through rows (100 per page) so memory stays bounded for any backlog.
-- Idempotent: an object already gone from S3 still has its row removed; a crash mid-page is safe to
-  re-run. A failing file is logged and left for the next run; the run reports removed/failed counts.
+- A failing file is logged and left for the next run; the run reports removed/failed counts.
 
 ## Decisions
 
