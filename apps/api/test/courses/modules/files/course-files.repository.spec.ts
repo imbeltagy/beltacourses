@@ -7,7 +7,7 @@ import {
   replaceImages,
   saveFileEvents,
 } from '../../../../src/courses/modules/files/course-files.repository';
-import { errorWith } from '../../helpers/error-with';
+import { errorWith } from '../../../helpers/error-with';
 
 describe('course files', () => {
   let tables: {
