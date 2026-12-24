@@ -1,0 +1,5 @@
+/* Arabic moves the minus sign of the remaining time behind it. */
+.video-player__skin .media-time-toggle {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

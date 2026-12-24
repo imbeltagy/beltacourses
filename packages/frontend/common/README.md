@@ -112,6 +112,10 @@ consume it. Built on `next-intl`, with the locale always in the URL
 - `messages/en.json`, `messages/ar.json` — one file per locale. `ar` is checked
   against `en` at compile time, and keys passed to `t()` are typed.
 
+`components/markdown-editor` (`MarkdownEditor`, with `components/form/rhf-markdown-editor` for forms) edits
+Markdown with image upload; `components/markdown-view` shows it, also in server components, with the same look
+(`styles/markdown-content.css`). `components/video-player` loads its code and the video's URL only on play.
+
 `components/lightbox-image` wraps a thumbnail so that a click opens the full image in a white box. Use it
 for content images, such as a user's picture. Use a plain `next/image` for a logo or an illustration.
 

@@ -624,5 +624,56 @@
       },
       "submit": "نعم، غيّر حسابي"
     }
+  },
+  "markdownEditor": {
+    "mode": "{label}: طريقة التحرير",
+    "text": "نص",
+    "markdown": "Markdown",
+    "save": "حفظ",
+    "unreadable": "يستخدم هذا النص صيغة Markdown لا يمكن عرضها بالتنسيق. يمكنك تحريره هنا.",
+    "length": "{length, number} / {max, number}",
+    "toolbar": {
+      "undo": "تراجع",
+      "redo": "إعادة",
+      "heading": "عنوان",
+      "bold": "غامق",
+      "italic": "مائل",
+      "link": "رابط",
+      "bulletedList": "قائمة نقطية",
+      "numberedList": "قائمة مرقمة",
+      "quote": "اقتباس",
+      "code": "كود",
+      "codeBlock": "كتلة كود",
+      "image": "صورة",
+      "addImage": "إضافة صورة"
+    },
+    "link": {
+      "add": "إضافة رابط",
+      "edit": "تعديل الرابط",
+      "url": "عنوان الرابط",
+      "text": "النص الظاهر",
+      "remove": "إزالة الرابط"
+    },
+    "image": {
+      "uploading": "جارٍ رفع {name}",
+      "failed": "لم يتم رفع {name}",
+      "remove": "إزالة",
+      "addAlt": "إضافة وصف",
+      "editAlt": "تعديل الوصف",
+      "altTitle": "وصف الصورة",
+      "altLabel": "الوصف",
+      "altHelper": "يُقرأ بصوت عالٍ لمن لا يستطيع رؤية الصورة."
+    },
+    "codeBlock": {
+      "label": "كود",
+      "remove": "إزالة كتلة الكود"
+    }
+  },
+  "videoPlayer": {
+    "play": "تشغيل الفيديو",
+    "playNamed": "تشغيل الفيديو: {title}",
+    "loading": "جارٍ تحميل الفيديو",
+    "failed": "تعذر تشغيل الفيديو",
+    "failedHint": "تحقق من اتصالك وحاول مرة أخرى."
   }
 }
