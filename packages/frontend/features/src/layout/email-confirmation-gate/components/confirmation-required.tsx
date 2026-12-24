@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Mail } from "lucide-react";
 import { Button, Card } from "@repo/frontend/ui";
+import { usePathname } from "@repo/frontend/i18n/navigation";
 import { AuthCard } from "../../../components/auth-card";
 import { AuthPanel } from "../../../components/auth-panel";
 import { IconBox } from "../../../components/icon-box";
@@ -14,6 +15,7 @@ export function ConfirmationRequired({ user }: { user: User }) {
   const tCommon = useTranslations("common");
   const { sendConfirmationEmail, isPending, isSent } =
     useSendConfirmationEmail();
+  const isHome = usePathname() === "/";
   const { email } = user;
 
   return (
@@ -43,15 +45,17 @@ export function ConfirmationRequired({ user }: { user: User }) {
               >
                 {isSent ? t("sent.sendAgain") : t("submit")}
               </Button>
-              {/* A full load, because this page can already be on the home URL. */}
-              <Button
-                className="w-full cursor-pointer"
-                onPress={() => window.location.assign("/")}
-                size="lg"
-                variant="outline"
-              >
-                {tCommon("goHome")}
-              </Button>
+              {/* A full load, so the session and the confirmation are checked again. */}
+              {!isHome && (
+                <Button
+                  className="w-full cursor-pointer"
+                  onPress={() => window.location.assign("/")}
+                  size="lg"
+                  variant="outline"
+                >
+                  {tCommon("goHome")}
+                </Button>
+              )}
             </Card.Footer>
           </AuthCard>
         </div>
