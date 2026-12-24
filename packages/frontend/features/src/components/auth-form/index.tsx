@@ -5,7 +5,7 @@ import type { FieldValues, UseFormReturn } from "react-hook-form";
 import { Button, Card } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 
-export function PasswordForm<TFieldValues extends FieldValues>({
+export function AuthForm<TFieldValues extends FieldValues>({
   form,
   onSubmit,
   isPending,

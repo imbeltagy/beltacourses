@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { Spinner } from "@repo/frontend/ui";
 import { AuthCard } from "../../../../components/auth-card";
+import { GoHomeLink } from "../../../../components/go-home-link";
 import { IconBox } from "../../../../components/icon-box";
+import { RequestFailed } from "../../../../components/request-failed";
+import { localizeError } from "../../../../utils/localize-error";
 import { useConfirmEmailLink } from "../hooks/use-confirm-email-link";
-import { ConfirmEmailFailed } from "./confirm-email-failed";
-import { GoHomeLink } from "./go-home-link";
 
 export function ConfirmEmailContent({
   token,
@@ -30,6 +31,7 @@ function ConfirmEmailCard({
   retry,
 }: ReturnType<typeof useConfirmEmailLink>) {
   const t = useTranslations("emailConfirmation");
+  const tErrors = useTranslations("errors");
 
   switch (state.status) {
     case "confirming":
@@ -69,6 +71,13 @@ function ConfirmEmailCard({
         </AuthCard>
       );
     case "failed":
-      return <ConfirmEmailFailed error={state.error} retry={retry} />;
+      return (
+        <RequestFailed
+          title={t("failed.title")}
+          subtitle={t("failed.subtitle")}
+          message={localizeError(tErrors, state.error, "confirmEmail")}
+          retry={retry}
+        />
+      );
   }
 }

@@ -1,8 +1,8 @@
 "use client";
 
+import { AuthForm } from "../../../../components/auth-form";
 import { useResetPasswordSubmit } from "../hooks/use-reset-password-submit";
 import { NewPasswordFields } from "./new-password-fields";
-import { PasswordForm } from "./password-form";
 
 export function ResetPasswordForm({
   token,
@@ -20,9 +20,9 @@ export function ResetPasswordForm({
   const submission = useResetPasswordSubmit({ token, onRejected });
 
   return (
-    <PasswordForm {...submission} submitLabel={submitLabel}>
+    <AuthForm {...submission} submitLabel={submitLabel}>
       <NewPasswordFields />
       {children}
-    </PasswordForm>
+    </AuthForm>
   );
 }
