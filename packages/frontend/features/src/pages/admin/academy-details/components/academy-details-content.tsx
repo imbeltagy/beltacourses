@@ -5,8 +5,11 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Skeleton } from "@repo/frontend/ui";
 import { useGetAcademy } from "../../../../api/hooks/academies/get-academy-hook";
 import { useGetCurrentUser } from "../../../../api/hooks/users/get-current-user-hook";
+import { AdminCourseTable } from "../../../../components/admin-course-table";
 import { AcademyTabs } from "../../../../components/academy-tabs";
+import { TeacherFilter } from "../../../../components/academy-tabs/courses/teacher-filter";
 import type { AcademyTabsQuery } from "../../../../components/academy-tabs/types";
+import { CourseFilters } from "../../../../components/course-list/course-filters";
 import { EditAcademyButton } from "../../../../components/edit-academy-button";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { PageWrapper } from "../../../../components/page-wrapper";
@@ -60,7 +63,22 @@ export function AcademyDetailsContent({
       }
       action={access.canEdit && <EditAcademyButton academy={academy} />}
     >
-      <AcademyTabs academy={academy} access={access} query={query} />
+      <AcademyTabs
+        academy={academy}
+        access={access}
+        query={query}
+        renderCourses={(coursesQuery) => (
+          <>
+            <CourseFilters>
+              {access.canReadMembers && <TeacherFilter academyId={id} />}
+            </CourseFilters>
+            <AdminCourseTable
+              query={{ ...coursesQuery, academy_id: id }}
+              hiddenColumn="academy"
+            />
+          </>
+        )}
+      />
     </PageWrapper>
   );
 }

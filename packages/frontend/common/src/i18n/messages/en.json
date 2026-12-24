@@ -449,6 +449,7 @@
       "users": "Users",
       "groups": "Groups",
       "academies": "Academies",
+      "courses": "Courses",
       "fees": "Plans and fees"
     },
     "yourAcademies": "Your academies",
@@ -570,6 +571,34 @@
       "search": "Search academies…",
       "noneFound": "No academies found.",
       "unknown": "Unknown academy"
+    },
+    "courses": {
+      "title": "Courses",
+      "description": "Every course on the platform.",
+      "academy": "Academy",
+      "empty": "No courses yet.",
+      "tabsLabel": "Course sections",
+      "tabs": {
+        "overview": "Overview",
+        "content": "Content"
+      },
+      "details": "Details",
+      "created": "Created",
+      "contentLabel": "Content",
+      "contentCount": "{modules, plural, one {# module} other {# modules}}, {lectures, plural, one {# lecture} other {# lectures}}",
+      "edit": "Edit course",
+      "publish": "Publish",
+      "priceHintLive": "A new price applies to future purchases only.",
+      "liveHint": "The change is visible to students right away.",
+      "notReady": "This course can't be published yet",
+      "closedTitle": "This course is closed",
+      "closedBody": "It is hidden from every list and cannot be bought. Students who bought it keep access.",
+      "viewLecture": "View",
+      "viewNamed": "View {title}",
+      "lecturePlace": "Module {module, number}, lecture {lecture, number}",
+      "hasVideo": "Video",
+      "textOnly": "Text",
+      "noContent": "There are no lectures yet."
     },
     "fees": {
       "title": "Plans and fees",

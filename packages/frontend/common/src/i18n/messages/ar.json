@@ -449,6 +449,7 @@
       "users": "المستخدمون",
       "groups": "المجموعات",
       "academies": "الأكاديميات",
+      "courses": "الدورات",
       "fees": "الباقات والرسوم"
     },
     "yourAcademies": "أكاديمياتك",
@@ -570,6 +571,34 @@
       "search": "ابحث في الأكاديميات…",
       "noneFound": "لم يتم العثور على أكاديميات.",
       "unknown": "أكاديمية غير معروفة"
+    },
+    "courses": {
+      "title": "الدورات",
+      "description": "كل دورة على المنصة.",
+      "academy": "الأكاديمية",
+      "empty": "لا توجد دورات بعد.",
+      "tabsLabel": "أقسام الدورة",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "content": "المحتوى"
+      },
+      "details": "التفاصيل",
+      "created": "تاريخ الإنشاء",
+      "contentLabel": "المحتوى",
+      "contentCount": "{modules, plural, zero {لا وحدات} one {وحدة واحدة} two {وحدتان} few {# وحدات} many {# وحدة} other {# وحدة}}، {lectures, plural, zero {لا محاضرات} one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} many {# محاضرة} other {# محاضرة}}",
+      "edit": "تعديل الدورة",
+      "publish": "نشر",
+      "priceHintLive": "يسري السعر الجديد على المشتريات القادمة فقط.",
+      "liveHint": "يظهر التغيير للطلاب فورًا.",
+      "notReady": "لا يمكن نشر هذه الدورة بعد",
+      "closedTitle": "هذه الدورة مغلقة",
+      "closedBody": "لا تظهر في أي قائمة ولا يمكن شراؤها. يحتفظ الطلاب الذين اشتروها بإمكانية الوصول.",
+      "viewLecture": "عرض",
+      "viewNamed": "عرض {title}",
+      "lecturePlace": "الوحدة {module, number}، المحاضرة {lecture, number}",
+      "hasVideo": "فيديو",
+      "textOnly": "نص",
+      "noContent": "لا توجد محاضرات بعد."
     },
     "fees": {
       "title": "الباقات والرسوم",

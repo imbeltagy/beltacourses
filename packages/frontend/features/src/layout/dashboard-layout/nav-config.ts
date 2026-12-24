@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Building2,
   Home,
   Percent,
@@ -18,7 +19,13 @@ import type { Permission } from "../../types/api/permissions";
  */
 export type NavItem = {
   path: string;
-  id: "home" | "users" | "groups" | "academies" | "fees";
+  id:
+    | "home"
+    | "users"
+    | "groups"
+    | "academies"
+    | "courses"
+    | "fees";
   icon: LucideIcon;
   /**
    * Highlight the item for any path beneath it, not just an exact match.
@@ -49,6 +56,13 @@ export const navigation: NavSection[] = [
         icon: Building2,
         matchNested: true,
         permission: "academies:read",
+      },
+      {
+        path: "/courses",
+        id: "courses",
+        icon: BookOpen,
+        matchNested: true,
+        permission: "courses:read",
       },
     ],
   },
