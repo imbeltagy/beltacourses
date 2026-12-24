@@ -387,6 +387,30 @@ describe('FormanceAdapter', () => {
       });
     });
 
+    it('sends writes one at a time while reads go through', async () => {
+      let finishFirst!: (response: Response) => void;
+      fetchMock.mockReturnValueOnce(
+        new Promise<Response>((resolve) => (finishFirst = resolve)),
+      );
+      const first = adapter.updateMetadata(1, {});
+      const second = adapter.updateMetadata(2, {});
+      await new Promise(setImmediate);
+      const pathsSent = () =>
+        fetchMock.mock.calls.map(([url]) => new URL(url as string).pathname);
+
+      respond(200, { data: saved() });
+      await adapter.getTransaction(3);
+      expect(pathsSent()).toEqual([
+        '/v2/main/transactions/1/metadata',
+        '/v2/main/transactions/3',
+      ]);
+
+      respond(204);
+      finishFirst(new Response(null, { status: 204 }));
+      await Promise.all([first, second]);
+      expect(pathsSent()[2]).toBe('/v2/main/transactions/2/metadata');
+    });
+
     it('updateMetadata accepts an empty answer', async () => {
       respond(204);
       await adapter.updateMetadata(7, { course_id: '1' });

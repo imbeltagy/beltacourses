@@ -228,6 +228,35 @@ describe('Ledger (integration)', () => {
     });
   });
 
+  it('takes refunds and purchases of the same accounts at the same moment', async () => {
+    const [platform, teacher] = [account(), account()];
+    const purchase = (student: string) => [
+      transaction([move('world', student, 100)]),
+      transaction([move(student, platform, 20), move(student, teacher, 80)]),
+    ];
+    const students = Array.from({ length: 5 }, account);
+    const sales: number[] = [];
+    for (const student of students) {
+      const [, sale] = await ledger.createTransactions(purchase(student));
+      sales.push(sale!.id);
+    }
+    const buyers = Array.from({ length: 10 }, account);
+
+    await Promise.all(
+      buyers.flatMap((buyer, i) => [
+        ledger.createTransactions(purchase(buyer)),
+        ...(i < sales.length
+          ? [ledger.revertTransaction(sales[i]!, { force: true })]
+          : []),
+      ]),
+    );
+
+    expect(await balanceOf(platform)).toBe(200);
+    expect(await balanceOf(teacher)).toBe(800);
+    for (const student of students) expect(await balanceOf(student)).toBe(100);
+    for (const buyer of buyers) expect(await balanceOf(buyer)).toBe(0);
+  });
+
   describe('reverting', () => {
     const spend = async () => {
       const [wallet, seller, outside] = [account(), account(), account()];

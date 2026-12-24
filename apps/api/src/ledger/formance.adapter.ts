@@ -29,6 +29,7 @@ import type {
   LedgerTransaction,
   NewLedgerTransaction,
 } from './ledger.types';
+import { WriteQueue } from './write-queue';
 
 const FORMANCE_METADATA_PREFIX = 'com.formance.';
 const REVERTS_KEY = `${FORMANCE_METADATA_PREFIX}spec/state/reverts`;
@@ -41,6 +42,9 @@ export class FormanceAdapter implements OnModuleInit {
   private readonly ledger: string;
   private readonly ledgerUrl: string;
   private ledgerConfirmed = false;
+  private readonly writes = new WriteQueue(FORMANCE_TIMEOUT_MS, () =>
+    this.unavailable('a write waited too long for its turn'),
+  );
 
   constructor() {
     const missing = [
@@ -123,7 +127,7 @@ export class FormanceAdapter implements OnModuleInit {
   }
 
   async updateMetadata(id: number, metadata: LedgerMetadata): Promise<void> {
-    await this.request(`/transactions/${id}/metadata`, post(metadata));
+    await this.write(`/transactions/${id}/metadata`, metadata);
   }
 
   async getTransaction(id: number): Promise<LedgerTransaction> {
@@ -208,27 +212,29 @@ export class FormanceAdapter implements OnModuleInit {
   }
 
   /**
-   * When two identical requests run at once, Formance refuses the second instead
+   * When two API processes send the same request at once, Formance refuses the second instead
    * of returning the first result. The first is saved by then, so sending the
    * second again returns it.
    */
-  private async write<T>(
+  private write<T>(
     path: string,
     body: unknown,
     headers?: Record<string, string>,
   ): Promise<T> {
     const init = post(body, headers);
-    try {
-      return (await this.request(path, init)).body as T;
-    } catch (error) {
-      if (
-        hasCode(error, ErrorCode.LEDGER_REFERENCE_CONFLICT) ||
-        hasCode(error, ErrorCode.LEDGER_ALREADY_REVERTED)
-      ) {
+    return this.writes.run(async () => {
+      try {
         return (await this.request(path, init)).body as T;
+      } catch (error) {
+        if (
+          hasCode(error, ErrorCode.LEDGER_REFERENCE_CONFLICT) ||
+          hasCode(error, ErrorCode.LEDGER_ALREADY_REVERTED)
+        ) {
+          return (await this.request(path, init)).body as T;
+        }
+        throw error;
       }
-      throw error;
-    }
+    });
   }
 
   private async request(
