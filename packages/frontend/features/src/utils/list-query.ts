@@ -1,5 +1,7 @@
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from "../types/api/common";
 
+const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
+
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 /** The list state every table keeps in the URL. */
@@ -26,6 +28,11 @@ export function toOneOf<T extends string>(
   value: unknown,
 ): T | undefined {
   return values.find((candidate) => candidate === value);
+}
+
+/** The value when it is a UUID, otherwise `undefined`. */
+export function toUuid(value: unknown): string | undefined {
+  return typeof value === "string" && UUID.test(value) ? value : undefined;
 }
 
 function toPositiveInt(value: unknown): number | undefined {

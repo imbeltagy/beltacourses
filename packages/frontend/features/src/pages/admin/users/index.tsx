@@ -8,10 +8,13 @@ import { ROLES } from "../../../types/api/users";
 import {
   parseListState,
   toOneOf,
+  toUuid,
   type SearchParams,
 } from "../../../utils/list-query";
+import { AcademyFilter } from "./components/academy-filter";
 import { RoleFilter } from "./components/role-filter";
 import { UsersList } from "./components/users-list";
+import { ACADEMY_PARAM } from "./constants";
 
 export default async function UsersPage({
   searchParams,
@@ -24,6 +27,7 @@ export default async function UsersPage({
   ]);
 
   const role = toOneOf(ROLES, params.role);
+  const academyId = toUuid(params[ACADEMY_PARAM]);
 
   return (
     <PageWrapper
@@ -45,9 +49,14 @@ export default async function UsersPage({
           label={t("searchLabel")}
         />
         <RoleFilter />
+        <AcademyFilter academyId={academyId} />
       </div>
 
-      <UsersList {...parseListState(params)} role={role} />
+      <UsersList
+        {...parseListState(params)}
+        role={role}
+        academyId={academyId}
+      />
     </PageWrapper>
   );
 }

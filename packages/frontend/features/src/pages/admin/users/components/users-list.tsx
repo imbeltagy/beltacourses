@@ -16,13 +16,15 @@ export function UsersList({
   limit,
   search,
   role,
-}: ListState & { role?: Role }) {
+  academyId,
+}: ListState & { role?: Role; academyId?: string }) {
   const tErrors = useTranslations("errors");
   const { data, error: queryError } = useListUsers({
     page,
     limit,
     search,
     role,
+    academy_id: academyId,
   });
   const error = errorCode(queryError);
 

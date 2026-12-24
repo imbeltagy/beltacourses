@@ -408,6 +408,11 @@
       "searchLabel": "Search users",
       "filterByRole": "Filter by role",
       "allRoles": "All roles",
+      "filterByAcademy": "Filter by academy",
+      "allAcademies": "All academies",
+      "searchAcademies": "Search academies…",
+      "noAcademyFound": "No academies found.",
+      "unknownAcademy": "Unknown academy",
       "empty": "No users match these filters.",
       "columns": {
         "name": "Name",

@@ -64,6 +64,8 @@ export type ListUsersQuery = PaginationQuery & {
   role?: Role;
   /** Matches name or email, case-insensitive. */
   search?: string;
+  /** Current members of this academy. Ignored without `academies:read`. */
+  academy_id?: string;
 };
 
 export type ListUsersResponse = Paginated<User>;
