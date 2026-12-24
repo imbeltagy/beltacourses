@@ -5,7 +5,7 @@ import { Tabs } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
 import type { Academy } from "../../types/api/academies";
 import { COURSE_STATUSES } from "../../types/api/courses";
-import { toOneOf } from "../../utils/list-query";
+import { toOneOf, toUuid } from "../../utils/list-query";
 import { ACADEMY_TABS, FIRST_TAB, type AcademyTab } from "./constants";
 import { CoursesTab } from "./courses/courses-tab";
 import { InvitationsTab } from "./invitations/invitations-tab";
@@ -45,6 +45,7 @@ export function AcademyTabs({
       search: undefined,
       role: undefined,
       status: undefined,
+      author_id: undefined,
     });
   }
 
@@ -73,7 +74,9 @@ export function AcademyTabs({
               limit: query.limit,
               search: query.search,
               status: toOneOf(COURSE_STATUSES, query.status),
+              author_id: toUuid(query.author_id),
             }}
+            canFilterByTeacher={access.canReadMemberDetails}
           />
         </Tabs.Panel>
       )}

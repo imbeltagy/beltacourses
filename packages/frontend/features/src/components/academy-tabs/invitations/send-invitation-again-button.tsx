@@ -12,10 +12,12 @@ import { SendInvitationDialog } from "./send-invitation-dialog";
 export function SendInvitationAgainButton({
   academyId,
   invitableRoles,
+  canSetShare,
   invitation,
 }: {
   academyId: string;
   invitableRoles: readonly InvitableRole[];
+  canSetShare: boolean;
   invitation: AcademyInvitation;
 }) {
   const t = useTranslations("academies.invitations");
@@ -35,6 +37,7 @@ export function SendInvitationAgainButton({
         <SendInvitationDialog
           academyId={academyId}
           invitableRoles={invitableRoles}
+          canSetShare={canSetShare}
           previous={invitation}
           onClose={() => setIsOpen(false)}
         />

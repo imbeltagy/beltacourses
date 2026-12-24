@@ -16,6 +16,7 @@ export function toAcademyAccess(admin: CurrentUser): AcademyAccess {
     canReadInvitations: can("academies:read_invitations"),
     manageableRoles: INVITABLE_ROLES,
     canRemoveMembers: can("academies:remove_member"),
+    canSetShare: can("academies:set_profit_share"),
     canSendInvitations: can("academies:send_invitation"),
     canCancelInvitations: can("academies:cancel_invitation"),
   };

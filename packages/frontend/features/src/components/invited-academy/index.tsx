@@ -6,7 +6,7 @@ import { IdentityItem } from "../identity-item";
 
 /** The academy an invitation is for, and the role it offers. */
 export function InvitedAcademy({
-  invitation: { academy, role },
+  invitation: { academy, role, profit_share },
 }: {
   invitation: InvitationLookup;
 }) {
@@ -14,10 +14,17 @@ export function InvitedAcademy({
   const tRoles = useTranslations("academies.roles");
 
   return (
-    <IdentityItem
-      name={academy.name}
-      imageUrl={academy.logo?.url}
-      detail={t("invitedAs", { role: tRoles(role) })}
-    />
+    <div className="flex flex-col gap-2">
+      <IdentityItem
+        name={academy.name}
+        imageUrl={academy.logo?.url}
+        detail={t("invitedAs", { role: tRoles(role) })}
+      />
+      {profit_share !== null && (
+        <p className="text-muted text-sm">
+          {t("proposedShare", { percent: profit_share })}
+        </p>
+      )}
+    </div>
   );
 }

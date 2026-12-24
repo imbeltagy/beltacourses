@@ -6,11 +6,17 @@ import { DATE_FORMAT } from "../../../configs/formats";
 import type { Academy, AcademyMember } from "../../../types/api/academies";
 import { UserAvatar } from "../../user-avatar";
 import type { AcademyAccess } from "../types";
+import { EditShareButton } from "./edit-share-button";
 import { RemoveMemberButton } from "./remove-member-button";
 
 export function MembersTable({
   academy,
-  access: { canReadMemberDetails, canRemoveMembers, manageableRoles },
+  access: {
+    canReadMemberDetails,
+    canRemoveMembers,
+    canSetShare,
+    manageableRoles,
+  },
   members,
 }: {
   academy: Academy;
@@ -27,6 +33,24 @@ export function MembersTable({
     status === "active" &&
     manageableRoles.some((manageable) => manageable === role);
 
+  // The API gives a teacher only their own share.
+  const showsShare = members.some(
+    (member) => member.profit_share !== undefined,
+  );
+  const hasShare = (member: AcademyMember) =>
+    member.role === "teacher" || typeof member.profit_share === "number";
+  const hasActions = canRemoveMembers || canSetShare;
+  const shareOf = ({ profit_share }: AcademyMember) => {
+    if (profit_share === undefined) return "—";
+    if (profit_share === null) {
+      return (
+        <StatusBadge variant="soft-warning">{t("shareNotSet")}</StatusBadge>
+      );
+    }
+
+    return format.number(profit_share / 100, { style: "percent" });
+  };
+
   return (
     <Table>
       <Table.ScrollContainer>
@@ -41,11 +65,14 @@ export function MembersTable({
             {canReadMemberDetails && (
               <Table.Column id="status">{t("columns.status")}</Table.Column>
             )}
+            {showsShare && (
+              <Table.Column id="share">{t("columns.share")}</Table.Column>
+            )}
             <Table.Column id="joined">{t("columns.joined")}</Table.Column>
             {canReadMemberDetails && (
               <Table.Column id="left">{t("columns.left")}</Table.Column>
             )}
-            {canRemoveMembers && (
+            {hasActions && (
               <Table.Column id="actions">
                 <span className="sr-only">{tAcademies("actions")}</span>
               </Table.Column>
@@ -89,6 +116,11 @@ export function MembersTable({
                     )}
                   </Table.Cell>
                 )}
+                {showsShare && (
+                  <Table.Cell>
+                    {hasShare(member) ? shareOf(member) : "—"}
+                  </Table.Cell>
+                )}
                 <Table.Cell className="text-muted whitespace-nowrap">
                   {formatDate(member.joined_at)}
                 </Table.Cell>
@@ -97,11 +129,16 @@ export function MembersTable({
                     {member.left_at ? formatDate(member.left_at) : "—"}
                   </Table.Cell>
                 )}
-                {canRemoveMembers && (
-                  <Table.Cell className="text-end">
-                    {canRemove(member) && (
-                      <RemoveMemberButton academy={academy} member={member} />
-                    )}
+                {hasActions && (
+                  <Table.Cell>
+                    <div className="flex justify-end gap-2">
+                      {canSetShare && member.role === "teacher" && (
+                        <EditShareButton academy={academy} member={member} />
+                      )}
+                      {canRemoveMembers && canRemove(member) && (
+                        <RemoveMemberButton academy={academy} member={member} />
+                      )}
+                    </div>
                   </Table.Cell>
                 )}
               </Table.Row>
