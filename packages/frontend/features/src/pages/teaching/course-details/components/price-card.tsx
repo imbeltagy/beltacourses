@@ -34,9 +34,11 @@ export function PriceCard({ course }: { course: CourseDetails }) {
             />
           </dl>
           {course.status !== "closed" && (
-            <p className="text-muted">{t("academySetsPrice")}</p>
+            <>
+              <p className="text-muted">{t("academySetsPrice")}</p>
+              <PriceSplit course={course} priceCents={course.price_cents} />
+            </>
           )}
-          <PriceSplit course={course} priceCents={course.price_cents} />
         </div>
       )}
     </DetailsCard>
