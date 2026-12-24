@@ -75,6 +75,18 @@ describe("verify-email", () => {
   }
 });
 
+for (const name of ["academy-member-removed", "academy-member-left"] as const) {
+  describe(name, () => {
+    for (const locale of LOCALES) {
+      it(`${locale} names the academy in the subject and the body`, async () => {
+        const { html, subject } = await render(name, locale);
+        assert.match(subject, /\{\{academyName\}\}/);
+        assert.match(html, /\{\{academyName\}\}/);
+      });
+    }
+  });
+}
+
 describe("direction", () => {
   it("is right-to-left for ar", async () => {
     const { html } = await render("reset-password", "ar");

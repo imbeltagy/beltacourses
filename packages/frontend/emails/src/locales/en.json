@@ -29,6 +29,18 @@
     "expiry": "This link expires in {{expiresInMinutes}} minutes.",
     "ignore": "If you didn't ask for this, ignore this email — your password stays the same."
   },
+  "academy-member-removed": {
+    "subject": "You were removed from {{academyName}}",
+    "title": "You were removed from an academy",
+    "intro": "You are no longer a member of {{academyName}} on BeltaCourses. Your account and your other academies are not affected.",
+    "rejoin": "To join again, ask the academy for a new invitation."
+  },
+  "academy-member-left": {
+    "subject": "You left {{academyName}}",
+    "title": "You left an academy",
+    "intro": "You are no longer a member of {{academyName}} on BeltaCourses. Your account and your other academies are not affected.",
+    "rejoin": "To join again, ask the academy for a new invitation."
+  },
   "login-notification": {
     "subject": "New sign-in to your BeltaCourses account",
     "title": "New sign-in",

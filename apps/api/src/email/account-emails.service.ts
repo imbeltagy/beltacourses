@@ -80,6 +80,30 @@ export class AccountEmailsService {
     });
   }
 
+  async sendAcademyMemberRemoved(
+    user: Pick<User, 'name' | 'email'>,
+    academyName: string,
+    locale: EmailLocale,
+  ): Promise<void> {
+    await this.send('academy-member-removed', {
+      to: user.email,
+      locale,
+      variables: { name: user.name, academyName },
+    });
+  }
+
+  async sendAcademyMemberLeft(
+    user: Pick<User, 'name' | 'email'>,
+    academyName: string,
+    locale: EmailLocale,
+  ): Promise<void> {
+    await this.send('academy-member-left', {
+      to: user.email,
+      locale,
+      variables: { name: user.name, academyName },
+    });
+  }
+
   private resetPasswordUrl(
     user: Recipient,
     token: string,

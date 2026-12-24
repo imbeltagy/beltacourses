@@ -110,6 +110,19 @@ describe('AccountEmailsService', () => {
     });
   });
 
+  it.each([
+    ['sendAcademyMemberRemoved', 'academy-member-removed'],
+    ['sendAcademyMemberLeft', 'academy-member-left'],
+  ] as const)('%s sends %s', async (method, template) => {
+    await service[method](student, 'Belta Academy', 'ar');
+
+    expect(emailService.send).toHaveBeenCalledWith(template, {
+      to: 'j@x.com',
+      locale: 'ar',
+      variables: { name: 'Jane', academyName: 'Belta Academy' },
+    });
+  });
+
   it('swallows a send failure so the request still succeeds', async () => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     emailService.send.mockRejectedValue(new Error('mail down'));
@@ -123,5 +136,8 @@ describe('AccountEmailsService', () => {
     await expect(
       service.sendEmailConfirmation(student, 'a-token', 'en'),
     ).resolves.toBe(false);
+    await expect(
+      service.sendAcademyMemberRemoved(student, 'Belta Academy', 'en'),
+    ).resolves.toBeUndefined();
   });
 });

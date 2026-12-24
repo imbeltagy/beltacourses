@@ -29,6 +29,18 @@
     "expiry": "ينتهي هذا الرابط خلال {{expiresInMinutes}} دقيقة.",
     "ignore": "إذا لم تطلب ذلك، تجاهل هذه الرسالة — ستبقى كلمة مرورك كما هي."
   },
+  "academy-member-removed": {
+    "subject": "تمت إزالتك من {{academyName}}",
+    "title": "تمت إزالتك من أكاديمية",
+    "intro": "لم تعد عضواً في {{academyName}} على BeltaCourses. لن يتأثر حسابك ولا أكاديمياتك الأخرى.",
+    "rejoin": "للانضمام مجدداً، اطلب دعوة جديدة من الأكاديمية."
+  },
+  "academy-member-left": {
+    "subject": "لقد غادرت {{academyName}}",
+    "title": "لقد غادرت أكاديمية",
+    "intro": "لم تعد عضواً في {{academyName}} على BeltaCourses. لن يتأثر حسابك ولا أكاديمياتك الأخرى.",
+    "rejoin": "للانضمام مجدداً، اطلب دعوة جديدة من الأكاديمية."
+  },
   "login-notification": {
     "subject": "تسجيل دخول جديد إلى حسابك على BeltaCourses",
     "title": "تسجيل دخول جديد",
