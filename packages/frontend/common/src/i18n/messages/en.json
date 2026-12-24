@@ -175,7 +175,6 @@
   },
   "emailConfirmation": {
     "submit": "Send confirmation email",
-    "tooSoon": "We send at most one confirmation email per minute. Check your inbox, or try again in a minute.",
     "alert": {
       "title": "Your email is not confirmed",
       "description": "Some features stay locked until you confirm {email}."
@@ -188,6 +187,10 @@
       "title": "Check your email",
       "description": "We sent a confirmation link to {email}. It works for 24 hours.",
       "sendAgain": "Send again"
+    },
+    "alreadySent": {
+      "title": "We already sent you an email",
+      "description": "We sent a confirmation link to {email} a moment ago. If you can't find it, check your spam folder."
     },
     "confirming": {
       "title": "Confirming your email…",
@@ -529,7 +532,7 @@
       "INVALID_INVITATION_TOKEN": "This invitation link no longer works.",
       "INVITATION_FOR_ANOTHER_ACCOUNT": "This invitation is for another account.",
       "INVITATION_NOT_FOUND": "That invitation no longer exists or was already answered.",
-      "INVITATION_ALREADY_PENDING": "This email already has a pending invitation for this role.",
+      "INVITATION_ALREADY_PENDING": "An invitation email has already been sent to this address for this role. If they can't find it, ask them to check their spam folder.",
       "ALREADY_ACADEMY_MEMBER": "This person is already a member of the academy.",
       "STAFF_CANNOT_JOIN_ACADEMY": "Admins can't join an academy.",
       "FILE_NOT_FOUND": "That file doesn't exist."

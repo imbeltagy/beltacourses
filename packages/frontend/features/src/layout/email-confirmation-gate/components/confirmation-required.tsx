@@ -13,7 +13,7 @@ import type { User } from "../../../types/api/users";
 export function ConfirmationRequired({ user }: { user: User }) {
   const t = useTranslations("emailConfirmation");
   const tCommon = useTranslations("common");
-  const { sendConfirmationEmail, isPending, isSent } =
+  const { sendConfirmationEmail, isPending, status } =
     useSendConfirmationEmail();
   const isHome = usePathname() === "/";
   const { email } = user;
@@ -28,11 +28,13 @@ export function ConfirmationRequired({ user }: { user: User }) {
                 <Mail className="text-primary size-6" />
               </IconBox>
             }
-            title={isSent ? t("sent.title") : t("page.title")}
+            title={
+              status === "notSent" ? t("page.title") : t(`${status}.title`)
+            }
             subtitle={
-              isSent
-                ? t("sent.description", { email })
-                : t("page.subtitle", { email })
+              status === "notSent"
+                ? t("page.subtitle", { email })
+                : t(`${status}.description`, { email })
             }
           >
             <Card.Footer className="flex-col gap-3 p-0">
@@ -43,7 +45,7 @@ export function ConfirmationRequired({ user }: { user: User }) {
                 size="lg"
                 variant="primary"
               >
-                {isSent ? t("sent.sendAgain") : t("submit")}
+                {status === "notSent" ? t("submit") : t("sent.sendAgain")}
               </Button>
               {/* A full load, so the session and the confirmation are checked again. */}
               {!isHome && (

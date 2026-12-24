@@ -9,27 +9,25 @@ import { localizeError } from "../utils/localize-error";
 
 const TOO_MANY_REQUESTS: ApiErrorCode = "TOO_MANY_REQUESTS";
 
+type Status = "notSent" | "sent" | "alreadySent";
+
 export function useSendConfirmationEmail() {
   const { mutateAsync: resendConfirmation, isPending } =
     useResendConfirmation();
-  const [isSent, setIsSent] = useState(false);
-  const t = useTranslations("emailConfirmation");
+  const [status, setStatus] = useState<Status>("notSent");
   const tErrors = useTranslations("errors");
 
   async function sendConfirmationEmail() {
     const result = await resendConfirmation();
 
-    if (!result.success) {
-      toast.danger(
-        result.error === TOO_MANY_REQUESTS
-          ? t("tooSoon")
-          : localizeError(tErrors, result.error, "resendConfirmation"),
-      );
-      return;
+    if (result.success) {
+      setStatus("sent");
+    } else if (result.error === TOO_MANY_REQUESTS) {
+      setStatus("alreadySent");
+    } else {
+      toast.danger(localizeError(tErrors, result.error, "resendConfirmation"));
     }
-
-    setIsSent(true);
   }
 
-  return { sendConfirmationEmail, isPending, isSent };
+  return { sendConfirmationEmail, isPending, status };
 }

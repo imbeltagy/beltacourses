@@ -9,7 +9,7 @@ import { IconBox } from "../icon-box";
 
 export function ConfirmEmailFirst({ email }: { email: string }) {
   const t = useTranslations("emailConfirmation");
-  const { sendConfirmationEmail, isPending, isSent } =
+  const { sendConfirmationEmail, isPending, status } =
     useSendConfirmationEmail();
 
   return (
@@ -20,11 +20,13 @@ export function ConfirmEmailFirst({ email }: { email: string }) {
             <Mail className="text-primary size-6" />
           </IconBox>
         }
-        title={isSent ? t("sent.title") : t("academies.title")}
+        title={
+          status === "notSent" ? t("academies.title") : t(`${status}.title`)
+        }
         subtitle={
-          isSent
-            ? t("sent.description", { email })
-            : t("academies.description", { email })
+          status === "notSent"
+            ? t("academies.description", { email })
+            : t(`${status}.description`, { email })
         }
       >
         <Button
@@ -34,7 +36,7 @@ export function ConfirmEmailFirst({ email }: { email: string }) {
           size="lg"
           variant="primary"
         >
-          {isSent ? t("sent.sendAgain") : t("submit")}
+          {status === "notSent" ? t("submit") : t("sent.sendAgain")}
         </Button>
       </AuthCard>
     </div>

@@ -35,6 +35,7 @@ Staff cannot mark an email as confirmed. A changed role or profile never affects
 ## What they see
 
 - Students and teachers see an alert above every page's content, with an action that sends the email.
+  When one was sent less than a minute ago, the alert says so, suggests the spam folder and can only be closed.
   Closing it hides it until the browser session ends.
 - Everyone else sees a full "Confirm your email" page instead of the app. It can only send the email or go to
   the home page. On the home page it only sends the email.
