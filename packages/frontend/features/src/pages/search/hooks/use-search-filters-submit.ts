@@ -37,7 +37,7 @@ export function useSearchFiltersSubmit(state: SearchState) {
     reset: () => form.reset(),
     clear: () => {
       form.reset();
-      router.push(searchPath({ q: state.q }));
+      router.push(searchPath({}));
     },
   };
 }

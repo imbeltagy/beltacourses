@@ -41,31 +41,35 @@ export function SearchFilters({
       >
         <TypeFields isCoursesOnly={isCoursesOnly} />
 
-        <fieldset className="border-separator flex flex-col gap-2 border-t pt-4">
-          <legend className="mb-2 text-sm font-semibold">{t("price")}</legend>
-          <div className="grid grid-cols-2 items-start gap-2">
-            <RHFInput
-              name="price_from"
-              label={t("from")}
-              inputMode="decimal"
-              dir="ltr"
-            />
-            <RHFInput
-              name="price_to"
-              label={t("to")}
-              inputMode="decimal"
-              dir="ltr"
-            />
-          </div>
-        </fieldset>
+        <div className="border-separator border-t pt-4">
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-semibold">{t("price")}</legend>
+            <div className="grid grid-cols-2 items-start gap-2">
+              <RHFInput
+                name="price_from"
+                label={t("from")}
+                inputMode="decimal"
+                dir="ltr"
+              />
+              <RHFInput
+                name="price_to"
+                label={t("to")}
+                inputMode="decimal"
+                dir="ltr"
+              />
+            </div>
+          </fieldset>
+        </div>
 
-        <fieldset className="border-separator flex flex-col gap-3 border-t pt-4">
-          <legend className="mb-2 text-sm font-semibold">
-            {t("published")}
-          </legend>
-          <RHFDatePicker name="from" label={t("from")} maxDate={today} />
-          <RHFDatePicker name="to" label={t("to")} maxDate={today} />
-        </fieldset>
+        <div className="border-separator border-t pt-4">
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-2 text-sm font-semibold">
+              {t("published")}
+            </legend>
+            <RHFDatePicker name="from" label={t("from")} maxDate={today} />
+            <RHFDatePicker name="to" label={t("to")} maxDate={today} />
+          </fieldset>
+        </div>
 
         <div className="border-separator flex flex-col gap-2 border-t pt-4">
           <Button type="submit" className="w-full">

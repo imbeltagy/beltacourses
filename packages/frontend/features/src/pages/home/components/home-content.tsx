@@ -8,11 +8,10 @@ import { useListCatalogueCourses } from "../../../api/hooks/catalogue/list-catal
 import { CourseCard, WIDE_COURSE_GRID } from "../../../components/course-card";
 import { TableEmpty } from "../../../components/table-empty";
 import { NARROW_PAGE_WIDTH } from "../../../configs/page-width";
+import { NEWEST_COUNT } from "../../../configs/search";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
 import { searchPath } from "../../../utils/search-query";
-
-const NEWEST_COUNT = 8;
 
 export function HomeContent() {
   const t = useTranslations("home");

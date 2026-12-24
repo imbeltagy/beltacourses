@@ -16,11 +16,16 @@ export const buildSendInvitationSchema = (t: T) =>
       .string()
       .oneOf(["", ...INVITABLE_ROLES] as const)
       .required(t("roleRequired")),
+    // Only a teacher has a share, and only then the field is shown.
     share: yup
       .string()
       .default("")
-      .test("percent", t("percentInvalid"), (value) =>
-        value ? isValidPercent(value) : true,
+      .when("role", ([role], share) =>
+        role === "teacher"
+          ? share.test("percent", t("percentInvalid"), (value) =>
+              value ? isValidPercent(value) : true,
+            )
+          : share,
       ),
   });
 

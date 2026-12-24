@@ -11,8 +11,8 @@ import type { Suggestion, Suggestions } from "../hooks/use-suggestions";
 export function SearchPanel({
   listId,
   isOpen,
-  suggestions: { groups, isPending, error },
-  isStale,
+  suggestions: { groups, error },
+  isLoading,
   active,
   optionId,
   moreHref,
@@ -21,8 +21,8 @@ export function SearchPanel({
   listId: string;
   isOpen: boolean;
   suggestions: Suggestions;
-  /** The results are still those of an earlier text. */
-  isStale: boolean;
+  /** The results of the typed text are not all there yet. */
+  isLoading: boolean;
   active: number;
   optionId: (index: number) => string;
   moreHref: string;
@@ -30,7 +30,6 @@ export function SearchPanel({
 }) {
   const t = useTranslations("search");
   const tErrors = useTranslations("errors");
-  const isLoading = isStale || isPending;
   const count = groups.reduce((sum, group) => sum + group.items.length, 0);
   const status = isLoading
     ? t("searching")

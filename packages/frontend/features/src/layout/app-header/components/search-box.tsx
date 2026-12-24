@@ -17,7 +17,14 @@ import { SearchPanel } from "./search-panel";
  * A combobox: the focus stays in the input, and the arrow keys move through the
  * results in the panel under it.
  */
-export function SearchBox({ initialText }: { initialText: string }) {
+export function SearchBox({
+  initialText,
+  emptyHref,
+}: {
+  initialText: string;
+  /** Where Enter on an empty box goes, on a page that shows a text search. */
+  emptyHref: string | undefined;
+}) {
   const t = useTranslations("search");
   const router = useRouter();
   const [text, setText] = useState(initialText);
@@ -31,11 +38,14 @@ export function SearchBox({ initialText }: { initialText: string }) {
   const debounced = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
   const suggestions = useSuggestions(debounced);
   const isPanelOpen = isOpen && !!query;
-  const results = suggestions.groups.flatMap((group) => group.items);
+  const isLoading = debounced !== query || suggestions.isPending;
+  // Only what the panel shows can be picked.
+  const results = isLoading
+    ? []
+    : suggestions.groups.flatMap((group) => group.items);
   const moreHref = searchPath({ q: query });
   // The last option is "Show more results".
   const hrefs = [...results.map((item) => item.href), moreHref];
-  const isStale = debounced !== query;
 
   useEffect(() => {
     if (isShown) input.current?.focus();
@@ -68,9 +78,9 @@ export function SearchBox({ initialText }: { initialText: string }) {
       );
     } else if (event.key === "Enter") {
       event.preventDefault();
-      const href = isPanelOpen && !isStale ? hrefs[active] : undefined;
+      const picked = isPanelOpen ? hrefs[active] : undefined;
+      const href = picked ?? (query ? moreHref : emptyHref);
       if (href) open(href);
-      else if (query) open(moreHref);
     } else if (event.key === "Escape") {
       event.preventDefault();
       if (isPanelOpen) {
@@ -96,7 +106,7 @@ export function SearchBox({ initialText }: { initialText: string }) {
         className="sm:hidden"
         aria-label={t("open")}
         aria-expanded={isShown}
-        onPress={() => setIsShown(!isShown)}
+        onPress={() => (isShown ? close() : setIsShown(true))}
       >
         {isShown ? <X aria-hidden /> : <Search aria-hidden />}
       </Button>
@@ -143,7 +153,7 @@ export function SearchBox({ initialText }: { initialText: string }) {
           listId={listId}
           isOpen={isPanelOpen}
           suggestions={suggestions}
-          isStale={isStale}
+          isLoading={isLoading}
           active={active}
           optionId={optionId}
           moreHref={moreHref}

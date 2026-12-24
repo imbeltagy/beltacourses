@@ -1,7 +1,7 @@
 import type { useTranslations } from "next-intl";
 import * as yup from "yup";
 import { inputToCents, isValidPriceBound } from "../../../utils/price";
-import type { SearchType } from "../../../utils/search-query";
+import { hasCourseFilter, type SearchType } from "../../../utils/search-query";
 
 type T = ReturnType<typeof useTranslations<"validation">>;
 
@@ -17,8 +17,13 @@ export const buildSearchFiltersSchema = (t: T) => {
     types: yup
       .array()
       .of(yup.string<SearchType>().required())
-      .min(1, t("typeRequired"))
-      .required(),
+      .required()
+      // A price or date filter picks courses by itself.
+      .test(
+        "types",
+        t("typeRequired"),
+        (value, { parent }) => hasCourseFilter(parent) || value.length > 0,
+      ),
     price_from: price,
     price_to: price.test("range", t("priceRange"), (value, { parent }) =>
       value && parent.price_from && isValidPriceBound(value)
