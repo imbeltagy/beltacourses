@@ -6,7 +6,7 @@ import { routing } from "./routing";
 const handleI18n = createMiddleware(routing);
 
 /**
- * Redirects `/login` to `/<locale>/login` and keeps the `NEXT_LOCALE` cookie in
+ * Redirects `/login` to `/<locale>/login` and keeps the locale cookie in
  * step. Tells server components the current path, which Next does not give to
  * layouts. Apps re-export it as `src/proxy.ts` and declare their own `config`
  * matcher there — Next reads that statically, so it cannot be re-exported.

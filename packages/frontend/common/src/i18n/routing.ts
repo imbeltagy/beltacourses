@@ -1,4 +1,5 @@
 import { defineRouting } from "next-intl/routing";
+import { Cookies, COOKIES_PREFIX } from "../utils/cookies/cookies.constants";
 
 export const routing = defineRouting({
   locales: ["en", "ar"],
@@ -6,6 +7,7 @@ export const routing = defineRouting({
   // The locale is always in the URL (`/en/login`, `/ar/login`), so a link is
   // never ambiguous and a shared URL always renders in the sender's language.
   localePrefix: "always",
+  localeCookie: { name: `${COOKIES_PREFIX}-${Cookies.LOCALE}` },
 });
 
 export type Locale = (typeof routing.locales)[number];

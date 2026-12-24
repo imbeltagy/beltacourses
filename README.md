@@ -68,7 +68,8 @@ pnpm dlx turbo run dev
 | **3003** | Prisma Studio (`@repo/db`'s `dev` script).   |
 
 Both frontends read the API's location from `NEXT_PUBLIC_API_BASE_URL`; each has
-a `.env.example` to copy.
+a `.env.example` to copy. `NEXT_PUBLIC_COOKIES_PREFIX` must differ between them: it starts the name of every
+session and language cookie, so signing in to one app does not sign you in to the other.
 
 ### API URLs
 

@@ -85,7 +85,7 @@ a second tsconfig and a second entry in every consumer's `transpilePackages`.
 - `src/utils/img-url` → `@repo/frontend/utils/img-url`. `imgUrl(path)` builds an image URL from
   `NEXT_PUBLIC_STATIC_IMAGES_URL` (the files app; default `/`) and a path, with one `/` between.
 - `src/utils/cookies` → `@repo/frontend/utils/cookies`. `"use server"` accessors
-  over `next/headers`, keyed by the `Cookies` enum. Auth tokens are stored
+  over `next/headers`, keyed by the `Cookies` enum and named `<NEXT_PUBLIC_COOKIES_PREFIX>-<key>`. Auth tokens are stored
   httpOnly, so they are readable from the server only — never from the
   browser — and are set or cleared only by the route handlers in features.
 
