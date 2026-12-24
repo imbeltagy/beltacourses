@@ -1,0 +1,75 @@
+"use client";
+
+import { useFormState } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { Button, buttonVariants } from "@repo/frontend/ui";
+import { Form } from "@repo/frontend/components/form/form-provider";
+import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
+import { Link } from "@repo/frontend/i18n/navigation";
+import { CourseFields } from "../../../../components/course-form/course-fields";
+import { useBusyUploads } from "../../../../hooks/use-busy-uploads";
+import type { UserDetails } from "../../../../types/api/users";
+import { OWN_COURSE } from "../hooks/create-course-schema";
+import { useCreateCourseSubmit } from "../hooks/use-create-course-submit";
+
+export function CreateCourseForm({
+  user,
+  academyId,
+}: {
+  user: UserDetails;
+  /** Preselected owner. */
+  academyId?: string;
+}) {
+  const t = useTranslations("courses.form");
+  const tCommon = useTranslations("common");
+  const owners = [
+    ...(user.role === "teacher"
+      ? [{ value: OWN_COURSE, label: t("ownCourse") }]
+      : []),
+    ...(user.academies ?? []).map(({ id, name }) => ({
+      value: id,
+      label: name,
+    })),
+  ];
+  const preselected =
+    owners.find(({ value }) => value === academyId) ?? owners[0];
+  const { form, onSubmit } = useCreateCourseSubmit(preselected?.value ?? "");
+  const { isSubmitting } = useFormState({ control: form.control });
+  const uploads = useBusyUploads();
+
+  return (
+    <Form
+      methods={form}
+      onSubmit={onSubmit}
+      className="flex max-w-2xl flex-col gap-4"
+    >
+      <RHFSelect
+        name="owner"
+        label={t("owner")}
+        options={owners}
+        helperText={t("ownerHint")}
+      />
+      <CourseFields uploads={uploads} />
+      {uploads.isUploading && (
+        <p className="text-muted text-sm" role="status">
+          {t("waitForUploads")}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="submit"
+          isPending={isSubmitting}
+          isDisabled={uploads.isUploading}
+        >
+          {t("createAndAddLectures")}
+        </Button>
+        <Link
+          href="/teaching"
+          className={buttonVariants({ variant: "tertiary" })}
+        >
+          {tCommon("cancel")}
+        </Link>
+      </div>
+    </Form>
+  );
+}
