@@ -50,7 +50,7 @@ export class CoursesService {
       introduction: dto.introduction,
       intro_video_id: dto.intro_video_id,
       thumbnail,
-      images: await this.readImages(dto.introduction, callerId),
+      images: await this.files.readImages(dto.introduction, callerId),
       author_id: isWriter ? callerId : null,
       academy_id: access?.academy.id ?? null,
     });
@@ -108,7 +108,7 @@ export class CoursesService {
       ...dto,
       intro_video_id,
       thumbnail,
-      images: await this.readImages(dto.introduction, callerId),
+      images: await this.files.readImages(dto.introduction, callerId),
     });
     this.outbox.deliver();
     return this.addNames(updated);
@@ -129,16 +129,6 @@ export class CoursesService {
   }: CourseSummary): Promise<PlaybackUrl> {
     if (!intro_video_id) throw new AppException(ErrorCode.VIDEO_NOT_FOUND);
     return this.storage.signPlaybackUrl(intro_video_id);
-  }
-
-  /** Left out: the introduction does not change. Cleared: it has no images. */
-  private async readImages(
-    introduction: string | null | undefined,
-    callerId: string,
-  ) {
-    return introduction === undefined
-      ? undefined
-      : this.files.readImages(introduction ?? '', callerId);
   }
 
   private async findPage(

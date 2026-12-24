@@ -27,11 +27,13 @@ export class CourseFilesService {
     }
   }
 
+  /** Left out: the text does not change. `null`: it is cleared, so it has no images. */
   async readImages(
-    markdown: string,
+    markdown: string | null | undefined,
     uploaderId: string,
-  ): Promise<ContentImages> {
-    const urls = extractImageUrls(markdown);
+  ): Promise<ContentImages | undefined> {
+    if (markdown === undefined) return undefined;
+    const urls = extractImageUrls(markdown ?? '');
     if (urls.length === 0) return { urls, uploads: [] };
 
     const files = await this.storage.findByUrls(urls);
