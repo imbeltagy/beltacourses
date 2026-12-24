@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
 import { PurchaseStatus } from '@repo/db';
+import type { PaidPurchase } from '../../types/purchases.types';
+
+const PAID = [PurchaseStatus.completed, PurchaseStatus.refunded];
 
 @Injectable()
 export class SalesRepository {
@@ -12,11 +15,7 @@ export class SalesRepository {
       where: {
         course_id,
         OR: [
-          {
-            status: {
-              in: [PurchaseStatus.completed, PurchaseStatus.refunded],
-            },
-          },
+          { status: { in: PAID } },
           {
             status: PurchaseStatus.pending,
             expires_at: { gt: new Date() },
@@ -26,5 +25,16 @@ export class SalesRepository {
       select: { id: true },
     });
     return purchase !== null;
+  }
+
+  findLastPaid(
+    student_id: string,
+    course_id: string,
+  ): Promise<PaidPurchase | null> {
+    return this.prisma.client.purchase.findFirst({
+      where: { student_id, course_id, status: { in: PAID } },
+      orderBy: { completed_at: 'desc' },
+      select: { id: true, status: true, completed_at: true },
+    });
   }
 }

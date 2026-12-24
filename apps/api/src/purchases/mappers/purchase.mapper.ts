@@ -8,6 +8,7 @@ import { PurchaseDetailsResponseDto } from '../dto/response/purchase-details.dto
 import { PurchaseResponseDto } from '../dto/response/purchase.dto';
 import { StaffPurchaseDetailsResponseDto } from '../dto/response/staff-purchase-details.dto';
 import type {
+  MyPurchase,
   PurchaseWithRequests,
   WithStudent,
 } from '../types/purchases.types';
@@ -23,13 +24,11 @@ export class PurchaseMapper {
     return plainToInstance(PendingPurchaseResponseDto, { purchase }, OPTIONS);
   }
 
-  static toDetailsDto(
-    purchase: PurchaseWithRequests,
-  ): PurchaseDetailsResponseDto {
+  static toDetailsDto(purchase: MyPurchase): PurchaseDetailsResponseDto {
     return plainToInstance(PurchaseDetailsResponseDto, purchase, OPTIONS);
   }
 
-  static toListDto(page: Paginated<Purchase>): ListMyPurchasesResponseDto {
+  static toListDto(page: Paginated<MyPurchase>): ListMyPurchasesResponseDto {
     return plainToInstance(ListMyPurchasesResponseDto, page, OPTIONS);
   }
 

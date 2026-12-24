@@ -170,6 +170,16 @@ export class CoursesRepository {
     });
   }
 
+  /** Deleted ones too: a buyer still sees what they bought. */
+  findThumbnails(
+    ids: string[],
+  ): Promise<{ id: string; thumbnail_id: string; thumbnail_url: string }[]> {
+    return this.prisma.client.course.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, thumbnail_id: true, thumbnail_url: true },
+    });
+  }
+
   /**
    * Answers only while no change of the course is being saved. It never waits for the lock:
    * that would hold a connection that the change needs to finish.

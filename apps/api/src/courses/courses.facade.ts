@@ -4,11 +4,18 @@ import { AcademiesFacade } from '../academies/academies.facade';
 import type { CourseSummary } from '../iam/access/access.types';
 import { coursePolicy } from '../iam/access/course.policy';
 import { PERMISSIONS } from '../iam/constants/permissions.constants';
+import { PurchasesFacade } from '../purchases/purchases.facade';
+import { CourseNamesService } from './modules/course/course-names.service';
 import { CoursesRepository } from './modules/course/courses.repository';
 import { OwnedCoursesService } from './modules/owned/owned-courses.service';
 import { ProgressService } from './modules/progress/progress.service';
 import { SavedCoursesService } from './modules/saved/saved-courses.service';
-import type { CourseViewer, SaleFacts } from './types/learning.types';
+import type {
+  CourseViewer,
+  SaleFacts,
+  SoldCourse,
+  SoldCourseRefs,
+} from './types/learning.types';
 
 /** The only class other modules use. The controllers here inject the services. */
 @Injectable()
@@ -19,6 +26,8 @@ export class CoursesFacade {
     private readonly saved: SavedCoursesService,
     private readonly progress: ProgressService,
     private readonly academies: AcademiesFacade,
+    private readonly names: CourseNamesService,
+    private readonly purchases: PurchasesFacade,
   ) {}
 
   async findViewer(courseId: string, userId: string): Promise<CourseViewer> {
@@ -28,6 +37,7 @@ export class CoursesFacade {
       owned,
       saved: await this.saved.isSaved(userId, courseId),
       can_watch: owned || (await this.writesOrRuns(course, userId)),
+      purchase: await this.purchases.findLastPaid(userId, courseId),
     };
   }
 
@@ -42,6 +52,29 @@ export class CoursesFacade {
       can_watch:
         (await this.owned.isOwned(userId, courseId)) ||
         (await this.writesOrRuns(course, userId)),
+    };
+  }
+
+  /**
+   * How to show courses that were sold: the thumbnail, also of a closed or deleted course,
+   * and the names of the sellers.
+   */
+  async loadSold(
+    sold: SoldCourseRefs[],
+  ): Promise<(row: SoldCourseRefs) => SoldCourse> {
+    const [thumbnails, namesOf] = await Promise.all([
+      this.courses.findThumbnails([...new Set(sold.map((r) => r.course_id))]),
+      this.names.loadFor(sold),
+    ]);
+    const byId = new Map(thumbnails.map((course) => [course.id, course]));
+    return (row) => {
+      const course = byId.get(row.course_id);
+      return {
+        thumbnail: course
+          ? { id: course.thumbnail_id, url: course.thumbnail_url }
+          : null,
+        ...namesOf(row),
+      };
     };
   }
 

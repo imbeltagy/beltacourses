@@ -112,7 +112,7 @@ export class MyPurchasesController {
     @CurrentUser() user: RequestUser,
     @Param('purchaseId', ParseUUIDPipe) id: string,
   ): Promise<PurchaseDetailsResponseDto> {
-    const purchase = await this.purchases.findOfStudent(user.id, id);
+    const purchase = await this.purchases.findDetails(user.id, id);
     return PurchaseMapper.toDetailsDto(purchase);
   }
 

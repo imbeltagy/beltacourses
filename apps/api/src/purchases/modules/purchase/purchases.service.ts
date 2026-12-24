@@ -10,6 +10,7 @@ import { IamFacade } from '../../../iam/iam.facade';
 import { PENDING_PURCHASE_TTL_MS } from '../../constants/purchases.constants';
 import type { ListPurchasesQueryDto } from '../../dto/request/list-purchases.dto';
 import type {
+  MyPurchase,
   NewPurchase,
   PurchaseWithRequests,
   WithStudent,
@@ -82,16 +83,21 @@ export class PurchasesService {
     return purchase;
   }
 
+  async findDetails(studentId: string, id: string): Promise<MyPurchase> {
+    const rows = await this.addSold([await this.findOfStudent(studentId, id)]);
+    return rows[0] as MyPurchase;
+  }
+
   async listOfStudent(
     studentId: string,
     query: ListPurchasesQueryDto,
-  ): Promise<Paginated<Purchase>> {
+  ): Promise<Paginated<MyPurchase>> {
     const { items, total } = await this.purchasesRepository.findMany(
       query,
       studentId,
     );
     return {
-      data: items,
+      data: await this.addSold(items),
       meta: { total, page: query.page, limit: query.limit },
     };
   }
@@ -110,6 +116,11 @@ export class PurchasesService {
     const purchase = await this.purchasesRepository.findById(id);
     if (!purchase) throw new AppException(ErrorCode.PURCHASE_NOT_FOUND);
     return this.addStudent(purchase);
+  }
+
+  private async addSold(rows: PurchaseWithRequests[]): Promise<MyPurchase[]> {
+    const soldAs = await this.courses.loadSold(rows);
+    return rows.map((row) => ({ ...row, ...soldAs(row) }));
   }
 
   private async addStudent<T extends { student_id: string }>(

@@ -19,7 +19,12 @@ describe('PurchasesService', () => {
     findById: jest.fn(),
     findMany: jest.fn(),
   };
-  const courses = { findSaleFacts: jest.fn(), isPublished: jest.fn() };
+  const courses = {
+    findSaleFacts: jest.fn(),
+    isPublished: jest.fn(),
+    loadSold: jest.fn(),
+  };
+  const sold = { thumbnail: null, author: null, academy: null };
   const academies = { findProfitShare: jest.fn() };
   const fees = { find: jest.fn() };
   const iam = { findUserNames: jest.fn() };
@@ -58,6 +63,7 @@ describe('PurchasesService', () => {
     });
     courses.findSaleFacts.mockResolvedValue(facts);
     courses.isPublished.mockResolvedValue(true);
+    courses.loadSold.mockResolvedValue(() => sold);
     academies.findProfitShare.mockResolvedValue(50);
     fees.find.mockResolvedValue({
       [SellerType.teacher]: 10,
@@ -218,6 +224,16 @@ describe('PurchasesService', () => {
     );
   });
 
+  it('gives the buyer what was sold with the purchase', async () => {
+    repository.findOfStudent.mockResolvedValue(purchase);
+
+    await expect(service.findDetails('user-1', 'purchase-1')).resolves.toEqual({
+      ...purchase,
+      ...sold,
+    });
+    expect(courses.loadSold).toHaveBeenCalledWith([purchase]);
+  });
+
   it('pages both lists, and names the students for staff', async () => {
     repository.findMany.mockResolvedValue({ items: [purchase], total: 1 });
     repository.findById.mockResolvedValue(purchase);
@@ -225,7 +241,7 @@ describe('PurchasesService', () => {
     const student = { id: 'user-1', name: 'Sara' };
 
     await expect(service.listOfStudent('user-1', query)).resolves.toEqual({
-      data: [purchase],
+      data: [{ ...purchase, ...sold }],
       meta: { total: 1, page: 1, limit: 20 },
     });
     await expect(service.list(query)).resolves.toMatchObject({

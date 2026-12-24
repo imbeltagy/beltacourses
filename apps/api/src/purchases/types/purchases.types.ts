@@ -1,4 +1,5 @@
 import type { Prisma, Purchase } from '@repo/db';
+import type { SoldCourse } from '../../courses/types/learning.types';
 
 export type Split = {
   platform_cents: number;
@@ -20,6 +21,9 @@ export type NewPurchase = Split &
     | 'expires_at'
   >;
 
+/** The last purchase that went through, as the page of a course needs it. */
+export type PaidPurchase = Pick<Purchase, 'id' | 'status' | 'completed_at'>;
+
 export const PURCHASE_INCLUDE = {
   refund_requests: { orderBy: { created_at: 'desc' } },
 } as const satisfies Prisma.PurchaseInclude;
@@ -35,6 +39,9 @@ export const REFUND_REQUEST_INCLUDE = {
 export type RefundRequestWithPurchase = Prisma.RefundRequestGetPayload<{
   include: typeof REFUND_REQUEST_INCLUDE;
 }>;
+
+/** The buyer sees what was sold and by whom. */
+export type MyPurchase = PurchaseWithRequests & SoldCourse;
 
 /** Staff see who bought. `null` when the account was deleted. */
 export type WithStudent<T> = T & {

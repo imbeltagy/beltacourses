@@ -160,13 +160,14 @@ A server component cannot fetch, so these pages have a generic title and descrip
 
 ## Lists and owners
 
-| Endpoint                                          | Who                                   |
-| ------------------------------------------------- | ------------------------------------- |
-| `GET /courses/:courseId/viewer`                   | client roles: saved, owned, can watch |
-| `GET /saved-courses`, `PUT`, `DELETE …/:courseId` | client roles                          |
-| `GET /my-courses`                                 | client roles, confirmed email         |
-| `GET /courses/:courseId/progress`                 | the owner                             |
-| `PUT`, `DELETE /lectures/:lectureId/completion`   | the owner, on an open lecture         |
+| Endpoint                                          | Who                                                       |
+| ------------------------------------------------- | --------------------------------------------------------- |
+| `GET /courses/:courseId/viewer`                   | client roles: saved, owned, can watch, last paid purchase |
+| `GET /saved-courses`, `PUT`, `DELETE …/:courseId` | client roles                                              |
+| `GET /saved-courses/ids`                          | client roles: all ids at once, for the hearts             |
+| `GET /my-courses`                                 | client roles, confirmed email                             |
+| `GET /courses/:courseId/progress`                 | the owner                                                 |
+| `PUT`, `DELETE /lectures/:lectureId/completion`   | the owner, on an open lecture                             |
 
 - The owned list is filled by `purchase.completed` and emptied by `purchase.refunded`. It keeps one row per purchase,
   and a refund marks the row (also before it exists), so a late or repeated event cannot give the course back.

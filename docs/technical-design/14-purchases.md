@@ -26,7 +26,7 @@ One module, `apps/api/src/purchases`.
 
 - A free course is completed by the first request and never reaches the checkout.
 - A page that shows a reservation asks again once it has run out.
-- The list cannot show that a refund was asked for or rejected: only the details of one purchase hold the requests.
+- An own purchase carries the thumbnail, the sellers and the status of its latest refund request.
 
 ## Platform fees
 
@@ -85,7 +85,7 @@ T-011 must give the Stripe session the same 30 minutes, and accept a payment con
   once, one wins and the other is `REFUND_ALREADY_DECIDED`.
 - A rejection is emailed in the language of the admin's `Accept-Language`, as other emails about another person are.
 - The purchases module asks `CoursesFacade` for the facts of a course, and courses asks `PurchasesFacade` whether it
-  has sales. The second facade sits in its own small module, so the two modules do not need each other in a circle.
+  has sales and for the last paid purchase of a viewer. The second facade sits in its own small module, so the two modules do not need each other in a circle.
 
 ## Back to draft and delete
 
