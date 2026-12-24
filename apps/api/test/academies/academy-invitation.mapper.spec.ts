@@ -1,5 +1,5 @@
 import { AcademyInvitationMapper } from '../../src/academies/academy-invitation.mapper';
-import { invitationRow } from '../helpers/rows';
+import { academyRow, fileRow, invitationRow } from '../helpers/rows';
 
 describe('AcademyInvitationMapper', () => {
   it('exposes no token, hash or inviter', () => {
@@ -12,6 +12,26 @@ describe('AcademyInvitationMapper', () => {
       status: 'pending',
       expires_at: row.expires_at,
       created_at: row.created_at,
+    });
+  });
+
+  it('shows only the id, name and logo of the academy to the invited person', () => {
+    const lookup = AcademyInvitationMapper.toLookupDto({
+      academy: academyRow({ description: 'About', logo: fileRow() }),
+      email: 'new@beltacourses.com',
+      role: 'teacher',
+      has_account: false,
+    });
+
+    expect(JSON.parse(JSON.stringify(lookup))).toEqual({
+      academy: {
+        id: 'academy-1',
+        name: 'Belta Academy',
+        logo: { id: 'file-1', url: 'https://cdn/x.png' },
+      },
+      email: 'new@beltacourses.com',
+      role: 'teacher',
+      has_account: false,
     });
   });
 

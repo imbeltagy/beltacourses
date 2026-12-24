@@ -3,6 +3,7 @@ import {
   type AcademyInvitation,
   type Prisma,
 } from '@repo/db';
+import { ACADEMY_INCLUDE } from '../iam/access/access.types';
 import type { InvitableRole } from './academies.constants';
 
 export const ACADEMY_MEMBER_INCLUDE = {
@@ -27,6 +28,19 @@ export const InvitationStatus = {
 
 export type InvitationStatus =
   (typeof InvitationStatus)[keyof typeof InvitationStatus];
+
+export const INVITATION_INCLUDE = {
+  academy: { include: ACADEMY_INCLUDE },
+} as const satisfies Prisma.AcademyInvitationInclude;
+
+export type InvitationWithAcademy = Prisma.AcademyInvitationGetPayload<{
+  include: typeof INVITATION_INCLUDE;
+}>;
+
+export type InvitationLookup = Pick<
+  InvitationWithAcademy,
+  'academy' | 'email' | 'role'
+> & { has_account: boolean };
 
 export type NewInvitation = Pick<
   AcademyInvitation,

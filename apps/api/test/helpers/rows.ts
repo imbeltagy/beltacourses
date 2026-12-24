@@ -5,7 +5,10 @@ import {
   type AcademyInvitation,
   type FileMetadata,
 } from '@repo/db';
-import type { AcademyMemberWithUser } from '../../src/academies/academies.types';
+import type {
+  AcademyMemberWithUser,
+  InvitationWithAcademy,
+} from '../../src/academies/academies.types';
 import type { AcademyWithLogo } from '../../src/iam/access/access.types';
 import type {
   GroupWithRelations,
@@ -99,6 +102,15 @@ export const academyMemberRow = (
   role: AcademyRole.teacher,
   joined_at: DATE,
   deleted_at: null,
+  ...overrides,
+});
+
+/** An invitation row as it is looked up by its token. */
+export const invitationWithAcademyRow = (
+  overrides: Partial<InvitationWithAcademy> = {},
+): InvitationWithAcademy => ({
+  ...invitationRow(),
+  academy: academyRow(),
   ...overrides,
 });
 

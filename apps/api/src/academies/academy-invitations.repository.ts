@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import {
   AcademyInvitationStatus,
@@ -6,7 +7,18 @@ import {
   type Prisma,
   type User,
 } from '@repo/db';
-import { InvitationStatus, type NewInvitation } from './academies.types';
+import { lockLiveUser } from '../iam/utils/lock-user.util';
+import {
+  claimInvitation,
+  saveInvitedMember,
+  type InvitationToAnswer,
+} from '../iam/utils/invitation.util';
+import {
+  INVITATION_INCLUDE,
+  InvitationStatus,
+  type InvitationWithAcademy,
+  type NewInvitation,
+} from './academies.types';
 import type { ListAcademyInvitationsQueryDto } from './dto/request/list-academy-invitations.dto';
 import { whereInvitationStatus } from './invitation-status.util';
 
@@ -97,6 +109,46 @@ export class AcademyInvitationsRepository {
       data: { status: AcademyInvitationStatus.cancelled },
     });
     return result.count;
+  }
+
+  findByTokenHash(tokenHash: string): Promise<InvitationWithAcademy | null> {
+    return this.prisma.client.academyInvitation.findUnique({
+      where: { token_hash: tokenHash },
+      include: INVITATION_INCLUDE,
+    });
+  }
+
+  /** Joins the academy and confirms the user's email. Throws when nothing was saved. */
+  accept(userId: string, invitation: InvitationToAnswer): Promise<void> {
+    return this.prisma.client.$transaction(async (tx) => {
+      if (!(await lockLiveUser(tx, userId))) {
+        throw new AppException(ErrorCode.USER_NOT_FOUND);
+      }
+      if (!(await claimInvitation(tx, invitation, 'accepted'))) {
+        throw new AppException(ErrorCode.INVALID_INVITATION_TOKEN);
+      }
+
+      const member = await tx.academyMember.findFirst({
+        where: {
+          academy_id: invitation.academy_id,
+          user_id: userId,
+          deleted_at: null,
+        },
+        select: { id: true },
+      });
+      if (member) throw new AppException(ErrorCode.ALREADY_ACADEMY_MEMBER);
+
+      await saveInvitedMember(tx, userId, invitation);
+      await tx.user.update({
+        where: { id: userId },
+        data: { confirmed: true },
+      });
+    });
+  }
+
+  /** False when the invitation can no longer be answered. */
+  decline(invitation: InvitationToAnswer): Promise<boolean> {
+    return claimInvitation(this.prisma.client, invitation, 'declined');
   }
 
   /** Several accounts can share one email that differs only by case. */

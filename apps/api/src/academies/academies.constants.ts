@@ -13,5 +13,9 @@ export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 export const INVITATION_TTL_DAYS = 7;
 export const INVITATION_TOKEN_BYTES = 32;
 
+export const ANSWER_INVITATION_THROTTLE = {
+  default: { limit: 30, ttl: 60_000 }, // In milliseconds
+};
+
 export const SEND_INVITATION_THROTTLE_LIMIT = 10;
 export const SEND_INVITATION_THROTTLE_TTL = 60_000; // In milliseconds

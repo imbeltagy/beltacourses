@@ -10,6 +10,8 @@ import { AcademyInvitationsService } from './academy-invitations.service';
 import { AcademyMembersController } from './academy-members.controller';
 import { AcademyMembersRepository } from './academy-members.repository';
 import { AcademyMembersService } from './academy-members.service';
+import { InvitationAnswersService } from './invitation-answers.service';
+import { InvitationsController } from './invitations.controller';
 
 @Module({
   imports: [StorageModule, EmailModule],
@@ -17,6 +19,7 @@ import { AcademyMembersService } from './academy-members.service';
     AcademiesController,
     AcademyMembersController,
     AcademyInvitationsController,
+    InvitationsController,
   ],
   providers: [
     AcademiesService,
@@ -25,6 +28,7 @@ import { AcademyMembersService } from './academy-members.service';
     AcademyMembersRepository,
     AcademyInvitationsService,
     AcademyInvitationsRepository,
+    InvitationAnswersService,
   ],
 })
 export class AcademiesModule {}
