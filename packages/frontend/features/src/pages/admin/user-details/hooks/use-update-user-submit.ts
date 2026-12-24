@@ -11,14 +11,6 @@ import { toProfileUpdate } from "../../../../utils/profile-form";
 import type { EditUserInputs } from "./edit-user-schema";
 import { useEditUserForm } from "./use-edit-user-form";
 
-const PROFILE_FIELDS = [
-  "name",
-  "bio",
-  "gender",
-  "date_of_birth",
-  "avatar",
-] as const satisfies (keyof EditUserInputs)[];
-
 export function useUpdateUserSubmit({
   user,
   onSaved,
@@ -32,27 +24,25 @@ export function useUpdateUserSubmit({
   const { mutateAsync: updateUser } = useUpdateUser();
   const form = useEditUserForm(user);
 
-  // The group goes first: it is the request that is more often refused, and then nothing is saved.
   const submit: SubmitHandler<EditUserInputs> = async (data) => {
-    if (isChanged("group_id", data) && !(await saveGroup(data))) return;
-    if (
-      PROFILE_FIELDS.some((field) => isChanged(field, data)) &&
-      !(await saveProfile(data))
-    )
-      return;
+    const { group_id, ...profile } = data;
+
+    if (hasChanges({ group_id }) && !(await saveGroup(group_id))) return;
+    if (hasChanges(profile) && !(await saveProfile(data))) return;
 
     onSaved();
   };
 
-  function isChanged(field: keyof EditUserInputs, data: EditUserInputs) {
-    return data[field] !== form.formState.defaultValues?.[field];
+  function hasChanges(fields: Partial<EditUserInputs>): boolean {
+    const saved = form.formState.defaultValues;
+
+    return Object.entries(fields).some(
+      ([field, value]) => value !== saved?.[field as keyof EditUserInputs],
+    );
   }
 
-  async function saveGroup({ group_id }: EditUserInputs): Promise<boolean> {
-    // A retry after the profile failed: the group is already saved.
-    if (group_id === user.group?.id) return true;
-
-    const result = await assignGroup({ groupId: group_id, userId: user.id });
+  async function saveGroup(groupId: string): Promise<boolean> {
+    const result = await assignGroup({ groupId, userId: user.id });
 
     if (!result.success) {
       form.setError("root", {
@@ -61,6 +51,8 @@ export function useUpdateUserSubmit({
       return false;
     }
 
+    // Saving the profile can still fail, and a retry must compare with the new group.
+    form.resetField("group_id", { defaultValue: groupId });
     toast.success(tActions("groupAssignmentUpdated"));
     return true;
   }
