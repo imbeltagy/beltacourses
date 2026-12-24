@@ -382,8 +382,8 @@ and cleared only by the route handlers in `api/route-handlers/auth/` (mounted at
 proxy to the API and set each cookie's `maxAge` from `expires_in` / `refresh_expires_in`. On a 401
 `ApiClient` makes one single-flight call to the same-origin refresh route and replays the request;
 if refresh fails, or the replay is 401 again, the session ends and the page reloads. `layout/auth-provider`
-(server) hydrates the store from the access cookie; `layout/auth-guard` (server) redirects to `/login`
-when neither cookie exists. `layout/email-confirmation-gate` refreshes the token once when the user is
+(server) hydrates the store from the access cookie; `layout/auth-guard` (server) redirects to
+`/login?redirect_to=<current path>` when neither cookie exists. `layout/email-confirmation-gate` refreshes the token once when the user is
 confirmed but the token says otherwise. The API allows the browser origins through `CORS_ORIGINS`.
 
 Success copy belongs to the action, not to the API response. The auth endpoints return no `message`

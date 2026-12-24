@@ -9,7 +9,13 @@ import { useForgotPasswordSubmit } from "../hooks/use-forgot-password-submit";
 
 const FORM_ID = "forgot-password-form";
 
-export function ForgotPasswordForm({ onSent }: { onSent: () => void }) {
+export function ForgotPasswordForm({
+  redirectTo,
+  onSent,
+}: {
+  redirectTo: string | undefined;
+  onSent: () => void;
+}) {
   const t = useTranslations();
   const { form, onSubmit } = useForgotPasswordSubmit({ onSent });
   const { isSubmitting } = form.formState;
@@ -43,7 +49,7 @@ export function ForgotPasswordForm({ onSent }: { onSent: () => void }) {
         >
           {t("auth.forgotPassword.submit")}
         </Button>
-        <BackToLoginLink />
+        <BackToLoginLink redirectTo={redirectTo} />
       </Card.Footer>
     </>
   );

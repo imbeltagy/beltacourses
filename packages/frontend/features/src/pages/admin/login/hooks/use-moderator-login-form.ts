@@ -21,7 +21,11 @@ export type ModeratorLoginInputs = yup.InferType<
   ReturnType<typeof buildSchema>
 >;
 
-export function useModeratorLoginForm() {
+export function useModeratorLoginForm({
+  redirectTo = "/",
+}: {
+  redirectTo: string | undefined;
+}) {
   const router = useRouter();
   const { mutateAsync: loginModerator } = useLoginModerator();
   const t = useTranslations("validation");
@@ -43,7 +47,7 @@ export function useModeratorLoginForm() {
 
     toast.success(tActions("welcomeBack"));
 
-    router.replace("/");
+    router.replace(redirectTo);
     router.refresh();
   };
 

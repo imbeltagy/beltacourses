@@ -30,7 +30,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string | undefined }) {
               label={t("common.password")}
               type="password"
             />
-            <ForgotPasswordLink />
+            <ForgotPasswordLink redirectTo={redirectTo} />
           </div>
         </Form>
       </Card.Content>

@@ -148,10 +148,11 @@ refused once the account is deleted.
   while the page was open then sees the current state.
 - `/register` keeps the choice in `?role=student|teacher|academy`. `?invitation_token=` shows "register and
   accept" instead, or goes to `/invitation` when someone is signed in.
-- `/login` and `/register` accept `redirect_to`: only a path inside the same app, anything else is ignored. The
-  links between the two pages keep it.
+- `/login`, `/register` and `/forgot-password` accept `redirect_to`: only a path inside the same app, anything else
+  is ignored. The links between the pages keep it. The auth guard sets it to the path and query that needed the
+  login; it gets them from a request header that the proxy sets, because a layout cannot read the URL.
 - `/invitation` needs no session and sits outside the email confirmation gate. After accepting, it refreshes the
-  tokens. `/invitation`, `/login` and `/register` can carry the token in their URL, so they send no `Referer`.
+  tokens. `/invitation`, `/login`, `/register` and `/forgot-password` can carry the token in their URL, so they send no `Referer`.
 
 ## Later: courses and profit (024)
 
