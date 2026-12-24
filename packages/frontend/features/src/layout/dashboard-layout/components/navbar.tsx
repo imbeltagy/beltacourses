@@ -58,45 +58,48 @@ export function Navbar({
       </div>
 
       <div className="overflow-y-auto pb-4 [scrollbar-gutter:stable]">
-        {navigation.map((section, index) => (
-          <div key={section.heading ?? `section-${index}`}>
-            {section.heading &&
-              (mini ? (
-                <div
-                  className="text-muted-foreground py-2 text-center text-xs"
-                  aria-hidden="true"
-                >
-                  •
-                </div>
-              ) : (
-                <div className="text-muted-foreground px-4 pt-4 pb-1 text-xs font-medium tracking-wide uppercase">
-                  {t(`headings.${section.heading}`)}
-                </div>
-              ))}
-
-            <ul className="flex flex-col gap-1">
-              {section.items.filter(isShown).map((item) => {
-                const active = isActive(
-                  item.path,
-                  pathname,
-                  search ? `?${search}` : "",
-                  item.matchNested,
-                );
-
-                return mini ? (
-                  <MiniNavItem key={item.path} item={item} active={active} />
+        {navigation
+          // A heading without an item would be left over.
+          .filter((section) => section.items.some(isShown))
+          .map((section, index) => (
+            <div key={section.heading ?? `section-${index}`}>
+              {section.heading &&
+                (mini ? (
+                  <div
+                    className="text-muted-foreground py-2 text-center text-xs"
+                    aria-hidden="true"
+                  >
+                    •
+                  </div>
                 ) : (
-                  <FullNavItem
-                    key={item.path}
-                    item={item}
-                    active={active}
-                    onNavigate={onNavigate}
-                  />
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                  <div className="text-muted-foreground px-4 pt-4 pb-1 text-xs font-medium tracking-wide uppercase">
+                    {t(`headings.${section.heading}`)}
+                  </div>
+                ))}
+
+              <ul className="flex flex-col gap-1">
+                {section.items.filter(isShown).map((item) => {
+                  const active = isActive(
+                    item.path,
+                    pathname,
+                    search ? `?${search}` : "",
+                    item.matchNested,
+                  );
+
+                  return mini ? (
+                    <MiniNavItem key={item.path} item={item} active={active} />
+                  ) : (
+                    <FullNavItem
+                      key={item.path}
+                      item={item}
+                      active={active}
+                      onNavigate={onNavigate}
+                    />
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
       </div>
     </nav>
   );

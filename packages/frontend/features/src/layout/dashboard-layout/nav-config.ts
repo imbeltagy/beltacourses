@@ -1,4 +1,11 @@
-import { Building2, Home, Shield, Users, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  Home,
+  Percent,
+  Shield,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import type { Permission } from "../../types/api/permissions";
 
 /**
@@ -11,7 +18,7 @@ import type { Permission } from "../../types/api/permissions";
  */
 export type NavItem = {
   path: string;
-  id: "home" | "users" | "groups" | "academies";
+  id: "home" | "users" | "groups" | "academies" | "fees";
   icon: LucideIcon;
   /**
    * Highlight the item for any path beneath it, not just an exact match.
@@ -23,7 +30,7 @@ export type NavItem = {
 };
 
 export type NavSection = {
-  heading?: "administration";
+  heading?: "administration" | "finance";
   items: NavItem[];
 };
 
@@ -42,6 +49,18 @@ export const navigation: NavSection[] = [
         icon: Building2,
         matchNested: true,
         permission: "academies:read",
+      },
+    ],
+  },
+  {
+    heading: "finance",
+    items: [
+      {
+        path: "/fees",
+        id: "fees",
+        icon: Percent,
+        matchNested: true,
+        permission: "fees:read",
       },
     ],
   },
