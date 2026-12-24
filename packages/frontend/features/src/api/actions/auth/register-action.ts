@@ -6,6 +6,7 @@ import { loginAction } from "./login-action";
 
 export async function registerAction(
   data: RegisterRequest,
+  locale: string,
 ): Promise<ActionResult> {
   const body = new FormData();
   body.set("email", data.email);
@@ -15,6 +16,7 @@ export async function registerAction(
 
   const result = await ApiClient.post(postRegisterEndpoint(), body, {
     guest: true,
+    headers: { "Accept-Language": locale },
   });
 
   if (!result.success) return { success: false, error: result.error };
