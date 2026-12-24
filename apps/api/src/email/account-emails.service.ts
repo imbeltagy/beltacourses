@@ -4,6 +4,7 @@ import {
   FIRST_PASSWORD_TOKEN_TTL_SECONDS,
   FORGOT_PASSWORD_TOKEN_TTL_SECONDS,
 } from '../iam/constants/token.constants';
+import { EMAIL_CONFIRMATION_TOKEN_TTL_SECONDS } from '../iam/constants/email-confirmation.constants';
 import {
   EmailService,
   type EmailLocale,
@@ -61,18 +62,44 @@ export class AccountEmailsService {
     });
   }
 
+  async sendEmailConfirmation(
+    user: Recipient,
+    token: string,
+    locale: EmailLocale,
+  ): Promise<void> {
+    const query = new URLSearchParams({ token });
+    await this.send('verify-email', {
+      to: user.email,
+      locale,
+      variables: {
+        name: user.name,
+        verifyUrl: this.pageUrl(user, locale, 'confirm-email', query),
+        expiresInHours: EMAIL_CONFIRMATION_TOKEN_TTL_SECONDS / 3600,
+      },
+    });
+  }
+
   private resetPasswordUrl(
     user: Recipient,
     token: string,
     locale: EmailLocale,
   ): string {
-    const base = isModerator(user.role)
-      ? ADMIN_FRONTEND_URL
-      : CLIENT_FRONTEND_URL;
     const query = new URLSearchParams({ token });
     if (user.hashed_password === null) query.set('first_password', 'true');
 
-    return `${(base ?? '').replace(/\/+$/, '')}/${locale}/reset-password?${query.toString()}`;
+    return this.pageUrl(user, locale, 'reset-password', query);
+  }
+
+  private pageUrl(
+    user: Recipient,
+    locale: EmailLocale,
+    page: string,
+    query: URLSearchParams,
+  ): string {
+    const base = isModerator(user.role)
+      ? ADMIN_FRONTEND_URL
+      : CLIENT_FRONTEND_URL;
+    return `${(base ?? '').replace(/\/+$/, '')}/${locale}/${page}?${query.toString()}`;
   }
 
   private async send<T extends EmailTemplateName>(

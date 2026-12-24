@@ -31,6 +31,7 @@ import { UserMapper } from '../mappers/user.mapper';
 import { IamFacade } from '../iam.facade';
 import { Auth } from '../decorators/auth.decorator';
 import { ChangePasswordDto } from '../dto/request/change-password.dto';
+import { ConfirmEmailDto } from '../dto/request/confirm-email.dto';
 import { ForgotPasswordDto } from '../dto/request/forgot-password.dto';
 import { LoginDto } from '../dto/request/login.dto';
 import { RefreshDto } from '../dto/request/refresh.dto';
@@ -48,7 +49,16 @@ export class AuthController {
   @Auth({ public: true })
   @UseInterceptors(FileInterceptor('avatar'))
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Register as a student or a teacher' })
+  @ApiOperation({
+    summary: 'Register as a student or a teacher',
+    description: 'Emails a link to confirm the address, valid for 24 hours.',
+  })
+  @ApiHeader({
+    name: 'Accept-Language',
+    required: false,
+    description:
+      'Language of the email, `en` or `ar`. Anything else gets `en`.',
+  })
   @ApiCreatedResponse({ type: UserResponseDto })
   @ApiConflictResponse({
     type: ErrorResponseDto,
@@ -56,9 +66,10 @@ export class AuthController {
   })
   async register(
     @Body() dto: RegisterDto,
-    @UploadedFile() avatar?: Express.Multer.File,
+    @UploadedFile() avatar: Express.Multer.File | undefined,
+    @EmailLocaleParam() locale: EmailLocale,
   ): Promise<UserResponseDto> {
-    const user = await this.iam.register(dto, avatar);
+    const user = await this.iam.register(dto, avatar, locale);
     return UserMapper.toDto(user);
   }
 
@@ -125,6 +136,52 @@ export class AuthController {
     return this.iam.logout(user);
   }
 
+  @Post('confirm-email')
+  @Auth({ public: true })
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Confirm an email with the token from an emailed link',
+    description:
+      'Clients and moderators. Needs no session. Repeating the request succeeds again until the token expires.',
+  })
+  @ApiNoContentResponse({ description: 'The email is confirmed.' })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description:
+      '`INVALID_CONFIRMATION_TOKEN` (unknown or expired, or the user was deleted or has another email) or `VALIDATION_FAILED`.',
+  })
+  confirmEmail(@Body() dto: ConfirmEmailDto): Promise<void> {
+    return this.iam.confirmEmail(dto.token);
+  }
+
+  @Post('resend-confirmation')
+  @Auth({ public: false })
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Email me a new link to confirm my address',
+    description:
+      'The link lasts 24 hours and earlier links keep working. Sends nothing when the email is already confirmed.',
+  })
+  @ApiHeader({
+    name: 'Accept-Language',
+    required: false,
+    description:
+      'Language of the email, `en` or `ar`. Anything else gets `en`.',
+  })
+  @ApiNoContentResponse({
+    description: 'Sent, or the email was already confirmed.',
+  })
+  @ApiTooManyRequestsResponse({
+    type: ErrorResponseDto,
+    description: 'A confirmation email was sent less than a minute ago.',
+  })
+  resendConfirmation(
+    @CurrentUser() user: RequestUser,
+    @EmailLocaleParam() locale: EmailLocale,
+  ): Promise<void> {
+    return this.iam.resendConfirmation(user, locale);
+  }
+
   @Post('forgot-password')
   @Auth({ public: true })
   @HttpCode(204)
@@ -164,7 +221,8 @@ export class AuthController {
   @Throttle(AUTH_THROTTLE)
   @ApiOperation({
     summary: 'Set a new password with the token from an emailed link',
-    description: 'Clients and moderators. Signs the user in.',
+    description:
+      'Clients and moderators. Confirms the email and signs the user in.',
   })
   @ApiOkResponse({ type: LoginResponseDto })
   @ApiBadRequestResponse({

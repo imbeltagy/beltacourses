@@ -32,6 +32,7 @@ import type {
   RequestUser,
   UserWithRelations,
 } from './types/auth.types';
+import { EmailConfirmationService } from './modules/auth/email-confirmation.service';
 import { PasswordResetService } from './modules/auth/password-reset.service';
 import { PasswordService } from './modules/auth/password.service';
 
@@ -47,6 +48,7 @@ export class IamFacade {
     private readonly authService: AuthService,
     private readonly passwordService: PasswordService,
     private readonly passwordResetService: PasswordResetService,
+    private readonly emailConfirmationService: EmailConfirmationService,
     private readonly sessionService: SessionService,
     private readonly userService: UserService,
     private readonly groupsService: GroupsService,
@@ -57,10 +59,11 @@ export class IamFacade {
 
   async register(
     dto: RegisterDto,
-    avatar?: FileToUpload,
+    avatar: FileToUpload | undefined,
+    locale: EmailLocale,
   ): Promise<UserWithRelations> {
     const hashedPassword = await this.passwordService.hash(dto.password);
-    return this.userService.create(
+    const user = await this.userService.create(
       {
         email: dto.email,
         name: dto.name,
@@ -69,6 +72,55 @@ export class IamFacade {
       hashedPassword,
       avatar,
     );
+    await this.sendFirstConfirmationLink(user, locale);
+    return user;
+  }
+
+  async confirmEmail(token: string): Promise<void> {
+    const { userId, email } =
+      await this.emailConfirmationService.verifyToken(token);
+    const confirmed = await this.userService.confirmEmail(userId, email);
+    if (!confirmed) {
+      throw new AppException(ErrorCode.INVALID_CONFIRMATION_TOKEN);
+    }
+  }
+
+  async resendConfirmation(
+    caller: RequestUser,
+    locale: EmailLocale,
+  ): Promise<void> {
+    const user = await this.userService.findById(caller.id);
+    if (user.confirmed) return;
+
+    const sent = await this.sendConfirmationLink(user, locale);
+    if (!sent) throw new AppException(ErrorCode.TOO_MANY_REQUESTS);
+  }
+
+  /** Never throws: the account exists, and the user can ask for a new link. */
+  private async sendFirstConfirmationLink(
+    user: UserWithRelations,
+    locale: EmailLocale,
+  ): Promise<void> {
+    try {
+      await this.sendConfirmationLink(user, locale);
+    } catch (error) {
+      this.logger.error(`Could not issue a confirmation link: ${String(error)}`);
+    }
+  }
+
+  /** False when the user was already emailed a moment ago. */
+  private async sendConfirmationLink(
+    user: UserWithRelations,
+    locale: EmailLocale,
+  ): Promise<boolean> {
+    const mayEmail = await this.emailConfirmationService.startEmailCooldown(
+      user.id,
+    );
+    if (!mayEmail) return false;
+
+    const token = await this.emailConfirmationService.issueToken(user);
+    await this.accountEmails.sendEmailConfirmation(user, token, locale);
+    return true;
   }
 
   async login(dto: LoginDto): Promise<LoginResponseDto> {

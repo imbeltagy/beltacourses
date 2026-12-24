@@ -89,6 +89,25 @@ describe('AccountEmailsService', () => {
     });
   });
 
+  describe('sendEmailConfirmation', () => {
+    it.each([
+      ['a client to the public app', student, 'https://app.example.com'],
+      ['an admin to the admin app', admin, 'https://admin.example.com'],
+    ])('links %s for 24 hours', async (_, user, frontend) => {
+      await service.sendEmailConfirmation(user, 'a-token', 'ar');
+
+      expect(emailService.send).toHaveBeenCalledWith('verify-email', {
+        to: user.email,
+        locale: 'ar',
+        variables: {
+          name: user.name,
+          verifyUrl: `${frontend}/ar/confirm-email?token=a-token`,
+          expiresInHours: 24,
+        },
+      });
+    });
+  });
+
   it('swallows a send failure so the request still succeeds', async () => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     emailService.send.mockRejectedValue(new Error('mail down'));
@@ -98,6 +117,9 @@ describe('AccountEmailsService', () => {
     ).resolves.toBeUndefined();
     await expect(
       service.sendPasswordReset(student, 'a.b.c', 'en'),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.sendEmailConfirmation(student, 'a-token', 'en'),
     ).resolves.toBeUndefined();
   });
 });

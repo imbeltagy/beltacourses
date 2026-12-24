@@ -14,6 +14,8 @@ describe('AuthController', () => {
     loginModerator: jest.Mock;
     refresh: jest.Mock;
     logout: jest.Mock;
+    confirmEmail: jest.Mock;
+    resendConfirmation: jest.Mock;
     forgotPassword: jest.Mock;
     resetPassword: jest.Mock;
     changePassword: jest.Mock;
@@ -26,6 +28,8 @@ describe('AuthController', () => {
       loginModerator: jest.fn(),
       refresh: jest.fn(),
       logout: jest.fn(),
+      confirmEmail: jest.fn(),
+      resendConfirmation: jest.fn(),
       forgotPassword: jest.fn(),
       resetPassword: jest.fn(),
       changePassword: jest.fn(),
@@ -48,11 +52,11 @@ describe('AuthController', () => {
     };
     iam.register.mockResolvedValue(userRow());
 
-    const result = await controller.register(dto);
+    const result = await controller.register(dto, undefined, 'ar');
 
     expect(result).toBeInstanceOf(UserResponseDto);
     expect(result).not.toHaveProperty('hashed_password');
-    expect(iam.register).toHaveBeenCalledWith(dto, undefined);
+    expect(iam.register).toHaveBeenCalledWith(dto, undefined, 'ar');
   });
 
   it('register forwards the uploaded avatar file to the service', async () => {
@@ -65,9 +69,9 @@ describe('AuthController', () => {
     const avatar = { originalname: 'avatar.png' } as Express.Multer.File;
     iam.register.mockResolvedValue(userRow());
 
-    await controller.register(dto, avatar);
+    await controller.register(dto, avatar, 'en');
 
-    expect(iam.register).toHaveBeenCalledWith(dto, avatar);
+    expect(iam.register).toHaveBeenCalledWith(dto, avatar, 'en');
   });
 
   it('login delegates to the service and responds 200, not 201', () => {
@@ -143,6 +147,31 @@ describe('AuthController', () => {
 
     await expect(controller.logout(user)).resolves.toBeUndefined();
     expect(iam.logout).toHaveBeenCalledWith(user);
+  });
+
+  describe('email confirmation endpoints', () => {
+    it.each(['confirmEmail', 'resendConfirmation'] as const)(
+      '%s responds 204',
+      (method) => {
+        expect(Reflect.getMetadata('__httpCode__', controller[method])).toBe(
+          204,
+        );
+      },
+    );
+
+    it('confirmEmail passes the token', async () => {
+      await controller.confirmEmail({ token: 'a-token' });
+
+      expect(iam.confirmEmail).toHaveBeenCalledWith('a-token');
+    });
+
+    it('resendConfirmation passes the caller and locale', async () => {
+      const user = { id: 'user-1' } as RequestUser;
+
+      await controller.resendConfirmation(user, 'ar');
+
+      expect(iam.resendConfirmation).toHaveBeenCalledWith(user, 'ar');
+    });
   });
 
   describe('password endpoints', () => {

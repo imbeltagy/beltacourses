@@ -98,6 +98,15 @@ export class UserRepository {
     return result.count;
   }
 
+  /** Returns how many rows changed: 0 when the user is deleted or has another email. */
+  async confirmEmail(id: string, email: string): Promise<number> {
+    const result = await this.prisma.client.user.updateMany({
+      where: { id, email, deleted_at: null },
+      data: { confirmed: true },
+    });
+    return result.count;
+  }
+
   async softDelete(id: string): Promise<number> {
     const result = await this.prisma.client.user.updateMany({
       where: { id, deleted_at: null },

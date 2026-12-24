@@ -165,6 +165,12 @@ export class UserService {
     return changed > 0;
   }
 
+  /** False when the user was deleted or no longer has this email. */
+  async confirmEmail(id: string, email: string): Promise<boolean> {
+    const changed = await this.usersRepository.confirmEmail(id, email);
+    return changed > 0;
+  }
+
   setGroup(userId: string, groupId: string | null): Promise<UserWithRelations> {
     return this.usersRepository.update(userId, { group_id: groupId });
   }

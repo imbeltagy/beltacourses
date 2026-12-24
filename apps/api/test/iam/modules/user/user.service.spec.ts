@@ -29,6 +29,7 @@ describe('UserService', () => {
     findMany: jest.Mock;
     update: jest.Mock;
     updatePassword: jest.Mock;
+    confirmEmail: jest.Mock;
     softDelete: jest.Mock;
     findIdsByGroup: jest.Mock;
   };
@@ -43,6 +44,7 @@ describe('UserService', () => {
       findMany: jest.fn(),
       update: jest.fn(),
       updatePassword: jest.fn(),
+      confirmEmail: jest.fn(),
       softDelete: jest.fn(),
       findIdsByGroup: jest.fn(),
     };
@@ -409,6 +411,21 @@ describe('UserService', () => {
       },
     );
   });
+
+  it.each([
+    [1, true],
+    [0, false],
+  ])(
+    'confirmEmail: %d rows changed gives %s',
+    async (changed, expected) => {
+      repository.confirmEmail.mockResolvedValue(changed);
+
+      await expect(service.confirmEmail('user-1', 'j@x.com')).resolves.toBe(
+        expected,
+      );
+      expect(repository.confirmEmail).toHaveBeenCalledWith('user-1', 'j@x.com');
+    },
+  );
 
   describe('setGroup', () => {
     it('writes the group id, or null to clear it', async () => {

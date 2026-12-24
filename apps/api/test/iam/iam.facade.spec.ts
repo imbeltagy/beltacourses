@@ -5,6 +5,7 @@ import { AppException, ErrorCode } from '@repo/backend/errors';
 import { Role } from '@repo/db';
 import { IamFacade } from '../../src/iam/iam.facade';
 import type { SessionService } from '../../src/iam/modules/auth/session.service';
+import type { EmailConfirmationService } from '../../src/iam/modules/auth/email-confirmation.service';
 import type { PasswordResetService } from '../../src/iam/modules/auth/password-reset.service';
 import type { PasswordService } from '../../src/iam/modules/auth/password.service';
 import type { AuthService } from '../../src/iam/modules/auth/auth.service';
@@ -37,6 +38,11 @@ describe('IamFacade', () => {
     cancelToken: jest.Mock;
     startEmailCooldown: jest.Mock;
   };
+  let emailConfirmationService: {
+    issueToken: jest.Mock;
+    verifyToken: jest.Mock;
+    startEmailCooldown: jest.Mock;
+  };
   let sessionService: {
     remove: jest.Mock;
     removeAllForUser: jest.Mock;
@@ -52,6 +58,7 @@ describe('IamFacade', () => {
     setGroup: jest.Mock;
     updatePassword: jest.Mock;
     resetPassword: jest.Mock;
+    confirmEmail: jest.Mock;
     findIdsByGroup: jest.Mock;
   };
   let groupsService: {
@@ -63,6 +70,7 @@ describe('IamFacade', () => {
   let accountEmails: {
     sendAccountCreated: jest.Mock;
     sendPasswordReset: jest.Mock;
+    sendEmailConfirmation: jest.Mock;
   };
 
   beforeEach(() => {
@@ -86,6 +94,11 @@ describe('IamFacade', () => {
       cancelToken: jest.fn().mockResolvedValue(undefined),
       startEmailCooldown: jest.fn().mockResolvedValue(true),
     };
+    emailConfirmationService = {
+      issueToken: jest.fn().mockResolvedValue('a-confirmation-token'),
+      verifyToken: jest.fn(),
+      startEmailCooldown: jest.fn().mockResolvedValue(true),
+    };
     sessionService = {
       remove: jest.fn().mockResolvedValue(undefined),
       removeAllForUser: jest.fn().mockResolvedValue(0),
@@ -101,6 +114,7 @@ describe('IamFacade', () => {
       setGroup: jest.fn(),
       updatePassword: jest.fn(),
       resetPassword: jest.fn(),
+      confirmEmail: jest.fn(),
       findIdsByGroup: jest.fn().mockResolvedValue([]),
     };
     groupsService = {
@@ -112,12 +126,14 @@ describe('IamFacade', () => {
     accountEmails = {
       sendAccountCreated: jest.fn().mockResolvedValue(undefined),
       sendPasswordReset: jest.fn().mockResolvedValue(undefined),
+      sendEmailConfirmation: jest.fn().mockResolvedValue(undefined),
     };
 
     facade = new IamFacade(
       authService as unknown as AuthService,
       passwordService as unknown as PasswordService,
       passwordResetService as unknown as PasswordResetService,
+      emailConfirmationService as unknown as EmailConfirmationService,
       sessionService as unknown as SessionService,
       userService as unknown as UserService,
       groupsService as unknown as GroupsService,
@@ -126,13 +142,19 @@ describe('IamFacade', () => {
   });
 
   describe('register', () => {
+    const dto = {
+      email: 'a@example.com',
+      password: 'plaintext-password',
+      name: 'A',
+      role: Role.teacher,
+    };
+
+    beforeEach(() => {
+      userService.create.mockResolvedValue(user());
+    });
+
     it('hands UserService the hash, never the plaintext password', async () => {
-      await facade.register({
-        email: 'a@example.com',
-        password: 'plaintext-password',
-        name: 'A',
-        role: Role.student,
-      });
+      await facade.register(dto, undefined, 'en');
 
       expect(passwordService.hash).toHaveBeenCalledWith('plaintext-password');
       expect(JSON.stringify(userService.create.mock.calls)).not.toContain(
@@ -140,55 +162,123 @@ describe('IamFacade', () => {
       );
     });
 
-    it('passes the chosen role through', async () => {
-      userService.create.mockResolvedValue({ id: 'user-1' });
-
-      await facade.register({
-        email: 'a@example.com',
-        password: 'password',
-        name: 'A',
-        role: Role.teacher,
-      });
-
-      expect(userService.create).toHaveBeenCalledWith(
-        expect.objectContaining({ role: Role.teacher }),
-        'hashed-value',
-        undefined,
-      );
-    });
-
-    it('forwards the uploaded avatar file to UserService', async () => {
-      userService.create.mockResolvedValue({ id: 'user-1' });
+    it('passes the chosen role and the avatar file to UserService', async () => {
       const avatar = { originalname: 'avatar.png' } as Express.Multer.File;
 
-      await facade.register(
-        {
-          email: 'a@example.com',
-          password: 'password',
-          name: 'A',
-          role: Role.student,
-        },
-        avatar,
-      );
+      await facade.register(dto, avatar, 'en');
 
       expect(userService.create).toHaveBeenCalledWith(
-        expect.objectContaining({ email: 'a@example.com' }),
+        { email: 'a@example.com', name: 'A', role: Role.teacher },
         'hashed-value',
         avatar,
       );
     });
 
-    it('sends no email (self-registration)', async () => {
-      userService.create.mockResolvedValue({ id: 'user-1' });
+    it('emails a confirmation link in the given locale and starts the cooldown', async () => {
+      await expect(facade.register(dto, undefined, 'ar')).resolves.toEqual(
+        user(),
+      );
 
-      await facade.register({
-        email: 'a@example.com',
-        password: 'password',
-        name: 'A',
-        role: Role.student,
-      });
-
+      expect(emailConfirmationService.startEmailCooldown).toHaveBeenCalledWith(
+        'user-1',
+      );
+      expect(emailConfirmationService.issueToken).toHaveBeenCalledWith(user());
+      expect(accountEmails.sendEmailConfirmation).toHaveBeenCalledWith(
+        user(),
+        'a-confirmation-token',
+        'ar',
+      );
       expect(accountEmails.sendAccountCreated).not.toHaveBeenCalled();
+    });
+
+    it('still succeeds when the link cannot be issued', async () => {
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+      emailConfirmationService.issueToken.mockRejectedValue(
+        new Error('redis down'),
+      );
+
+      await expect(facade.register(dto, undefined, 'en')).resolves.toEqual(
+        user(),
+      );
+    });
+  });
+
+  describe('confirmEmail', () => {
+    beforeEach(() => {
+      emailConfirmationService.verifyToken.mockResolvedValue({
+        userId: 'user-1',
+        email: 'j@x.com',
+      });
+    });
+
+    it('confirms the address the token was sent to', async () => {
+      userService.confirmEmail.mockResolvedValue(true);
+
+      await expect(facade.confirmEmail('a-token')).resolves.toBeUndefined();
+      expect(emailConfirmationService.verifyToken).toHaveBeenCalledWith(
+        'a-token',
+      );
+      expect(userService.confirmEmail).toHaveBeenCalledWith(
+        'user-1',
+        'j@x.com',
+      );
+    });
+
+    it('rejects when the user was deleted or has another email', async () => {
+      userService.confirmEmail.mockResolvedValue(false);
+
+      await expect(facade.confirmEmail('a-token')).rejects.toThrow(
+        errorWith(ErrorCode.INVALID_CONFIRMATION_TOKEN),
+      );
+    });
+
+    it('writes nothing for a bad token', async () => {
+      emailConfirmationService.verifyToken.mockRejectedValue(
+        new AppException(ErrorCode.INVALID_CONFIRMATION_TOKEN),
+      );
+
+      await expect(facade.confirmEmail('a-token')).rejects.toThrow(
+        errorWith(ErrorCode.INVALID_CONFIRMATION_TOKEN),
+      );
+      expect(userService.confirmEmail).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('resendConfirmation', () => {
+    const caller = { id: 'user-1' } as RequestUser;
+
+    it('emails a new link in the given locale', async () => {
+      userService.findById.mockResolvedValue(user());
+
+      await facade.resendConfirmation(caller, 'ar');
+
+      expect(accountEmails.sendEmailConfirmation).toHaveBeenCalledWith(
+        user(),
+        'a-confirmation-token',
+        'ar',
+      );
+    });
+
+    it('sends nothing to a confirmed user', async () => {
+      userService.findById.mockResolvedValue(user({ confirmed: true }));
+
+      await expect(
+        facade.resendConfirmation(caller, 'en'),
+      ).resolves.toBeUndefined();
+      expect(
+        emailConfirmationService.startEmailCooldown,
+      ).not.toHaveBeenCalled();
+      expect(accountEmails.sendEmailConfirmation).not.toHaveBeenCalled();
+    });
+
+    it('refuses within the cooldown', async () => {
+      userService.findById.mockResolvedValue(user());
+      emailConfirmationService.startEmailCooldown.mockResolvedValue(false);
+
+      await expect(facade.resendConfirmation(caller, 'en')).rejects.toThrow(
+        errorWith(ErrorCode.TOO_MANY_REQUESTS),
+      );
+      expect(emailConfirmationService.issueToken).not.toHaveBeenCalled();
     });
   });
 
