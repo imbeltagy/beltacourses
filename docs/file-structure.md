@@ -323,8 +323,8 @@ apps/admin/src/app/
 `apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
 an `(auth)` group with no guard that also holds the two password pages, `confirm-email` and `invitation`, and a `(main)` group
 whose layout is `MainLayout`: `AppHeader`, and for a signed-in user `EmailConfirmationGate` and the alert. Home sits
-directly in it and is open to guests. Pages that need a login (`profile`, `academies/new`, `academies/[id]`, `teaching`, `teaching/new` and `teaching/[id]`) sit in
-`(main)/(protected)`, whose layout adds `AuthGuard`. (Paths above omit the `[locale]` segment.)
+directly in it and is open to guests. Pages that need a login (`profile`, `academies/new`, `academies/[id]`, `teaching`, `teaching/new`, `teaching/[id]`,
+`my-courses`, `purchases` and `purchases/[id]/checkout`) sit in `(main)/(protected)`, whose layout adds `AuthGuard`. (Paths above omit the `[locale]` segment.)
 
 Only what genuinely cannot leave the app stays in it: `middleware.ts`, route handlers,
 `not-found.tsx`, `globals.css`, the root layout, and route-group layouts that guard access. Route

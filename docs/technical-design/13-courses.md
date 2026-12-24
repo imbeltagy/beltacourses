@@ -2,7 +2,7 @@
 
 - **Implements:** `008`, `009`, `011`, `014`, `034`, `037`, and the course part of `024`
 - **Status:** Accepted, being built. Courses, modules, lectures, their management lists, publishing, closing and the
-  catalogue are done, in the API and the frontend. The saved and owned lists and progress are done in the API only.
+  catalogue, the saved and owned lists and progress are done, in the API and the frontend.
 - **Builds on:** [05](./05-file-upload.md), [06](./06-video-upload-and-fetching.md),
   [10](./10-resource-access.md), [12](./12-services-and-modules.md)
 
@@ -119,6 +119,18 @@ draft), `courses:close`, `courses:delete`.
   once and sends the whole outline; a refusal brings back the server's order.
 - Files upload when picked. Saving waits for running uploads.
 - A lecture with unsaved changes asks before the person leaves: links, "back", reload and menu items.
+
+## Learning in the client app
+
+| Route                              | Page                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------- |
+| `/my-courses`                      | Purchased courses with progress, and the saved ones (`?tab=saved`)          |
+| `/courses/[id]/lectures/[lecture]` | A lecture. Owners learn, writers look through, everyone else gets the demos |
+
+- The lecture page is public, because a demo is. It asks `viewer` to know who is looking.
+- A locked lecture opened by its address says why and links to the next one.
+- A video that ends suggests marking the lecture complete and never does it.
+- `/courses/[id]` shows an owner the progress instead of the price.
 
 ## Public pages in the client app
 

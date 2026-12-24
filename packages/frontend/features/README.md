@@ -93,6 +93,13 @@ tokens. `layout/auth-provider` hydrates `useAuthStore` from the access cookie;
 `layout/email-confirmation-gate` shows the "Confirm your email" page instead of the app
 to users who can do nothing until they confirm.
 
+### Buying and learning
+
+Public pages ask about the signed-in user only when `components/session` says there is one; `MainLayout` sets it.
+`useLearnCourse` reads the public course and falls back to the management view, which an owner can still read once
+a course is closed. The API says which courses are saved only by listing them, so `useListSavedCourses` reads the
+whole list once and every heart looks in it.
+
 `types/api/` mirrors the API's wire shapes. These are hand-written rather than
 generated from the OpenAPI schema for now; if that becomes a drift problem the
 generator is the fix, not looser types.
