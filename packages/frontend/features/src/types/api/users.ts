@@ -54,9 +54,7 @@ export type UserDetails = User & {
   academies: UserAcademy[] | null;
 };
 
-/** The signed-in user. */
 export type CurrentUser = UserDetails & {
-  /** What an admin's group holds. Empty for clients and super admins. */
   permissions: string[];
 };
 
@@ -64,7 +62,7 @@ export type ListUsersQuery = PaginationQuery & {
   role?: Role;
   /** Matches name or email, case-insensitive. */
   search?: string;
-  /** Current members of this academy. Ignored without `academies:read`. */
+  /** Current members of this academy. */
   academy_id?: string;
 };
 

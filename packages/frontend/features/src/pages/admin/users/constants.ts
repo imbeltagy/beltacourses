@@ -1,4 +1,3 @@
-/** The query parameter that holds the academy filter. */
 export const ACADEMY_PARAM = "academy_id";
 
 /** The option that clears the academy filter. */
