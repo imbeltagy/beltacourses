@@ -76,6 +76,7 @@
       "ts"
     ],
     "rootDir": ".",
+    "maxWorkers": "50%",
     "testRegex": ".*\\.spec\\.ts$",
     "testPathIgnorePatterns": [
       "/node_modules/",
