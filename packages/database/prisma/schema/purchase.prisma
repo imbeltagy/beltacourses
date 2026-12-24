@@ -11,3 +11,71 @@ enum SellerType {
   teacher
   academy
 }
+
+// Ids of users, academies and courses are plain columns: other modules own those rows.
+// The migration adds a partial unique index Prisma cannot express: one `pending` or
+// `completed` row per (student_id, course_id).
+model Purchase {
+  id     String         @id @default(uuid())
+  number Int            @unique @default(autoincrement())
+  status PurchaseStatus @default(pending)
+
+  student_id   String
+  course_id    String
+  course_title String
+  author_id    String?
+  academy_id   String?
+
+  price_cents           Int
+  platform_fee_percent  Int
+  teacher_share_percent Int?
+  platform_cents        Int
+  teacher_cents         Int
+  academy_cents         Int
+
+  expires_at   DateTime
+  completed_at DateTime?
+  refunded_at  DateTime?
+
+  refund_requests RefundRequest[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([student_id, course_id])
+  @@index([course_id])
+  @@index([status, created_at])
+  @@map("purchases")
+}
+
+enum PurchaseStatus {
+  pending
+  completed
+  expired
+  refunded
+}
+
+// The migration adds a partial unique index: one `pending` request per purchase.
+model RefundRequest {
+  id              String              @id @default(uuid())
+  reason          String
+  status          RefundRequestStatus @default(pending)
+  decision_reason String?
+  decided_by      String?
+  decided_at      DateTime?
+
+  purchase_id String
+  purchase    Purchase @relation(fields: [purchase_id], references: [id], onDelete: Cascade)
+
+  created_at DateTime @default(now())
+
+  @@index([purchase_id])
+  @@index([status, created_at])
+  @@map("refund_requests")
+}
+
+enum RefundRequestStatus {
+  pending
+  approved
+  rejected
+}
