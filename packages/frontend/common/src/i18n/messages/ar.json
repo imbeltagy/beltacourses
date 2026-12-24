@@ -306,6 +306,12 @@
       "ACADEMY_NOT_FOUND": "هذه الأكاديمية غير موجودة.",
       "ACADEMY_MEMBER_NOT_FOUND": "هذا الشخص ليس عضواً في هذه الأكاديمية.",
       "ACADEMY_OWNER_CANNOT_LEAVE": "لا يمكن لمالك الأكاديمية مغادرتها أو إزالته منها.",
+      "INVALID_INVITATION_TOKEN": "لم يعد رابط الدعوة هذا صالحاً.",
+      "INVITATION_FOR_ANOTHER_ACCOUNT": "هذه الدعوة موجهة إلى حساب آخر.",
+      "INVITATION_NOT_FOUND": "هذه الدعوة لم تعد موجودة أو تم الرد عليها بالفعل.",
+      "INVITATION_ALREADY_PENDING": "توجد دعوة معلّقة لهذا البريد الإلكتروني بهذا الدور بالفعل.",
+      "ALREADY_ACADEMY_MEMBER": "هذا الشخص عضو في الأكاديمية بالفعل.",
+      "STAFF_CANNOT_JOIN_ACADEMY": "لا يمكن للمسؤولين الانضمام إلى أكاديمية.",
       "FILE_NOT_FOUND": "هذا الملف غير موجود."
     },
     "client": {

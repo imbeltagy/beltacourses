@@ -306,6 +306,12 @@
       "ACADEMY_NOT_FOUND": "That academy doesn't exist.",
       "ACADEMY_MEMBER_NOT_FOUND": "That person isn't a member of this academy.",
       "ACADEMY_OWNER_CANNOT_LEAVE": "The owner can't leave or be removed from the academy.",
+      "INVALID_INVITATION_TOKEN": "This invitation link no longer works.",
+      "INVITATION_FOR_ANOTHER_ACCOUNT": "This invitation is for another account.",
+      "INVITATION_NOT_FOUND": "That invitation no longer exists or was already answered.",
+      "INVITATION_ALREADY_PENDING": "This email already has a pending invitation for this role.",
+      "ALREADY_ACADEMY_MEMBER": "This person is already a member of the academy.",
+      "STAFF_CANNOT_JOIN_ACADEMY": "Admins can't join an academy.",
       "FILE_NOT_FOUND": "That file doesn't exist."
     },
     "client": {
