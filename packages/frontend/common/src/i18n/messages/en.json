@@ -545,6 +545,9 @@
       "VIDEO_NOT_FOUND": "There is no video here.",
       "COURSE_OUTLINE_CHANGED": "The modules or lectures of this course have changed. Please reload the page and try again.",
       "INVALID_CONTENT_IMAGE": "One of the images in the text can't be used. Upload your images here instead of linking to them or copying them from another course.",
+      "COURSE_NOT_PUBLISHABLE": "This course is not ready to be published yet.",
+      "COURSE_STATUS_CONFLICT": "This action is not available for the course in its current state. Please reload the page.",
+      "PUBLISHED_COURSE_INCOMPLETE": "A published course needs at least one lecture, and every lecture needs content or a video. Take it back to draft to make this change.",
       "FILE_NOT_FOUND": "That file doesn't exist.",
       "UNSUPPORTED_FILE_TYPE": "This file type isn't supported. Use JPEG, PNG, WebP or GIF for an image, and MP4 for a video.",
       "FILE_ALREADY_USED": "This file is already used. Please upload it again."
