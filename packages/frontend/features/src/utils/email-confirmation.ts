@@ -12,7 +12,6 @@ export type EmailConfirmationClaims = {
   isBlocked: boolean;
 };
 
-/** `true` when a user with this role can do nothing until they confirm. */
 export function isBlockedUntilConfirmed({
   role,
   confirmed,
