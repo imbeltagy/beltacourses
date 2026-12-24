@@ -4,6 +4,7 @@ import {
   FORMANCE_LEDGER,
   FORMANCE_TIMEOUT_MS,
   FORMANCE_URL,
+  REVERTS_KEY,
 } from './formance.constants';
 import type {
   FormanceBulkResult,
@@ -13,26 +14,23 @@ import type {
   FormanceVolumes,
 } from './formance.types';
 import {
-  Asset,
-  MAX_PAGE_SIZE,
-  RESERVED_METADATA_KEYS,
-  REVERT_KEY_PREFIX,
-  WORLD_ACCOUNT,
-} from './ledger.constants';
+  isCursor,
+  toFilterClauses,
+  toMovement,
+  toQueryParam,
+} from './formance-request.util';
+import { toBalances, toTransaction } from './formance-response.util';
+import { REVERT_KEY_PREFIX } from './ledger.constants';
 import type {
   LedgerBalance,
   LedgerFilters,
   LedgerListQuery,
   LedgerMetadata,
   LedgerPage,
-  LedgerPosting,
   LedgerTransaction,
   NewLedgerTransaction,
 } from './ledger.types';
 import { WriteQueue } from './write-queue';
-
-const FORMANCE_METADATA_PREFIX = 'com.formance.';
-const REVERTS_KEY = `${FORMANCE_METADATA_PREFIX}spec/state/reverts`;
 
 type FormanceResponse = { status: number; headers: Headers; body: unknown };
 
@@ -338,124 +336,4 @@ function post(body: unknown, headers?: Record<string, string>): RequestInit {
 
 function hasCode(error: unknown, code: ErrorCode): boolean {
   return error instanceof AppException && error.error === code;
-}
-
-/** Postings when only `world` may go below zero, a Numscript otherwise. */
-function toMovement({ postings, overdraft = [] }: NewLedgerTransaction) {
-  if (overdraft.length === 0) return { postings };
-
-  const unbounded = new Set([WORLD_ACCOUNT, ...overdraft]);
-  const declarations = postings.map(
-    (_, i) => `  account $source${i}
-  account $destination${i}
-  monetary $amount${i}`,
-  );
-  const sends = postings.map(
-    ({ source }, i) => `send $amount${i} (
-  source = $source${i}${unbounded.has(source) ? ' allowing unbounded overdraft' : ''}
-  destination = $destination${i}
-)`,
-  );
-  return {
-    script: {
-      plain: `vars {\n${declarations.join('\n')}\n}\n${sends.join('\n')}`,
-      vars: Object.fromEntries(
-        postings.flatMap(({ source, destination, asset, amount }, i) => [
-          [`source${i}`, source],
-          [`destination${i}`, destination],
-          [`amount${i}`, `${asset} ${amount}`],
-        ]),
-      ) as Record<string, string>,
-    },
-  };
-}
-
-function toFilterClauses(filters: LedgerFilters): object[] {
-  const { account, reference, metadata = {}, from, to } = filters;
-  return [
-    ...(account ? [{ $match: { account } }] : []),
-    ...(reference ? [{ $match: { reference } }] : []),
-    ...Object.entries(metadata).map(([key, value]) => ({
-      $match: { [`metadata[${key}]`]: value },
-    })),
-    ...(from ? [{ $gte: { timestamp: from.toISOString() } }] : []),
-    ...(to ? [{ $lt: { timestamp: to.toISOString() } }] : []),
-  ];
-}
-
-/** Formance also reads the filter from a GET body, which `fetch` cannot send. */
-function toQueryParam(clauses: object[]): { query?: string } {
-  return clauses.length > 0 ? { query: JSON.stringify({ $and: clauses }) } : {};
-}
-
-const CURSOR_KEYS = [
-  'column',
-  'order',
-  'pageSize',
-  'filters',
-  'bottom',
-  'paginationID',
-  'reverse',
-];
-
-/**
- * Formance answers 500 to some malformed cursors, and puts `column` in the SQL of
- * a cursor with an `offset`. It ignores the case of the keys, so only the exact
- * ones are accepted.
- */
-function isCursor(cursor: string): boolean {
-  let decoded: Record<string, unknown>;
-  try {
-    decoded = JSON.parse(Buffer.from(cursor, 'base64url').toString()) as Record<
-      string,
-      unknown
-    >;
-  } catch {
-    return false;
-  }
-  if (typeof decoded !== 'object' || decoded === null) return false;
-
-  const { column, order, pageSize } = decoded;
-  return (
-    Object.keys(decoded).every((key) => CURSOR_KEYS.includes(key)) &&
-    column === 'id' &&
-    (order === 0 || order === 1) &&
-    Number.isInteger(pageSize) &&
-    Number(pageSize) >= 1 &&
-    Number(pageSize) <= MAX_PAGE_SIZE
-  );
-}
-
-function toBalances(volumes: FormanceVolumes): LedgerBalance[] {
-  return Object.entries(volumes).map(([asset, { balance }]) => ({
-    asset: asset as Asset,
-    balance,
-  }));
-}
-
-function toTransaction(transaction: FormanceTransaction): LedgerTransaction {
-  const { metadata, revertedAt, postCommitVolumes = {} } = transaction;
-  const reverts = metadata[REVERTS_KEY];
-  return {
-    id: transaction.id,
-    reference: transaction.reference ?? null,
-    postings: transaction.postings as LedgerPosting[],
-    metadata: Object.fromEntries(
-      Object.entries(metadata).filter(
-        ([key]) =>
-          !RESERVED_METADATA_KEYS.includes(key) &&
-          !key.startsWith(FORMANCE_METADATA_PREFIX),
-      ),
-    ),
-    created_at: new Date(transaction.timestamp),
-    created_by: metadata.created_by ?? null,
-    reason: metadata.reason ?? null,
-    reverts: reverts === undefined ? null : Number(reverts),
-    reverted_by: null,
-    reverted_at: revertedAt ? new Date(revertedAt) : null,
-    balances_after: Object.entries(postCommitVolumes).flatMap(
-      ([account, volumes]) =>
-        toBalances(volumes).map((balance) => ({ account, ...balance })),
-    ),
-  };
 }

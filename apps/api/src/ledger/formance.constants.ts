@@ -2,3 +2,7 @@ export const FORMANCE_URL = process.env.FORMANCE_URL;
 export const FORMANCE_LEDGER = process.env.FORMANCE_LEDGER;
 
 export const FORMANCE_TIMEOUT_MS = 5_000;
+
+export const FORMANCE_METADATA_PREFIX = 'com.formance.';
+/** Set by Formance on a revert: the id of the original transaction. */
+export const REVERTS_KEY = `${FORMANCE_METADATA_PREFIX}spec/state/reverts`;
