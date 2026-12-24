@@ -4,6 +4,8 @@ generator client {
   provider     = "prisma-client"
   output       = "../generated/prisma"
   moduleFormat = "cjs"
+  // Without it, the `.js` imports the tsconfig asks for do not resolve in the webpack build.
+  importFileExtension = ""
 }
 
 datasource db {
