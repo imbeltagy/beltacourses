@@ -473,6 +473,7 @@
       "form": {
         "description": "Description",
         "permissions": "Permissions",
+        "permissionsHint": "Choosing a permission also chooses what it depends on. Removing one also removes what depends on it.",
         "save": "Save changes",
         "create": "Create group"
       }
