@@ -47,7 +47,8 @@ src/
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps,
 │                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page,
 │                        `data-table` is a table whose header stays for errors and empty lists,
-│                        `details-drawer` shows one row beside its list,
+│                        `details-drawer` shows one row beside its list, `more-menu` holds the actions without a button,
+│                        `table-date-range` keeps two days in the URL,
 │                        `image-field` and `video-field` upload on pick, `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...

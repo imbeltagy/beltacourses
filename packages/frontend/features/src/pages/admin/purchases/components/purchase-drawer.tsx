@@ -1,20 +1,20 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@repo/frontend/ui";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { useGetStaffPurchase } from "../../../../api/hooks/purchases/get-staff-purchase-hook";
 import { DetailsDrawer } from "../../../../components/details-drawer";
 import { DetailRow } from "../../../../components/details-drawer/detail-row";
 import { PurchaseSplit } from "../../../../components/purchase-split";
+import { PurchaseStatusBadge } from "../../../../components/purchase-status";
 import { RefundStatusBadge } from "../../../../components/refund-status";
-import { DATE_FORMAT, DATE_TIME_FORMAT } from "../../../../configs/formats";
+import { useDateLabel } from "../../../../hooks/use-date-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import { useStudentLabel } from "../../../../hooks/use-student-label";
 import type { StaffPurchaseDetails } from "../../../../types/api/admin-purchases";
 import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
-import { PurchaseStatusBadge } from "./purchase-status-badge";
 
 export function PurchaseDrawer({
   id,
@@ -25,7 +25,7 @@ export function PurchaseDrawer({
 }) {
   const t = useTranslations("admin.purchases");
   const tErrors = useTranslations("errors");
-  const format = useFormatter();
+  const { dateTime } = useDateLabel();
   const { data, error } = useGetStaffPurchase(id);
   const code = errorCode(error);
 
@@ -34,9 +34,7 @@ export function PurchaseDrawer({
       title={t("purchase", {
         number: data ? t("reference", { number: String(data.number) }) : "",
       })}
-      description={
-        data && format.dateTime(new Date(data.created_at), DATE_TIME_FORMAT)
-      }
+      description={data && dateTime(data.created_at)}
       onClose={onClose}
     >
       {code ? (
@@ -54,16 +52,18 @@ export function PurchaseDrawer({
 
 function PurchaseSummary({ purchase }: { purchase: StaffPurchaseDetails }) {
   const t = useTranslations("admin.purchases");
-  const format = useFormatter();
+  const label = useDateLabel();
   const priceLabel = usePriceLabel();
   const studentLabel = useStudentLabel();
-  const date = (value: string) =>
-    format.dateTime(new Date(value), DATE_TIME_FORMAT);
 
   return (
     <>
       <div>
-        <PurchaseStatusBadge status={purchase.status} />
+        <PurchaseStatusBadge
+          status={purchase.status}
+          refundStatus={purchase.refund_status}
+          completedLabel={t("paid")}
+        />
       </div>
       <dl className="flex flex-col gap-2">
         <DetailRow label={t("columns.course")}>
@@ -74,17 +74,17 @@ function PurchaseSummary({ purchase }: { purchase: StaffPurchaseDetails }) {
         </DetailRow>
         {purchase.status === "pending" && (
           <DetailRow label={t("reservedUntil")}>
-            {date(purchase.expires_at)}
+            {label.dateTime(purchase.expires_at)}
           </DetailRow>
         )}
         {purchase.completed_at && (
           <DetailRow label={t("paidOn")}>
-            {date(purchase.completed_at)}
+            {label.dateTime(purchase.completed_at)}
           </DetailRow>
         )}
         {purchase.refunded_at && (
           <DetailRow label={t("refundedOn")}>
-            {date(purchase.refunded_at)}
+            {label.dateTime(purchase.refunded_at)}
           </DetailRow>
         )}
         <div className="border-separator border-t pt-2">
@@ -102,7 +102,7 @@ function PurchaseSummary({ purchase }: { purchase: StaffPurchaseDetails }) {
               <li key={request.id} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-muted">
-                    {format.dateTime(new Date(request.created_at), DATE_FORMAT)}
+                    {label.date(request.created_at)}
                   </span>
                   <RefundStatusBadge status={request.status} />
                 </div>

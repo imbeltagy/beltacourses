@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Alert, Button, Skeleton } from "@repo/frontend/ui";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { useGetRefundRequest } from "../../../../api/hooks/refunds/get-refund-request-hook";
@@ -9,8 +9,8 @@ import { DetailsDrawer } from "../../../../components/details-drawer";
 import { DetailRow } from "../../../../components/details-drawer/detail-row";
 import { PurchaseSplit } from "../../../../components/purchase-split";
 import { RefundStatusBadge } from "../../../../components/refund-status";
-import { DATE_FORMAT } from "../../../../configs/formats";
 import { useCan } from "../../../../hooks/use-can";
+import { useDateLabel } from "../../../../hooks/use-date-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import { useStudentLabel } from "../../../../hooks/use-student-label";
 import type { StaffRefundRequestDetails } from "../../../../types/api/admin-purchases";
@@ -84,10 +84,9 @@ export function RefundDrawer({
 function RequestSummary({ request }: { request: StaffRefundRequestDetails }) {
   const t = useTranslations("admin.refunds");
   const tColumns = useTranslations("admin.purchases.columns");
-  const format = useFormatter();
+  const { date } = useDateLabel();
   const studentLabel = useStudentLabel();
   const { purchase, status } = request;
-  const date = (value: string) => format.dateTime(new Date(value), DATE_FORMAT);
 
   return (
     <>

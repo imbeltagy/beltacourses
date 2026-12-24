@@ -9,7 +9,9 @@ import { DetailRow } from "../details-drawer/detail-row";
 export function PurchaseSplit({ purchase }: { purchase: StaffPurchase }) {
   const t = useTranslations("admin.purchases");
   const money = useMoneyLabel();
-  const { teacher_share_percent: share, academy_id, author_id } = purchase;
+  const tTable = useTranslations("courses.table");
+  const { teacher_share_percent: share, academy, author } = purchase;
+  const authorName = author?.name ?? tTable("deletedUser");
 
   if (purchase.price_cents === 0) return null;
 
@@ -22,12 +24,13 @@ export function PurchaseSplit({ purchase }: { purchase: StaffPurchase }) {
         >
           {money(purchase.platform_cents)}
         </DetailRow>
-        {author_id && (
+        {author && (
           <DetailRow
             label={
               share === null
-                ? t("teacher")
+                ? authorName
                 : t("teacherShare", {
+                    name: authorName,
                     percent: share,
                     rest: money(purchase.price_cents - purchase.platform_cents),
                   })
@@ -36,8 +39,8 @@ export function PurchaseSplit({ purchase }: { purchase: StaffPurchase }) {
             {money(purchase.teacher_cents)}
           </DetailRow>
         )}
-        {academy_id && (
-          <DetailRow label={t("academy")}>
+        {academy && (
+          <DetailRow label={academy.name ?? tTable("deletedAcademy")}>
             {money(purchase.academy_cents)}
           </DetailRow>
         )}

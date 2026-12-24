@@ -1,7 +1,7 @@
 import type { NamedRef } from "./courses";
 import type {
   ListPurchasesQuery,
-  Purchase,
+  MyPurchase,
   PurchaseDetails,
   RefundRequest,
   RefundStatus,
@@ -16,18 +16,16 @@ type SaleSplit = {
   platform_cents: number;
   teacher_cents: number;
   academy_cents: number;
-  author_id: string | null;
-  academy_id: string | null;
 };
 
-export type StaffPurchase = Purchase & SaleSplit & { student: NamedRef };
+export type StaffPurchase = MyPurchase & SaleSplit & { student: NamedRef };
 
 export type StaffPurchaseDetails = StaffPurchase &
   Pick<PurchaseDetails, "refund_requests">;
 
 export type StaffRefundRequest = RefundRequest & {
   student: NamedRef;
-  purchase: Purchase;
+  purchase: MyPurchase;
 };
 
 export type StaffRefundRequestDetails = RefundRequest & {
@@ -36,7 +34,11 @@ export type StaffRefundRequestDetails = RefundRequest & {
   purchase: StaffPurchase;
 };
 
-export type ListStaffPurchasesQuery = ListPurchasesQuery;
+export type ListStaffPurchasesQuery = ListPurchasesQuery & {
+  /** Days in UTC, as the dates are shown. The last one is included. */
+  created_from?: string;
+  created_to?: string;
+};
 export type ListStaffPurchasesResponse = Paginated<StaffPurchase>;
 
 export type ListRefundRequestsQuery = PaginationQuery & {

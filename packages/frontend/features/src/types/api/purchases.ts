@@ -50,7 +50,7 @@ export type PurchaseDetails = MyPurchase & {
 };
 
 export type ListPurchasesQuery = PaginationQuery & {
-  /** Matches the course title. */
+  /** A course title, or a purchase number such as `BC-7` or `7`. */
   search?: string;
   status?: PurchaseStatus;
 };

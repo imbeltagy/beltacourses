@@ -1,15 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { CircleCheck } from "lucide-react";
 import { Button } from "@repo/frontend/ui";
 import { useListRefundRequests } from "../../../../api/hooks/refunds/list-refund-requests-hook";
+import { CourseCell } from "../../../../components/course-table/course-cell";
 import { PagedTable } from "../../../../components/data-table/paged-table";
 import type { Column } from "../../../../components/data-table/types";
 import { RefundStatusBadge } from "../../../../components/refund-status";
-import { DATE_FORMAT } from "../../../../configs/formats";
 import { useCan } from "../../../../hooks/use-can";
+import { useDateLabel } from "../../../../hooks/use-date-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import { useStudentLabel } from "../../../../hooks/use-student-label";
 import type { StaffRefundRequest } from "../../../../types/api/admin-purchases";
@@ -19,7 +20,7 @@ import { RefundDrawer } from "./refund-drawer";
 export function RefundsList({ query }: { query: RefundTabQuery }) {
   const t = useTranslations("admin.refunds");
   const tColumns = useTranslations("admin.purchases.columns");
-  const format = useFormatter();
+  const { date } = useDateLabel();
   const priceLabel = usePriceLabel();
   const studentLabel = useStudentLabel();
   const can = useCan();
@@ -31,12 +32,15 @@ export function RefundsList({ query }: { query: RefundTabQuery }) {
       id: "course",
       title: tColumns("course"),
       render: ({ purchase, reason }) => (
-        <span className="block max-w-80 min-w-40">
-          <span className="block font-medium wrap-anywhere">
-            {purchase.course_title}
-          </span>
-          <span className="text-muted block truncate text-xs">{reason}</span>
-        </span>
+        <CourseCell
+          thumbnail={purchase.thumbnail}
+          title={purchase.course_title}
+          subtitle={
+            <span className="block max-w-64 truncate">
+              {t("quoted", { reason })}
+            </span>
+          }
+        />
       ),
     },
     {
@@ -48,8 +52,7 @@ export function RefundsList({ query }: { query: RefundTabQuery }) {
       id: "requested",
       title: t("requested"),
       className: "text-muted whitespace-nowrap",
-      render: ({ created_at }) =>
-        format.dateTime(new Date(created_at), DATE_FORMAT),
+      render: ({ created_at }) => date(created_at),
     },
     {
       id: "amount",

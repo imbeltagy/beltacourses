@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { ChevronRight } from "lucide-react";
 import { Button } from "@repo/frontend/ui";
 import { useListStaffPurchases } from "../../../../api/hooks/purchases/list-staff-purchases-hook";
+import { CourseCell } from "../../../../components/course-table/course-cell";
 import { PagedTable } from "../../../../components/data-table/paged-table";
 import type { Column } from "../../../../components/data-table/types";
-import { DATE_FORMAT } from "../../../../configs/formats";
+import { PurchaseStatusBadge } from "../../../../components/purchase-status";
+import { useDateLabel } from "../../../../hooks/use-date-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import { useStudentLabel } from "../../../../hooks/use-student-label";
 import type {
@@ -14,15 +17,15 @@ import type {
   StaffPurchase,
 } from "../../../../types/api/admin-purchases";
 import { PurchaseDrawer } from "./purchase-drawer";
-import { PurchaseStatusBadge } from "./purchase-status-badge";
 
 export function PurchasesList({ query }: { query: ListStaffPurchasesQuery }) {
   const t = useTranslations("admin.purchases");
-  const format = useFormatter();
+  const { date } = useDateLabel();
   const priceLabel = usePriceLabel();
   const studentLabel = useStudentLabel();
   const list = useListStaffPurchases(query);
   const [openId, setOpenId] = useState<string>();
+  const isFiltered = !!(query.search || query.status || query.created_from);
   const reference = (number: number) =>
     t("reference", { number: String(number) });
 
@@ -30,11 +33,12 @@ export function PurchasesList({ query }: { query: ListStaffPurchasesQuery }) {
     {
       id: "course",
       title: t("columns.course"),
-      render: ({ course_title, number }) => (
-        <span className="block min-w-40 wrap-anywhere">
-          <span className="block font-medium">{course_title}</span>
-          <bdi className="text-muted block text-xs">{reference(number)}</bdi>
-        </span>
+      render: ({ thumbnail, course_title, number }) => (
+        <CourseCell
+          thumbnail={thumbnail}
+          title={course_title}
+          subtitle={<bdi>{reference(number)}</bdi>}
+        />
       ),
     },
     {
@@ -46,8 +50,7 @@ export function PurchasesList({ query }: { query: ListStaffPurchasesQuery }) {
       id: "date",
       title: t("columns.date"),
       className: "text-muted whitespace-nowrap",
-      render: ({ created_at }) =>
-        format.dateTime(new Date(created_at), DATE_FORMAT),
+      render: ({ created_at }) => date(created_at),
     },
     {
       id: "amount",
@@ -58,7 +61,13 @@ export function PurchasesList({ query }: { query: ListStaffPurchasesQuery }) {
     {
       id: "status",
       title: t("columns.status"),
-      render: ({ status }) => <PurchaseStatusBadge status={status} />,
+      render: ({ status, refund_status }) => (
+        <PurchaseStatusBadge
+          status={status}
+          refundStatus={refund_status}
+          completedLabel={t("paid")}
+        />
+      ),
     },
     {
       id: "actions",
@@ -67,12 +76,13 @@ export function PurchasesList({ query }: { query: ListStaffPurchasesQuery }) {
       className: "text-end",
       render: ({ id, number }) => (
         <Button
+          isIconOnly
           size="sm"
-          variant="outline"
+          variant="ghost"
           aria-label={t("viewNamed", { number: reference(number) })}
           onPress={() => setOpenId(id)}
         >
-          {t("view")}
+          <ChevronRight aria-hidden className="rtl:rotate-180" />
         </Button>
       ),
     },
@@ -85,7 +95,7 @@ export function PurchasesList({ query }: { query: ListStaffPurchasesQuery }) {
         columns={columns}
         list={list}
         errorFallback="listStaffPurchases"
-        emptyState={query.search || query.status ? t("noMatch") : t("empty")}
+        emptyState={isFiltered ? t("noMatch") : t("empty")}
       />
       {openId && (
         <PurchaseDrawer id={openId} onClose={() => setOpenId(undefined)} />
