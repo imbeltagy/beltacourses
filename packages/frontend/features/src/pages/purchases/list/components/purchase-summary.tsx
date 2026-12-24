@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Alert, Button, buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
+import { DetailRow } from "../../../../components/details-drawer/detail-row";
 import { PurchaseStatusBadge } from "../../../../components/purchase-status";
 import { useByline } from "../../../../hooks/use-byline";
 import { useDateLabel } from "../../../../hooks/use-date-label";
@@ -17,7 +18,7 @@ export function PurchaseSummary({ purchase }: { purchase: PurchaseDetails }) {
   const priceLabel = usePriceLabel();
   const byline = useByline();
   const { status, price_cents } = purchase;
-  const rows = [
+  const rows: [string, string][] = [
     [t("number"), t("reference", { number: String(purchase.number) })],
     [t("date"), label.dateTime(purchase.created_at)],
     [t("soldBy"), byline(purchase)],
@@ -35,12 +36,11 @@ export function PurchaseSummary({ purchase }: { purchase: PurchaseDetails }) {
           refundStatus={purchase.refund_status}
         />
       </div>
-      <dl className="flex flex-col gap-2 text-sm">
+      <dl className="flex flex-col gap-2">
         {rows.map(([name, value]) => (
-          <div key={name} className="flex justify-between gap-3">
-            <dt className="text-muted">{name}</dt>
-            <dd className="text-end wrap-anywhere">{value}</dd>
-          </div>
+          <DetailRow key={name} label={name}>
+            {value}
+          </DetailRow>
         ))}
       </dl>
       {status === "pending" && (

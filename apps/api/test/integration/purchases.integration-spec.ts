@@ -275,6 +275,35 @@ describe('Purchases, lists and progress (integration)', () => {
     ).resolves.toMatchObject({ percent: 33 });
   });
 
+  it('finds purchases for staff by number, title and day', async () => {
+    const student = randomUUID();
+    const course = await publishedCourse();
+    const { id, number } = await buyNow(student, course.id);
+    await prisma.purchase.update({
+      where: { id },
+      data: { created_at: new Date('2020-05-10T23:59:59.000Z') },
+    });
+    const find = async (query: object) =>
+      (await purchases.list({ ...PAGE, ...query })).data.map((row) => row.id);
+
+    await expect(find({ search: String(number) })).resolves.toContain(id);
+    await expect(find({ search: `bc-${number}` })).resolves.toEqual([id]);
+    await expect(find({ search: 'BC-999999999' })).resolves.toEqual([]);
+    const day = { created_from: '2020-05-10', created_to: '2020-05-10' };
+    await expect(find(day)).resolves.toEqual([id]);
+    await expect(find({ created_to: '2020-05-09' })).resolves.toEqual([]);
+
+    const request = await refunds.create(student, id, 'why');
+    await expect(refunds.findDetails(request.id)).resolves.toMatchObject({
+      purchase: {
+        thumbnail: { url: expect.stringContaining('files.test') as string },
+        author: { id: AUTHOR },
+        refund_requests: [{ status: 'pending' }],
+        student: { id: student },
+      },
+    });
+  });
+
   it('follows a purchase through a refund and a second one', async () => {
     const student = randomUUID();
     const course = await publishedCourse();

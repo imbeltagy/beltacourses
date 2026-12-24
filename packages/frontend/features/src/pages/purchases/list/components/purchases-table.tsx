@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Button, buttonVariants, Table } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
+import { CourseCell } from "../../../../components/course-table/course-cell";
 import { PurchaseStatusBadge } from "../../../../components/purchase-status";
 import { useByline } from "../../../../hooks/use-byline";
 import { useDateLabel } from "../../../../hooks/use-date-label";
@@ -49,26 +49,11 @@ export function PurchasesTable({
             {purchases.map((purchase) => (
               <Table.Row key={purchase.id} id={purchase.id}>
                 <Table.Cell>
-                  <div className="flex items-center gap-3">
-                    {purchase.thumbnail && (
-                      <Image
-                        unoptimized
-                        width={72}
-                        height={44}
-                        src={purchase.thumbnail.url}
-                        alt=""
-                        className="h-11 w-18 shrink-0 rounded-lg object-cover"
-                      />
-                    )}
-                    <div className="min-w-40">
-                      <p className="font-medium wrap-anywhere">
-                        {purchase.course_title}
-                      </p>
-                      <p className="text-muted text-xs wrap-anywhere">
-                        {subtitle(purchase)}
-                      </p>
-                    </div>
-                  </div>
+                  <CourseCell
+                    thumbnail={purchase.thumbnail}
+                    title={purchase.course_title}
+                    subtitle={subtitle(purchase)}
+                  />
                 </Table.Cell>
                 <Table.Cell className="whitespace-nowrap">
                   {label.date(purchase.created_at)}

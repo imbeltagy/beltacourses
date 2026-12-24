@@ -10,18 +10,12 @@ import { IamFacade } from '../../../iam/iam.facade';
 import type { ListRefundRequestsQueryDto } from '../../dto/request/list-refund-requests.dto';
 import type {
   RefundRequestWithPurchase,
-  WithStudent,
+  StaffPurchase,
+  StaffRefundRequest,
+  StaffRefundRequestDetails,
 } from '../../types/purchases.types';
 import { PurchasesService } from '../purchase/purchases.service';
 import { RefundsRepository } from './refunds.repository';
-
-export type ListedRefundRequest = WithStudent<
-  RefundRequestWithPurchase & { student_id: string }
->;
-
-export type RefundRequestDetails = ListedRefundRequest & {
-  progress_percent: number;
-};
 
 @Injectable()
 export class RefundsService {
@@ -54,19 +48,19 @@ export class RefundsService {
 
   async list(
     query: ListRefundRequestsQueryDto,
-  ): Promise<Paginated<ListedRefundRequest>> {
+  ): Promise<Paginated<StaffRefundRequest>> {
     const { items, total } = await this.refundsRepository.findMany(query);
     return {
-      data: await this.addStudents(items),
+      data: await this.describePurchases(items),
       meta: { total, page: query.page, limit: query.limit },
     };
   }
 
-  async findDetails(id: string): Promise<RefundRequestDetails> {
-    const rows = await this.addStudents([await this.find(id)]);
-    const request = rows[0] as ListedRefundRequest;
+  async findDetails(id: string): Promise<StaffRefundRequestDetails> {
+    const rows = await this.describePurchases([await this.find(id)]);
+    const request = rows[0] as StaffRefundRequest;
     const progress_percent = await this.courses.findProgressPercent(
-      request.student_id,
+      request.purchase.student_id,
       request.purchase.course_id,
     );
     return { ...request, progress_percent };
@@ -103,20 +97,15 @@ export class RefundsService {
     return request;
   }
 
-  private async addStudents(
+  private async describePurchases(
     requests: RefundRequestWithPurchase[],
-  ): Promise<ListedRefundRequest[]> {
-    const users = await this.iam.findUserNames([
-      ...new Set(requests.map(({ purchase }) => purchase.student_id)),
-    ]);
-    const names = new Map(users.map(({ id, name }) => [id, name]));
-    return requests.map((request) => {
-      const { student_id } = request.purchase;
-      return {
-        ...request,
-        student_id,
-        student: { id: student_id, name: names.get(student_id) ?? null },
-      };
-    });
+  ): Promise<StaffRefundRequest[]> {
+    const purchases = await this.purchases.describeForStaff(
+      requests.map(({ purchase }) => purchase),
+    );
+    return requests.map((request, index) => ({
+      ...request,
+      purchase: purchases[index] as StaffPurchase,
+    }));
   }
 }

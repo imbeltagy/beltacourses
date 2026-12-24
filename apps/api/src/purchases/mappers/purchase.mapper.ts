@@ -7,11 +7,7 @@ import { PendingPurchaseResponseDto } from '../dto/response/pending-purchase.dto
 import { PurchaseDetailsResponseDto } from '../dto/response/purchase-details.dto';
 import { PurchaseResponseDto } from '../dto/response/purchase.dto';
 import { StaffPurchaseDetailsResponseDto } from '../dto/response/staff-purchase-details.dto';
-import type {
-  MyPurchase,
-  PurchaseWithRequests,
-  WithStudent,
-} from '../types/purchases.types';
+import type { MyPurchase, StaffPurchase } from '../types/purchases.types';
 
 const OPTIONS = { excludeExtraneousValues: true };
 
@@ -33,13 +29,13 @@ export class PurchaseMapper {
   }
 
   static toStaffListDto(
-    page: Paginated<WithStudent<Purchase>>,
+    page: Paginated<StaffPurchase>,
   ): ListPurchasesResponseDto {
     return plainToInstance(ListPurchasesResponseDto, page, OPTIONS);
   }
 
   static toStaffDetailsDto(
-    purchase: WithStudent<PurchaseWithRequests>,
+    purchase: StaffPurchase,
   ): StaffPurchaseDetailsResponseDto {
     return plainToInstance(StaffPurchaseDetailsResponseDto, purchase, OPTIONS);
   }

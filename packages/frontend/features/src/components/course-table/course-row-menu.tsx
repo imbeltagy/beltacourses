@@ -2,15 +2,14 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { CircleSlash, Ellipsis, Pencil, Send, Trash2 } from "lucide-react";
-import { Dropdown, Label, toast } from "@repo/frontend/ui";
+import { CircleSlash, Pencil, Send, Trash2 } from "lucide-react";
+import { Dropdown, Label } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
-import { useDeleteCourse } from "../../api/hooks/courses/delete-course-hook";
 import type { ManagedCourse } from "../../types/api/courses";
-import { localizeError } from "../../utils/localize-error";
 import { withQuery } from "../../utils/with-query";
 import { CloseCourseDialog } from "../close-course-dialog";
-import { ConfirmDialog } from "../confirm-dialog";
+import { DeleteCourseDialog } from "../delete-course-dialog";
+import { MoreMenu } from "../more-menu";
 
 export function CourseRowMenu({ course }: { course: ManagedCourse }) {
   const t = useTranslations("courses");
@@ -28,54 +27,45 @@ export function CourseRowMenu({ course }: { course: ManagedCourse }) {
 
   return (
     <>
-      <Dropdown>
-        <Dropdown.Trigger
-          aria-label={t("table.moreNamed", { title: course.title })}
-          className="hover:bg-default focus-visible:ring-focus/50 inline-flex size-8 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px]"
-        >
-          <Ellipsis aria-hidden className="size-4" />
-        </Dropdown.Trigger>
-        <Dropdown.Popover placement="bottom end">
-          <Dropdown.Menu
-            onAction={(key) => {
-              if (key === "edit") router.push(page);
-              if (key === "publish") {
-                router.push(withQuery(page, { tab: "publish" }));
-              }
-              if (key === "close" || key === "delete") setDialog(key);
-            }}
+      <MoreMenu
+        label={t("table.moreNamed", { title: course.title })}
+        onAction={(key) => {
+          if (key === "edit") router.push(page);
+          if (key === "publish") {
+            router.push(withQuery(page, { tab: "publish" }));
+          }
+          if (key === "close" || key === "delete") setDialog(key);
+        }}
+      >
+        {canEdit && (
+          <Dropdown.Item id="edit" textValue={t("table.edit")}>
+            <Pencil aria-hidden className="size-4" />
+            <Label>{t("table.edit")}</Label>
+          </Dropdown.Item>
+        )}
+        {canPublish && (
+          <Dropdown.Item id="publish" textValue={t("publish.action")}>
+            <Send aria-hidden className="size-4 rtl:-scale-x-100" />
+            <Label>{t("publish.action")}</Label>
+          </Dropdown.Item>
+        )}
+        {canClose && (
+          <Dropdown.Item id="close" textValue={t("publish.close")}>
+            <CircleSlash aria-hidden className="size-4" />
+            <Label>{t("publish.close")}</Label>
+          </Dropdown.Item>
+        )}
+        {canDelete && (
+          <Dropdown.Item
+            id="delete"
+            variant="danger"
+            textValue={t("delete.action")}
           >
-            {canEdit && (
-              <Dropdown.Item id="edit" textValue={t("table.edit")}>
-                <Pencil aria-hidden className="size-4" />
-                <Label>{t("table.edit")}</Label>
-              </Dropdown.Item>
-            )}
-            {canPublish && (
-              <Dropdown.Item id="publish" textValue={t("publish.action")}>
-                <Send aria-hidden className="size-4 rtl:-scale-x-100" />
-                <Label>{t("publish.action")}</Label>
-              </Dropdown.Item>
-            )}
-            {canClose && (
-              <Dropdown.Item id="close" textValue={t("publish.close")}>
-                <CircleSlash aria-hidden className="size-4" />
-                <Label>{t("publish.close")}</Label>
-              </Dropdown.Item>
-            )}
-            {canDelete && (
-              <Dropdown.Item
-                id="delete"
-                variant="danger"
-                textValue={t("delete.action")}
-              >
-                <Trash2 aria-hidden className="text-danger size-4" />
-                <Label>{t("delete.action")}</Label>
-              </Dropdown.Item>
-            )}
-          </Dropdown.Menu>
-        </Dropdown.Popover>
-      </Dropdown>
+            <Trash2 aria-hidden className="text-danger size-4" />
+            <Label>{t("delete.action")}</Label>
+          </Dropdown.Item>
+        )}
+      </MoreMenu>
 
       <CloseCourseDialog
         course={course}
@@ -83,42 +73,11 @@ export function CourseRowMenu({ course }: { course: ManagedCourse }) {
         onClose={() => setDialog(undefined)}
       />
       {dialog === "delete" && (
-        <DeleteDialog course={course} onClose={() => setDialog(undefined)} />
+        <DeleteCourseDialog
+          course={course}
+          onClose={() => setDialog(undefined)}
+        />
       )}
     </>
-  );
-}
-
-function DeleteDialog({
-  course,
-  onClose,
-}: {
-  course: ManagedCourse;
-  onClose: () => void;
-}) {
-  const t = useTranslations("courses.delete");
-  const tCommon = useTranslations("common");
-  const tErrors = useTranslations("errors");
-  const tActions = useTranslations("actions");
-  const { mutateAsync: deleteCourse, isPending } = useDeleteCourse(course.id);
-
-  async function remove() {
-    const result = await deleteCourse();
-
-    if (result.success) toast.success(tActions("courseDeleted"));
-    else toast.danger(localizeError(tErrors, result.error, "deleteCourse"));
-    onClose();
-  }
-
-  return (
-    <ConfirmDialog
-      title={t("title", { title: course.title })}
-      description={t("body")}
-      confirmLabel={tCommon("confirmDelete")}
-      isOpen
-      isPending={isPending}
-      onClose={onClose}
-      onConfirm={() => void remove()}
-    />
   );
 }

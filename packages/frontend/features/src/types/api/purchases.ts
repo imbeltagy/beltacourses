@@ -23,7 +23,8 @@ export type Purchase = {
   refunded_at: string | null;
 };
 
-export type RefundStatus = "pending" | "approved" | "rejected";
+export const REFUND_STATUSES = ["pending", "approved", "rejected"] as const;
+export type RefundStatus = (typeof REFUND_STATUSES)[number];
 
 /** A purchase as its buyer lists it. */
 export type MyPurchase = Purchase & {
@@ -49,7 +50,7 @@ export type PurchaseDetails = MyPurchase & {
 };
 
 export type ListPurchasesQuery = PaginationQuery & {
-  /** Matches the course title. */
+  /** A course title, or a purchase number such as `BC-7` or `7`. */
   search?: string;
   status?: PurchaseStatus;
 };
