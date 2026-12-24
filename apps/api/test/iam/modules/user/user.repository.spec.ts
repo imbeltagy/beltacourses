@@ -1,4 +1,5 @@
 import type { PrismaService } from '@repo/backend/prisma';
+import { Role } from '@repo/db';
 import { UserRepository } from '../../../../src/iam/modules/user/user.repository';
 
 describe('UserRepository', () => {
@@ -50,6 +51,36 @@ describe('UserRepository', () => {
     expect(academyMember.findFirst).toHaveBeenCalledWith({
       where: { user_id: 'user-1', role: 'owner', deleted_at: null },
       select: { id: true },
+    });
+  });
+
+  describe('changeRole', () => {
+    it('claims the academy moderator before writing the profile', async () => {
+      user.updateMany.mockResolvedValue({ count: 1 });
+      user.update.mockResolvedValue('changed');
+      const data = { role: Role.teacher, name: 'New' };
+
+      await expect(repository.changeRole('user-1', data)).resolves.toBe(
+        'changed',
+      );
+      expect(user.updateMany).toHaveBeenCalledWith({
+        where: { id: 'user-1', role: 'academy_moderator', deleted_at: null },
+        data: { role: 'teacher' },
+      });
+      expect(user.update).toHaveBeenCalledWith({
+        where: { id: 'user-1' },
+        data,
+        include: { avatar: true, group: true },
+      });
+    });
+
+    it('writes nothing when the role was already changed', async () => {
+      user.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        repository.changeRole('user-1', { role: Role.teacher }),
+      ).resolves.toBeNull();
+      expect(user.update).not.toHaveBeenCalled();
     });
   });
 

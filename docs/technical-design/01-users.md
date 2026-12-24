@@ -39,7 +39,8 @@ super admins) may leave them empty.
 ## Main role
 
 `PATCH /users/me` accepts `role` (`student` or `teacher`) only while the stored role is `academy_moderator`.
-Otherwise it answers `409` `ROLE_CANNOT_BE_CHANGED`. Access tokens show the new role after their next refresh.
+Otherwise it answers `409` `ROLE_CANNOT_BE_CHANGED`, also to the second of two simultaneous requests. Access
+tokens show the new role after their next refresh.
 
 ## Academies
 

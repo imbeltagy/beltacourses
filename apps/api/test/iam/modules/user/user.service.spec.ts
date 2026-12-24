@@ -30,6 +30,7 @@ describe('UserService', () => {
     findByEmailWithPassword: jest.Mock;
     findMany: jest.Mock;
     update: jest.Mock;
+    changeRole: jest.Mock;
     restore: jest.Mock;
     updatePassword: jest.Mock;
     confirmEmail: jest.Mock;
@@ -48,6 +49,7 @@ describe('UserService', () => {
       findByEmailWithPassword: jest.fn(),
       findMany: jest.fn(),
       update: jest.fn(),
+      changeRole: jest.fn(),
       restore: jest.fn(),
       updatePassword: jest.fn(),
       confirmEmail: jest.fn(),
@@ -414,11 +416,30 @@ describe('UserService', () => {
           user({ role: Role.academy_moderator }),
         );
 
-        await service.update('user-1', { role });
+        repository.changeRole.mockResolvedValue(user({ role }));
 
-        expect(repository.update).toHaveBeenCalledWith('user-1', { role });
+        await service.update('user-1', { role, name: 'New Name' });
+
+        expect(repository.changeRole).toHaveBeenCalledWith('user-1', {
+          role,
+          name: 'New Name',
+        });
+        expect(repository.update).not.toHaveBeenCalled();
       },
     );
+
+    it('refuses the role when another request changed it first', async () => {
+      repository.findById.mockResolvedValue(
+        user({ role: Role.academy_moderator }),
+      );
+      storageService.upload.mockResolvedValue({ id: 'new-file', url: 'url' });
+      repository.changeRole.mockResolvedValue(null);
+
+      await expect(
+        service.update('user-1', { role: Role.teacher }, avatarFile()),
+      ).rejects.toThrow(errorWith(ErrorCode.ROLE_CANNOT_BE_CHANGED));
+      expect(storageService.softDelete).toHaveBeenCalledWith('new-file');
+    });
 
     it.each([Role.student, Role.teacher, Role.admin, Role.super_admin])(
       'refuses to change the role of a %s before uploading',

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
-import { AcademyRole, type Prisma, type User } from '@repo/db';
+import { AcademyRole, Role, type Prisma, type User } from '@repo/db';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
 import { lockLiveUser } from '../../utils/lock-user.util';
@@ -101,6 +101,22 @@ export class UserRepository {
       where: { id },
       data,
       include: USER_INCLUDE,
+    });
+  }
+
+  /** `update` for a new main role. `null` when the user is no longer an academy moderator. */
+  changeRole(
+    id: string,
+    data: Prisma.UserUncheckedUpdateInput & { role: Role },
+  ): Promise<UserWithRelations | null> {
+    return this.prisma.client.$transaction(async (tx) => {
+      const claimed = await tx.user.updateMany({
+        where: { id, role: Role.academy_moderator, deleted_at: null },
+        data: { role: data.role },
+      });
+      if (claimed.count === 0) return null;
+
+      return tx.user.update({ where: { id }, data, include: USER_INCLUDE });
     });
   }
 

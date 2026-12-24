@@ -172,9 +172,8 @@ export class UserService {
 
     let updated: UserWithRelations;
     try {
-      updated = await this.usersRepository.update(id, {
+      const fields = {
         ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.role ? { role: input.role } : {}),
         ...(input.bio !== undefined ? { bio: input.bio } : {}),
         ...(input.gender !== undefined ? { gender: input.gender } : {}),
         ...(input.date_of_birth !== undefined
@@ -185,7 +184,16 @@ export class UserService {
             }
           : {}),
         ...(uploadedAvatar ? { avatar_id: uploadedAvatar.id } : {}),
-      });
+      };
+      const saved = input.role
+        ? await this.usersRepository.changeRole(id, {
+            ...fields,
+            role: input.role,
+          })
+        : await this.usersRepository.update(id, fields);
+      // Another request changed the role since it was read.
+      if (!saved) throw new AppException(ErrorCode.ROLE_CANNOT_BE_CHANGED);
+      updated = saved;
     } catch (error) {
       if (uploadedAvatar) {
         await this.storageService.softDelete(uploadedAvatar.id).catch(() => {});
