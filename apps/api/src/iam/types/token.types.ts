@@ -6,6 +6,7 @@ export type TokenSubject = {
   email: string;
   name: string;
   role: Role;
+  confirmed: boolean;
 };
 
 export type AccessClaims = {
@@ -14,6 +15,8 @@ export type AccessClaims = {
   role: Role;
   email: string;
   name: string;
+  /** Absent from a token issued before the claim existed. */
+  email_confirmed?: boolean;
   iss: string;
   aud: string;
   iat: number;

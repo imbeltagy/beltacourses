@@ -129,7 +129,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(204)
-  @Auth({ public: false })
+  @Auth({ public: false, ignore_email_confirmation: true })
   @ApiOperation({ summary: 'Log out (ends the current session)' })
   @ApiNoContentResponse()
   logout(@CurrentUser() user: RequestUser): Promise<void> {
@@ -155,7 +155,7 @@ export class AuthController {
   }
 
   @Post('resend-confirmation')
-  @Auth({ public: false })
+  @Auth({ public: false, ignore_email_confirmation: true })
   @HttpCode(204)
   @ApiOperation({
     summary: 'Email me a new link to confirm my address',
@@ -239,7 +239,7 @@ export class AuthController {
   }
 
   @Post('change-password')
-  @Auth({ public: false })
+  @Auth({ public: false, ignore_email_confirmation: true })
   @HttpCode(200)
   @Throttle(AUTH_THROTTLE)
   @ApiOperation({

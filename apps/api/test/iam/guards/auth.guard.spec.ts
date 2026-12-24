@@ -37,6 +37,7 @@ const claims = (
   role,
   email: 'u@example.com',
   name: 'U',
+  email_confirmed: true,
   iss: 'iss',
   aud: 'aud',
   iat: 0,
@@ -147,6 +148,7 @@ describe('AuthGuard', () => {
     expect(request.user).toEqual({
       id: 'user-1',
       email: 'u@example.com',
+      emailConfirmed: true,
       name: 'U',
       role: Role.student,
       sid: 'sid-1',
@@ -228,6 +230,72 @@ describe('AuthGuard', () => {
     await expect(
       guard.canActivate(contextFor('Bearer t').context),
     ).resolves.toBe(true);
+  });
+
+  describe('with an unconfirmed email', () => {
+    const activateAs = (role: Role, over: Partial<AccessClaims> = {}) => {
+      tokens.verifyAccess.mockReturnValue(
+        claims(role, { email_confirmed: false, ...over }),
+      );
+      sessions.get.mockResolvedValue(
+        session({ role, groupId: null, permissions: [] }),
+      );
+      const { context, request } = contextFor('Bearer t');
+      return { activated: guard.canActivate(context), request };
+    };
+
+    it.each(Object.values(Role))(
+      '403s a %s EMAIL_NOT_CONFIRMED by default',
+      async (role) => {
+        await expect(activateAs(role).activated).rejects.toThrow(
+          errorWith(ErrorCode.EMAIL_NOT_CONFIRMED),
+        );
+      },
+    );
+
+    it('treats a token without the claim as unconfirmed', async () => {
+      await expect(
+        activateAs(Role.student, { email_confirmed: undefined }).activated,
+      ).rejects.toThrow(errorWith(ErrorCode.EMAIL_NOT_CONFIRMED));
+    });
+
+    it.each(Object.values(Role))(
+      'passes a %s when the route ignores confirmation',
+      async (role) => {
+        options = { public: false, ignore_email_confirmation: true };
+
+        const { activated, request } = activateAs(role);
+
+        await expect(activated).resolves.toBe(true);
+        expect(request.user).toMatchObject({ emailConfirmed: false });
+      },
+    );
+
+    it('passes only the roles the route lists', async () => {
+      options = {
+        public: false,
+        ignore_email_confirmation: [Role.student, Role.teacher],
+      };
+
+      await expect(activateAs(Role.teacher).activated).resolves.toBe(true);
+      await expect(
+        activateAs(Role.academy_moderator).activated,
+      ).rejects.toThrow(errorWith(ErrorCode.EMAIL_NOT_CONFIRMED));
+    });
+
+    it('passes on a public route', async () => {
+      options = { public: true };
+
+      await expect(activateAs(Role.student).activated).resolves.toBe(true);
+    });
+
+    it('still answers FORBIDDEN for a role the route refuses', async () => {
+      options = { roles: Role.admin };
+
+      await expect(activateAs(Role.student).activated).rejects.toThrow(
+        errorWith(ErrorCode.FORBIDDEN),
+      );
+    });
   });
 
   it('lets super_admin bypass permissions', async () => {

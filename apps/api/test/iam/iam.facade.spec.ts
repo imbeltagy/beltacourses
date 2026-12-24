@@ -439,6 +439,7 @@ describe('IamFacade', () => {
       const principal = {
         id: 'admin-1',
         email: 'a@example.com',
+        emailConfirmed: true,
         name: 'A',
         role: Role.admin,
         sid: 'sid-1',

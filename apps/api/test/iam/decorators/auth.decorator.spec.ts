@@ -20,6 +20,30 @@ describe('@Auth', () => {
     });
   });
 
+  it('documents the reasons for a 403', () => {
+    class A {
+      @Auth({ public: false })
+      confirmed() {}
+      @Auth({ public: false, ignore_email_confirmation: true })
+      anyone() {}
+      @Auth({ roles: Role.admin })
+      restricted() {}
+    }
+    const forbidden = (route: () => void) =>
+      (
+        Reflect.getMetadata('swagger/apiResponse', route) as Record<
+          string,
+          { description: string } | undefined
+        >
+      )['403']?.description;
+
+    expect(forbidden(A.prototype.confirmed)).toMatch(/^`EMAIL_NOT_CONFIRMED`/);
+    expect(forbidden(A.prototype.anyone)).toBeUndefined();
+    expect(forbidden(A.prototype.restricted)).toMatch(
+      /`FORBIDDEN`.*`EMAIL_NOT_CONFIRMED`/,
+    );
+  });
+
   it('accepts the valid shapes', () => {
     class A {
       @Auth({ public: true })
@@ -34,6 +58,10 @@ describe('@Auth', () => {
       e() {}
       @Auth({ roles: Role.admin, permissions: ['users:read'] })
       f() {}
+      @Auth({ public: false, ignore_email_confirmation: true })
+      g() {}
+      @Auth({ roles: Role.admin, ignore_email_confirmation: [Role.admin] })
+      h() {}
     }
 
     expect(A).toBeDefined();
@@ -50,6 +78,12 @@ describe('@Auth', () => {
       // @ts-expect-error public routes cannot name permissions
       @Auth({ public: true, permissions: 'users:read' })
       publicWithPermissions() {}
+      // @ts-expect-error public routes never check the email
+      @Auth({ public: true, ignore_email_confirmation: true })
+      publicWithIgnore() {}
+      // @ts-expect-error says nothing about who may call
+      @Auth({ ignore_email_confirmation: true })
+      onlyIgnore() {}
       // @ts-expect-error unknown permission string
       @Auth({ permissions: 'users:fly' })
       unknownPermission() {}

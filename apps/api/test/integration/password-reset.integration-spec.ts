@@ -70,6 +70,7 @@ describe('Password reset (integration)', () => {
           hashed_password,
           name: 'Integration Super Admin',
           role: Role.super_admin,
+          confirmed: true,
         },
       ],
     });

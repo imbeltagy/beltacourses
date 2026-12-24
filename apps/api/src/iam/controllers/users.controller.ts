@@ -89,7 +89,7 @@ export class UsersController {
   }
 
   @Get('me')
-  @Auth({ public: false })
+  @Auth({ public: false, ignore_email_confirmation: true })
   @ApiOperation({ summary: 'Get my own profile' })
   @ApiOkResponse({ type: UserResponseDto })
   async getMe(@CurrentUser() user: RequestUser): Promise<UserResponseDto> {
@@ -100,7 +100,10 @@ export class UsersController {
   @Patch('me')
   @UseInterceptors(FileInterceptor('avatar'))
   @ApiConsumes('multipart/form-data')
-  @Auth({ public: false })
+  @Auth({
+    public: false,
+    ignore_email_confirmation: [Role.student, Role.teacher],
+  })
   @ApiOperation({ summary: 'Update my own profile' })
   @ApiOkResponse({ type: UserResponseDto })
   async updateMe(

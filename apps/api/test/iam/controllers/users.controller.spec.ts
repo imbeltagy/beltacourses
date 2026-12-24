@@ -1,6 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Role } from '@repo/db';
-import type { RequestUser } from '../../../src/iam/types/auth.types';
+import { AUTH_OPTIONS_KEY } from '../../../src/iam/constants/auth.constants';
+import type {
+  AuthOptions,
+  RequestUser,
+} from '../../../src/iam/types/auth.types';
 import { UsersController } from '../../../src/iam/controllers/users.controller';
 import { IamFacade } from '../../../src/iam/iam.facade';
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
@@ -9,6 +13,7 @@ import { userRow } from '../../helpers/rows';
 const REQUEST_USER: RequestUser = {
   id: 'user-1',
   email: 'student@beltacourses.com',
+  emailConfirmed: true,
   name: 'Jane',
   role: Role.student,
   sid: 'sid-1',
@@ -46,6 +51,22 @@ describe('UsersController', () => {
 
     controller = module.get(UsersController);
   });
+
+  it.each([
+    ['getMe', true],
+    ['updateMe', [Role.student, Role.teacher]],
+    ['list', undefined],
+  ] as const)(
+    '%s sets ignore_email_confirmation to %s',
+    (method, expected) => {
+      const options = Reflect.getMetadata(
+        AUTH_OPTIONS_KEY,
+        controller[method],
+      ) as AuthOptions;
+
+      expect(options.ignore_email_confirmation).toEqual(expected);
+    },
+  );
 
   it('create delegates to the service', async () => {
     const dto = { email: 'a@example.com', name: 'A' };

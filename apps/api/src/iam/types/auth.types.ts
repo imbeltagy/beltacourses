@@ -27,6 +27,8 @@ export type AuthKind = 'client' | 'moderator';
 export type RequestUser = {
   id: string;
   email: string;
+  /** Snapshot from the access token. */
+  emailConfirmed: boolean;
   name: string;
   role: Role;
   sid: string;
@@ -35,11 +37,17 @@ export type RequestUser = {
   permissions: string[];
 };
 
-/**
- * Argument of `@Auth()`.
- */
-export type AuthOptions =
-  | { public: true; roles?: never; permissions?: never }
+type PublicAuthOptions = {
+  public: true;
+  roles?: never;
+  permissions?: never;
+  ignore_email_confirmation?: never;
+};
+
+type SignedInAuthOptions = {
+  /** Lets an unconfirmed user in: every main role, or only the listed ones. */
+  ignore_email_confirmation?: true | readonly Role[];
+} & (
   | {
       public: false;
       roles?: Role | readonly Role[];
@@ -54,4 +62,10 @@ export type AuthOptions =
       public?: undefined;
       roles?: Role | readonly Role[];
       permissions: Permission | readonly Permission[];
-    };
+    }
+);
+
+/**
+ * Argument of `@Auth()`.
+ */
+export type AuthOptions = PublicAuthOptions | SignedInAuthOptions;

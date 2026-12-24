@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Role } from '@repo/db';
+import { AUTH_OPTIONS_KEY } from '../../../src/iam/constants/auth.constants';
 import { AuthController } from '../../../src/iam/controllers/auth.controller';
 import { IamFacade } from '../../../src/iam/iam.facade';
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
@@ -138,6 +139,7 @@ describe('AuthController', () => {
     const user = {
       id: 'admin-1',
       email: 'admin@example.com',
+      emailConfirmed: true,
       name: 'Admin',
       role: Role.admin,
       sid: 'sid-1',
@@ -148,6 +150,15 @@ describe('AuthController', () => {
     await expect(controller.logout(user)).resolves.toBeUndefined();
     expect(iam.logout).toHaveBeenCalledWith(user);
   });
+
+  it.each(['logout', 'changePassword', 'resendConfirmation'] as const)(
+    '%s is open to an unconfirmed user',
+    (method) => {
+      expect(
+        Reflect.getMetadata(AUTH_OPTIONS_KEY, controller[method]),
+      ).toMatchObject({ ignore_email_confirmation: true });
+    },
+  );
 
   describe('email confirmation endpoints', () => {
     it.each(['confirmEmail', 'resendConfirmation'] as const)(

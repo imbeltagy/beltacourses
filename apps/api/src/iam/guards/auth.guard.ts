@@ -15,6 +15,11 @@ function toArray<T>(value: T | readonly T[] | undefined): readonly T[] {
   return Array.isArray(value) ? (value as readonly T[]) : [value as T];
 }
 
+function allowsUnconfirmed(options: AuthOptions, role: Role): boolean {
+  const ignored = options.ignore_email_confirmation;
+  return ignored === true || (ignored?.includes(role) ?? false);
+}
+
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
@@ -86,9 +91,19 @@ export class AuthGuard implements CanActivate {
       throw new AppException(ErrorCode.FORBIDDEN);
     }
 
+    const emailConfirmed = claims.email_confirmed === true;
+    if (
+      !options.public &&
+      !emailConfirmed &&
+      !allowsUnconfirmed(options, claims.role)
+    ) {
+      throw new AppException(ErrorCode.EMAIL_NOT_CONFIRMED);
+    }
+
     request.user = {
       id: claims.sub,
       email: claims.email,
+      emailConfirmed,
       name: claims.name,
       role: claims.role,
       sid: claims.sid,
