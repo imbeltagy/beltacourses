@@ -80,5 +80,8 @@ describe('course requests', () => {
     expect(read(ReorderCourseDto, { modules: [null] }).invalid).toEqual([
       'modules',
     ]);
+    for (const modules of [[[]], [[valid.modules[0]]]]) {
+      expect(read(ReorderCourseDto, { modules }).invalid).toEqual(['modules']);
+    }
   });
 });
