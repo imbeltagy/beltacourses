@@ -19,7 +19,7 @@
     "title": "أكّد بريدك الإلكتروني",
     "intro": "شكراً لانضمامك إلى BeltaCourses! يرجى تأكيد بريدك الإلكتروني لإكمال إعداد حسابك.",
     "action": "تأكيد بريدي الإلكتروني",
-    "expiry": "ينتهي هذا الرابط خلال {{expiresInMinutes}} دقيقة."
+    "expiry": "ينتهي هذا الرابط خلال {{expiresInHours}} ساعة."
   },
   "reset-password": {
     "subject": "إعادة تعيين كلمة مرور BeltaCourses",

@@ -15,7 +15,7 @@ export interface EmailTemplates {
   'verify-email': {
     name: string;
     verifyUrl: string;
-    expiresInMinutes: number;
+    expiresInHours: number;
   };
   'reset-password': {
     name: string;

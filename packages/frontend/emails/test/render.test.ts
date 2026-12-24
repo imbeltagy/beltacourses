@@ -65,6 +65,16 @@ describe("account-created", () => {
   }
 });
 
+describe("verify-email", () => {
+  for (const locale of LOCALES) {
+    it(`${locale} links to confirming the email and says how long it lasts`, async () => {
+      const { html } = await render("verify-email", locale);
+      assert.match(html, /href="\{\{verifyUrl\}\}"/);
+      assert.match(html, /\{\{expiresInHours\}\}/);
+    });
+  }
+});
+
 describe("direction", () => {
   it("is right-to-left for ar", async () => {
     const { html } = await render("reset-password", "ar");
