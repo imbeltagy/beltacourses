@@ -36,6 +36,7 @@ HeroUI differs from the shadcn habits: handlers are `onPress`, not `onClick`
 Add a component HeroUI lacks as `src/ui/<name>.tsx`, with one line in
 `src/ui/index.ts`: `export * from "./<name>.tsx";`. Import `cn` from `../utils`.
 
+`Alert` and `toast` take their background and border from their status, in `src/styles/theme.css`.
 A `password` field from `FormInput` or `RHFInput` always has its own show/hide button.
 `Form` shows the form's `root` error in an alert above the fields, and a new submit clears it. Every API error of
 a form goes there with `form.setError("root", { message })`; a toast is for errors outside a form.
