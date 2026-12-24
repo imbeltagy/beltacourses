@@ -125,7 +125,7 @@ export class IamFacade {
     );
     await this.passwordResetService.consume(claims);
 
-    const updated = await this.userService.updatePassword(user, hashedPassword);
+    const updated = await this.userService.resetPassword(user, hashedPassword);
     if (!updated) throw new AppException(ErrorCode.INVALID_RESET_TOKEN);
 
     if (dto.logout_other_sessions) {

@@ -89,11 +89,11 @@ export class UserRepository {
   async updatePassword(
     id: string,
     currentHash: string | null,
-    newHash: string,
+    data: Pick<Prisma.UserUncheckedUpdateInput, 'hashed_password' | 'confirmed'>,
   ): Promise<number> {
     const result = await this.prisma.client.user.updateMany({
       where: { id, hashed_password: currentHash, deleted_at: null },
-      data: { hashed_password: newHash },
+      data,
     });
     return result.count;
   }

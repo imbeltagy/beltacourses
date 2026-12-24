@@ -147,7 +147,20 @@ export class UserService {
     const changed = await this.usersRepository.updatePassword(
       user.id,
       user.hashed_password,
-      hashedPassword,
+      { hashed_password: hashedPassword },
+    );
+    return changed > 0;
+  }
+
+  /** `updatePassword` for a password set from an emailed link: also confirms the email. */
+  async resetPassword(
+    user: Pick<User, 'id' | 'hashed_password'>,
+    hashedPassword: string,
+  ): Promise<boolean> {
+    const changed = await this.usersRepository.updatePassword(
+      user.id,
+      user.hashed_password,
+      { hashed_password: hashedPassword, confirmed: true },
     );
     return changed > 0;
   }

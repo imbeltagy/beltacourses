@@ -51,6 +51,7 @@ describe('IamFacade', () => {
     softDelete: jest.Mock;
     setGroup: jest.Mock;
     updatePassword: jest.Mock;
+    resetPassword: jest.Mock;
     findIdsByGroup: jest.Mock;
   };
   let groupsService: {
@@ -99,6 +100,7 @@ describe('IamFacade', () => {
       softDelete: jest.fn(),
       setGroup: jest.fn(),
       updatePassword: jest.fn(),
+      resetPassword: jest.fn(),
       findIdsByGroup: jest.fn().mockResolvedValue([]),
     };
     groupsService = {
@@ -452,7 +454,7 @@ describe('IamFacade', () => {
       passwordResetService.verifyToken.mockReturnValue(claims);
       passwordService.compare.mockResolvedValue(false);
       userService.findById.mockResolvedValue(user());
-      userService.updatePassword.mockResolvedValue(true);
+      userService.resetPassword.mockResolvedValue(true);
     });
 
     it('checks, consumes, writes, ends the sessions, then starts a new one', async () => {
@@ -461,7 +463,7 @@ describe('IamFacade', () => {
         compare: passwordService.compare,
         hash: passwordService.hash,
         consume: passwordResetService.consume,
-        updatePassword: userService.updatePassword,
+        resetPassword: userService.resetPassword,
         removeAllForUser: sessionService.removeAllForUser,
         startSession: authService.startSession,
       });
@@ -475,11 +477,11 @@ describe('IamFacade', () => {
         'compare',
         'hash',
         'consume',
-        'updatePassword',
+        'resetPassword',
         'removeAllForUser',
         'startSession',
       ]);
-      expect(userService.updatePassword).toHaveBeenCalledWith(
+      expect(userService.resetPassword).toHaveBeenCalledWith(
         user(),
         'hashed-value',
       );
@@ -510,7 +512,7 @@ describe('IamFacade', () => {
         errorWith(ErrorCode.PASSWORD_UNCHANGED),
       );
       expect(passwordResetService.consume).not.toHaveBeenCalled();
-      expect(userService.updatePassword).not.toHaveBeenCalled();
+      expect(userService.resetPassword).not.toHaveBeenCalled();
     });
 
     it('writes nothing when a parallel submit already used the token', async () => {
@@ -521,12 +523,12 @@ describe('IamFacade', () => {
       await expect(facade.resetPassword(dto)).rejects.toThrow(
         errorWith(ErrorCode.INVALID_RESET_TOKEN),
       );
-      expect(userService.updatePassword).not.toHaveBeenCalled();
+      expect(userService.resetPassword).not.toHaveBeenCalled();
       expect(sessionService.removeAllForUser).not.toHaveBeenCalled();
     });
 
     it('starts no session when the password changed or the user was deleted meanwhile', async () => {
-      userService.updatePassword.mockResolvedValue(false);
+      userService.resetPassword.mockResolvedValue(false);
 
       await expect(facade.resetPassword(dto)).rejects.toThrow(
         errorWith(ErrorCode.INVALID_RESET_TOKEN),

@@ -383,7 +383,10 @@ describe('UserService', () => {
     });
   });
 
-  describe('updatePassword', () => {
+  describe.each([
+    ['updatePassword', { hashed_password: 'new-hash' }],
+    ['resetPassword', { hashed_password: 'new-hash', confirmed: true }],
+  ] as const)('%s', (method, data) => {
     it.each([
       [1, true],
       [0, false],
@@ -393,7 +396,7 @@ describe('UserService', () => {
         repository.updatePassword.mockResolvedValue(changed);
 
         await expect(
-          service.updatePassword(
+          service[method](
             { id: 'user-1', hashed_password: 'old-hash' },
             'new-hash',
           ),
@@ -401,7 +404,7 @@ describe('UserService', () => {
         expect(repository.updatePassword).toHaveBeenCalledWith(
           'user-1',
           'old-hash',
-          'new-hash',
+          data,
         );
       },
     );
