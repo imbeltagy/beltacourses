@@ -79,6 +79,8 @@ Client components use the react-query hooks in `api/hooks/<area>/`, one
 `<purpose>-hook.ts` per action. Queries unwrap the result and throw an `ActionError`
 (`errorCode(error)` gives the code for `localizeError`); mutations resolve to the
 `{ success, error }` result and invalidate the related `api/query-keys.ts` keys.
+The `catalogue` actions are public and send no token. Its lists that load while scrolled are the
+`list-all-catalogue-*` hooks, and `api/utils/pages.ts` pages them.
 `useGetLectureVideo` and `useGetIntroVideo` are reads, but mutations that throw: the video player asks on each
 play, needs a fresh link every time (a link expires, so none is cached) and shows "Try again" on a rejection.
 `useGetCurrentUser` loads the signed-in user, and `useCan` tells whether they hold a permission.

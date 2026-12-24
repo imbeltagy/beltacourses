@@ -2,7 +2,7 @@
 
 - **Implements:** `008`, `009`, `011`, `014`, `034`, `037`, and the course part of `024`
 - **Status:** Accepted, being built. Courses, modules, lectures, their management lists, publishing, closing and the
-  catalogue are done. The saved and owned lists and progress are not.
+  catalogue are done, in the API and the frontend. The saved and owned lists and progress are not.
 - **Builds on:** [05](./05-file-upload.md), [06](./06-video-upload-and-fetching.md),
   [10](./10-resource-access.md), [12](./12-services-and-modules.md)
 
@@ -112,12 +112,25 @@ draft), `courses:close`, `courses:delete`.
 
 ## Writing in the client app
 
-- `/teaching` lists the courses the caller writes; `/teaching/[id]` holds the tabs Details and Curriculum, and the
-  open lecture is in the URL. The academy page has a Courses tab.
+- `/teaching` lists the courses the caller writes; `/teaching/[id]` holds the tabs Details, Curriculum and Price and
+  publish, and the open lecture is in the URL. The academy page has a Courses tab.
+- A platform fee is shown to admins only, so the price preview in the client app names the fee without a number.
 - The outline is a React Aria tree, so modules and lectures move by drag and by keyboard. It shows the new order at
   once and sends the whole outline; a refusal brings back the server's order.
 - Files upload when picked. Saving waits for running uploads.
 - A lecture with unsaved changes asks before the person leaves: links, "back", reload and menu items.
+
+## Public pages in the client app
+
+| Route                    | Page                                                                  |
+| ------------------------ | --------------------------------------------------------------------- |
+| `/`                      | Home: introduction and the newest courses                             |
+| `/search`                | Search and catalogue; the applied types and filters are in the URL    |
+| `/courses/[id]`          | Course, with its demo lectures                                        |
+| `/teachers/[id]`         | Teacher                                                               |
+| `/academies/[id]/public` | Academy. `/academies/[id]` is the members' page, which needs a log-in |
+
+A server component cannot fetch, so these pages have a generic title and description.
 
 ## Progress
 
