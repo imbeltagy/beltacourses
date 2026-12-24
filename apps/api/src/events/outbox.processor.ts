@@ -30,7 +30,7 @@ export class OutboxProcessor extends WorkerHost implements OnModuleInit {
 
   /** Throws when an event failed, so BullMQ runs the job again. */
   async process(): Promise<void> {
-    const { failed } = await this.outbox.processWaiting();
+    const failed = await this.outbox.processWaiting();
     if (failed > 0) throw new Error(`${failed} event(s) could not be handled`);
   }
 }

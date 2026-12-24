@@ -60,10 +60,7 @@ describe('OutboxService', () => {
     service.on('files.released', other);
     repository.findWaiting.mockResolvedValueOnce([event('e1')]);
 
-    await expect(service.processWaiting()).resolves.toEqual({
-      processed: 1,
-      failed: 0,
-    });
+    await expect(service.processWaiting()).resolves.toBe(0);
     expect(first).toHaveBeenCalledWith({ file_ids: ['e1'] }, CREATED_AT);
     expect(second).toHaveBeenCalledTimes(1);
     expect(other).not.toHaveBeenCalled();
@@ -86,10 +83,7 @@ describe('OutboxService', () => {
     );
     repository.findWaiting.mockResolvedValueOnce([event('e1'), event('e2')]);
 
-    await expect(service.processWaiting()).resolves.toEqual({
-      processed: 1,
-      failed: 1,
-    });
+    await expect(service.processWaiting()).resolves.toBe(1);
     expect(repository.markProcessed.mock.calls).toEqual([['e2']]);
     expect(repository.findWaiting).toHaveBeenLastCalledWith({
       take: 100,
