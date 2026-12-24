@@ -1,8 +1,8 @@
 # Courses
 
 - **Implements:** `008`, `009`, `011`, `014`, `034`, `037`, and the course part of `024`
-- **Status:** Accepted, being built. The API for courses, modules and lectures and their management lists is done.
-  Publishing, closing, the saved and owned lists, progress and the catalogue are not.
+- **Status:** Accepted, being built. The API for courses, modules and lectures, their management lists, publishing,
+  closing and the catalogue is done. The saved and owned lists and progress are not.
 - **Builds on:** [05](./05-file-upload.md), [06](./06-video-upload-and-fetching.md),
   [10](./10-resource-access.md), [12](./12-services-and-modules.md)
 
@@ -69,6 +69,24 @@ twice creates one course.
 - A deleted module or lecture is removed for good and releases its files. A deleted course is only soft-deleted and
   keeps them.
 
+## Publishing
+
+| Endpoint                            | Permission        | From        | To          |
+| ----------------------------------- | ----------------- | ----------- | ----------- |
+| `POST /courses/:courseId/publish`   | `courses:publish` | `draft`     | `published` |
+| `DELETE /courses/:courseId/publish` | `courses:publish` | `published` | `draft`     |
+| `POST /courses/:courseId/close`     | `courses:close`   | `published` | `closed`    |
+
+- Any other status is `409` `COURSE_STATUS_CONFLICT`. Back to draft empties `published_at`.
+- A draft that lacks something is `409` `COURSE_NOT_PUBLISHABLE`. The error keeps the shape `{ code, error, message? }`,
+  so what is missing is on `GET /courses/:courseId`: `missing_to_publish` (`price`, `lectures`, `lecture_content`,
+  `profit_share`) and `empty_lecture_ids`. A lecture is empty without a video and with only blank content.
+- A published course stays publishable: a change to its lectures that would break this is `409`
+  `PUBLISHED_COURSE_INCOMPLETE`. It is checked after the write, in the same transaction, on the lock of the course,
+  so it cannot lose a race with publishing. A price cannot be removed, and a share is never taken away.
+- **Purchases (T-043):** back to draft and delete must be refused once the course has a purchase. The courses module
+  asks the purchases module for this; it does not read its tables.
+
 ## Who holds what
 
 | Who                                 | Permissions                                              |
@@ -84,6 +102,9 @@ All: `courses:read`, `courses:read_content`, `courses:update`, `courses:set_pric
 draft), `courses:close`, `courses:delete`.
 
 - `courses:read` is about the management view. The public page of a published course needs no permission.
+- Anyone, also a guest, holds `courses:read_content` for the demo lectures and the intro video of a published course
+  (see [10](./10-resource-access.md)).
+- Rows of the management lists carry `lecture_count` and the permissions the caller holds on that course.
 - A new course for an academy needs `academies:create_course`: owner, moderators and teachers. A new course of one's
   own needs the main role `teacher`.
 
@@ -97,5 +118,18 @@ draft), `courses:close`, `courses:delete`.
 ## Catalogue
 
 Public endpoints, one per type: courses, teachers and academies. The page asks only for the selected types. Matching
-uses Postgres `ILIKE`. Teachers and academies are found in two steps: the ids that have a published course, then
-their names from the iam and academies facades.
+uses Postgres `ILIKE`, with `%` and `_` of the search escaped. Teachers and academies are found in two steps: the ids
+that have a published course, then their names from the iam and academies facades.
+
+| Endpoint                              | Gives                                                                  |
+| ------------------------------------- | ---------------------------------------------------------------------- |
+| `GET /catalogue/courses`              | Published courses, newest first by `(published_at, id)`                |
+| `GET /catalogue/courses/:courseId`    | The public page: introduction and outline, no lecture content          |
+| `GET /catalogue/teachers` and `/:id`  | Name, image, bio and the number of published courses                   |
+| `GET /catalogue/academies` and `/:id` | Name, logo, description and count; one academy also lists its teachers |
+
+- Courses filter by `search`, `price_min`, `price_max`, `published_from`, `published_to` (UTC days), `author_id` and
+  `academy_id`. A teacher or academy page lists its courses through these filters.
+- Draft, closed and deleted courses are `404`. An email is never returned or searched.
+- An academy's page lists only its current members.
+- The search scans the published courses. A trigram index (`pg_trgm`) is for when that gets slow.
