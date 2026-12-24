@@ -2,7 +2,8 @@
 
 import { notFound } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Alert, Skeleton, StatusBadge } from "@repo/frontend/ui";
+import { Skeleton, StatusBadge } from "@repo/frontend/ui";
+import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { useGetUser } from "../../../../api/hooks/users/get-user-hook";
 import { DetailField } from "../../../../components/detail-field";
 import { DetailsCard } from "../../../../components/details-card";
@@ -10,6 +11,7 @@ import { EditButton } from "../../../../components/edit-button";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { UserAvatar } from "../../../../components/user-avatar";
 import { DATE_FORMAT } from "../../../../configs/formats";
+import { useCan } from "../../../../hooks/use-can";
 import { MODERATOR_ROLES } from "../../../../types/api/users";
 import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
@@ -23,32 +25,22 @@ export function UserDetailsContent({ id }: { id: string }) {
   const tRoles = useTranslations("roles");
   const tErrors = useTranslations("errors");
   const format = useFormatter();
+  const can = useCan();
 
   const { data: user, error: userError } = useGetUser(id);
   const error = errorCode(userError);
 
-  if (error) {
-    // During render, not in an effect: `notFound()` works by throwing.
-    if (error === "USER_NOT_FOUND") notFound();
-
-    return (
-      <PageWrapper title={t("title")}>
-        <Alert status="danger">
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Title>
-              {localizeError(tErrors, error, "getUser")}
-            </Alert.Title>
-          </Alert.Content>
-        </Alert>
-      </PageWrapper>
-    );
-  }
+  // During render, not in an effect: `notFound()` works by throwing.
+  if (error === "USER_NOT_FOUND") notFound();
 
   if (!user) {
     return (
       <PageWrapper title={t("title")}>
-        <Skeleton className="h-64 w-full" />
+        {error ? (
+          <ErrorAlert message={localizeError(tErrors, error, "getUser")} />
+        ) : (
+          <Skeleton className="h-64 w-full" />
+        )}
       </PageWrapper>
     );
   }
@@ -61,13 +53,15 @@ export function UserDetailsContent({ id }: { id: string }) {
       })}
       action={
         <div className="flex flex-wrap gap-2">
-          <DeleteUserButton userId={user.id} />
-          <EditButton
-            label={t("edit")}
-            renderDialog={(close) => (
-              <EditUserDialog user={user} onClose={close} />
-            )}
-          />
+          {can("users:delete") && <DeleteUserButton userId={user.id} />}
+          {can("users:update") && (
+            <EditButton
+              label={t("edit")}
+              renderDialog={(close) => (
+                <EditUserDialog user={user} onClose={close} />
+              )}
+            />
+          )}
         </div>
       }
     >

@@ -7,8 +7,7 @@ import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
 import { useListGroups } from "../../../../api/hooks/groups/list-groups-hook";
 import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
-
-const GROUP_PICKER_LIMIT = 100;
+import { GROUP_PICKER_LIMIT } from "../constants";
 
 export function GroupField() {
   const t = useTranslations("admin.users.group");
