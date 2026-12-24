@@ -17,7 +17,7 @@ export function AcademiesMenuSection({
 
   return (
     <>
-      <Dropdown.Section className="block max-h-60 overflow-y-auto">
+      <Dropdown.Section className="block max-h-60 scroll-pt-7 overflow-y-auto">
         <Header className="bg-overlay sticky top-0 z-10">
           {t("yourAcademies")}
         </Header>
