@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
@@ -27,17 +28,19 @@ export function useEditCourseSubmit({
   const tActions = useTranslations("actions");
   const { mutateAsync: updateCourse } = useUpdateCourse(course.id);
   const { mutateAsync: setPrice } = useSetCoursePrice(course.id);
-  const form = useEditCourseForm(course);
+  // Compared with what the form opened with: a refetch must not turn old text into a change.
+  const [opened] = useState(course);
+  const form = useEditCourseForm(opened);
 
   const submit: SubmitHandler<EditCourseInputs> = async (values) => {
-    const details = changedDetails(course, values);
+    const details = changedDetails(opened, values);
     if (Object.keys(details).length > 0) {
       const result = await updateCourse(details);
       if (!result.success) return showError(result.error);
     }
 
     const cents = values.price === "" ? null : inputToCents(values.price);
-    if (cents !== null && cents !== course.price_cents) {
+    if (cents !== null && cents !== opened.price_cents) {
       const result = await setPrice(cents);
       if (!result.success) return showError(result.error);
     }
