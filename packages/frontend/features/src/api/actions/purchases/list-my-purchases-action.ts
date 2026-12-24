@@ -4,13 +4,13 @@ import type { DataResult } from "../../../types/action";
 import type { Paginated } from "../../../types/api/common";
 import type {
   ListPurchasesQuery,
-  Purchase,
+  MyPurchase,
 } from "../../../types/api/purchases";
 
 export async function listMyPurchasesAction(
   query: ListPurchasesQuery,
-): Promise<DataResult<Paginated<Purchase>>> {
-  const result = await ApiClient.get<Paginated<Purchase>>(
+): Promise<DataResult<Paginated<MyPurchase>>> {
+  const result = await ApiClient.get<Paginated<MyPurchase>>(
     getMyPurchasesEndpoint(),
     { cache: "no-store", queries: { ...query } },
   );

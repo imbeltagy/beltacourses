@@ -8,18 +8,10 @@ import { PurchaseStatusBadge } from "../../../../components/purchase-status";
 import { useByline } from "../../../../hooks/use-byline";
 import { useDateLabel } from "../../../../hooks/use-date-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
-import type { CatalogueCourse } from "../../../../types/api/catalogue";
 import type { PurchaseDetails } from "../../../../types/api/purchases";
 import { RefundDialog } from "./refund-dialog";
 
-export function PurchaseSummary({
-  purchase,
-  course,
-}: {
-  purchase: PurchaseDetails;
-  /** Missing while loading, and for a course that is not public any more. */
-  course: CatalogueCourse | undefined;
-}) {
+export function PurchaseSummary({ purchase }: { purchase: PurchaseDetails }) {
   const t = useTranslations("purchases");
   const label = useDateLabel();
   const priceLabel = usePriceLabel();
@@ -28,7 +20,7 @@ export function PurchaseSummary({
   const rows = [
     [t("number"), t("reference", { number: String(purchase.number) })],
     [t("date"), label.dateTime(purchase.created_at)],
-    ...(course ? [[t("soldBy"), byline(course)]] : []),
+    [t("soldBy"), byline(purchase)],
     [
       status === "completed" ? t("totalPaid") : t("amount"),
       priceLabel(price_cents),
@@ -38,7 +30,10 @@ export function PurchaseSummary({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
-        <PurchaseStatusBadge status={status} />
+        <PurchaseStatusBadge
+          status={status}
+          refundStatus={purchase.refund_status}
+        />
       </div>
       <dl className="flex flex-col gap-2 text-sm">
         {rows.map(([name, value]) => (

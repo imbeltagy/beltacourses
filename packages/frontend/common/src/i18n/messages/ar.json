@@ -734,7 +734,6 @@
       "listPurchases": "تعذّر تحميل مشترياتك.",
       "requestRefund": "تعذّر إرسال طلبك. حاول مرة أخرى.",
       "saveCourse": "تعذّر تحديث دوراتك المحفوظة. حاول مرة أخرى.",
-      "listSavedCourses": "تعذّر تحميل دوراتك المحفوظة.",
       "saveProgress": "تعذّر حفظ تقدّمك. حاول مرة أخرى."
     }
   },
@@ -1148,6 +1147,7 @@
     "continueLearning": "تابع التعلّم",
     "continueNamed": "تابع: {title}",
     "actionNamed": "{action}: {title}",
+    "boughtOn": "اشتُريت في {date}",
     "viewPurchase": "عرض عملية الشراء",
     "viewCourse": "عرض الدورة",
     "noLecture": "هذه المحاضرة ليست ضمن الدورة.",
@@ -1213,7 +1213,9 @@
       "pending": "معلّقة",
       "completed": "مكتملة",
       "expired": "منتهية",
-      "refunded": "مستردة"
+      "refunded": "مستردة",
+      "refundRequested": "طُلب الاسترداد",
+      "refundRejected": "رُفض الاسترداد"
     },
     "searchLabel": "البحث بعنوان الدورة",
     "searchPlaceholder": "ابحث بعنوان الدورة…",

@@ -734,7 +734,6 @@
       "listPurchases": "Couldn't load your purchases.",
       "requestRefund": "Couldn't send your request. Please try again.",
       "saveCourse": "Couldn't update your saved courses. Please try again.",
-      "listSavedCourses": "Couldn't load your saved courses.",
       "saveProgress": "Couldn't save your progress. Please try again."
     }
   },
@@ -1148,6 +1147,7 @@
     "continueLearning": "Continue learning",
     "continueNamed": "Continue: {title}",
     "actionNamed": "{action}: {title}",
+    "boughtOn": "Bought on {date}",
     "viewPurchase": "View purchase",
     "viewCourse": "View course",
     "noLecture": "This lecture is not part of the course.",
@@ -1213,7 +1213,9 @@
       "pending": "Pending",
       "completed": "Completed",
       "expired": "Expired",
-      "refunded": "Refunded"
+      "refunded": "Refunded",
+      "refundRequested": "Refund requested",
+      "refundRejected": "Refund rejected"
     },
     "searchLabel": "Search by course title",
     "searchPlaceholder": "Search course title…",

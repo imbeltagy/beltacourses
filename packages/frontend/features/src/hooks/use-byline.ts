@@ -5,7 +5,7 @@ import type { CatalogueCourse } from "../types/api/catalogue";
 export function useByline() {
   const t = useTranslations("catalogue");
 
-  return ({ author, academy }: CatalogueCourse) => {
+  return ({ author, academy }: Pick<CatalogueCourse, "author" | "academy">) => {
     const teacher = author?.name;
     const school = academy?.name;
     if (teacher && school) return t("teacherAt", { teacher, academy: school });
