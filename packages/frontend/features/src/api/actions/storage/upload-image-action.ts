@@ -16,5 +16,7 @@ export async function uploadImageAction(
 
   if (!result.success) return { success: false, error: result.error };
 
-  return { success: true, data: result.data[0]! };
+  // One file was sent, so one comes back.
+  const [image] = result.data;
+  return { success: true, data: image as UploadedImage };
 }

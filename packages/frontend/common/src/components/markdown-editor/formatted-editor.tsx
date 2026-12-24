@@ -50,7 +50,6 @@ export type FormattedEditorProps = {
   trackUpload: () => () => void;
   label: string;
   descriptionId?: string;
-  isDisabled: boolean;
   isInvalid: boolean;
   handleRef: Ref<{ focus: () => void }>;
 };
@@ -74,7 +73,6 @@ export default function FormattedEditor({
   trackUpload,
   label,
   descriptionId,
-  isDisabled,
   isInvalid,
   handleRef,
 }: FormattedEditorProps) {
@@ -89,8 +87,6 @@ export default function FormattedEditor({
   }));
 
   function insertImages(files: File[]) {
-    if (isDisabled) return;
-
     for (const file of files) {
       const upload = new ImageUpload(file, onUploadImage);
       realmRef.current?.pub(insertDecoratorNode$, () =>
@@ -118,9 +114,7 @@ export default function FormattedEditor({
   );
 
   return (
-    <EditorProvider
-      value={{ isDisabled, isInvalid, descriptionId, trackUpload, onReady }}
-    >
+    <EditorProvider value={{ isInvalid, descriptionId, trackUpload, onReady }}>
       <div {...transferHandlers}>
         <MDXEditor
           ref={editorRef}
@@ -134,7 +128,6 @@ export default function FormattedEditor({
           }}
           onBlur={onBlur}
           onError={onUnreadable}
-          readOnly={isDisabled}
           suppressHtmlProcessing
           toMarkdownOptions={TO_MARKDOWN_OPTIONS}
           lexicalTheme={THEME}

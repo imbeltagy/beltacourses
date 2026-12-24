@@ -11,6 +11,7 @@ describe('SavedCoursesService', () => {
     add: jest.fn(),
     remove: jest.fn(),
     isSaved: jest.fn(),
+    findIds: jest.fn(),
     findMany: jest.fn(),
   };
   const names = { author: null, academy: null };
@@ -43,6 +44,15 @@ describe('SavedCoursesService', () => {
 
     expect(repository.remove).toHaveBeenCalledWith('user-1', 'course-1');
     await expect(service.isSaved('user-1', 'course-1')).resolves.toBe(true);
+  });
+
+  it('gives all ids at once', async () => {
+    repository.findIds.mockResolvedValue(['course-1', 'course-2']);
+
+    await expect(service.findIds('user-1')).resolves.toEqual([
+      'course-1',
+      'course-2',
+    ]);
   });
 
   it('lists a page with the names', async () => {

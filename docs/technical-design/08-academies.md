@@ -1,7 +1,7 @@
 # Academies
 
 - **Implements:** `022-academy-accounts`, `035-academy-staff`, and the teacher share of `024`
-- **Status:** Implemented. The split of a sale (024) comes with [purchases](./14-purchases.md).
+- **Status:** Implemented, with the share screens in both apps. The split of a sale (024) comes with [purchases](./14-purchases.md).
 - **Builds on:** [02-auth.md](./02-auth.md), [10-resource-access.md](./10-resource-access.md),
   [11-email-confirmation.md](./11-email-confirmation.md)
 

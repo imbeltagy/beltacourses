@@ -105,8 +105,8 @@ export default function Player({
             }
             onPlay={() => remember({ isPlaying: true })}
             onPause={() => remember({ isPlaying: false })}
-            onError={(event) => handleError(event.currentTarget)}
             onEnded={onEnded}
+            onError={(event) => handleError(event.currentTarget)}
           />
           {source.status !== "ready" && (
             <VideoStatus

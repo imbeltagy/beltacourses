@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useWatch } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Button, Modal } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
@@ -17,12 +18,14 @@ export function SendInvitationDialog({
   academyId,
   invitableRoles,
   previous,
+  canSetShare,
   onClose,
 }: {
   academyId: string;
   invitableRoles: readonly InvitableRole[];
   /** Fills the form with the email and role of an earlier invitation. */
   previous?: AcademyInvitation;
+  canSetShare: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("academies.invitations");
@@ -32,8 +35,10 @@ export function SendInvitationDialog({
     academyId,
     invitableRoles,
     previous,
+    canSetShare,
     onSent: onClose,
   });
+  const role = useWatch({ control: form.control, name: "role" });
   const formId = useId();
 
   return (
@@ -61,6 +66,15 @@ export function SendInvitationDialog({
               label: tRoles(value),
             }))}
           />
+          {canSetShare && role === "teacher" && (
+            <RHFInput
+              name="share"
+              label={t("share")}
+              helperText={t("shareHint")}
+              inputMode="numeric"
+              dir="ltr"
+            />
+          )}
         </Form>
       </Modal.Body>
       <Modal.Footer className="flex-wrap">

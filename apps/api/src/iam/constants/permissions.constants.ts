@@ -31,7 +31,6 @@ export const PERMISSIONS = {
   COURSES_DELETE: 'courses:delete',
 
   FEES_FULL_ACCESS: 'fees:*',
-  FEES_READ: 'fees:read',
   FEES_UPDATE: 'fees:update',
 
   PURCHASES_FULL_ACCESS: 'purchases:*',
@@ -164,10 +163,9 @@ export const PERMISSION_GROUPS = {
   },
   FEES: {
     FULL_ACCESS: { permission: PERMISSIONS.FEES_FULL_ACCESS, depends_on: [] },
-    READ: { permission: PERMISSIONS.FEES_READ, depends_on: [] },
     UPDATE: {
       permission: PERMISSIONS.FEES_UPDATE,
-      depends_on: [PERMISSIONS.FEES_READ],
+      depends_on: [],
     },
   },
   PURCHASES: {

@@ -45,10 +45,12 @@ src/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps,
-│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page
+│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page,
+│                        `image-field` and `video-field` upload on pick, `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
-└── hooks/               use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
+└── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label,
+                         use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email
 ```
 
@@ -77,6 +79,10 @@ Client components use the react-query hooks in `api/hooks/<area>/`, one
 `<purpose>-hook.ts` per action. Queries unwrap the result and throw an `ActionError`
 (`errorCode(error)` gives the code for `localizeError`); mutations resolve to the
 `{ success, error }` result and invalidate the related `api/query-keys.ts` keys.
+The `catalogue` actions are public and send no token. Its lists that load while scrolled are the
+`list-all-catalogue-*` hooks, and `api/utils/pages.ts` pages them.
+`useGetLectureVideo` and `useGetIntroVideo` are reads, but mutations that throw: the video player asks on each
+play, needs a fresh link every time (a link expires, so none is cached) and shows "Try again" on a rejection.
 `useGetCurrentUser` loads the signed-in user, and `useCan` tells whether they hold a permission.
 
 `api/route-handlers/` holds the only code that sets or clears the httpOnly auth
@@ -86,6 +92,13 @@ tokens. `layout/auth-provider` hydrates `useAuthStore` from the access cookie;
 `layout/auth-guard` redirects to `/login` when neither cookie exists.
 `layout/email-confirmation-gate` shows the "Confirm your email" page instead of the app
 to users who can do nothing until they confirm.
+
+### Buying and learning
+
+Public pages ask about the signed-in user only when `components/session` says there is one; `MainLayout` sets it.
+`useLearnCourse` reads the public course and falls back to the management view, which an owner can still read once
+a course is closed. The API says which courses are saved only by listing them, so `useListSavedCourses` reads the
+whole list once and every heart looks in it.
 
 `types/api/` mirrors the API's wire shapes. These are hand-written rather than
 generated from the OpenAPI schema for now; if that becomes a drift problem the

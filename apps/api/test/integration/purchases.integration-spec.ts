@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { AppModule } from '../../src/app.module';
+import { CoursesFacade } from '../../src/courses/courses.facade';
 import { CourseModulesRepository } from '../../src/courses/modules/course-modules/course-modules.repository';
 import { CoursesRepository } from '../../src/courses/modules/course/courses.repository';
 import { CoursesService } from '../../src/courses/modules/course/courses.service';
@@ -35,6 +36,7 @@ describe('Purchases, lists and progress (integration)', () => {
   let management: CoursesService;
   let purchases: PurchasesService;
   let refunds: RefundsService;
+  let facade: CoursesFacade;
   let owned: OwnedCoursesService;
   let ownedRows: OwnedCoursesRepository;
   let saved: SavedCoursesService;
@@ -59,6 +61,7 @@ describe('Purchases, lists and progress (integration)', () => {
     management = get(CoursesService);
     purchases = get(PurchasesService);
     refunds = get(RefundsService);
+    facade = get(CoursesFacade);
     owned = get(OwnedCoursesService);
     ownedRows = get(OwnedCoursesRepository);
     saved = get(SavedCoursesService);
@@ -273,6 +276,38 @@ describe('Purchases, lists and progress (integration)', () => {
     ).resolves.toMatchObject({ percent: 33 });
   });
 
+  it('follows a purchase through a refund and a second one', async () => {
+    const student = randomUUID();
+    const course = await publishedCourse();
+    const viewed = async () =>
+      (await facade.findViewer(course.id, student)).purchase;
+
+    const pending = await purchases.buy(student, course.id);
+    await expect(viewed()).resolves.toBeNull();
+    await purchases.complete(student, pending.id);
+    await expect(viewed()).resolves.toMatchObject({
+      id: pending.id,
+      status: 'completed',
+    });
+
+    const request = await refunds.create(student, pending.id, 'why');
+    const listed = await purchases.listOfStudent(student, PAGE);
+    expect(listed.data[0]).toMatchObject({
+      thumbnail: { url: expect.stringContaining('files.test') as string },
+      author: { id: AUTHOR },
+      academy: null,
+      refund_requests: [{ id: request.id, status: 'pending' }],
+    });
+    await refunds.approve(request.id, ADMIN);
+    await expect(viewed()).resolves.toMatchObject({ status: 'refunded' });
+
+    const again = await buyNow(student, course.id);
+    await expect(viewed()).resolves.toMatchObject({
+      id: again.id,
+      status: 'completed',
+    });
+  });
+
   it('keeps a refund that arrives before its purchase', async () => {
     const course = await publishedCourse();
     const event = {
@@ -336,8 +371,10 @@ describe('Purchases, lists and progress (integration)', () => {
     await expect(saved.list(student, PAGE)).resolves.toMatchObject({
       meta: { total: 1 },
     });
+    await expect(saved.findIds(student)).resolves.toEqual([course.id]);
 
     await publishing.close(course.id);
+    await expect(saved.findIds(student)).resolves.toEqual([]);
     await expect(saved.list(student, PAGE)).resolves.toMatchObject({
       meta: { total: 0 },
     });

@@ -333,8 +333,8 @@ apps/admin/src/app/
 `apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
 an `(auth)` group with no guard that also holds the two password pages, `confirm-email` and `invitation`, and a `(main)` group
 whose layout is `MainLayout`: `AppHeader`, and for a signed-in user `EmailConfirmationGate` and the alert. Home sits
-directly in it and is open to guests. Pages that need a login (`profile`, `academies/new` and `academies/[id]`) sit in
-`(main)/(protected)`, whose layout adds `AuthGuard`. (Paths above omit the `[locale]` segment.)
+directly in it and is open to guests. Pages that need a login (`profile`, `academies/new`, `academies/[id]`, `teaching`, `teaching/new`, `teaching/[id]`,
+`my-courses`, `purchases` and `purchases/[id]/checkout`) sit in `(main)/(protected)`, whose layout adds `AuthGuard`. (Paths above omit the `[locale]` segment.)
 
 Only what genuinely cannot leave the app stays in it: `middleware.ts`, route handlers,
 `not-found.tsx`, `globals.css`, the root layout, and route-group layouts that guard access. Route
@@ -349,7 +349,7 @@ The test is: **would a second app reuse this unchanged?** A `Button`, yes. The l
 
 ```
 packages/frontend/common/src/           @repo/frontend
-├── ui/                  re-exports HeroUI + custom components (file-input, select — shadows HeroUI's, status-badge, toaster) → @repo/frontend/ui
+├── ui/                  re-exports HeroUI + custom components (file-input, select — shadows HeroUI's, status-badge, toaster) and React Aria's tree → @repo/frontend/ui
 ├── components/          composite components (form/, logo, container, query-provider)
 ├── theme/app-theme/     theme provider + toaster (HeroUI)
 ├── fonts/
@@ -358,6 +358,7 @@ packages/frontend/common/src/           @repo/frontend
     ├── index.tsx        cn()
     ├── api-client/      browser-only static ApiClient (`{ guest: true }` per call) → @repo/frontend/utils/api-client
     ├── auth-store/      zustand `useAuthStore`, the in-memory access token → @repo/frontend/utils/auth-store
+    ├── leave-guard/     lets a page with unsaved changes hold navigation → @repo/frontend/utils/leave-guard
     └── cookies/         "use server" cookie accessors  → @repo/frontend/utils/cookies
 ```
 
@@ -379,8 +380,8 @@ packages/frontend/features/src/         @repo/frontend-features
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
-├── utils/                localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
-└── hooks/                use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
+├── utils/                can-write-courses, file-size, is-accepted-image, price, localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
+└── hooks/                use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label, use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 
 ## The page triad

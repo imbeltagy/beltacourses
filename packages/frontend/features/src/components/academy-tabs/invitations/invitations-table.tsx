@@ -12,7 +12,12 @@ import { SendInvitationAgainButton } from "./send-invitation-again-button";
 
 export function InvitationsTable({
   academyId,
-  access: { canSendInvitations, canCancelInvitations, manageableRoles },
+  access: {
+    canSendInvitations,
+    canCancelInvitations,
+    canSetShare,
+    manageableRoles,
+  },
   invitations,
 }: {
   academyId: string;
@@ -85,6 +90,7 @@ export function InvitationsTable({
                           <SendInvitationAgainButton
                             academyId={academyId}
                             invitableRoles={manageableRoles}
+                            canSetShare={canSetShare}
                             invitation={invitation}
                           />
                         )}

@@ -4,8 +4,10 @@ import { useTranslations } from "next-intl";
 import { Tabs } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
 import type { Academy } from "../../types/api/academies";
-import { toOneOf } from "../../utils/list-query";
+import { COURSE_STATUSES } from "../../types/api/courses";
+import { toOneOf, toUuid } from "../../utils/list-query";
 import { ACADEMY_TABS, FIRST_TAB, type AcademyTab } from "./constants";
+import { CoursesTab } from "./courses/courses-tab";
 import { InvitationsTab } from "./invitations/invitations-tab";
 import { MembersTab } from "./members/members-tab";
 import { OverviewTab } from "./overview/overview-tab";
@@ -27,6 +29,7 @@ export function AcademyTabs({
   const { setQuery } = useQueryState();
   const isShown: Record<AcademyTab, boolean> = {
     overview: true,
+    courses: access.canReadCourses,
     members: access.canReadMembers,
     invitations: access.canReadInvitations,
   };
@@ -42,6 +45,7 @@ export function AcademyTabs({
       search: undefined,
       role: undefined,
       status: undefined,
+      author_id: undefined,
     });
   }
 
@@ -61,6 +65,21 @@ export function AcademyTabs({
       <Tabs.Panel id="overview" className="px-0 pt-4">
         <OverviewTab description={academy.description} createdAt={createdAt} />
       </Tabs.Panel>
+      {isShown.courses && (
+        <Tabs.Panel id="courses" className="px-0 pt-4">
+          <CoursesTab
+            academy={academy}
+            query={{
+              page: query.page,
+              limit: query.limit,
+              search: query.search,
+              status: toOneOf(COURSE_STATUSES, query.status),
+              author_id: toUuid(query.author_id),
+            }}
+            canFilterByTeacher={access.canReadMemberDetails}
+          />
+        </Tabs.Panel>
+      )}
       {isShown.members && (
         <Tabs.Panel id="members" className="px-0 pt-4">
           <MembersTab academy={academy} access={access} query={query} />

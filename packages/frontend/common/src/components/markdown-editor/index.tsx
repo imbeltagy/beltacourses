@@ -35,12 +35,9 @@ export type MarkdownEditorProps = {
   onUploadImage: UploadImage;
   /** `true` while at least one image is uploading. Saving must wait: the value has no trace of that image yet. */
   onUploadingChange?: (isUploading: boolean) => void;
-  helperText?: ReactNode;
   errorMessage?: ReactNode;
-  disabled?: boolean;
   /** Shows a counter of the Markdown characters. It does not cut the text: the form's schema refuses it. */
   maxLength?: number;
-  className?: string;
   ref?: Ref<MarkdownEditorHandle>;
 };
 
@@ -51,11 +48,8 @@ export function MarkdownEditor({
   onBlur,
   onUploadImage,
   onUploadingChange,
-  helperText,
   errorMessage,
-  disabled = false,
   maxLength,
-  className,
   ref,
 }: MarkdownEditorProps) {
   const t = useTranslations("markdownEditor");
@@ -75,7 +69,7 @@ export function MarkdownEditor({
   const isReady = readyRevision === revision;
   const isUnreadable = unreadableRevision === revision;
   const mode = isUnreadable ? "markdown" : selectedMode;
-  const message = errorMessage || (isUnreadable ? t("unreadable") : helperText);
+  const message = errorMessage || (isUnreadable && t("unreadable"));
 
   function focus() {
     (mode === "text" ? formattedRef : sourceRef).current?.focus();
@@ -91,18 +85,13 @@ export function MarkdownEditor({
 
   return (
     <Tabs
-      className={cn("w-full gap-2", className)}
+      className="w-full gap-2"
       selectedKey={mode}
       onSelectionChange={(key) => selectMode(key as Mode)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* The formatted text is not a form control, so the label cannot point to it. */}
-        <Label
-          id={labelId}
-          isInvalid={!!errorMessage}
-          isDisabled={disabled}
-          onClick={focus}
-        >
+        <Label id={labelId} isInvalid={!!errorMessage} onClick={focus}>
           {label}
         </Label>
         <Tabs.ListContainer className="w-fit">
@@ -135,7 +124,6 @@ export function MarkdownEditor({
             trackUpload={trackUpload}
             label={label}
             descriptionId={message ? messageId : undefined}
-            isDisabled={disabled}
             isInvalid={!!errorMessage}
           />
         </div>
@@ -148,7 +136,6 @@ export function MarkdownEditor({
           value={value}
           onChange={(event) => change(event.target.value)}
           onBlur={onBlur}
-          disabled={disabled}
           aria-labelledby={labelId}
           aria-describedby={message ? messageId : undefined}
           aria-invalid={!!errorMessage}

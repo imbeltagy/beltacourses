@@ -13,11 +13,15 @@ const authOf = (route: object): unknown =>
 describe('platform fees routes', () => {
   const { get, update } = PlatformFeesController.prototype;
 
-  it.each([
-    ['get', get, 'fees:read'],
-    ['update', update, 'fees:update'],
-  ])('%s is for admins with %s', (_, route, permissions) => {
-    expect(authOf(route)).toEqual({ roles: MODERATOR_ROLES, permissions });
+  it('lets every signed-in user read the fees', () => {
+    expect(authOf(get)).toEqual({ public: false });
+  });
+
+  it('lets only admins with fees:update change them', () => {
+    expect(authOf(update)).toEqual({
+      roles: MODERATOR_ROLES,
+      permissions: 'fees:update',
+    });
   });
 
   it.each([

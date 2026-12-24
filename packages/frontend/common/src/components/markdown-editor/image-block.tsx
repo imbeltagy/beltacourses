@@ -94,7 +94,6 @@ function UploadedImage({
   alt,
 }: Omit<ImageBlockProps, "upload">) {
   const t = useTranslations("markdownEditor.image");
-  const { isDisabled } = useEditorContext();
   const [isEditingAlt, setIsEditingAlt] = useState(false);
   const isSelected = useIsSelected(editor, node);
 
@@ -109,27 +108,25 @@ function UploadedImage({
         draggable={false}
         className={cn("min-h-8 min-w-8", isSelected && "ring-accent ring-2")}
       />
-      {!isDisabled && (
-        <span className="absolute inset-x-2 top-2 flex flex-wrap justify-end gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            className={HOVER_ONLY}
-            onPress={() => removeNode(editor, node)}
-          >
-            {t("remove")}
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            // An image without a description keeps the button in sight.
-            className={alt ? HOVER_ONLY : undefined}
-            onPress={() => setIsEditingAlt(true)}
-          >
-            {alt ? t("editAlt") : t("addAlt")}
-          </Button>
-        </span>
-      )}
+      <span className="absolute inset-x-2 top-2 flex flex-wrap justify-end gap-2">
+        <Button
+          size="sm"
+          variant="secondary"
+          className={HOVER_ONLY}
+          onPress={() => removeNode(editor, node)}
+        >
+          {t("remove")}
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          // An image without a description keeps the button in sight.
+          className={alt ? HOVER_ONLY : undefined}
+          onPress={() => setIsEditingAlt(true)}
+        >
+          {alt ? t("editAlt") : t("addAlt")}
+        </Button>
+      </span>
       {isEditingAlt && (
         <FieldDialog
           title={t("altTitle")}

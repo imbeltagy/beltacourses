@@ -10,7 +10,13 @@ export function useUpdateModule(courseId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ moduleId, input }: { moduleId: string; input: ModuleInput }) => updateModuleAction(moduleId, input),
+    mutationFn: ({
+      moduleId,
+      input,
+    }: {
+      moduleId: string;
+      input: ModuleInput;
+    }) => updateModuleAction(moduleId, input),
     onSuccess: (result) => {
       if (!result.success) return;
 

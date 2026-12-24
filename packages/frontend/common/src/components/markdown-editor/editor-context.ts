@@ -1,7 +1,6 @@
 import { createContext, use } from "react";
 
 type EditorContextValue = {
-  isDisabled: boolean;
   /** Attributes of the content area, for screen readers. */
   descriptionId?: string;
   isInvalid: boolean;

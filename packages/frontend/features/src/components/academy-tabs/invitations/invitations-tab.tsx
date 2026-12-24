@@ -20,7 +20,7 @@ export function InvitationsTab({
 }) {
   const t = useTranslations("academies.invitations");
   const tAcademies = useTranslations("academies");
-  const { manageableRoles, canSendInvitations } = access;
+  const { manageableRoles, canSendInvitations, canSetShare } = access;
 
   return (
     <>
@@ -54,6 +54,7 @@ export function InvitationsTab({
             <SendInvitationButton
               academyId={academyId}
               invitableRoles={manageableRoles}
+              canSetShare={canSetShare}
             />
           </div>
         )}

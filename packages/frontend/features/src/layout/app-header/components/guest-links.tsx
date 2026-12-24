@@ -19,14 +19,17 @@ export function GuestLinks() {
         className={buttonVariants({
           variant: "outline",
           size: "sm",
-          className: "max-sm:px-2.5",
+          className: "max-sm:px-2 max-sm:text-xs",
         })}
       >
         {t("logIn")}
       </Link>
       <Link
         href={withQuery("/register", query)}
-        className={buttonVariants({ size: "sm", className: "max-sm:px-2.5" })}
+        className={buttonVariants({
+          size: "sm",
+          className: "max-sm:px-2 max-sm:text-xs",
+        })}
       >
         {t("signUp")}
       </Link>
