@@ -7,6 +7,22 @@
     "admin": {
       "title": "BeltaCourses Admin",
       "description": "Staff control panel for BeltaCourses."
+    },
+    "search": {
+      "title": "Search · BeltaCourses",
+      "description": "Find courses, teachers and academies."
+    },
+    "publicCourse": {
+      "title": "Course · BeltaCourses",
+      "description": "What the course covers, its lectures and price."
+    },
+    "publicTeacher": {
+      "title": "Teacher · BeltaCourses",
+      "description": "A teacher and their published courses."
+    },
+    "publicAcademy": {
+      "title": "Academy · BeltaCourses",
+      "description": "An academy, its courses and teachers."
     }
   },
   "locale": {
@@ -58,7 +74,13 @@
     "thumbnailRequired": "Thumbnail is required",
     "textMax": "The text must be at most {max, number} characters",
     "ownerRequired": "Pick an owner",
-    "priceInvalid": "Enter 0, or a price from $1 to $10,000"
+    "priceInvalid": "Enter 0, or a price from $1 to $10,000",
+    "lectureBodyRequired": "Add text or a video. This course is published.",
+    "percentInvalid": "Enter a whole number from 0 to 100",
+    "priceBoundInvalid": "Enter a price up to $10,000",
+    "priceRange": "\"To\" must not be below \"From\"",
+    "dateRange": "\"To\" must not be before \"From\"",
+    "typeRequired": "Pick at least one"
   },
   "actions": {
     "welcomeBack": "Welcome back!",
@@ -85,7 +107,13 @@
     "courseSaved": "Course saved.",
     "courseDeleted": "Course deleted.",
     "lectureSaved": "Lecture saved.",
-    "lectureDeleted": "Lecture deleted."
+    "lectureDeleted": "Lecture deleted.",
+    "coursePublished": "Course published",
+    "courseUnpublished": "The course is a draft again",
+    "courseClosed": "Course closed",
+    "priceSaved": "Price saved",
+    "shareSaved": "Profit share saved",
+    "feesSaved": "Fees saved"
   },
   "roles": {
     "student": "Student",
@@ -272,7 +300,8 @@
     "failed": {
       "title": "We couldn't open your invitation",
       "subtitle": "Your invitation may still work. Try again."
-    }
+    },
+    "proposedShare": "Proposed profit share: {percent}% of each sale, after the platform fee."
   },
   "academies": {
     "form": {
@@ -311,7 +340,8 @@
         "role": "Role",
         "status": "Status",
         "joined": "Joined",
-        "left": "Left"
+        "left": "Left",
+        "share": "Profit share"
       },
       "status": {
         "active": "Active",
@@ -322,7 +352,19 @@
       "removeNamed": "Remove {name}",
       "removeTitle": "Remove {name}?",
       "removeBody": "They lose access to {academy}, and we email them about it. You can invite them again later.",
-      "removeConfirm": "Yes, remove"
+      "removeConfirm": "Yes, remove",
+      "shareNotSet": "Not set",
+      "shareMissing": "A teacher has no profit share. Their courses cannot be published until you set it.",
+      "editShare": "Edit share",
+      "setShare": "Set share",
+      "editShareNamed": "Edit the share of {name}",
+      "setShareNamed": "Set the share of {name}",
+      "shareTitle": "Profit share for {name}",
+      "shareScope": "It applies to all their courses in this academy.",
+      "shareLabel": "Share %",
+      "sharePast": "Past sales do not change. Only future sales use the new share.",
+      "splitExample": "Of each sale, after the platform fee:",
+      "splitParts": "Teacher {teacher}%, academy {academy}%"
     },
     "invitations": {
       "searchPlaceholder": "Search email…",
@@ -354,7 +396,9 @@
       "cancelBody": "The link sent to {email} stops working. You can send a new invitation later.",
       "cancelExpiredBody": "The link sent to {email} has already expired. You can send a new invitation later.",
       "keep": "Keep invitation",
-      "cancelConfirm": "Yes, cancel it"
+      "cancelConfirm": "Yes, cancel it",
+      "share": "Profit share % (optional)",
+      "shareHint": "Their part of each sale, after the platform fee."
     },
     "yourRole": "Your role: {role}",
     "leave": {
@@ -393,13 +437,15 @@
     "logOut": "Log out",
     "signingOut": "Signing out…",
     "headings": {
-      "administration": "Administration"
+      "administration": "Administration",
+      "finance": "Finance"
     },
     "items": {
       "home": "Home",
       "users": "Users",
       "groups": "Groups",
-      "academies": "Academies"
+      "academies": "Academies",
+      "fees": "Plans and fees"
     },
     "yourAcademies": "Your academies",
     "createAcademy": "Create academy",
@@ -407,7 +453,8 @@
     "logIn": "Log in",
     "signUp": "Sign up",
     "profile": "Profile",
-    "teaching": "Teaching"
+    "teaching": "Teaching",
+    "courses": "Courses"
   },
   "table": {
     "search": "Search…",
@@ -517,6 +564,19 @@
       "details": {
         "description": "Created {created}"
       }
+    },
+    "fees": {
+      "title": "Plans and fees",
+      "description": "Changes apply from the next sale.",
+      "platformFees": "Platform fees",
+      "takenFirst": "Taken first from every sale.",
+      "edit": "Edit",
+      "teacher": "Fee for teachers",
+      "academy": "Fee for academies",
+      "editTitle": "Edit platform fees",
+      "editHint": "The new fees apply to every future sale, for all teachers and academies. Past sales do not change.",
+      "teacherPercent": "Fee for teachers %",
+      "academyPercent": "Fee for academies %"
     }
   },
   "errors": {
@@ -625,7 +685,12 @@
       "getLecture": "Couldn't load the lecture.",
       "saveLecture": "Couldn't save the lecture.",
       "deleteLecture": "Couldn't delete the lecture.",
-      "uploadFile": "Couldn't upload the file."
+      "uploadFile": "Couldn't upload the file.",
+      "changeCourseStatus": "Couldn't change the course status.",
+      "search": "Couldn't load the results.",
+      "setProfitShare": "Couldn't save the profit share.",
+      "getFees": "Couldn't load the fees.",
+      "updateFees": "Couldn't save the fees."
     }
   },
   "genders": {
@@ -731,7 +796,11 @@
       "deletedUser": "Deleted user",
       "notSet": "Not set",
       "setByAcademy": "Set by academy",
-      "free": "Free"
+      "free": "Free",
+      "lectureCount": "{count, plural, one {# lecture} other {# lectures}}",
+      "moreNamed": "More actions for {title}",
+      "priceAndPublish": "Price and publish",
+      "priceAndPublishNamed": "Price and publish {title}"
     },
     "list": {
       "newCourse": "New course",
@@ -741,7 +810,9 @@
       "allStatuses": "All statuses",
       "filterByOwner": "Filter by academy",
       "allOwners": "Mine and academies",
-      "noMatch": "No courses match these filters."
+      "noMatch": "No courses match these filters.",
+      "filterByTeacher": "Filter by teacher",
+      "allTeachers": "All teachers"
     },
     "teaching": {
       "title": "Teaching",
@@ -811,7 +882,8 @@
       "sections": "Course sections",
       "tabs": {
         "details": "Details",
-        "curriculum": "Curriculum"
+        "curriculum": "Curriculum",
+        "publish": "Price and publish"
       },
       "edit": "Edit details",
       "introVideo": "Intro video",
@@ -860,13 +932,147 @@
       "delete": "Delete lecture",
       "deleteTitle": "Delete \"{title}\"?",
       "deleteBody": "Its images and its video are deleted too. This cannot be undone.",
-      "leaveBody": "Your changes to \"{title}\" will be lost."
+      "leaveBody": "Your changes to \"{title}\" will be lost.",
+      "needsBody": "This course is published, so the lecture needs text or a video."
     },
     "leave": {
       "title": "Leave without saving?",
       "body": "Your changes to \"{title}\" will be lost.",
       "stay": "Stay",
       "leave": "Leave"
+    },
+    "publish": {
+      "view": "View course page",
+      "live": "This course is published. Your changes are live for everyone.",
+      "priceTitle": "Price",
+      "price": "Course price",
+      "academySetsPrice": "The academy sets the price.",
+      "savePrice": "Save price",
+      "checklistTitle": "Before you publish",
+      "instant": "Publishing is instant. You can go back to draft until the first purchase.",
+      "academyPublishes": "The academy's owner or a moderator publishes this course.",
+      "action": "Publish course",
+      "statusTitle": "Course status",
+      "publishedBody": "This course is in the catalogue and can be bought.",
+      "unpublish": "Back to draft",
+      "close": "Close course",
+      "closedBody": "This course is closed. Nobody new can buy it, and it cannot be reopened."
+    },
+    "split": {
+      "studentPays": "Student pays",
+      "platformFee": "Platform fee",
+      "takenFirst": "Taken first",
+      "youReceive": "You receive",
+      "rest": "The rest",
+      "academy": "Academy",
+      "teacher": "Teacher",
+      "ofRest": "{percent}% of the rest",
+      "teacherAndAcademy": "Teacher and academy",
+      "shareRest": "Share the rest"
+    },
+    "checklist": {
+      "details": "Title, description and thumbnail",
+      "price": "The price is set",
+      "noPrice": "No price yet",
+      "lectures": "At least one lecture",
+      "noLectures": "Add at least one lecture",
+      "content": "Every lecture has content",
+      "emptyLecture": "\"{title}\" has no text or video",
+      "share": "The teacher has a profit share",
+      "noShare": "The teacher has no profit share yet",
+      "done": "Done:",
+      "missing": "Missing:",
+      "fix": "Fix",
+      "fixNamed": "Fix: {item}"
+    },
+    "close": {
+      "title": "Close \"{title}\"?",
+      "body": "It leaves the catalogue and nobody new can buy it. Students who own it keep access. A closed course cannot be reopened.",
+      "confirm": "Close course"
     }
+  },
+  "catalogue": {
+    "view": "View",
+    "viewNamed": "View {title}",
+    "teacherAt": "{teacher} at {academy}",
+    "coursesCount": "{count, plural, one {# course} other {# courses}}",
+    "publishedCount": "{count, plural, one {# published course} other {# published courses}}",
+    "loading": "Loading more…",
+    "end": "That is all.",
+    "noCourses": "No courses found.",
+    "noTeachers": "No teachers found.",
+    "noAcademies": "No academies found.",
+    "teacher": "Teacher",
+    "academy": "Academy",
+    "courses": "Courses",
+    "teachers": "Teachers",
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "about": "About this course",
+    "content": "Course content",
+    "moduleTitle": "{number, number}. {title}",
+    "lectures": "{count, plural, one {# lecture} other {# lectures}}",
+    "outlineCounts": "{modules, plural, one {# module} other {# modules}}, {lectures, plural, one {# lecture} other {# lectures}}",
+    "freeDemo": "Free demo",
+    "video": "Video",
+    "text": "Text",
+    "introVideo": "Intro video",
+    "lectureFacts": "{lectures, plural, one {# lecture} other {# lectures}}, {videos} with video",
+    "hasDemo": "Free demo lecture to try first",
+    "viewProfile": "View profile",
+    "viewProfileNamed": "View the profile of {name}",
+    "failed": {
+      "title": "We couldn't load this page",
+      "subtitle": "This may be a temporary problem. Try again."
+    },
+    "notFound": {
+      "course": {
+        "title": "Course not found",
+        "subtitle": "This course does not exist or is not available any more."
+      },
+      "teacher": {
+        "title": "Teacher not found",
+        "subtitle": "There is no teacher with published courses at this address."
+      },
+      "academy": {
+        "title": "Academy not found",
+        "subtitle": "There is no academy with published courses at this address."
+      }
+    }
+  },
+  "home": {
+    "title": "Learn from independent teachers and academies",
+    "intro": "Buy a course once and follow its lectures at your own pace.",
+    "browse": "Browse courses",
+    "newest": "Newest courses",
+    "seeMore": "See more",
+    "empty": "No courses yet."
+  },
+  "search": {
+    "open": "Search",
+    "box": "Search courses, teachers or academies",
+    "placeholder": "Search courses, teachers or academies…",
+    "results": "Search results",
+    "searching": "Searching…",
+    "noMatch": "No matches",
+    "resultCount": "{count, plural, one {# result} other {# results}}",
+    "showMore": "Show more results",
+    "courses": "Courses",
+    "teachers": "Teachers",
+    "academies": "Academies",
+    "resultsFor": "Results for \"{query}\"",
+    "title": "Search",
+    "seeMore": "See more",
+    "seeMoreOf": "See more {type}",
+    "filters": "Filters",
+    "show": "Show",
+    "price": "Price (USD)",
+    "from": "From",
+    "to": "To",
+    "published": "Published",
+    "apply": "Apply",
+    "reset": "Reset",
+    "clear": "Clear",
+    "coursesOnly": "Price and date filters apply only to courses, so teachers and academies are off."
   }
 }

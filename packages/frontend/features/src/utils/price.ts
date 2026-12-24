@@ -5,7 +5,7 @@ export const centsToInput = (cents: number | null) =>
   cents === null ? "" : String(cents / 100);
 
 /** Arabic-Indic digits and `٫` become Latin ones. A `,` is a decimal sign only before the last one or two digits. */
-const toLatinNumber = (value: string) =>
+export const toLatinNumber = (value: string) =>
   value
     .trim()
     .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
@@ -24,3 +24,8 @@ export function isValidPrice(value: string) {
     cents === 0 || (cents >= PAID_PRICE_MIN_CENTS && cents <= PRICE_MAX_CENTS)
   );
 }
+
+/** A limit of a price filter: any amount up to the highest price. */
+export const isValidPriceBound = (value: string) =>
+  /^\d+(\.\d{1,2})?$/.test(toLatinNumber(value)) &&
+  inputToCents(value) <= PRICE_MAX_CENTS;

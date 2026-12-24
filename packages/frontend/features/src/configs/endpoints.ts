@@ -146,3 +146,31 @@ export const deleteLectureByIdEndpoint = (lectureId: string) =>
   `${apiBaseUrl}/lectures/${lectureId}`;
 export const getLectureVideoEndpoint = (lectureId: string) =>
   `${apiBaseUrl}/lectures/${lectureId}/video`;
+
+// Publishing
+export const postPublishCourseEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/publish`;
+export const deletePublishCourseEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/publish`;
+export const postCloseCourseEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/close`;
+
+// Catalogue (public)
+export const getCatalogueCoursesEndpoint = () =>
+  `${apiBaseUrl}/catalogue/courses`;
+export const getCatalogueCourseEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/catalogue/courses/${courseId}`;
+export const getCatalogueTeachersEndpoint = () =>
+  `${apiBaseUrl}/catalogue/teachers`;
+export const getCatalogueTeacherEndpoint = (teacherId: string) =>
+  `${apiBaseUrl}/catalogue/teachers/${teacherId}`;
+export const getCatalogueAcademiesEndpoint = () =>
+  `${apiBaseUrl}/catalogue/academies`;
+export const getCatalogueAcademyEndpoint = (academyId: string) =>
+  `${apiBaseUrl}/catalogue/academies/${academyId}`;
+
+// Platform fees and profit shares
+export const getPlatformFeesEndpoint = () => `${apiBaseUrl}/platform-fees`;
+export const patchPlatformFeesEndpoint = () => `${apiBaseUrl}/platform-fees`;
+export const putProfitShareEndpoint = (academyId: string, userId: string) =>
+  `${apiBaseUrl}/academies/${academyId}/members/${userId}/profit-share`;

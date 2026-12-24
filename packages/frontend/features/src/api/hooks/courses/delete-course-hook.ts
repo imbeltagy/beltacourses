@@ -17,6 +17,7 @@ export function useDeleteCourse(courseId: string) {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.courses.lists(),
       });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.catalogue.all });
     },
   });
 }

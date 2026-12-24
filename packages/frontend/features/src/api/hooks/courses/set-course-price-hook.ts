@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { setCoursePriceAction } from "../../actions/courses/set-course-price-action";
-import { queryKeys } from "../../query-keys";
+import { refreshCourse } from "./refresh-course";
 
 /** Resolves to the action's result; a failure is `success: false`, not a throw. */
 export function useSetCoursePrice(courseId: string) {
@@ -11,15 +11,8 @@ export function useSetCoursePrice(courseId: string) {
   return useMutation({
     mutationFn: (priceCents: number) =>
       setCoursePriceAction(courseId, priceCents),
-    onSuccess: (result) => {
-      if (!result.success) return;
-
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.courses.detail(courseId),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.courses.lists(),
-      });
+    onSuccess: async (result) => {
+      if (result.success) await refreshCourse(queryClient, courseId);
     },
   });
 }
