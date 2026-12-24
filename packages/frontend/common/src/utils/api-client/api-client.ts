@@ -104,7 +104,17 @@ export class ApiClient {
   }
 
   /** Replaces the tokens. A dead session is ended, and the page reloads. */
-  static refreshSession(): Promise<RefreshResult> {
+  static async refreshSession(): Promise<RefreshResult> {
+    const result = await ApiClient.refreshOnce();
+    if (result.success) return result;
+
+    return ApiClient.fail(
+      { method: "POST", url: ApiClient.refreshUrl ?? "" },
+      result,
+    );
+  }
+
+  private static refreshOnce(): Promise<RefreshResult> {
     if (!ApiClient.refreshPromise) {
       const run = () => ApiClient.performRefresh();
 
@@ -181,7 +191,7 @@ export class ApiClient {
 
     try {
       if (!options?.guest && !useAuthStore.getState().accessToken) {
-        const refreshResult = await ApiClient.refreshSession();
+        const refreshResult = await ApiClient.refreshOnce();
 
         if (!refreshResult.success) {
           return ApiClient.fail(
@@ -240,7 +250,7 @@ export class ApiClient {
         !retried &&
         !options?.guest
       ) {
-        const refreshResult = await ApiClient.refreshSession();
+        const refreshResult = await ApiClient.refreshOnce();
 
         if (refreshResult.success) {
           return ApiClient.apiRequest<ResponseType>(url, method, options, true);
