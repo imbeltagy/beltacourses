@@ -1,7 +1,8 @@
 # Tenancy and course ownership
 
 - **Implements:** `008-course-authoring`, `017-teacher-website`, `018-exclusive-content`, `019-teacher-plans`, `023-academy-plans`
-- **Status:** Proposed — nothing is built
+- **Status:** Proposed. Tenants are built with teacher websites (T-019). Until then a course has `author_id` and
+  an optional `academy_id` (see [13](./13-courses.md)), and one migration will turn them into `tenant_id`.
 
 ## Two scopes
 

@@ -156,8 +156,8 @@ refused once the account is deleted.
 
 ## Later: courses and profit (024)
 
-- `courses.tenant_id` is the academy's tenant; `author_id` is the teacher, or null for a course made by
-  staff. Teachers control content only. Price, publishing, disabling and deletion belong to the owner and
+- `courses.academy_id` is the academy (a tenant later, see [07](./07-tenancy-and-courses.md)); `author_id` is the
+  teacher, or null for a course made by staff. Teachers control content only. Price, publishing, disabling and deletion belong to the owner and
   moderators.
 - One `share` per teacher per academy, on the membership. The system fee comes off first:
   `teacher = share × (price − system fee)`, and the academy keeps the rest. A course whose author has no

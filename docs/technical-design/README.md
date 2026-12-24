@@ -7,7 +7,7 @@ must not.
 Each document starts with a header:
 
 - **Implements** — the business story it serves.
-- **Status** — `Implemented`, `Proposed` or `Superseded`.
+- **Status** — `Implemented`, `Accepted` (decided, being built), `Proposed` or `Superseded`.
 
 Other docs: [`../file-structure.md`](../file-structure.md) is the repo map.
 
@@ -24,3 +24,6 @@ Other docs: [`../file-structure.md`](../file-structure.md) is the repo map.
 | [09-finance-service.md](./09-finance-service.md)                     | 010, 012, 013, 015, 020                  | Proposed    |
 | [10-resource-access.md](./10-resource-access.md)                     | 004, 022, 035 (024 later)                | Implemented |
 | [11-email-confirmation.md](./11-email-confirmation.md)               | 036 Email confirmation                   | Implemented |
+| [12-services-and-modules.md](./12-services-and-modules.md)           | All features                             | Accepted    |
+| [13-courses.md](./13-courses.md)                                     | 008, 009, 011, 014, 034, 037, 024        | Accepted    |
+| [14-purchases.md](./14-purchases.md)                                 | 012, 015, 038, 024                       | Accepted    |

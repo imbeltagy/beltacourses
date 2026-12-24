@@ -1,7 +1,7 @@
 # Finance service
 
 - **Implements:** `010-wallets`, `012-course-purchase`, `013-wallet-withdrawal`, `015-refunds`, `020-multi-currency`
-- **Status:** Proposed — nothing is built
+- **Status:** Proposed — nothing is built. The app side of a purchase is in [14](./14-purchases.md)
 
 `apps/finance` is a small API in front of Formance Ledger. It is the only thing that talks to the
 ledger, and it exposes a few strict endpoints, one per business case, never raw ledger access.

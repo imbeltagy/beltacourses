@@ -2,11 +2,14 @@
 
 `draft` → `published` → `closed`
 
-Closing is covered in 034.
+Closing is covered in 034. A closed course cannot be reopened yet.
 
 ### Publish
 
 Instant, no review step. The course appears in the catalogue and can be purchased. The person publishing needs a confirmed email (036).
+
+A course can be published when it has a title, a description, a thumbnail, a price and at least one lecture, and
+every lecture has content or a video. An academy course also needs a profit share for its writer (024).
 
 ### Back to draft
 

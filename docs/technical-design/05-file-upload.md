@@ -5,7 +5,7 @@
 
 ## Shape
 
-`StorageService` in `@repo/backend/storage` is the only writer to the S3 bucket. Every object has
+`StorageService` in `apps/api/src/storage` is the only writer to the S3 bucket. Every object has
 exactly one metadata row in Postgres, and that row's id **is** the file id used everywhere else. Nothing
 outside the module deals with buckets, keys or vendors.
 
@@ -31,10 +31,22 @@ controller (api) → StorageService → StorageRepository → Prisma
 - **Hard delete** (object + row) has no HTTP endpoint. Only the cleanup worker calls it. With no auth at
   the time of writing, an HTTP hard delete would have been a public irreversible operation.
 
+## Links
+
+`files.linked_at` says that something saved uses the file. It is stored on the file because this service will
+have its own database ([12](./12-services-and-modules.md)) and cannot look for references elsewhere.
+
+- An upload starts unlinked. The feature that saves the file id links it, and unlinks (soft-deletes) it when it
+  is no longer used.
+- `uploaded_by` holds the uploader. A feature accepts a new file id only from its uploader, so nobody can use
+  another person's private video by guessing or copying its id.
+- The migration links every file that exists.
+
 ## Cleanup worker
 
 - BullMQ `FileCleanupProcessor`, schedule registered with `upsertJobScheduler` in `onModuleInit`
-  (weekly, Sunday 00:00). No retention window: a soft-deleted file goes on the next run.
+  (weekly, Sunday 00:00). It removes a file when `deleted_at` is set, or when `linked_at` is empty and the file is
+  older than 7 days. The 7 days protect an editor that stays open for days before it is saved.
 - Pages through rows (100 per page) so memory stays bounded for any backlog.
 - Idempotent: an object already gone from S3 still has its row removed; a crash mid-page is safe to
   re-run. A failing file is logged and left for the next run; the run reports removed/failed counts.
@@ -45,5 +57,5 @@ controller (api) → StorageService → StorageRepository → Prisma
 | ---------------------------------- | ----------------------------------------------------------------------------------- |
 | Stable public `url` column         | Phase 1 content (avatars, banners, covers) is public. Private files: see video doc. |
 | Weekly cleanup, no retention       | Matches the previous service. Cost: a soft delete is unrecoverable within a week.   |
-| No size / mime allow-list yet      | Configuration, not code. The old service never enforced one either. Still open.     |
+| Allow-list by content              | The type is read from the first bytes. Images 5 MB, MP4 200 MB. No SVG.             |
 | Ownership checks left to consumers | The service has no notion of owners; feature modules add access rules.              |

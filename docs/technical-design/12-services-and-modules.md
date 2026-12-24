@@ -1,0 +1,56 @@
+# Services and modules
+
+- **Implements:** no story, a technical decision for every feature
+- **Status:** Accepted for modules and events. Service calls are a proposal. See [Open](#open).
+
+## Direction
+
+The API is one app made of modules that can be split later. A module becomes its own app only for a reason, such as
+load or isolation. Two are split: uploads (heavy traffic) and finance ([09](./09-finance-service.md)).
+
+## Rules for a module
+
+- It owns its tables. No other module reads or joins them.
+- It stores plain ids of rows in other modules, without a foreign key or a Prisma relation.
+- **To ask** another module something, it calls that module's one public facade, such as `IamFacade`.
+- **To react** to another module, it handles an event. The sender does not know who listens.
+
+The cost: the database does not guard links between modules, and a list that filters on another module's data takes
+two steps.
+
+`academies` still shares relations with users. It becomes part of `iam`, so both use one datasource.
+
+## Events
+
+An event is saved in the same transaction as the change it reports, so a crash cannot lose it.
+
+- `outbox_events`: `name`, `payload`, `created_at`, `processed_at?`.
+- After the commit, a BullMQ job delivers it to its handlers. A repeatable job picks up what was missed.
+- A failed handler is retried. **A handler must accept the same event twice.**
+- An event is a fact in the past, `purchase.completed`, and carries ids, not whole rows.
+
+## Datasources
+
+A step is taken only when it is needed:
+
+1. One database, and the rules above.
+2. One datasource per module, each with its own Prisma schema and migrations.
+3. Its own app and database.
+
+The upload service starts at step 3. In development `UPLOADS_DATABASE_URL` points to the same database with
+another Postgres schema, so a query across the two fails there too.
+
+## Calls between services (proposal)
+
+- Each app has its own secret and signs a short JWT: `iss` (caller), `aud` (receiver), `exp` in about a minute.
+- The receiver checks it with an app guard, apart from the user guard.
+- When a call is made for a user, the user's id is in the body. The app token proves who calls, never who the user
+  is.
+- Every write takes an idempotency key, so a retry is safe.
+
+## Open
+
+- Whether each module has an `InternalApi` (only app tokens) and an `ExternalApi` (users and apps), both implemented
+  by its facade.
+- Central access control, see [10](./10-resource-access.md).
+- One shared secret per pair of apps, or key pairs.

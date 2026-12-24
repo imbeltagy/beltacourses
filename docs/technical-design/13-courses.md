@@ -1,0 +1,70 @@
+# Courses
+
+- **Implements:** `008`, `009`, `011`, `014`, `034`, `037`, and the course part of `024`
+- **Status:** Accepted, being built
+- **Builds on:** [05](./05-file-upload.md), [06](./06-video-upload-and-fetching.md),
+  [10](./10-resource-access.md), [12](./12-services-and-modules.md)
+
+One module, `apps/api/src/courses`. It holds courses, modules, lectures, the saved and owned lists, progress and the
+catalogue. Purchases are in [14](./14-purchases.md).
+
+## Model
+
+Ids of users, academies and files are plain columns.
+
+| Table                 | Columns                                                                                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `courses`             | `title`, `description`, `introduction` (Markdown), `thumbnail_id`, `thumbnail_url`, `intro_video_id?`, `price_cents?`, `status` (`draft`, `published`, `closed`), `published_at?`, `closed_at?`, `author_id?`, `academy_id?`, `deleted_at?`, timestamps |
+| `course_modules`      | `course_id`, `title`, `description?`, `position`                                                                                                                                                                                                        |
+| `lectures`            | `course_id`, `module_id`, `title`, `description?`, `content`, `video_id?`, `is_demo`, `position`                                                                                                                                                        |
+| `course_files`        | `file_id`, `url`, `course_id`, `lecture_id?`: which text uses which image                                                                                                                                                                               |
+| `saved_courses`       | `user_id`, `course_id`                                                                                                                                                                                                                                  |
+| `owned_courses`       | `user_id`, `course_id`, `purchase_id`                                                                                                                                                                                                                   |
+| `lecture_completions` | `user_id`, `lecture_id`, `course_id`, `completed_at?`                                                                                                                                                                                                   |
+
+- Money is integer cents, as in [09](./09-finance-service.md).
+- A course has an `author_id`, an `academy_id`, or both. With only `academy_id`, the academy's staff made it.
+
+## Images in Markdown
+
+The Markdown holds the public URL. On save, inside one transaction:
+
+1. Read the image URLs from the Markdown.
+2. An image that is not from our storage is refused with `INVALID_CONTENT_IMAGE`, because its owner could change it
+   or track readers.
+3. A URL new to this text must belong to a file the caller uploaded, or to another text of the same course.
+4. Write the `course_files` rows of this text, and the events that link the new files and release a file that no
+   text uses any more.
+
+`course_files` allows one image in two lectures: removing it from one keeps it in the other.
+
+## Who holds what
+
+| Who                                 | Permissions                                              |
+| ----------------------------------- | -------------------------------------------------------- |
+| Writer of their own course          | all of the below                                         |
+| Writer in an academy, active member | `courses:read`, `courses:read_content`, `courses:update` |
+| Writer who left the academy         | `courses:read`, `courses:read_content`                   |
+| Academy owner and moderator         | all of the below                                         |
+| Student who owns the course         | `courses:read`, and lectures through the progress gate   |
+| Admin                               | what the group holds                                     |
+
+All: `courses:read`, `courses:read_content`, `courses:update`, `courses:set_price`, `courses:publish` (also back to
+draft), `courses:close`, `courses:delete`.
+
+- `courses:read` is about the management view. The public page of a published course needs no permission.
+- A new course for an academy needs `academies:create_course`: owner, moderators and teachers. A new course of one's
+  own needs the main role `teacher`.
+
+## Progress
+
+- A completion row means the lecture was completed at least once. Undoing empties `completed_at` and keeps the row,
+  so the next lecture stays open.
+- A lecture is open when it is the first one, when it has a row itself, or when the one before it has a row.
+- Percentage: rows with `completed_at` divided by the lectures of the course now.
+
+## Catalogue
+
+Public endpoints, one per type: courses, teachers and academies. The page asks only for the selected types. Matching
+uses Postgres `ILIKE`. Teachers and academies are found in two steps: the ids that have a published course, then
+their names from the iam and academies facades.

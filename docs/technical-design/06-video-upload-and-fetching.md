@@ -1,7 +1,7 @@
 # Video upload and fetching
 
 - **Implements:** `007-video-upload`, `014-progress-tracking` (access gate)
-- **Status:** Proposed — nothing is built yet
+- **Status:** Accepted, in three steps — see [Order](#order)
 - **Builds on:** [05-file-upload.md](./05-file-upload.md)
 - **Blocks:** course authoring and purchase. No paid content may be uploaded before this lands.
 
@@ -9,6 +9,14 @@
 
 The file service stores a permanent public `url`. For a paid lecture that leaks forever the moment one
 buyer shares the link, and a single-request upload cannot carry a large video reliably.
+
+## Order
+
+1. **Private files and one-request upload** (T-039): sections 1 and 3, and `POST /storage/videos` for one MP4 up to
+   200 MB, streamed through a temporary file so it never sits in memory.
+2. **Resumable upload** (T-006): section 2, in the upload service of
+   [12](./12-services-and-modules.md), MP4 up to 5 GB.
+3. **Streaming** (T-046): replaces what section 3 returns. Nothing else changes.
 
 ## 1. Public vs private objects
 
@@ -32,8 +40,11 @@ Video bypasses the API for the bytes: the API only brokers the S3 multipart prot
 Data model: `MultiPartUpload` (file id, S3 upload id, last activity) and `UploadedPart` (upload id,
 part number, ETag), as in the previous backend.
 
+**Client:** Uppy with its S3 multipart and Golden Retriever plugins. It shows progress, pauses, retries a failed
+part, and continues after a reload by asking which parts exist.
+
 **Idle cleanup:** a BullMQ worker, scheduled with `upsertJobScheduler`, aborts uploads idle for more than
-**2 hours** and deletes their rows. Idempotent in the same way as the file cleanup worker.
+**4 hours** and deletes their rows. Idempotent in the same way as the file cleanup worker.
 
 ## 3. Fetching (private playback)
 
@@ -46,12 +57,15 @@ GET /lectures/:id/video  →  access check  →  presigned GET URL (short TTL)
 Access check, in order:
 
 1. Demo lecture → allowed for anyone.
-2. Otherwise the student must own the course (owned list) — closed courses included.
-3. The lecture must be unlocked for that student (progress sequence).
-4. Owning teacher / authorized admin may always fetch.
+2. The writer of the course, the academy's owner and moderators, and an admin with the permission → allowed.
+3. Otherwise the student must own the course (owned list) — closed courses included.
+4. The lecture must be unlocked for that student (progress sequence).
 
 A locked lecture serves neither video nor content (business story 014).
 
+- **Player:** Video.js 10 (`@videojs/react`). The page shows a poster and asks for the URL only when the person
+  presses play. It plays HLS too, so step 3 keeps it.
+- The intro video of a published course is private in storage too, and its URL is given to anyone.
 - TTL: minutes, long enough to start playback; the player re-requests on expiry. Exact value is a
   config, not a constant.
 - The presigned URL is the capability: it is not logged and not cached by the API.
@@ -89,6 +103,5 @@ Not decided. Serves stories 025 and 026. Live video is bought from a provider, n
 
 ## Open questions
 
-- Maximum video size and allowed mime types.
 - Whether `ready` waits on a virus/format check.
 - Whether to launch with one live mode or both.

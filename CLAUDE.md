@@ -124,13 +124,22 @@ classes used only inside a package silently produce no CSS.
 This is the first decision for any backend feature.
 
 **Used by more than one app** → `packages/backend/src/<name>/`, imported as `@repo/backend/<name>`.
-Example: the storage service — the API, and later a worker or admin app, all upload files.
+Example: the email service.
 
 **Used by exactly one app** → keep it inside that app, e.g. `apps/api/src/iam/modules/user/`. Do not put it in
 `packages/backend` "in case someone needs it later." Move it when a second app actually needs it.
 
 When unsure, start app-local. Promoting later is a file move; demoting is a dependency cleanup across
 every consumer.
+
+## Modules
+
+Rules and reasons: [`docs/technical-design/12-services-and-modules.md`](./docs/technical-design/12-services-and-modules.md).
+
+- A module never reads or joins another module's tables. It stores plain ids, without a Prisma relation.
+- To ask another module, inject its facade. To react to it, handle an event from the outbox.
+- A handler must accept the same event twice.
+- `academies` and `iam` still share relations. Do not add new ones.
 
 ## Rules for services in `packages/backend`
 

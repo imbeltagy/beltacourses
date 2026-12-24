@@ -13,3 +13,7 @@ A website for the teacher. Courses still live in our academy and students sign i
 A website whose courses exist only there, with separate student accounts.
 
 Plan capabilities are enforced across the API, and pricing/fees are configurable.
+
+## Platform fee
+
+The platform fee is part of the plan. Until plans exist there is one fee for teachers and one for academies (038).

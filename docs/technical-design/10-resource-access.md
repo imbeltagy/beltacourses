@@ -145,6 +145,32 @@ lecture inherits it.
 - A list scoped to a parent (`GET /courses/:courseId/lectures`) checks the parent once, then filters by
   `course_id`.
 
+## Courses
+
+Courses follow this design. Two details differ from the lecture example above:
+
+- Permissions are plural like the others: `courses:read_content`, `courses:update`. A lecture and a module have no
+  permissions of their own. The route names the lecture, and the policy answers with the permissions on its course.
+- The writer keeps `courses:read_content` after leaving the academy, and loses `courses:update`.
+
+The table of who holds what is in [13](./13-courses.md).
+
+## Central access control (open)
+
+Not decided. As the rules grow and services split, no service should know who the caller is or hold rules of its
+own. It should only ask whether the action is allowed.
+
+Proposal, to discuss:
+
+- One access module owns every policy and answers `can(user, action, resource)` and, for lists,
+  `scope(user, action, resourceType)`.
+- Each module supplies facts about its own data (writer, academy, status), never a decision.
+- Another service asks over HTTP with its app token ([12](./12-services-and-modules.md)).
+- Rules that are the same for everyone, such as "no return to draft after a purchase", stay in the services.
+- The rules on the target's role, now in the academies services, move into the policies.
+- Alternative: a permission server such as OpenFGA, which stores relations and answers both questions. It costs one
+  more service to run and relations to keep in step.
+
 ## Open
 
 - Whether a refused read returns `NOT_FOUND` instead of `FORBIDDEN`, so it does not reveal the resource
