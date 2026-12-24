@@ -65,7 +65,8 @@
     "groupAssignmentUpdated": "Group updated. The admin will be signed out of their sessions.",
     "passwordSaved": "Your password was saved.",
     "roleChanged": "Your account was changed.",
-    "academyCreated": "Academy created."
+    "academyCreated": "Academy created.",
+    "memberRemoved": "Member removed."
   },
   "roles": {
     "student": "Student",
@@ -264,6 +265,38 @@
     "create": {
       "title": "Create academy",
       "description": "You become its owner and can invite teachers and moderators."
+    },
+    "allRoles": "All roles",
+    "allStatuses": "All statuses",
+    "filterByRole": "Filter by role",
+    "filterByStatus": "Filter by status",
+    "actions": "Actions",
+    "tabs": {
+      "edit": "Edit",
+      "details": "Details",
+      "members": "Members",
+      "invitations": "Invitations"
+    },
+    "members": {
+      "searchPlaceholder": "Search name or email…",
+      "searchLabel": "Search members",
+      "columns": {
+        "name": "Name",
+        "role": "Role",
+        "status": "Status",
+        "joined": "Joined",
+        "left": "Left"
+      },
+      "status": {
+        "active": "Active",
+        "left": "Left"
+      },
+      "empty": "No members match these filters.",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "removeTitle": "Remove {name}?",
+      "removeBody": "They lose access to {academy}, and we email them about it. You can invite them again later.",
+      "removeConfirm": "Yes, remove"
     }
   },
   "nav": {

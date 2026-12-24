@@ -65,7 +65,8 @@
     "groupAssignmentUpdated": "تم تحديث المجموعة. سيتم تسجيل خروج المسؤول من جلساته.",
     "passwordSaved": "تم حفظ كلمة المرور.",
     "roleChanged": "تم تغيير حسابك.",
-    "academyCreated": "تم إنشاء الأكاديمية."
+    "academyCreated": "تم إنشاء الأكاديمية.",
+    "memberRemoved": "تمت إزالة العضو."
   },
   "roles": {
     "student": "طالب",
@@ -264,6 +265,38 @@
     "create": {
       "title": "إنشاء أكاديمية",
       "description": "ستصبح مالكها، ويمكنك دعوة المعلّمين والمشرفين."
+    },
+    "allRoles": "كل الأدوار",
+    "allStatuses": "كل الحالات",
+    "filterByRole": "تصفية حسب الدور",
+    "filterByStatus": "تصفية حسب الحالة",
+    "actions": "الإجراءات",
+    "tabs": {
+      "edit": "تعديل",
+      "details": "التفاصيل",
+      "members": "الأعضاء",
+      "invitations": "الدعوات"
+    },
+    "members": {
+      "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني…",
+      "searchLabel": "بحث في الأعضاء",
+      "columns": {
+        "name": "الاسم",
+        "role": "الدور",
+        "status": "الحالة",
+        "joined": "تاريخ الانضمام",
+        "left": "تاريخ المغادرة"
+      },
+      "status": {
+        "active": "نشط",
+        "left": "غادر"
+      },
+      "empty": "لا يوجد أعضاء يطابقون هذه المرشحات.",
+      "remove": "إزالة",
+      "removeNamed": "إزالة {name}",
+      "removeTitle": "هل تريد إزالة {name}؟",
+      "removeBody": "سيفقد هذا العضو الوصول إلى {academy}، وسنرسل إليه بريدًا إلكترونيًا بذلك. يمكنك دعوته مرة أخرى لاحقًا.",
+      "removeConfirm": "نعم، أزِل"
     }
   },
   "nav": {
