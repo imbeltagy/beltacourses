@@ -37,6 +37,7 @@ export function useRegisterAcademySubmit({
 
     if (result.success) {
       setStep("academy");
+      academyForm.setFocus("academy_name");
     } else if (result.error === EMAIL_ALREADY_EXISTS) {
       showEmailUsed();
     } else {
@@ -65,11 +66,17 @@ export function useRegisterAcademySubmit({
       type: EMAIL_USED,
       message: t("emailUsed"),
     });
+    accountForm.setFocus("email");
+  }
+
+  function backToAccount() {
+    setStep("account");
+    accountForm.setFocus("name");
   }
 
   return {
     step,
-    backToAccount: () => setStep("account"),
+    backToAccount,
     isEmailUsed: accountForm.formState.errors.email?.type === EMAIL_USED,
     account: {
       form: accountForm,
