@@ -615,5 +615,49 @@
       },
       "submit": "Yes, change my account"
     }
+  },
+  "markdownEditor": {
+    "mode": "{label}: how to edit it",
+    "text": "Text",
+    "markdown": "Markdown",
+    "save": "Save",
+    "unreadable": "This text uses Markdown that cannot be shown with formatting. You can edit it here.",
+    "length": "{length, number} / {max, number}",
+    "toolbar": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "heading": "Heading",
+      "bold": "Bold",
+      "italic": "Italic",
+      "link": "Link",
+      "bulletedList": "Bulleted list",
+      "numberedList": "Numbered list",
+      "quote": "Quote",
+      "code": "Code",
+      "codeBlock": "Code block",
+      "image": "Image",
+      "addImage": "Add an image"
+    },
+    "link": {
+      "add": "Add a link",
+      "edit": "Edit the link",
+      "url": "Link address",
+      "text": "Text to show",
+      "remove": "Remove link"
+    },
+    "image": {
+      "uploading": "Uploading {name}",
+      "failed": "{name} was not uploaded",
+      "remove": "Remove",
+      "addAlt": "Add a description",
+      "editAlt": "Edit description",
+      "altTitle": "Image description",
+      "altLabel": "Description",
+      "altHelper": "Read aloud to people who cannot see the image."
+    },
+    "codeBlock": {
+      "label": "Code",
+      "remove": "Remove the code block"
+    }
   }
 }
