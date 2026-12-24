@@ -2,10 +2,8 @@ import { LocaleSwitcher } from "@repo/frontend/components/locale-switcher";
 import { Logo } from "@repo/frontend/components/logo";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { imgUrl } from "@repo/frontend/utils/img-url";
-import { GuestLinks } from "./components/guest-links";
-import { SignedInMenu } from "./components/signed-in-menu";
 
-export function AppHeader({ isSignedIn }: { isSignedIn: boolean }) {
+export function AppHeader({ children }: { children: React.ReactNode }) {
   return (
     <header className="flex h-16 items-center justify-between gap-2 border-b px-4 sm:px-6">
       <Link href="/" className="shrink-0">
@@ -20,7 +18,7 @@ export function AppHeader({ isSignedIn }: { isSignedIn: boolean }) {
 
       <div className="flex items-center gap-2 max-sm:gap-1">
         <LocaleSwitcher className="max-sm:px-1.5" />
-        {isSignedIn ? <SignedInMenu /> : <GuestLinks />}
+        {children}
       </div>
     </header>
   );
