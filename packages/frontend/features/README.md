@@ -47,8 +47,8 @@ src/
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps
 ├── utils/               localize-error, action-error, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
-└── hooks/               use-query-state, use-hydrated, use-send-reset-link,
-                         use-send-confirmation-email
+└── hooks/               use-query-state, use-gender-options, use-hydrated,
+                         use-send-reset-link, use-send-confirmation-email
 ```
 
 ### The page triad
