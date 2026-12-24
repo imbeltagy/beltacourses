@@ -105,6 +105,19 @@ describe('UserMapper', () => {
     });
   });
 
+  it('toCurrentUserDto adds the permissions to the details', () => {
+    const user = { ...userRow(), academy_memberships: [] };
+
+    const dto = UserMapper.toCurrentUserDto(user, ['academies:read']);
+
+    expect(dto).toMatchObject({
+      id: 'user-1',
+      academies: [],
+      permissions: ['academies:read'],
+    });
+    expect(dto).not.toHaveProperty('hashed_password');
+  });
+
   it('toListDto maps every row and keeps the meta', () => {
     const result = UserMapper.toListDto({
       data: [userRow()],

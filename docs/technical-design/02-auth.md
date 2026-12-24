@@ -231,6 +231,8 @@ to show in this order:
   `super_admin` bypasses the permission check.
 - `request.user` is `{ id, email, emailConfirmed, name, role, sid, groupId, permissions }`; for clients
   `groupId` is `null` and `permissions` is `[]`. `@CurrentUser()` returns it, or `null` on a public route.
+- `GET /users/me` also returns `permissions`, taken from the session, so the admin app knows what to show. It is
+  empty for clients and for `super_admin`, whose role stands for everything. No other user response has it.
 - Permissions are `resource:action` strings with per-segment `*` wildcards (Apache Shiro
   convention), from a hardcoded catalog covering `users`, `groups` and `academies`. Matching lives in
   `hasAllPermissions`.

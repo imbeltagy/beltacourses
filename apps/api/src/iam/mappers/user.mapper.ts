@@ -1,5 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import type { Paginated } from '@repo/backend/pagination';
+import { CurrentUserResponseDto } from '../dto/response/current-user.dto';
 import { ListUsersResponseDto } from '../dto/response/list-users.dto';
 import { UserDetailsResponseDto } from '../dto/response/user-details.dto';
 import { UserResponseDto } from '../dto/response/user.dto';
@@ -14,15 +15,20 @@ export class UserMapper {
   }
 
   static toDetailsDto(user: UserDetails): UserDetailsResponseDto {
-    const academies =
-      user.academy_memberships?.map(({ academy, role }) => ({
-        ...academy,
-        role,
-      })) ?? null;
-
     return plainToInstance(
       UserDetailsResponseDto,
-      { ...user, academies },
+      { ...user, academies: UserMapper.academiesOf(user) },
+      { excludeExtraneousValues: true },
+    );
+  }
+
+  static toCurrentUserDto(
+    user: UserDetails,
+    permissions: readonly string[],
+  ): CurrentUserResponseDto {
+    return plainToInstance(
+      CurrentUserResponseDto,
+      { ...user, academies: UserMapper.academiesOf(user), permissions },
       { excludeExtraneousValues: true },
     );
   }
@@ -31,5 +37,12 @@ export class UserMapper {
     return plainToInstance(ListUsersResponseDto, page, {
       excludeExtraneousValues: true,
     });
+  }
+
+  private static academiesOf({ academy_memberships }: UserDetails) {
+    return (
+      academy_memberships?.map(({ academy, role }) => ({ ...academy, role })) ??
+      null
+    );
   }
 }

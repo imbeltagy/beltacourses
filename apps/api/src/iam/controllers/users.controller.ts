@@ -39,6 +39,7 @@ import { AssignUserGroupDto } from '../dto/request/assign-user-group.dto';
 import { CreateUserDto } from '../dto/request/create-user.dto';
 import { ListUsersQueryDto } from '../dto/request/list-users.dto';
 import { UpdateUserDto } from '../dto/request/update-user.dto';
+import { CurrentUserResponseDto } from '../dto/response/current-user.dto';
 import { ListUsersResponseDto } from '../dto/response/list-users.dto';
 import { UserDetailsResponseDto } from '../dto/response/user-details.dto';
 import { UserResponseDto } from '../dto/response/user.dto';
@@ -95,12 +96,12 @@ export class UsersController {
   @Get('me')
   @Auth({ public: false, ignore_email_confirmation: true })
   @ApiOperation({ summary: 'Get my own profile' })
-  @ApiOkResponse({ type: UserDetailsResponseDto })
+  @ApiOkResponse({ type: CurrentUserResponseDto })
   async getMe(
     @CurrentUser() user: RequestUser,
-  ): Promise<UserDetailsResponseDto> {
+  ): Promise<CurrentUserResponseDto> {
     const profile = await this.iam.getUser(user.id, user);
-    return UserMapper.toDetailsDto(profile);
+    return UserMapper.toCurrentUserDto(profile, user.permissions);
   }
 
   @Patch('me')

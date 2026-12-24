@@ -7,6 +7,7 @@ import type {
 } from '../../../src/iam/types/auth.types';
 import { UsersController } from '../../../src/iam/controllers/users.controller';
 import { IamFacade } from '../../../src/iam/iam.facade';
+import { CurrentUserResponseDto } from '../../../src/iam/dto/response/current-user.dto';
 import { UserDetailsResponseDto } from '../../../src/iam/dto/response/user-details.dto';
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
 import { userRow } from '../../helpers/rows';
@@ -111,6 +112,7 @@ describe('UsersController', () => {
     expect(result).toBeInstanceOf(UserDetailsResponseDto);
     expect(result).toMatchObject({ id: 'user-1' });
     expect(result).not.toHaveProperty('hashed_password');
+    expect(result).not.toHaveProperty('permissions');
     expect(iam.getUser).toHaveBeenCalledWith('user-1', REQUEST_USER);
   });
 
@@ -146,6 +148,19 @@ describe('UsersController', () => {
     await controller.getMe(REQUEST_USER);
 
     expect(iam.getUser).toHaveBeenCalledWith('user-1', REQUEST_USER);
+  });
+
+  it('getMe returns the permissions the guard put on the request', async () => {
+    iam.getUser.mockResolvedValue(details());
+
+    const result = await controller.getMe({
+      ...REQUEST_USER,
+      role: Role.admin,
+      permissions: ['academies:*'],
+    });
+
+    expect(result).toBeInstanceOf(CurrentUserResponseDto);
+    expect(result.permissions).toEqual(['academies:*']);
   });
 
   it('updateMe updates the token-derived user, never a path id', async () => {
