@@ -45,6 +45,11 @@
     }
   }
 
+  /* The library draws an empty placeholder with the classes of the text, which shows as a second box. */
+  .markdown-editor__content:not([contenteditable]):not([aria-busy] *) {
+    display: none;
+  }
+
   .markdown-editor__toolbar-placeholder {
     /* On a phone the toolbar takes two rows. */
     height: 4.75rem;
