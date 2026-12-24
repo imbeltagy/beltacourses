@@ -82,13 +82,15 @@ export class StorageService {
     file: FileOnDisk,
     uploaderId: string,
   ): Promise<FileMetadata> {
+    let body: Readable | undefined;
     try {
       const type = detectFileType(await readHead(file.path));
       if (type !== 'video/mp4') {
         throw new AppException(ErrorCode.UNSUPPORTED_FILE_TYPE);
       }
+      body = createReadStream(file.path);
       return await this.save({
-        body: createReadStream(file.path),
+        body,
         type,
         name: file.originalname,
         size: file.size,
@@ -97,6 +99,8 @@ export class StorageService {
         linked_at: null,
       });
     } finally {
+      // S3 may fail without reading to the end, which would leave the file open.
+      body?.destroy();
       await unlink(file.path).catch((error: unknown) =>
         this.logger.error(`Could not remove ${file.path}`, error),
       );
