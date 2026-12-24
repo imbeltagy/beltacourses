@@ -158,11 +158,18 @@ export class UsersController {
   @Delete(':id')
   @HttpCode(204)
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_DELETE })
-  @ApiOperation({ summary: 'Soft-delete a user' })
+  @ApiOperation({
+    summary: 'Soft-delete a user',
+    description: 'Also ends their academy memberships.',
+  })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
     description: 'Unknown id, or already deleted.',
+  })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: '`USER_OWNS_ACADEMY`: the user owns an academy.',
   })
   delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.iam.deleteUser(id);

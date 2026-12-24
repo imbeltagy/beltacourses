@@ -24,6 +24,8 @@ describe('UserService', () => {
   let repository: {
     create: jest.Mock;
     findById: jest.Mock;
+    findDetails: jest.Mock;
+    ownsAcademy: jest.Mock;
     findIdByEmail: jest.Mock;
     findByEmailWithPassword: jest.Mock;
     findMany: jest.Mock;
@@ -39,6 +41,8 @@ describe('UserService', () => {
     repository = {
       create: jest.fn(),
       findById: jest.fn(),
+      findDetails: jest.fn(),
+      ownsAcademy: jest.fn().mockResolvedValue(false),
       findIdByEmail: jest.fn(),
       findByEmailWithPassword: jest.fn(),
       findMany: jest.fn(),
@@ -464,6 +468,15 @@ describe('UserService', () => {
       await expect(service.softDelete('unknown')).rejects.toThrow(
         errorWith(ErrorCode.USER_NOT_FOUND),
       );
+    });
+
+    it('refuses the owner of an academy', async () => {
+      repository.ownsAcademy.mockResolvedValue(true);
+
+      await expect(service.softDelete('user-1')).rejects.toThrow(
+        errorWith(ErrorCode.USER_OWNS_ACADEMY),
+      );
+      expect(repository.softDelete).not.toHaveBeenCalled();
     });
 
     it('resolves when the row transitioned', async () => {

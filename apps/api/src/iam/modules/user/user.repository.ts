@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
-import type { Prisma, User } from '@repo/db';
+import { AcademyRole, type Prisma, type User } from '@repo/db';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
 
@@ -107,11 +107,27 @@ export class UserRepository {
     return result.count;
   }
 
-  async softDelete(id: string): Promise<number> {
-    const result = await this.prisma.client.user.updateMany({
-      where: { id, deleted_at: null },
-      data: { deleted_at: new Date() },
+  async ownsAcademy(id: string): Promise<boolean> {
+    const ownership = await this.prisma.client.academyMember.findFirst({
+      where: { user_id: id, role: AcademyRole.owner, deleted_at: null },
+      select: { id: true },
     });
-    return result.count;
+    return ownership !== null;
+  }
+
+  /** Also ends the user's academy memberships. Returns how many users changed: 0 or 1. */
+  async softDelete(id: string): Promise<number> {
+    const deleted_at = new Date();
+    const [users] = await this.prisma.client.$transaction([
+      this.prisma.client.user.updateMany({
+        where: { id, deleted_at: null },
+        data: { deleted_at },
+      }),
+      this.prisma.client.academyMember.updateMany({
+        where: { user_id: id, deleted_at: null },
+        data: { deleted_at },
+      }),
+    ]);
+    return users.count;
   }
 }

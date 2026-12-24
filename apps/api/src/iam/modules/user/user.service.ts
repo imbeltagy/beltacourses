@@ -184,6 +184,9 @@ export class UserService {
   }
 
   async softDelete(id: string): Promise<void> {
+    if (await this.usersRepository.ownsAcademy(id)) {
+      throw new AppException(ErrorCode.USER_OWNS_ACADEMY);
+    }
     const changed = await this.usersRepository.softDelete(id);
     if (changed === 0) throw new AppException(ErrorCode.USER_NOT_FOUND);
   }
