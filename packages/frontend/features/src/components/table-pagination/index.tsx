@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Pagination, Select } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
@@ -20,6 +21,11 @@ export function TablePagination({
   const pageCount = Math.max(1, Math.ceil(total / limit));
   const first = total === 0 ? 0 : (page - 1) * limit + 1;
   const last = Math.min(page * limit, total);
+
+  // Removing the last row of the last page leaves the URL past the end.
+  useEffect(() => {
+    if (page > pageCount) setQuery({ page: pageCount });
+  }, [page, pageCount, setQuery]);
 
   return (
     <Pagination className="flex-wrap gap-3 pt-4">
