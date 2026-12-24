@@ -147,11 +147,13 @@ A server component cannot fetch, so these pages have a generic title and descrip
 ## Courses in the admin app
 
 - `/courses` lists every course (`courses:read`), and the academy page has the same list for one academy. Both use
-  `GET /courses`: `academies:read_courses` belongs to members, and no admin group can hold it.
+  `GET /courses`, the second with `academy_id`: `academies:read_courses` belongs to members and no admin group can
+  hold it, so an admin lists the courses of an academy only with `courses:read`.
 - `/courses/:id` is read only, with an `Edit course` dialog and the status actions. The buttons follow the
   `permissions` of the course. Details and price are two requests, and only what changed is sent.
 - An admin changes the title, description, thumbnail and price. The introduction and the curriculum stay with the
   course writer.
+- `GET /courses/:courseId` gives `published_at` and `closed_at`, so the page shows the date of its status.
 - The numbers of students, sales and engagement come with T-034.
 
 ## Progress
