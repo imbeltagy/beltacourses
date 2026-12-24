@@ -57,6 +57,59 @@ export class AcademyMembersService {
     );
   }
 
+  async setProfitShare(
+    { academy, role }: AcademyAccess,
+    userId: string,
+    profitShare: number,
+    locale: EmailLocale,
+  ): Promise<void> {
+    const member = await this.membersRepository.findMembership(
+      academy.id,
+      userId,
+    );
+    if (!member || member.user.deleted_at) {
+      throw new AppException(ErrorCode.ACADEMY_MEMBER_NOT_FOUND);
+    }
+    if (
+      member.role === AcademyRole.owner ||
+      !canManageRole(role, member.role)
+    ) {
+      throw new AppException(ErrorCode.FORBIDDEN);
+    }
+
+    const changed = await this.membersRepository.setProfitShare(
+      member.id,
+      profitShare,
+    );
+    if (changed > 0) {
+      await this.accountEmails.sendProfitShare(
+        member.user,
+        { academyName: academy.name, profitShare },
+        locale,
+      );
+    }
+  }
+
+  /** `null` when none is set, also for someone who was never a member. */
+  async findProfitShare(
+    academyId: string,
+    userId: string,
+  ): Promise<number | null> {
+    const member = await this.membersRepository.findMembership(
+      academyId,
+      userId,
+    );
+    return member?.profit_share ?? null;
+  }
+
+  findRoles(userId: string, academyIds: string[]) {
+    return this.membersRepository.findRoles(userId, academyIds);
+  }
+
+  findActiveUserIds(academyId: string, userIds: string[]): Promise<string[]> {
+    return this.membersRepository.findActiveUserIds(academyId, userIds);
+  }
+
   async leave(
     { academy }: AcademyAccess,
     userId: string,

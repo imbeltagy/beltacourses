@@ -4,6 +4,7 @@ import type { AcademyInvitationsRepository } from '../../../../src/academies/mod
 import { AcademyInvitationsService } from '../../../../src/academies/modules/invitations/academy-invitations.service';
 import { hashInvitationToken } from '../../../../src/academies/utils/invitation-token.util';
 import type { AccountEmailsService } from '../../../../src/email/account-emails.service';
+import type { RequestUser } from '../../../../src/iam/types/auth.types';
 import { errorWith } from '../../../helpers/error-with';
 import { academyRow, invitationRow } from '../../../helpers/rows';
 
@@ -14,6 +15,11 @@ const accessAs = (role: AcademyRole | null) => ({
   academy: academyRow(),
   role,
 });
+const caller = {
+  id: 'user-1',
+  role: Role.teacher,
+  permissions: [],
+} as unknown as RequestUser;
 const account = (role: Role, id = 'user-2') => ({ id, email: EMAIL, role });
 const afterResponse = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -89,7 +95,7 @@ describe('AcademyInvitationsService', () => {
       (role: AcademyRole | null) =>
         service.send(
           accessAs(role),
-          'user-1',
+          caller,
           { email: EMAIL, role: AcademyRole.teacher },
           'ar',
         ),
@@ -181,13 +187,43 @@ describe('AcademyInvitationsService', () => {
   });
 
   describe('send', () => {
-    const send = (caller: AcademyRole | null) =>
+    const send = (role: AcademyRole | null) =>
       service.send(
-        accessAs(caller),
-        'user-1',
+        accessAs(role),
+        caller,
         { email: EMAIL, role: AcademyRole.academy_moderator },
         'en',
       );
+
+    const withShare = (role: AcademyRole | null, admin: RequestUser) =>
+      service.send(
+        accessAs(role),
+        admin,
+        { email: EMAIL, role: AcademyRole.teacher, profit_share: 40 },
+        'en',
+      );
+    const adminWith = (...permissions: string[]) =>
+      ({
+        id: 'admin-1',
+        role: Role.admin,
+        permissions,
+      }) as unknown as RequestUser;
+
+    it('keeps the proposed share', async () => {
+      await withShare(AcademyRole.academy_moderator, caller);
+      await withShare(null, adminWith('academies:set_profit_share'));
+
+      expect(repository.create).toHaveBeenLastCalledWith(
+        expect.objectContaining({ profit_share: 40 }),
+      );
+    });
+
+    it('refuses a share from an admin who may not set one', async () => {
+      await expect(
+        withShare(null, adminWith('academies:send_invitation')),
+      ).rejects.toThrow(errorWith(ErrorCode.FORBIDDEN));
+      expect(repository.create).not.toHaveBeenCalled();
+    });
 
     it('records who invited', async () => {
       await send(null);

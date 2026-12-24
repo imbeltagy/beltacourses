@@ -10,11 +10,24 @@ import {
 export class AcademyMemberMapper {
   static toListDto(
     page: Paginated<AcademyMemberWithUser>,
-    viewerRole: AcademyRole | null,
+    viewer: { id: string; role: AcademyRole | null },
   ): ListAcademyMembersResponseDto {
-    return plainToInstance(ListAcademyMembersResponseDto, page, {
-      excludeExtraneousValues: true,
-      groups: viewerRole === AcademyRole.teacher ? [] : [STAFF_GROUP],
-    });
+    const isTeacher = viewer.role === AcademyRole.teacher;
+    // A teacher sees no share but their own.
+    const data = isTeacher
+      ? page.data.map((member) =>
+          member.user_id === viewer.id
+            ? member
+            : { ...member, profit_share: undefined },
+        )
+      : page.data;
+    return plainToInstance(
+      ListAcademyMembersResponseDto,
+      { ...page, data },
+      {
+        excludeExtraneousValues: true,
+        groups: isTeacher ? [] : [STAFF_GROUP],
+      },
+    );
   }
 }
