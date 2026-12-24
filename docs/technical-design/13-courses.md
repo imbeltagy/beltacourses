@@ -1,7 +1,8 @@
 # Courses
 
 - **Implements:** `008`, `009`, `011`, `014`, `034`, `037`, and the course part of `024`
-- **Status:** Accepted, being built. The API for courses, modules and lectures and their management lists is done.
+- **Status:** Accepted, being built. Courses, modules, lectures and their management lists are done, in the API and
+  in the client app.
   Publishing, closing, the saved and owned lists, progress and the catalogue are not.
 - **Builds on:** [05](./05-file-upload.md), [06](./06-video-upload-and-fetching.md),
   [10](./10-resource-access.md), [12](./12-services-and-modules.md)
@@ -82,6 +83,15 @@ draft), `courses:close`, `courses:delete`.
 - `courses:read` is about the management view. The public page of a published course needs no permission.
 - A new course for an academy needs `academies:create_course`: owner, moderators and teachers. A new course of one's
   own needs the main role `teacher`.
+
+## Writing in the client app
+
+- `/teaching` lists the courses the caller writes; `/teaching/[id]` holds the tabs Details and Curriculum, and the
+  open lecture is in the URL. The academy page has a Courses tab.
+- The outline is a React Aria tree, so modules and lectures move by drag and by keyboard. It shows the new order at
+  once and sends the whole outline; a refusal brings back the server's order.
+- Files upload when picked. Saving waits for running uploads.
+- A lecture with unsaved changes asks before the person leaves: links, "back", reload and menu items.
 
 ## Progress
 
