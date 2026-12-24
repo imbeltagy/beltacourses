@@ -54,7 +54,12 @@ export function AcademyTabs({
         </Tabs.List>
       </Tabs.ListContainer>
 
-      <Tabs.Panel id="details" className="px-0 pt-4">
+      {/* Stays mounted, so unsaved edits survive a look at another tab. */}
+      <Tabs.Panel
+        id="details"
+        shouldForceMount
+        className="px-0 pt-4 data-[inert]:hidden"
+      >
         <DetailsTab academy={academy} canEdit={access.canEdit} />
       </Tabs.Panel>
       <Tabs.Panel id="members" className="px-0 pt-4">
