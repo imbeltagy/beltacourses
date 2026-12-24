@@ -5,13 +5,11 @@ import { Tabs } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
 import type { Academy } from "../../types/api/academies";
 import { toOneOf } from "../../utils/list-query";
-import { ACADEMY_TABS, type AcademyTab } from "./constants";
+import { ACADEMY_TABS, FIRST_TAB } from "./constants";
 import { DetailsTab } from "./details/details-tab";
 import { InvitationsTab } from "./invitations/invitations-tab";
 import { MembersTab } from "./members/members-tab";
 import type { AcademyAccess, AcademyTabsQuery } from "./types";
-
-const FIRST_TAB: AcademyTab = "details";
 
 export function AcademyTabs({
   academy,

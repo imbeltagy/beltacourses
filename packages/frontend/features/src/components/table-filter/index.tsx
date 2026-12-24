@@ -2,8 +2,7 @@
 
 import { Select } from "@repo/frontend/ui";
 import { useQueryState } from "../../hooks/use-query-state";
-
-const ALL = "all";
+import { ALL } from "./constants";
 
 /** A select that keeps one filter of a table in the URL. */
 export function TableFilter({

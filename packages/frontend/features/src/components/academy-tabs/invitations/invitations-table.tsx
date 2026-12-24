@@ -3,23 +3,10 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { StatusBadge, Table } from "@repo/frontend/ui";
 import { DATE_FORMAT } from "../../../configs/formats";
-import type {
-  AcademyInvitation,
-  InvitationStatus,
-} from "../../../types/api/academies";
+import type { AcademyInvitation } from "../../../types/api/academies";
 import { CancelInvitationButton } from "./cancel-invitation-button";
+import { STATUS_VARIANTS } from "./constants";
 import { ResendInvitationButton } from "./resend-invitation-button";
-
-const STATUS_VARIANTS: Record<
-  InvitationStatus,
-  React.ComponentProps<typeof StatusBadge>["variant"]
-> = {
-  pending: "default",
-  accepted: "secondary",
-  declined: "outline",
-  cancelled: "outline",
-  expired: "outline",
-};
 
 export function InvitationsTable({
   academyId,
