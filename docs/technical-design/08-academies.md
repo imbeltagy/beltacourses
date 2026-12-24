@@ -132,8 +132,10 @@ refused once the account is deleted.
 | `/academies/new`, `/academies/[id]`, `/invitation` | client |
 | `/academies`, `/academies/[id]`                    | admin  |
 
-- The academy page has the tabs Edit, Members and Invitations, and both apps render the same components. A
-  tab the caller has no permission for is hidden. Someone who cannot edit sees the details read-only.
+- The academy page has the tabs Overview, Members and Invitations, and both apps render the same components. A
+  tab the caller has no permission for is hidden.
+- Overview is read-only for everyone. "Edit academy" in the page header opens the form in a dialog
+  (`components/edit-academy-button`), and shows only when the `AcademyAccess` has `canEdit`.
 - The components are in `components/academy-tabs`. They never read a role: the page passes an `AcademyAccess`,
   which says what the caller may do. The client page derives it from the caller's `AcademyRole`, the admin page
   from the admin's permissions. An admin deals with both invitable roles.

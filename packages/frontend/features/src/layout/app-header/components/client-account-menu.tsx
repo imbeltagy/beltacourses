@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Building2, UserPlus } from "lucide-react";
+import { Building2, UserCircle, UserPlus } from "lucide-react";
 import { Dropdown, Label } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { AccountMenu } from "../../../components/account-menu";
@@ -22,6 +22,14 @@ export function ClientAccountMenu({ user }: { user: UserDetails }) {
     <>
       <AccountMenu user={user}>
         {academies.length > 0 && <AcademiesMenuSection academies={academies} />}
+        <Dropdown.Item
+          id="profile"
+          textValue={t("profile")}
+          onAction={() => router.push("/profile")}
+        >
+          <UserCircle aria-hidden="true" className="size-4" />
+          <Label>{t("profile")}</Label>
+        </Dropdown.Item>
         {canCreateAcademy && (
           <Dropdown.Item
             id="create-academy"

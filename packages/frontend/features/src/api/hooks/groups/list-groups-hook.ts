@@ -6,15 +6,11 @@ import { unwrap } from "../../../utils/action-error";
 import { listGroupsAction } from "../../actions/groups/list-groups-action";
 import { queryKeys } from "../../query-keys";
 
-/** The previous page stays on screen while the next one loads. `enabled: false` skips the request. */
-export function useListGroups(
-  query: ListGroupsQuery = {},
-  { enabled = true }: { enabled?: boolean } = {},
-) {
+/** The previous page stays on screen while the next one loads. */
+export function useListGroups(query: ListGroupsQuery = {}) {
   return useQuery({
     queryKey: queryKeys.groups.list(query),
     queryFn: () => unwrap(listGroupsAction(query)),
     placeholderData: keepPreviousData,
-    enabled,
   });
 }

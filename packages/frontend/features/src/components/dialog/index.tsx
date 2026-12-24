@@ -4,6 +4,13 @@ import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { Modal } from "@repo/frontend/ui";
 
+/** HeroUI's widest titled modal is `lg`, so `xl` widens that one. */
+const SIZES = {
+  md: { container: "md", className: undefined },
+  lg: { container: "lg", className: undefined },
+  xl: { container: "lg", className: "max-w-3xl" },
+} as const;
+
 /** A titled modal. Its children are a `Modal.Body`, a `Modal.Footer`, or both. */
 export function Dialog({
   title,
@@ -16,12 +23,12 @@ export function Dialog({
   children,
 }: {
   title: string;
-  description: string;
+  description?: string;
   isOpen: boolean;
   /** Keeps the dialog open until the request it started has answered. */
   isPending: boolean;
   onClose: () => void;
-  size?: "md" | "lg";
+  size?: keyof typeof SIZES;
   role?: "alertdialog";
   children: React.ReactNode;
 }) {
@@ -35,16 +42,25 @@ export function Dialog({
         if (!open && !isPending) onClose();
       }}
     >
-      <Modal.Container placement="center" size={size}>
-        <Modal.Dialog role={role} aria-describedby={descriptionId}>
+      <Modal.Container placement="center" size={SIZES[size].container}>
+        <Modal.Dialog
+          role={role}
+          aria-describedby={description && descriptionId}
+          className={SIZES[size].className}
+        >
           <Modal.CloseTrigger aria-label={t("close")} />
           <Modal.Header className="gap-1 pe-10">
             <Modal.Heading className="text-lg font-semibold wrap-anywhere">
               {title}
             </Modal.Heading>
-            <p id={descriptionId} className="text-muted text-sm wrap-anywhere">
-              {description}
-            </p>
+            {description && (
+              <p
+                id={descriptionId}
+                className="text-muted text-sm wrap-anywhere"
+              >
+                {description}
+              </p>
+            )}
           </Modal.Header>
           {children}
         </Modal.Dialog>

@@ -26,7 +26,7 @@ export function AccountMenu({
   const tRoles = useTranslations("roles");
   const router = useRouter();
   const { mutate: signOut, isPending: pending } = useLogout();
-  // Logout reloads the page; the guard then redirects to /login.
+  // Logout reloads the page; a page that needs a login then redirects to /login.
 
   return (
     <Dropdown>

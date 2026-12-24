@@ -5,6 +5,7 @@ import { Skeleton } from "@repo/frontend/ui";
 import { useGetAcademy } from "../../../../api/hooks/academies/get-academy-hook";
 import { AcademyTabs } from "../../../../components/academy-tabs";
 import type { AcademyTabsQuery } from "../../../../components/academy-tabs/types";
+import { EditAcademyButton } from "../../../../components/edit-academy-button";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { RequestFailed } from "../../../../components/request-failed";
 import { UserAvatar } from "../../../../components/user-avatar";
@@ -55,6 +56,8 @@ export function AcademyDetails({
     );
   }
 
+  const access = ACADEMY_ACCESS[academy.role];
+
   return (
     <PageWrapper
       className="p-0 sm:p-0"
@@ -67,13 +70,17 @@ export function AcademyDetails({
         />
       }
       action={
-        academy.role !== "owner" && <LeaveAcademyButton academy={academy} />
+        <div className="flex flex-wrap gap-2">
+          {academy.role !== "owner" && <LeaveAcademyButton academy={academy} />}
+          {access.canEdit && <EditAcademyButton academy={academy} />}
+        </div>
       }
     >
       <AcademyTabs
         academy={academy}
-        access={ACADEMY_ACCESS[academy.role]}
+        access={access}
         query={query}
+        createdAt={academy.created_at}
       />
     </PageWrapper>
   );

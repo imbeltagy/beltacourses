@@ -33,7 +33,8 @@
     "goHome": "Go to home page",
     "tryAgain": "Try again",
     "back": "Back",
-    "continue": "Continue"
+    "continue": "Continue",
+    "saveChanges": "Save changes"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -71,7 +72,8 @@
     "invitationResent": "Invitation sent again.",
     "invitationCancelled": "Invitation cancelled.",
     "academyUpdated": "Academy saved.",
-    "academyLeft": "You left the academy."
+    "academyLeft": "You left the academy.",
+    "profileUpdated": "Profile saved."
   },
   "roles": {
     "student": "Student",
@@ -262,7 +264,6 @@
       "description": "Description (optional)",
       "logo": "Logo (optional)",
       "logoReplaceHint": "Choosing a file replaces the current logo.",
-      "save": "Save changes",
       "create": "Create academy"
     },
     "roles": {
@@ -280,11 +281,10 @@
     "filterByStatus": "Filter by status",
     "actions": "Actions",
     "tabs": {
-      "edit": "Edit",
-      "details": "Details",
       "members": "Members",
       "invitations": "Invitations",
-      "label": "Academy sections"
+      "label": "Academy sections",
+      "overview": "Overview"
     },
     "members": {
       "searchPlaceholder": "Search name or email…",
@@ -340,11 +340,6 @@
       "cancelConfirm": "Yes, cancel it"
     },
     "yourRole": "Your role: {role}",
-    "details": {
-      "name": "Academy name",
-      "description": "Description",
-      "created": "Created"
-    },
     "leave": {
       "action": "Leave academy",
       "title": "Leave {academy}?",
@@ -362,6 +357,11 @@
     "failed": {
       "title": "We couldn't load this academy",
       "subtitle": "This may be a temporary problem. Try again."
+    },
+    "edit": "Edit academy",
+    "overview": {
+      "about": "About",
+      "created": "Created {created}"
     }
   },
   "nav": {
@@ -386,7 +386,10 @@
     },
     "yourAcademies": "Your academies",
     "createAcademy": "Create academy",
-    "createAccount": "Create student or teacher account"
+    "createAccount": "Create student or teacher account",
+    "logIn": "Log in",
+    "signUp": "Sign up",
+    "profile": "Profile"
   },
   "table": {
     "search": "Search…",
@@ -438,8 +441,6 @@
       },
       "form": {
         "role": "Role",
-        "emailLocked": "The email cannot be changed.",
-        "save": "Save changes",
         "create": "Create user"
       },
       "group": {
@@ -450,7 +451,8 @@
       "academies": {
         "title": "Academies",
         "empty": "This user doesn't belong to any academy."
-      }
+      },
+      "edit": "Edit user"
     },
     "groups": {
       "title": "Groups",
@@ -478,9 +480,9 @@
         "description": "Description",
         "permissions": "Permissions",
         "permissionsHint": "Choosing a permission also chooses what it depends on. Removing one also removes what depends on it.",
-        "save": "Save changes",
         "create": "Create group"
-      }
+      },
+      "edit": "Edit group"
     },
     "academies": {
       "title": "Academies",
@@ -601,7 +603,11 @@
     "gender": "Gender",
     "dateOfBirth": "Date of birth",
     "avatar": "Avatar",
-    "avatarReplaceHint": "Choosing a file replaces the current avatar."
+    "avatarReplaceHint": "Choosing a file replaces the current avatar.",
+    "title": "Profile",
+    "description": "{email} · Joined {joined}",
+    "edit": "Edit profile",
+    "emailLocked": "The email cannot be changed."
   },
   "changeRole": {
     "title": "Create student or teacher account",

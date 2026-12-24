@@ -34,7 +34,7 @@ src/
 │   ├── index.tsx        the page — a server component, re-exported by the app
 │   ├── components/      markup used by this page only
 │   └── hooks/           this page's state and submit handlers
-├── layout/<name>/       page shells (auth-layout, app-header, dashboard-layout, ...) plus
+├── layout/<name>/       page shells (auth-layout, main-layout, app-header, dashboard-layout, ...) plus
 │                        auth-provider, auth-guard and email-confirmation-gate
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
 ├── api/actions/utils/   steps that several actions share (register-and-login)
@@ -44,10 +44,11 @@ src/
 │                        reset-password, change-password), utils/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
-├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps
+├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps,
+│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
-└── hooks/               use-query-state, use-can, use-debounced-value, use-gender-options, use-hydrated,
+└── hooks/               use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email
 ```
 
