@@ -202,7 +202,6 @@
         "dateOfBirth": "Date of birth",
         "avatar": "Avatar",
         "avatarReplaceHint": "Choosing a file replaces the current avatar.",
-        "confirmed": "Email confirmed",
         "emailLocked": "The email cannot be changed.",
         "save": "Save changes",
         "create": "Create user"

@@ -37,7 +37,6 @@ const buildSchema = (t: T, isEdit: boolean) =>
       ? yup.string().default("")
       : yup.string().email(t("invalidEmail")).required(t("emailRequired")),
     role: yup.string().required(t("roleRequired")),
-    confirmed: yup.boolean().default(false),
     bio: yup.string().max(BIO.max, t("bioMax", BIO)).default(""),
     gender: yup.string().default(NO_GENDER),
     date_of_birth: yup.string().default(""),
@@ -64,7 +63,6 @@ export function useUserForm(user?: User) {
       name: user?.name ?? "",
       email: user?.email ?? "",
       role: user?.role ?? "student",
-      confirmed: user?.confirmed ?? false,
       bio: user?.bio ?? "",
       gender: user?.gender ?? NO_GENDER,
       // The API sends an ISO timestamp; the date picker wants `YYYY-MM-DD`.
@@ -82,7 +80,6 @@ export function useUserForm(user?: User) {
         id: user.id,
         input: {
           name: data.name,
-          confirmed: data.confirmed,
           // `null` clears the field; an empty value must not be sent as "".
           bio: data.bio || null,
           gender: gender ?? null,
@@ -106,7 +103,6 @@ export function useUserForm(user?: User) {
         email: data.email,
         name: data.name,
         role: data.role as (typeof ASSIGNABLE_ROLES)[number],
-        confirmed: data.confirmed,
         bio: data.bio || undefined,
         gender,
         date_of_birth: data.date_of_birth || undefined,

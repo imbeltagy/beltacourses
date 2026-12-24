@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Button } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
-import { RHFCheckbox } from "@repo/frontend/components/form/rhf-checkbox";
 import { RHFDatePicker } from "@repo/frontend/components/form/rhf-date-picker";
 import { RHFFileInput } from "@repo/frontend/components/form/rhf-file-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
@@ -57,7 +56,6 @@ export function UserForm({ user }: { user?: User }) {
         accept="image/*"
         helperText={isEdit ? t("avatarReplaceHint") : undefined}
       />
-      <RHFCheckbox name="confirmed" label={t("confirmed")} />
 
       <div>
         <Button

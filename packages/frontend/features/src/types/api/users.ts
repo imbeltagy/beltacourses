@@ -59,7 +59,6 @@ export type CreateUserInput = {
   email: string;
   name: string;
   role?: Exclude<Role, "super_admin">;
-  confirmed?: boolean;
   bio?: string;
   gender?: Gender;
   date_of_birth?: string;
@@ -68,7 +67,6 @@ export type CreateUserInput = {
 
 export type UpdateUserInput = {
   name?: string;
-  confirmed?: boolean;
   bio?: string | null;
   gender?: Gender | null;
   date_of_birth?: string | null;
