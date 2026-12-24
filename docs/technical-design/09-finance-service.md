@@ -176,9 +176,16 @@ outbox ([12](./12-services-and-modules.md)) repeats it until it succeeds.
 
 A malformed address, asset, amount, metadata key or cursor is a `VALIDATION_FAILED`, status 400.
 
-**Opposite movements wait for each other.** Two requests at the same moment that move money from A to B and from B to A
-lock each other's accounts, and Formance needs about a second to resolve it. With ten or more at once, most of them time
-out with `LEDGER_UNAVAILABLE` and must be repeated. Movements in the same direction are not affected.
+### One write at a time
+
+A purchase and a refund touch the same accounts in opposite order. Sent to Formance at the same moment they deadlock,
+and a few of each are enough to make most of them time out. **Each API process therefore sends its writes one after
+another.**
+
+- Creating, reverting and changing metadata wait in one line. Reads never wait.
+- A write that waits longer than five seconds fails with `LEDGER_UNAVAILABLE` and is never sent.
+- Several API processes have a line each, so their writes can still meet inside Formance. Two at once cost about a
+  second, and more can time out. A repeat is safe. A line shared by all processes is not built until this is a real problem.
 
 ## Running Formance
 
