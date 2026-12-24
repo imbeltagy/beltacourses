@@ -4,6 +4,7 @@ import {
   PASSWORD_RESET_COOLDOWN_KEY_PREFIX,
   PASSWORD_RESET_KEY_PREFIX,
 } from '../../constants/password-reset.constants';
+import { startCooldown } from '../../utils/cooldown.util';
 
 /** Deletes KEYS[1] only while it still holds ARGV[1]. Returns 1 when it did. */
 const CONSUME_SCRIPT = `
@@ -58,14 +59,11 @@ export class PasswordResetRepository {
   }
 
   /** False when a cooldown is already running. */
-  async startCooldown(userId: string, ttlSeconds: number): Promise<boolean> {
-    const result = await this.redis.client.set(
+  startCooldown(userId: string, ttlSeconds: number): Promise<boolean> {
+    return startCooldown(
+      this.redis.client,
       PasswordResetRepository.cooldownKey(userId),
-      '1',
-      'EX',
       ttlSeconds,
-      'NX',
     );
-    return result === 'OK';
   }
 }

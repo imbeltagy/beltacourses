@@ -4,6 +4,7 @@ import {
   EMAIL_CONFIRMATION_COOLDOWN_KEY_PREFIX,
   EMAIL_CONFIRMATION_KEY_PREFIX,
 } from '../../constants/email-confirmation.constants';
+import { startCooldown } from '../../utils/cooldown.util';
 import type { EmailConfirmation } from '../../types/email-confirmation.types';
 
 /** Talks to Redis and nothing else. Policy lives in `EmailConfirmationService`. */
@@ -40,14 +41,11 @@ export class EmailConfirmationRepository {
   }
 
   /** False when a cooldown is already running. */
-  async startCooldown(userId: string, ttlSeconds: number): Promise<boolean> {
-    const result = await this.redis.client.set(
+  startCooldown(userId: string, ttlSeconds: number): Promise<boolean> {
+    return startCooldown(
+      this.redis.client,
       EmailConfirmationRepository.cooldownKey(userId),
-      '1',
-      'EX',
       ttlSeconds,
-      'NX',
     );
-    return result === 'OK';
   }
 }
