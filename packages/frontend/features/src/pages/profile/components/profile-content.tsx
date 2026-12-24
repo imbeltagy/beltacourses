@@ -10,9 +10,9 @@ import { EditButton } from "../../../components/edit-button";
 import { PageWrapper } from "../../../components/page-wrapper";
 import { UserAvatar } from "../../../components/user-avatar";
 import { DATE_FORMAT } from "../../../configs/formats";
+import { NARROW_PAGE_WIDTH } from "../../../configs/page-width";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
-import { PROFILE_PAGE_WIDTH } from "../constants";
 import { EditProfileDialog } from "./edit-profile-dialog";
 
 export function ProfileContent() {
@@ -27,7 +27,7 @@ export function ProfileContent() {
     const code = errorCode(error);
 
     return (
-      <PageWrapper title={t("title")} className={PROFILE_PAGE_WIDTH}>
+      <PageWrapper title={t("title")} className={NARROW_PAGE_WIDTH}>
         {code ? (
           <ErrorAlert message={localizeError(tErrors, code, "getUser")} />
         ) : (
@@ -42,7 +42,7 @@ export function ProfileContent() {
 
   return (
     <PageWrapper
-      className={PROFILE_PAGE_WIDTH}
+      className={NARROW_PAGE_WIDTH}
       title={user.name}
       badge={<StatusBadge variant="secondary">{tRoles(user.role)}</StatusBadge>}
       description={t("description", {
