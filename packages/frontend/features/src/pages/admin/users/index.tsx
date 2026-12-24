@@ -11,10 +11,10 @@ import {
   toUuid,
   type SearchParams,
 } from "../../../utils/list-query";
-import { AcademyFilter } from "./components/academy-filter";
+import { AcademyFilter } from "../../../components/academy-filter";
 import { RoleFilter } from "./components/role-filter";
 import { UsersList } from "./components/users-list";
-import { ACADEMY_PARAM } from "./constants";
+import { ACADEMY_PARAM } from "../../../components/academy-filter/constants";
 
 export default async function UsersPage({
   searchParams,

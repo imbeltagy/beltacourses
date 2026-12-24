@@ -484,11 +484,6 @@
       "searchLabel": "Search users",
       "filterByRole": "Filter by role",
       "allRoles": "All roles",
-      "filterByAcademy": "Filter by academy",
-      "allAcademies": "All academies",
-      "searchAcademies": "Search academies…",
-      "noAcademyFound": "No academies found.",
-      "unknownAcademy": "Unknown academy",
       "empty": "No users match these filters.",
       "columns": {
         "name": "Name",
@@ -568,6 +563,13 @@
       "details": {
         "description": "Created {created}"
       }
+    },
+    "academyFilter": {
+      "label": "Filter by academy",
+      "all": "All academies",
+      "search": "Search academies…",
+      "noneFound": "No academies found.",
+      "unknown": "Unknown academy"
     },
     "fees": {
       "title": "Plans and fees",

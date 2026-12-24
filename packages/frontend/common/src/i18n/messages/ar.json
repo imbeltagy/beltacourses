@@ -484,11 +484,6 @@
       "searchLabel": "بحث في المستخدمين",
       "filterByRole": "تصفية حسب الدور",
       "allRoles": "كل الأدوار",
-      "filterByAcademy": "تصفية حسب الأكاديمية",
-      "allAcademies": "كل الأكاديميات",
-      "searchAcademies": "ابحث في الأكاديميات…",
-      "noAcademyFound": "لم يتم العثور على أكاديميات.",
-      "unknownAcademy": "أكاديمية غير معروفة",
       "empty": "لا يوجد مستخدمون يطابقون هذه المرشحات.",
       "columns": {
         "name": "الاسم",
@@ -568,6 +563,13 @@
       "details": {
         "description": "أُنشئت في {created}"
       }
+    },
+    "academyFilter": {
+      "label": "تصفية حسب الأكاديمية",
+      "all": "كل الأكاديميات",
+      "search": "ابحث في الأكاديميات…",
+      "noneFound": "لم يتم العثور على أكاديميات.",
+      "unknown": "أكاديمية غير معروفة"
     },
     "fees": {
       "title": "الباقات والرسوم",

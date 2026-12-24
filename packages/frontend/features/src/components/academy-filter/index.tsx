@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Autocomplete, ListBox, SearchField } from "@repo/frontend/ui";
-import { useCan } from "../../../../hooks/use-can";
-import { useQueryState } from "../../../../hooks/use-query-state";
-import { ACADEMY_PARAM, ALL_ACADEMIES } from "../constants";
-import { useAcademyOptions } from "../hooks/use-academy-options";
-import { useSelectedAcademyLabel } from "../hooks/use-selected-academy-label";
+import { useCan } from "../../hooks/use-can";
+import { useQueryState } from "../../hooks/use-query-state";
+import { ACADEMY_PARAM, ALL_ACADEMIES } from "./constants";
+import { useAcademyOptions } from "./use-academy-options";
+import { useSelectedAcademyLabel } from "./use-selected-academy-label";
 
 export function AcademyFilter({
   academyId,
@@ -20,7 +20,7 @@ export function AcademyFilter({
 }
 
 function AcademySelect({ academyId }: { academyId: string | undefined }) {
-  const t = useTranslations("admin.users");
+  const t = useTranslations("admin.academyFilter");
   const { setQuery } = useQueryState();
   const [isOpen, setIsOpen] = useState(false);
   const { search, setSearch, options, message } = useAcademyOptions({ isOpen });
@@ -29,7 +29,7 @@ function AcademySelect({ academyId }: { academyId: string | undefined }) {
   return (
     <Autocomplete
       className="w-full sm:w-[190px]"
-      aria-label={t("filterByAcademy")}
+      aria-label={t("label")}
       value={academyId ?? ALL_ACADEMIES}
       onChange={(id) =>
         setQuery({
@@ -57,11 +57,11 @@ function AcademySelect({ academyId }: { academyId: string | undefined }) {
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus
             variant="secondary"
-            aria-label={t("searchAcademies")}
+            aria-label={t("search")}
           >
             <SearchField.Group>
               <SearchField.SearchIcon />
-              <SearchField.Input placeholder={t("searchAcademies")} />
+              <SearchField.Input placeholder={t("search")} />
               <SearchField.ClearButton />
             </SearchField.Group>
           </SearchField>
