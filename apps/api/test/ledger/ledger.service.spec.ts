@@ -107,6 +107,15 @@ describe('LedgerService', () => {
         'a value that is not a string',
         [deposit({ metadata: { course_id: 1 as unknown as string } })],
       ],
+      [
+        'more than Formance accepts',
+        Array.from({ length: 101 }, () => deposit()),
+      ],
+      ['a long reference', [deposit({ reference: 'x'.repeat(256) })]],
+      ['a long address', [depositOf({ source: 'x'.repeat(256) })]],
+      ['a NUL in the reference', [deposit({ reference: 'a\0' })]],
+      ['a NUL in the reason', [deposit({ reason: 'a\0' })]],
+      ['a NUL in the metadata', [deposit({ metadata: { type: 'a\0' } })]],
       ['one bad transaction in a list', [deposit(), depositOf({ amount: 0 })]],
     ])('refuses %s', async (_, transactions) => {
       await expect(service.createTransactions(transactions)).rejects.toThrow(

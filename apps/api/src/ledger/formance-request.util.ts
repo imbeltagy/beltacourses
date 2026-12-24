@@ -1,5 +1,10 @@
+import { isDeepStrictEqual } from 'node:util';
 import { MAX_PAGE_SIZE, WORLD_ACCOUNT } from './ledger.constants';
 import type { LedgerFilters, NewLedgerTransaction } from './ledger.types';
+
+export function toLedgerUrl(formanceUrl: string, ledger: string): string {
+  return `${formanceUrl.replace(/\/+$/, '')}/v2/${encodeURIComponent(ledger)}`;
+}
 
 /** Postings when only `world` may go below zero, a Numscript otherwise. */
 export function toMovement({ postings, overdraft = [] }: NewLedgerTransaction) {
@@ -31,22 +36,29 @@ export function toMovement({ postings, overdraft = [] }: NewLedgerTransaction) {
   };
 }
 
-export function toFilterClauses(filters: LedgerFilters): object[] {
+function toFilterClauses(filters: LedgerFilters): object[] {
   const { account, reference, metadata = {}, from, to } = filters;
   return [
     ...(account ? [{ $match: { account } }] : []),
     ...(reference ? [{ $match: { reference } }] : []),
-    ...Object.entries(metadata).map(([key, value]) => ({
-      $match: { [`metadata[${key}]`]: value },
-    })),
+    ...Object.keys(metadata)
+      .sort()
+      .map((key) => ({ $match: { [`metadata[${key}]`]: metadata[key] } })),
     ...(from ? [{ $gte: { timestamp: from.toISOString() } }] : []),
     ...(to ? [{ $lt: { timestamp: to.toISOString() } }] : []),
   ];
 }
 
+/** What the `query` parameter holds, or null without a filter. */
+export function toFormanceFilter(filters: LedgerFilters): object | null {
+  const clauses = toFilterClauses(filters);
+  return clauses.length > 0 ? { $and: clauses } : null;
+}
+
 /** Formance also reads the filter from a GET body, which `fetch` cannot send. */
-export function toQueryParam(clauses: object[]): { query?: string } {
-  return clauses.length > 0 ? { query: JSON.stringify({ $and: clauses }) } : {};
+export function toQueryParam(filters: LedgerFilters): { query?: string } {
+  const filter = toFormanceFilter(filters);
+  return filter ? { query: JSON.stringify(filter) } : {};
 }
 
 const CURSOR_KEYS = [
@@ -60,29 +72,40 @@ const CURSOR_KEYS = [
 ];
 
 /**
- * Formance answers 500 to some malformed cursors, and puts `column` in the SQL of
- * a cursor with an `offset`. It ignores the case of the keys, so only the exact
- * ones are accepted.
+ * Accepts only what Formance writes in a cursor of a list with these filters. It
+ * answers 500 to some other cursors and puts `column` in the SQL of one with an
+ * `offset`. It also ignores the case of the keys, so they are compared exactly.
  */
-export function isCursor(cursor: string): boolean {
-  let decoded: Record<string, unknown>;
+export function isCursorOf(filters: LedgerFilters, cursor: string): boolean {
+  let decoded: Record<string, unknown> | null;
   try {
-    decoded = JSON.parse(Buffer.from(cursor, 'base64url').toString()) as Record<
-      string,
-      unknown
-    >;
+    decoded = JSON.parse(
+      Buffer.from(cursor, 'base64url').toString(),
+    ) as typeof decoded;
   } catch {
     return false;
   }
   if (typeof decoded !== 'object' || decoded === null) return false;
 
-  const { column, order, pageSize } = decoded;
   return (
     Object.keys(decoded).every((key) => CURSOR_KEYS.includes(key)) &&
-    column === 'id' &&
-    (order === 0 || order === 1) &&
-    Number.isInteger(pageSize) &&
-    Number(pageSize) >= 1 &&
-    Number(pageSize) <= MAX_PAGE_SIZE
+    decoded.column === 'id' &&
+    decoded.order === 1 &&
+    isPositiveInteger(decoded.pageSize) &&
+    decoded.pageSize <= MAX_PAGE_SIZE &&
+    isPositiveInteger(decoded.bottom) &&
+    isPositiveInteger(decoded.paginationID) &&
+    typeof decoded.reverse === 'boolean' &&
+    isDeepStrictEqual(decoded.filters, {
+      pit: null,
+      oot: null,
+      qb: toFormanceFilter(filters),
+      expand: ['volumes'],
+      opts: null,
+    })
   );
+}
+
+function isPositiveInteger(value: unknown): value is number {
+  return Number.isSafeInteger(value) && Number(value) > 0;
 }

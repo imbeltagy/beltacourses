@@ -65,7 +65,7 @@ export type LedgerFilters = {
 
 export type LedgerListQuery = LedgerFilters & {
   page_size: number;
-  /** Decides the page alone. The filters are then used only for the total. */
+  /** Decides the page. Refused with other filters than the list it comes from. */
   cursor?: string;
 };
 

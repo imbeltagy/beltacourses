@@ -5,6 +5,8 @@ import { FORMANCE_HEALTH_TIMEOUT_MS } from './formance.constants';
 import {
   ACCOUNT_ADDRESS_PATTERN,
   Asset,
+  MAX_IDENTIFIER_LENGTH,
+  MAX_TRANSACTIONS,
   METADATA_KEY_PATTERN,
   RESERVED_METADATA_KEYS,
   REVERT_KEY_PREFIX,
@@ -37,6 +39,9 @@ export class LedgerService {
     transactions: NewLedgerTransaction[],
   ): Promise<LedgerTransaction[]> {
     if (transactions.length === 0) throw invalid('no transactions');
+    if (transactions.length > MAX_TRANSACTIONS) {
+      throw invalid(`more than ${MAX_TRANSACTIONS} transactions`);
+    }
     transactions.forEach(assertTransaction);
 
     return this.formance.createTransactions(
@@ -54,6 +59,7 @@ export class LedgerService {
     { force = false, ...details }: NewLedgerRevert,
   ): Promise<LedgerTransaction> {
     assertMetadata(details.metadata);
+    assertAudit(details);
     return this.formance.revertTransaction(id, {
       force,
       metadata: withAudit(details),
@@ -129,10 +135,15 @@ function assertTransaction(transaction: NewLedgerTransaction): void {
       `reference must not be empty or start with "${REVERT_KEY_PREFIX}"`,
     );
   }
+  if (reference.length > MAX_IDENTIFIER_LENGTH) {
+    throw invalid('reference is too long');
+  }
+  assertText('reference', reference);
   if (postings.length === 0) throw invalid('no postings');
   postings.forEach(assertPosting);
   overdraft.forEach(assertAddress);
   assertMetadata(metadata);
+  assertAudit(transaction);
 }
 
 function assertPosting(posting: LedgerPosting): void {
@@ -147,6 +158,9 @@ function assertPosting(posting: LedgerPosting): void {
 }
 
 function assertAddress(address: string): void {
+  if (address.length > MAX_IDENTIFIER_LENGTH) {
+    throw invalid('account address is too long');
+  }
   if (!ACCOUNT_ADDRESS_PATTERN.test(address)) {
     throw invalid(`malformed account address "${address}"`);
   }
@@ -163,6 +177,19 @@ function assertMetadata(metadata: LedgerMetadata = {}): void {
     if (typeof value !== 'string') {
       throw invalid(`metadata "${key}" must be a string`);
     }
+    assertText(key, value);
+  }
+}
+
+function assertAudit({ created_by = '', reason = '' }: LedgerAudit): void {
+  assertText('created_by', created_by);
+  assertText('reason', reason);
+}
+
+/** Postgres cannot save a NUL character, and Formance answers with a 500. */
+function assertText(name: string, value: string): void {
+  if (value.includes('\0')) {
+    throw invalid(`${name} must not contain a NUL character`);
   }
 }
 

@@ -436,7 +436,22 @@ describe('FormanceAdapter', () => {
     });
 
     describe('listTransactions', () => {
-      const cursor = cursorOf({ column: 'id', order: 1, pageSize: 25 });
+      const real = {
+        column: 'id',
+        order: 1,
+        pageSize: 25,
+        filters: {
+          pit: null,
+          oot: null,
+          qb: { $and: [{ $match: { account: 'users:1' } }] },
+          expand: ['volumes'],
+          opts: null,
+        },
+        bottom: 9,
+        paginationID: 3,
+        reverse: false,
+      };
+      const cursor = cursorOf(real);
 
       it('sends the filters in the query', async () => {
         respond(200, {
@@ -486,14 +501,25 @@ describe('FormanceAdapter', () => {
         'garbage',
         cursorOf(null),
         cursorOf({}),
-        cursorOf({ column: 'id; drop', order: 1, pageSize: 25 }),
-        cursorOf({ column: 'id', Column: 'drop', order: 1, pageSize: 25 }),
-        cursorOf({ column: 'id', offset: 0, order: 1, pageSize: 25 }),
-        cursorOf({ column: 'id', order: 7, pageSize: 25 }),
-        cursorOf({ column: 'id', order: 1, pageSize: 1000 }),
+        cursorOf({ ...real, column: 'id; drop' }),
+        cursorOf({ ...real, Column: 'drop' }),
+        cursorOf({ ...real, offset: 0 }),
+        cursorOf({ ...real, order: 7 }),
+        cursorOf({ ...real, pageSize: 1000 }),
+        cursorOf({ ...real, bottom: null }),
+        cursorOf({ ...real, paginationID: 0 }),
+        cursorOf({ ...real, paginationID: '3' }),
+        cursorOf({ ...real, reverse: null }),
+        cursorOf({ ...real, filters: null }),
+        cursorOf({ ...real, filters: { ...real.filters, qb: null } }),
+        cursorOf({ ...real, filters: { ...real.filters, expand: null } }),
       ])('refuses the cursor %s', async (malformed) => {
         await expect(
-          adapter.listTransactions({ page_size: 25, cursor: malformed }),
+          adapter.listTransactions({
+            page_size: 25,
+            account: 'users:1',
+            cursor: malformed,
+          }),
         ).rejects.toMatchObject({ error: ErrorCode.VALIDATION_FAILED });
         expect(fetchMock).not.toHaveBeenCalled();
       });

@@ -257,6 +257,28 @@ describe('Ledger (integration)', () => {
     for (const buyer of buyers) expect(await balanceOf(buyer)).toBe(0);
   });
 
+  it('refuses what Formance would answer with an error of its own', async () => {
+    const deposit = await create([move('world', account(), 1)]);
+    const invalid = errorWith(ErrorCode.VALIDATION_FAILED);
+    const many = Array.from({ length: 101 }, () =>
+      transaction([move('world', account(), 1)]),
+    );
+
+    await expect(ledger.createTransactions(many)).rejects.toThrow(invalid);
+    await expect(
+      create([move('world', account(), 1)], { reference: 'x'.repeat(256) }),
+    ).rejects.toThrow(invalid);
+    await expect(
+      ledger.revertTransaction(deposit.id, { reason: '\u0000' }),
+    ).rejects.toThrow(invalid);
+    await expect(
+      ledger.updateMetadata(deposit.id, { type: '\u0000' }),
+    ).rejects.toThrow(invalid);
+    await expect(
+      ledger.createTransactions(many.slice(0, 100)),
+    ).resolves.toHaveLength(100);
+  });
+
   describe('reverting', () => {
     const spend = async () => {
       const [wallet, seller, outside] = [account(), account(), account()];
@@ -401,8 +423,76 @@ describe('Ledger (integration)', () => {
       { account: 'users:' },
       { metadata: 'type' },
       { from: 'yesterday' },
+      { metadata: ['type:sale', 'type:refund'] },
     ])('refuses %j with a 400', async (query) => {
       await http('get', '/ledger/transactions').query(query).expect(400);
+    });
+
+    it.each<[string, (cursor: Record<string, unknown>) => object]>([
+      [
+        'only a first id',
+        () => ({ column: 'id', order: 1, pageSize: 5, paginationID: 0 }),
+      ],
+      ['no bottom', (cursor) => ({ ...cursor, bottom: undefined })],
+      ['an id of zero', (cursor) => ({ ...cursor, paginationID: 0 })],
+      [
+        'the filters of another account',
+        (cursor) => ({
+          ...cursor,
+          filters: {
+            ...(cursor.filters as object),
+            qb: { $and: [{ $match: { account: 'world' } }] },
+          },
+        }),
+      ],
+      [
+        'a filter that Formance cannot read',
+        (cursor) => ({
+          ...cursor,
+          filters: {
+            ...(cursor.filters as object),
+            qb: { $match: { 'metadata[]': '1' } },
+          },
+        }),
+      ],
+    ])('refuses a changed cursor with %s', async (_, change) => {
+      const { meta } = await list({ page_size: 2 });
+      const cursor = JSON.parse(
+        Buffer.from(meta.next!, 'base64url').toString(),
+      ) as Record<string, unknown>;
+      const changed = Buffer.from(JSON.stringify(change(cursor))).toString(
+        'base64url',
+      );
+
+      await http('get', '/ledger/transactions')
+        .query({ account: wallet, cursor: changed })
+        .expect(400);
+    });
+
+    it('follows a cursor with every filter set', async () => {
+      const filters = {
+        metadata: ['note:a:b', 'type:even'],
+        from: '2026-01-01',
+        to: '2999-01-01T00:00:00+02:00',
+      };
+      const first = await list({ ...filters, page_size: 1 });
+      const second = await list({ ...filters, cursor: first.meta.next });
+      const back = await list({ ...filters, cursor: second.meta.previous });
+
+      expect(first.data.map((t) => t.id)).toEqual([ids[2]]);
+      expect(second.data.map((t) => t.id)).toEqual([ids[0]]);
+      expect(second.meta).toMatchObject({ total: 2, next: null });
+      expect(back.data).toEqual(first.data);
+      expect(back.meta.previous).toBeNull();
+    });
+
+    it('pages without any filter', async () => {
+      const page = async (query: object) =>
+        (await http('get', '/ledger/transactions').query(query).expect(200))
+          .body as ListLedgerTransactionsResponseDto;
+      const first = await page({ page_size: 1 });
+      const second = await page({ cursor: first.meta.next });
+      expect(second.data[0]!.id).toBe(first.data[0]!.id - 1);
     });
   });
 
@@ -500,6 +590,10 @@ describe('Ledger (integration)', () => {
       { postings: [{ ...move('world', 'a', 1), amount: 2 ** 60 }] },
       { postings: [{ ...move('world', 'a', 1), asset: 'USD/5' }] },
       { postings: [move('world', 'a b', 1)] },
+      { postings: [move('world', 'a'.repeat(3000), 1)] },
+      { reference: 'a\u0000b' },
+      { reason: 'a\u0000b' },
+      { metadata: { type: 'a\u0000b' } },
     ])('refuses to create with %j', async (invalid) => {
       await http('post', '/ledger/transactions')
         .send({ ...body(account()), ...invalid })

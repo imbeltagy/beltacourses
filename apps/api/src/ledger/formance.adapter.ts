@@ -1,9 +1,11 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import {
+  CANCELED_TEXT,
   FORMANCE_LEDGER,
   FORMANCE_TIMEOUT_MS,
   FORMANCE_URL,
+  IDEMPOTENCY_CONFLICT_TEXT,
   REVERTS_KEY,
 } from './formance.constants';
 import type {
@@ -14,8 +16,8 @@ import type {
   FormanceVolumes,
 } from './formance.types';
 import {
-  isCursor,
-  toFilterClauses,
+  isCursorOf,
+  toLedgerUrl,
   toMovement,
   toQueryParam,
 } from './formance-request.util';
@@ -59,7 +61,7 @@ export class FormanceAdapter implements OnModuleInit {
     }
 
     this.ledger = FORMANCE_LEDGER;
-    this.ledgerUrl = `${FORMANCE_URL.replace(/\/+$/, '')}/v2/${encodeURIComponent(FORMANCE_LEDGER)}`;
+    this.ledgerUrl = toLedgerUrl(FORMANCE_URL, FORMANCE_LEDGER);
   }
 
   async onModuleInit(): Promise<void> {
@@ -140,15 +142,18 @@ export class FormanceAdapter implements OnModuleInit {
     cursor,
     ...filters
   }: LedgerListQuery): Promise<LedgerPage> {
-    if (cursor !== undefined && !isCursor(cursor)) {
-      throw new AppException(ErrorCode.VALIDATION_FAILED, 'malformed cursor');
+    if (cursor !== undefined && !isCursorOf(filters, cursor)) {
+      throw new AppException(
+        ErrorCode.VALIDATION_FAILED,
+        'malformed cursor, or one of a list with other filters',
+      );
     }
     const page = await this.findPage(
       cursor === undefined
         ? {
             pageSize: String(page_size),
             expand: 'volumes',
-            ...toQueryParam(toFilterClauses(filters)),
+            ...toQueryParam(filters),
           }
         : { cursor },
     );
@@ -161,7 +166,7 @@ export class FormanceAdapter implements OnModuleInit {
   }
 
   async countTransactions(filters: LedgerFilters): Promise<number> {
-    const params = new URLSearchParams(toQueryParam(toFilterClauses(filters)));
+    const params = new URLSearchParams(toQueryParam(filters));
     const { headers } = await this.request(
       `/transactions?${params.toString()}`,
       { method: 'HEAD' },
@@ -260,12 +265,12 @@ export class FormanceAdapter implements OnModuleInit {
     try {
       response = await fetch(`${this.ledgerUrl}${path}`, {
         signal: AbortSignal.timeout(FORMANCE_TIMEOUT_MS),
+        ...init,
       });
       const text = await response.text();
       body = text ? JSON.parse(text) : undefined;
     } catch (error) {
       throw this.unavailable('no readable answer', error);
-        ...init,
     }
     if (response.status >= 500)
       throw this.unavailable(`status ${response.status}`);
@@ -275,8 +280,7 @@ export class FormanceAdapter implements OnModuleInit {
   private toException(body: FormanceErrorBody | undefined): Error {
     // The transactions after the failed one report a cancellation, not a cause.
     const failed = body?.data?.find(
-      (result) =>
-        result.errorCode && result.errorDescription !== 'context canceled',
+      (result) => result.errorCode && result.errorDescription !== CANCELED_TEXT,
     );
     const code = failed?.errorCode ?? body?.errorCode;
     const description = failed?.errorDescription ?? body?.errorMessage ?? '';
@@ -301,7 +305,7 @@ export class FormanceAdapter implements OnModuleInit {
         );
       case 'VALIDATION':
         return new AppException(
-          description.includes('invalid idempotency hash')
+          description.includes(IDEMPOTENCY_CONFLICT_TEXT)
             ? ErrorCode.LEDGER_REFERENCE_CONFLICT
             : ErrorCode.VALIDATION_FAILED,
           description,

@@ -46,8 +46,8 @@ export class LedgerFacade {
   }
 
   /**
-   * A cursor is not signed and holds its own filters: before showing a page to a
-   * user, check that every transaction in it belongs to their account.
+   * A cursor works only with the filters of its own list. To show users their own
+   * wallet, always set `account` here and never take it from the request.
    */
   listTransactions(query: LedgerListQuery): Promise<LedgerList> {
     return this.ledger.listTransactions(query);

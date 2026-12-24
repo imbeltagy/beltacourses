@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayUnique,
   IsArray,
   IsDate,
   IsInt,
@@ -11,7 +12,11 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '../../ledger.constants';
+import {
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+  METADATA_FILTER_PATTERN,
+} from '../../ledger.constants';
 
 /** Paged with cursors, not with the shared `PaginationQueryDto`. */
 export class ListLedgerTransactionsQueryDto {
@@ -30,13 +35,17 @@ export class ListLedgerTransactionsQueryDto {
 
   @ApiPropertyOptional({
     type: [String],
-    description: '`key:value`. Repeat it to match several keys.',
+    description:
+      '`key:value`. Repeat it for more keys, which must all match. The same key twice is refused.',
     example: ['type:sale'],
   })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) => [value].flat())
   @IsArray()
-  @Matches(/^[a-z][a-z0-9_]*:/, {
+  @ArrayUnique((pair: string) => pair.split(':')[0], {
+    message: 'metadata must not repeat a key',
+  })
+  @Matches(METADATA_FILTER_PATTERN, {
     each: true,
     message: 'metadata must look like key:value',
   })
@@ -69,7 +78,7 @@ export class ListLedgerTransactionsQueryDto {
 
   @ApiPropertyOptional({
     description:
-      '`next` or `previous` of another page. Send the same filters with it, or the total is wrong.',
+      '`next` or `previous` of another page. Send the same filters with it, or it is refused.',
   })
   @IsOptional()
   @IsString()
