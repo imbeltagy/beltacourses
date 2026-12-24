@@ -1,5 +1,5 @@
 import { CatalogueMapper } from '../../../src/courses/mappers/catalogue.mapper';
-import { academyRow, courseRow, fileRow, lectureRow } from '../../helpers/rows';
+import { academyRow, courseRow, lectureRow } from '../../helpers/rows';
 
 const DATE = new Date('2026-08-01T00:00:00.000Z');
 const names = { author: { id: 'user-1', name: 'Jane' }, academy: null };
@@ -22,7 +22,8 @@ const profile = {
   id: 'user-1',
   name: 'Jane',
   bio: 'About',
-  avatar: null,
+  avatar_id: null,
+  avatar_url: null,
   email: 'hidden@example.com',
 };
 
@@ -102,7 +103,7 @@ describe('CatalogueMapper', () => {
 
   it('shows an academy with its logo, count and teachers', () => {
     const academy = {
-      ...academyRow({ logo: fileRow() }),
+      ...academyRow({ logo_id: 'file-1', logo_url: 'https://cdn/x.png' }),
       courses_count: 2,
     };
     const expected = {

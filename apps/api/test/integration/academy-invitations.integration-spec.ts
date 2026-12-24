@@ -11,7 +11,8 @@ import { AppModule } from '../../src/app.module';
 import { AuthService } from '../../src/iam/modules/auth/auth.service';
 import { SessionService } from '../../src/iam/modules/auth/session.service';
 import { USER_INCLUDE } from '../../src/iam/types/auth.types';
-import { S3Adapter } from '../../src/storage/s3.adapter';
+import { UploadsAdapter } from '../../src/storage/uploads.adapter';
+import { FakeUploads } from './fake-uploads';
 
 /** A dedicated Redis DB index — never the default one BullMQ/dev use. */
 const TEST_REDIS_DB = 15;
@@ -46,8 +47,8 @@ describe('Academy invitations (integration)', () => {
     })
       .overrideProvider(EmailService)
       .useValue({ send: sendEmail })
-      .overrideProvider(S3Adapter)
-      .useValue({})
+      .overrideProvider(UploadsAdapter)
+      .useValue(new FakeUploads())
       .compile();
 
     app = moduleFixture.createNestApplication();

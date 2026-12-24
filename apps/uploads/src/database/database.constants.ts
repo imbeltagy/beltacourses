@@ -1,0 +1,1 @@
+export const UPLOADS_DATABASE_URL = process.env.UPLOADS_DATABASE_URL;

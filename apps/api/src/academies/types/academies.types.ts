@@ -4,7 +4,6 @@ import {
   type AcademyInvitation,
   type Prisma,
 } from '@repo/db';
-import { ACADEMY_INCLUDE } from '../../iam/access/access.types';
 import type { InvitableRole } from '../constants/academies.constants';
 
 export type AcademyName = Pick<Academy, 'id' | 'name'>;
@@ -16,7 +15,7 @@ export type PublicAcademiesQuery = {
 };
 
 export const ACADEMY_MEMBER_INCLUDE = {
-  user: { include: { avatar: true } },
+  user: true,
 } as const satisfies Prisma.AcademyMemberInclude;
 
 export type AcademyMemberWithUser = Prisma.AcademyMemberGetPayload<{
@@ -39,7 +38,7 @@ export type InvitationStatus =
   (typeof InvitationStatus)[keyof typeof InvitationStatus];
 
 export const INVITATION_INCLUDE = {
-  academy: { include: ACADEMY_INCLUDE },
+  academy: true,
 } as const satisfies Prisma.AcademyInvitationInclude;
 
 export type InvitationWithAcademy = Prisma.AcademyInvitationGetPayload<{

@@ -11,7 +11,7 @@ import { isModerator } from './constants/auth.constants';
 import { PERMISSIONS } from './constants/permissions.constants';
 import { hasGlobalPermission } from './utils/permissions.util';
 import { AccountEmailsService } from '../email/account-emails.service';
-import type { FileToUpload } from '../storage/storage.types';
+import type { FileToUpload } from '@repo/backend/multipart';
 import { AuthService } from './modules/auth/auth.service';
 import { SessionService } from './modules/auth/session.service';
 import { GroupsService } from './modules/groups/groups.service';
@@ -83,7 +83,7 @@ export class IamFacade {
         role: dto.role,
       },
       hashedPassword,
-      avatar,
+      avatar && { file: avatar },
     );
     await this.sendFirstConfirmationLink(user, locale);
     return user;
@@ -101,9 +101,9 @@ export class IamFacade {
       {
         name: dto.academy_name,
         description: dto.academy_description,
-        logo: files.logo,
+        logo: files.logo && { file: files.logo },
       },
-      files.avatar,
+      files.avatar && { file: files.avatar },
     );
     await this.sendFirstConfirmationLink(user, locale);
     return user;
@@ -119,7 +119,7 @@ export class IamFacade {
     return this.userService.createInvited(
       invitation,
       { name, hashedPassword },
-      avatar,
+      avatar && { file: avatar },
     );
   }
 
@@ -359,10 +359,14 @@ export class IamFacade {
 
   async createUser(
     dto: CreateUserDto,
-    avatar: FileToUpload | undefined,
+    callerId: string,
     locale: EmailLocale,
   ): Promise<UserWithRelations> {
-    const user = await this.userService.create(dto, null, avatar);
+    const user = await this.userService.create(
+      dto,
+      null,
+      dto.avatar_id ? { id: dto.avatar_id, uploaderId: callerId } : undefined,
+    );
     await this.sendFirstPasswordLink(user, locale);
     return user;
   }
@@ -436,9 +440,9 @@ export class IamFacade {
   updateUser(
     id: string,
     dto: UpdateUserDto | UpdateMyProfileDto,
-    avatar?: FileToUpload,
+    callerId: string,
   ): Promise<UserWithRelations> {
-    return this.userService.update(id, dto, avatar);
+    return this.userService.update(id, dto, callerId);
   }
 
   async deleteUser(id: string): Promise<void> {

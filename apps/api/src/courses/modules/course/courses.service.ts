@@ -8,7 +8,7 @@ import type {
   CourseSummary,
 } from '../../../iam/access/access.types';
 import { StorageFacade } from '../../../storage/storage.facade';
-import type { PlaybackUrl } from '../../../storage/storage.types';
+import type { PlaybackUrl } from '@repo/backend/uploads-contract';
 import { AcademiesFacade } from '../../../academies/academies.facade';
 import { heldCoursePermissions } from '../../../iam/access/course.policy';
 import { PurchasesFacade } from '../../../purchases/purchases.facade';

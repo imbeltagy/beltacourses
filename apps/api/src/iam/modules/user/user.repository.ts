@@ -3,6 +3,7 @@ import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { AcademyRole, Role, type Prisma, type User } from '@repo/db';
 import { saveEvents } from '../../../events/save-events.util';
+import type { AppEvent } from '../../../events/events.types';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import { USER_INCLUDE, type UserWithRelations } from '../../types/auth.types';
 import {
@@ -29,8 +30,12 @@ export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** `null` when another request took the email first. */
-  create(data: NewUser): Promise<UserWithRelations | null> {
-    return this.prisma.client.$transaction((tx) => this.insert(tx, data));
+  create(data: NewUser, events: AppEvent[]): Promise<UserWithRelations | null> {
+    return this.prisma.client.$transaction(async (tx) => {
+      const user = await this.insert(tx, data);
+      if (user) await saveEvents(tx, events);
+      return user;
+    });
   }
 
   findById(id: string): Promise<UserWithRelations | null> {
@@ -141,11 +146,16 @@ export class UserRepository {
   update(
     id: string,
     data: Prisma.UserUncheckedUpdateInput,
+    events: AppEvent[] = [],
   ): Promise<UserWithRelations> {
-    return this.prisma.client.user.update({
-      where: { id },
-      data,
-      include: USER_INCLUDE,
+    return this.prisma.client.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id },
+        data,
+        include: USER_INCLUDE,
+      });
+      await saveEvents(tx, events);
+      return user;
     });
   }
 
@@ -153,6 +163,7 @@ export class UserRepository {
   changeRole(
     id: string,
     data: Prisma.UserUncheckedUpdateInput & { role: Role },
+    events: AppEvent[],
   ): Promise<UserWithRelations | null> {
     return this.prisma.client.$transaction(async (tx) => {
       const claimed = await tx.user.updateMany({
@@ -161,6 +172,7 @@ export class UserRepository {
       });
       if (claimed.count === 0) return null;
 
+      await saveEvents(tx, events);
       return tx.user.update({ where: { id }, data, include: USER_INCLUDE });
     });
   }
@@ -169,8 +181,13 @@ export class UserRepository {
   restore(
     id: string,
     data: Prisma.UserUncheckedUpdateInput,
+    events: AppEvent[],
   ): Promise<UserWithRelations | null> {
-    return this.prisma.client.$transaction((tx) => this.revive(tx, id, data));
+    return this.prisma.client.$transaction(async (tx) => {
+      const user = await this.revive(tx, id, data);
+      if (user) await saveEvents(tx, events);
+      return user;
+    });
   }
 
   /**
@@ -179,6 +196,7 @@ export class UserRepository {
    */
   createInvited(
     data: NewUser,
+    events: AppEvent[],
     invitation: InvitationToAnswer,
     deletedId?: string,
   ): Promise<UserWithRelations> {
@@ -192,6 +210,7 @@ export class UserRepository {
       }
 
       await joinInvitedMember(tx, user.id, invitation);
+      await saveEvents(tx, events);
       return user;
     });
   }

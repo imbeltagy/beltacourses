@@ -3,7 +3,7 @@ import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Lecture } from '@repo/db';
 import { OutboxService } from '../../../events/outbox.service';
 import { StorageFacade } from '../../../storage/storage.facade';
-import type { PlaybackUrl } from '../../../storage/storage.types';
+import type { PlaybackUrl } from '@repo/backend/uploads-contract';
 import type { CreateLectureDto } from '../../dto/request/create-lecture.dto';
 import type { UpdateLectureDto } from '../../dto/request/update-lecture.dto';
 import { CourseFilesService } from '../files/course-files.service';

@@ -1,10 +1,10 @@
+import type { AuthKind } from '@repo/backend/auth';
 import type { Prisma, Role } from '@repo/db';
 import type { Request } from 'express';
 import type { AccessOptions, LoadedResources } from '../access/access.types';
 import type { RoutePermission } from '../constants/permissions.constants';
 
 export const USER_INCLUDE = {
-  avatar: true,
   group: true,
 } as const satisfies Prisma.UserInclude;
 
@@ -22,8 +22,7 @@ export type GroupWithRelations = Prisma.GroupGetPayload<{
   include: typeof GROUP_INCLUDE;
 }>;
 
-/** Which login flow issued a token pair. Decides the issuer and the TTLs. */
-export type AuthKind = 'client' | 'moderator';
+export type { AuthKind };
 
 /** What `@CurrentUser()` returns. */
 export type RequestUser = {

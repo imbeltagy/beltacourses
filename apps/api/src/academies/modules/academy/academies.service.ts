@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
-import type { AcademyWithLogo } from '../../../iam/access/access.types';
 import { StorageFacade } from '../../../storage/storage.facade';
-import type { FileToUpload } from '../../../storage/storage.types';
+import { imageEvents } from '../../../storage/utils/image-events.util';
+import { OutboxService } from '../../../events/outbox.service';
+import type { Academy } from '@repo/db';
 import type {
   AcademyName,
   PublicAcademiesQuery,
@@ -18,27 +19,27 @@ export class AcademiesService {
   constructor(
     private readonly academiesRepository: AcademiesRepository,
     private readonly storage: StorageFacade,
+    private readonly outbox: OutboxService,
   ) {}
 
-  create(
+  async create(
     ownerId: string,
-    dto: CreateAcademyDto,
-    logo?: FileToUpload,
-  ): Promise<AcademyWithLogo> {
-    return this.saveWithLogo(logo, async (logoId) => {
-      const academy = await this.academiesRepository.create(ownerId, {
-        name: dto.name,
-        description: dto.description,
-        logo_id: logoId,
-      });
-      if (!academy) throw new AppException(ErrorCode.USER_NOT_FOUND);
-      return academy;
-    });
+    { name, description, logo_id }: CreateAcademyDto,
+  ): Promise<Academy> {
+    const logo = logo_id
+      ? await this.storage.findNewImage(logo_id, ownerId)
+      : undefined;
+    const academy = await this.academiesRepository.create(
+      ownerId,
+      { name, description, logo_id: logo?.id, logo_url: logo?.url },
+      imageEvents({ linked: [logo?.id] }),
+    );
+    if (!academy) throw new AppException(ErrorCode.USER_NOT_FOUND);
+    if (logo) this.outbox.deliver();
+    return academy;
   }
 
-  async list(
-    query: ListAcademiesQueryDto,
-  ): Promise<Paginated<AcademyWithLogo>> {
+  async list(query: ListAcademiesQueryDto): Promise<Paginated<Academy>> {
     const { items, total } = await this.academiesRepository.findMany(query);
     return {
       data: items,
@@ -49,7 +50,7 @@ export class AcademiesService {
   async listPublic(
     ids: string[],
     query: PublicAcademiesQuery,
-  ): Promise<Paginated<AcademyWithLogo>> {
+  ): Promise<Paginated<Academy>> {
     const { items, total } = await this.academiesRepository.findPublic(
       ids,
       query,
@@ -60,7 +61,7 @@ export class AcademiesService {
     };
   }
 
-  findById(id: string): Promise<AcademyWithLogo | null> {
+  findById(id: string): Promise<Academy | null> {
     return this.academiesRepository.findById(id);
   }
 
@@ -68,40 +69,25 @@ export class AcademiesService {
     return this.academiesRepository.findNames(ids);
   }
 
+  /** A new `logo_id` must be an image `callerId` uploaded and nothing uses. */
   async update(
-    academy: AcademyWithLogo,
-    dto: UpdateAcademyDto,
-    logo?: FileToUpload,
-  ): Promise<AcademyWithLogo> {
-    const updated = await this.saveWithLogo(logo, (logoId) =>
-      this.academiesRepository.update(academy.id, {
-        name: dto.name,
-        description: dto.description,
-        logo_id: logoId,
-      }),
+    academy: Academy,
+    { name, description, logo_id }: UpdateAcademyDto,
+    callerId: string,
+  ): Promise<Academy> {
+    // A form may send back the logo it did not change.
+    const logo =
+      logo_id && logo_id !== academy.logo_id
+        ? await this.storage.findNewImage(logo_id, callerId)
+        : undefined;
+    const updated = await this.academiesRepository.update(
+      academy.id,
+      { name, description, logo_id: logo?.id, logo_url: logo?.url },
+      logo
+        ? imageEvents({ linked: [logo.id], released: [academy.logo_id] })
+        : [],
     );
-
-    if (logo && academy.logo_id) {
-      await this.storage.release([academy.logo_id]).catch(() => {});
-    }
+    if (logo) this.outbox.deliver();
     return updated;
-  }
-
-  /** Uploads the logo first, and removes it again when `save` fails. */
-  private async saveWithLogo(
-    logo: FileToUpload | undefined,
-    save: (logoId?: string) => Promise<AcademyWithLogo>,
-  ): Promise<AcademyWithLogo> {
-    const uploaded = logo
-      ? await this.storage.uploadLinkedImage(logo)
-      : undefined;
-    try {
-      return await save(uploaded?.id);
-    } catch (error) {
-      if (uploaded) {
-        await this.storage.release([uploaded.id]).catch(() => {});
-      }
-      throw error;
-    }
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CallerThrottlerGuard } from '../../iam/guards/caller-throttler.guard';
+import { CallerThrottlerGuard } from '@repo/backend/throttling';
 import {
   SEND_INVITATION_THROTTLE_LIMIT,
   SEND_INVITATION_THROTTLE_TTL,

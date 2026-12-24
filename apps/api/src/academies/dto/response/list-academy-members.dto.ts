@@ -5,7 +5,10 @@ import {
 } from '@repo/backend/pagination';
 import { AcademyRole } from '@repo/db';
 import { Expose, Transform, Type } from 'class-transformer';
-import { FileLinkResponseDto } from '../../../storage/dto/response/file-link.dto';
+import {
+  ExposeFileLink,
+  FileLinkResponseDto,
+} from '../../../storage/dto/response/file-link.dto';
 import {
   MemberStatus,
   type AcademyMemberWithUser,
@@ -30,8 +33,7 @@ class AcademyMemberUserDto {
   email: string;
 
   @ApiProperty({ nullable: true, type: () => FileLinkResponseDto })
-  @Expose()
-  @Type(() => FileLinkResponseDto)
+  @ExposeFileLink('avatar')
   avatar: FileLinkResponseDto | null;
 }
 

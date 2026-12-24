@@ -15,7 +15,11 @@ describe('AcademiesRepository', () => {
         academy,
         $transaction: jest.fn((work: unknown) =>
           typeof work === 'function'
-            ? (work as (tx: unknown) => unknown)({ academy, $queryRaw })
+            ? (work as (tx: unknown) => unknown)({
+                academy,
+                $queryRaw,
+                outboxEvent: { createMany: jest.fn() },
+              })
             : Promise.resolve([[academyRow()], 1]),
         ),
       },
@@ -23,14 +27,13 @@ describe('AcademiesRepository', () => {
   });
 
   it('creates the academy with its owner in one write', async () => {
-    await repository.create('user-1', { name: 'A' });
+    await repository.create('user-1', { name: 'A' }, []);
 
     expect(academy.create).toHaveBeenCalledWith({
       data: {
         name: 'A',
         members: { create: { user_id: 'user-1', role: 'owner' } },
       },
-      include: { logo: true },
     });
   });
 
@@ -38,7 +41,7 @@ describe('AcademiesRepository', () => {
     $queryRaw.mockResolvedValue([]);
 
     await expect(
-      repository.create('user-1', { name: 'A' }),
+      repository.create('user-1', { name: 'A' }, []),
     ).resolves.toBeNull();
     expect(academy.create).not.toHaveBeenCalled();
   });

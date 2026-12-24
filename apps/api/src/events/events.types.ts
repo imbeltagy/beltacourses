@@ -6,8 +6,8 @@ type PurchaseRef = {
 
 /** Every event and what it carries: ids, never whole rows. */
 export type EventPayloads = {
-  /** Something saved now uses the files. */
-  'files.linked': { file_ids: string[] };
+  /** Something saved now uses the files. `sole_use`: it is the one place that does. */
+  'files.linked': { file_ids: string[]; sole_use?: boolean };
   /** Nothing saved uses the files any more. */
   'files.released': { file_ids: string[] };
   'user.deleted': { user_id: string };

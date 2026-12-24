@@ -78,7 +78,7 @@ describe('UserRepository', () => {
       user.createMany.mockResolvedValue({ count: 1 });
       user.update.mockResolvedValue('created');
 
-      await expect(repository.create(data)).resolves.toBe('created');
+      await expect(repository.create(data, [])).resolves.toBe('created');
       expect(user.createMany).toHaveBeenCalledWith({
         data: { email: 'a@b.co', name: 'New' },
         skipDuplicates: true,
@@ -86,14 +86,14 @@ describe('UserRepository', () => {
       expect(user.update).toHaveBeenCalledWith({
         where: { email: 'a@b.co' },
         data,
-        include: { avatar: true, group: true },
+        include: { group: true },
       });
     });
 
     it('writes nothing when the email was just taken', async () => {
       user.createMany.mockResolvedValue({ count: 0 });
 
-      await expect(repository.create(data)).resolves.toBeNull();
+      await expect(repository.create(data, [])).resolves.toBeNull();
       expect(user.update).not.toHaveBeenCalled();
     });
   });
@@ -112,7 +112,7 @@ describe('UserRepository', () => {
       ['a re-created', 'user-1'],
     ])('accepts the invitation as %s account', async (_, deletedId) => {
       await expect(
-        repository.createInvited(data, invitationRow(), deletedId),
+        repository.createInvited(data, [], invitationRow(), deletedId),
       ).resolves.toEqual({ id: 'user-1' });
 
       const claim = deletedId ? user.updateMany : user.createMany;
@@ -143,7 +143,7 @@ describe('UserRepository', () => {
       user.createMany.mockResolvedValue({ count: 0 });
 
       await expect(
-        repository.createInvited(data, invitationRow()),
+        repository.createInvited(data, [], invitationRow()),
       ).rejects.toThrow(errorWith(ErrorCode.EMAIL_ALREADY_EXISTS));
       expect(academyInvitation.updateMany).not.toHaveBeenCalled();
     });
@@ -152,7 +152,7 @@ describe('UserRepository', () => {
       academyInvitation.updateMany.mockResolvedValue({ count: 0 });
 
       await expect(
-        repository.createInvited(data, invitationRow()),
+        repository.createInvited(data, [], invitationRow()),
       ).rejects.toThrow(errorWith(ErrorCode.INVALID_INVITATION_TOKEN));
       expect(academyMember.upsert).not.toHaveBeenCalled();
     });
@@ -164,7 +164,7 @@ describe('UserRepository', () => {
       user.update.mockResolvedValue('changed');
       const data = { role: Role.teacher, name: 'New' };
 
-      await expect(repository.changeRole('user-1', data)).resolves.toBe(
+      await expect(repository.changeRole('user-1', data, [])).resolves.toBe(
         'changed',
       );
       expect(user.updateMany).toHaveBeenCalledWith({
@@ -174,7 +174,7 @@ describe('UserRepository', () => {
       expect(user.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },
         data,
-        include: { avatar: true, group: true },
+        include: { group: true },
       });
     });
 
@@ -182,7 +182,7 @@ describe('UserRepository', () => {
       user.updateMany.mockResolvedValue({ count: 0 });
 
       await expect(
-        repository.changeRole('user-1', { role: Role.teacher }),
+        repository.changeRole('user-1', { role: Role.teacher }, []),
       ).resolves.toBeNull();
       expect(user.update).not.toHaveBeenCalled();
     });
@@ -193,9 +193,9 @@ describe('UserRepository', () => {
       user.updateMany.mockResolvedValue({ count: 1 });
       user.update.mockResolvedValue('restored');
 
-      await expect(repository.restore('user-1', { name: 'New' })).resolves.toBe(
-        'restored',
-      );
+      await expect(
+        repository.restore('user-1', { name: 'New' }, []),
+      ).resolves.toBe('restored');
       expect(user.updateMany).toHaveBeenCalledWith({
         where: { id: 'user-1', deleted_at: { not: null } },
         data: { deleted_at: null, group_id: null },
@@ -203,14 +203,14 @@ describe('UserRepository', () => {
       expect(user.update).toHaveBeenCalledWith({
         where: { id: 'user-1' },
         data: { name: 'New' },
-        include: { avatar: true, group: true },
+        include: { group: true },
       });
     });
 
     it('writes nothing when the account is live again', async () => {
       user.updateMany.mockResolvedValue({ count: 0 });
 
-      await expect(repository.restore('user-1', {})).resolves.toBeNull();
+      await expect(repository.restore('user-1', {}, [])).resolves.toBeNull();
       expect(user.update).not.toHaveBeenCalled();
     });
   });

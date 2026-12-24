@@ -1,8 +1,8 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { assertSessionOf, bearerToken } from '@repo/backend/auth';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { Role } from '@repo/db';
-import type { Request } from 'express';
 import { AUTH_OPTIONS_KEY, isModerator } from '../constants/auth.constants';
 import { TokensUtil } from '../utils/tokens.util';
 import { SessionService } from '../modules/auth/session.service';
@@ -73,7 +73,7 @@ export class AuthGuard implements CanActivate {
     // What a guest may not have needs the same as on a private route.
     const isOpen = options.public === true && !options.access;
 
-    const token = this.extractToken(request);
+    const token = bearerToken(request.headers.authorization);
     if (!token) {
       if (!isOpen) throw new AppException(ErrorCode.UNAUTHORIZED);
 
@@ -103,9 +103,7 @@ export class AuthGuard implements CanActivate {
 
     // Only valid session pass
     const session = await this.sessionService.get(claims.sid);
-    if (!session || session.userId !== claims.sub) {
-      throw new AppException(ErrorCode.SESSION_EXPIRED);
-    }
+    assertSessionOf(session, claims);
 
     const groupId = session.groupId;
     const permissions = session.permissions;
@@ -160,11 +158,5 @@ export class AuthGuard implements CanActivate {
         if (isPermission(permission)) return permission;
         throw new Error(`"${permission}" needs \`access\` in @Auth()`);
       });
-  }
-
-  private extractToken(request: Request): string | undefined {
-    const header = request.headers.authorization;
-    if (!header?.startsWith('Bearer ')) return undefined;
-    return header.slice('Bearer '.length).trim() || undefined;
   }
 }

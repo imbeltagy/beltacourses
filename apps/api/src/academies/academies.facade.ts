@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Paginated } from '@repo/backend/pagination';
 import type { AcademyMember } from '@repo/db';
-import type { AcademyWithLogo } from '../iam/access/access.types';
+import type { Academy } from '@repo/db';
 import { AcademiesService } from './modules/academy/academies.service';
 import { AcademyMembersService } from './modules/members/academy-members.service';
 import type {
@@ -26,11 +26,11 @@ export class AcademiesFacade {
   listPublic(
     ids: string[],
     query: PublicAcademiesQuery,
-  ): Promise<Paginated<AcademyWithLogo>> {
+  ): Promise<Paginated<Academy>> {
     return this.academies.listPublic(ids, query);
   }
 
-  findById(id: string): Promise<AcademyWithLogo | null> {
+  findById(id: string): Promise<Academy | null> {
     return this.academies.findById(id);
   }
 

@@ -69,24 +69,14 @@ describe('UsersController', () => {
     expect(options.ignore_email_confirmation).toEqual(expected);
   });
 
-  it('create delegates to the service', async () => {
+  it('create asks as the caller', async () => {
     const dto = { email: 'a@example.com', name: 'A' };
     iam.createUser.mockResolvedValue(userRow());
 
     await expect(
-      controller.create(dto as never, undefined, 'en'),
+      controller.create(REQUEST_USER, dto as never, 'ar'),
     ).resolves.toBeInstanceOf(UserResponseDto);
-    expect(iam.createUser).toHaveBeenCalledWith(dto, undefined, 'en');
-  });
-
-  it('create forwards the uploaded avatar file to the service', async () => {
-    const dto = { email: 'a@example.com', name: 'A' };
-    const avatar = { originalname: 'avatar.png' } as Express.Multer.File;
-    iam.createUser.mockResolvedValue(userRow());
-
-    await controller.create(dto as never, avatar, 'ar');
-
-    expect(iam.createUser).toHaveBeenCalledWith(dto, avatar, 'ar');
+    expect(iam.createUser).toHaveBeenCalledWith(dto, 'user-1', 'ar');
   });
 
   it('list maps each row to UserResponseDto and keeps the meta', async () => {
@@ -116,23 +106,13 @@ describe('UsersController', () => {
     expect(iam.getUser).toHaveBeenCalledWith('user-1', REQUEST_USER);
   });
 
-  it('update delegates to the service with the path id', async () => {
+  it('update delegates with the path id, as the caller', async () => {
     const dto = { name: 'New Name' };
     iam.updateUser.mockResolvedValue(userRow());
 
-    await controller.update('user-1', dto as never);
+    await controller.update(REQUEST_USER, 'user-2', dto as never);
 
-    expect(iam.updateUser).toHaveBeenCalledWith('user-1', dto, undefined);
-  });
-
-  it('update forwards the uploaded avatar file to the service', async () => {
-    const dto = { name: 'New Name' };
-    const avatar = { originalname: 'avatar.png' } as Express.Multer.File;
-    iam.updateUser.mockResolvedValue(userRow());
-
-    await controller.update('user-1', dto as never, avatar);
-
-    expect(iam.updateUser).toHaveBeenCalledWith('user-1', dto, avatar);
+    expect(iam.updateUser).toHaveBeenCalledWith('user-2', dto, 'user-1');
   });
 
   it('delete returns no body', async () => {
@@ -169,17 +149,7 @@ describe('UsersController', () => {
 
     await controller.updateMe(REQUEST_USER, dto as never);
 
-    expect(iam.updateUser).toHaveBeenCalledWith('user-1', dto, undefined);
-  });
-
-  it('updateMe forwards the uploaded avatar file to the service', async () => {
-    const dto = { name: 'New Name' };
-    const avatar = { originalname: 'avatar.png' } as Express.Multer.File;
-    iam.updateUser.mockResolvedValue(userRow());
-
-    await controller.updateMe(REQUEST_USER, dto as never, avatar);
-
-    expect(iam.updateUser).toHaveBeenCalledWith('user-1', dto, avatar);
+    expect(iam.updateUser).toHaveBeenCalledWith('user-1', dto, 'user-1');
   });
 
   it('assignGroup returns the updated user', async () => {

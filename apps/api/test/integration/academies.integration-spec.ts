@@ -11,7 +11,8 @@ import { AppModule } from '../../src/app.module';
 import { AuthService } from '../../src/iam/modules/auth/auth.service';
 import { SessionService } from '../../src/iam/modules/auth/session.service';
 import { UserRepository } from '../../src/iam/modules/user/user.repository';
-import { S3Adapter } from '../../src/storage/s3.adapter';
+import { UploadsAdapter } from '../../src/storage/uploads.adapter';
+import { FakeUploads } from './fake-uploads';
 import { USER_INCLUDE } from '../../src/iam/types/auth.types';
 
 /** A dedicated Redis DB index — never the default one BullMQ/dev use. */
@@ -38,12 +39,7 @@ describe('Academies (integration)', () => {
     Promise<void>,
     [string, { to: string; variables: object }]
   >();
-  const s3 = {
-    upload: jest.fn().mockResolvedValue(undefined),
-    delete: jest.fn().mockResolvedValue(undefined),
-    getUrl: (key: string) => `https://files.test/${key}`,
-    getBucket: () => 'bucket',
-  };
+  const uploads = new FakeUploads();
 
   const email = (name: string) => `${name}@${DOMAIN}`;
 
@@ -54,8 +50,8 @@ describe('Academies (integration)', () => {
     })
       .overrideProvider(EmailService)
       .useValue({ send: sendEmail })
-      .overrideProvider(S3Adapter)
-      .useValue(s3)
+      .overrideProvider(UploadsAdapter)
+      .useValue(uploads)
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -135,9 +131,6 @@ describe('Academies (integration)', () => {
       data: { academy_id: academyId, user_id: userId, role },
     });
 
-  const filesNamed = (name: string) =>
-    prisma.client.fileMetadata.findMany({ where: { name } });
-
   it('register with an academy -> confirm -> roles -> removal -> deletion', async () => {
     // 1. The account, the academy, its logo and the ownership are one sign-up.
     await call('post', '/auth/check-email')
@@ -216,7 +209,7 @@ describe('Academies (integration)', () => {
 
     await call('patch', path, moderator).send({ name: 'Mine' }).expect(403);
     const updated = await call('patch', path, owner)
-      .field('description', '')
+      .send({ description: '' })
       .expect(200);
     expect(updated.body).toMatchObject({
       name: 'Belta Academy',
@@ -348,9 +341,9 @@ describe('Academies (integration)', () => {
       where: { email: email('unsaved') },
     });
     expect(user).toBeNull();
-    const files = await filesNamed(name);
+    const files = uploads.named(name);
     expect(files).toHaveLength(1);
-    expect(files[0]?.deleted_at).not.toBeNull();
+    expect(files[0]?.released).toBe(true);
   });
 
   it('never deletes the owner of an academy created at the same moment', async () => {

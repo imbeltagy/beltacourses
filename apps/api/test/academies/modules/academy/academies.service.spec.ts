@@ -1,14 +1,15 @@
 import { ErrorCode } from '@repo/backend/errors';
+import type { OutboxService } from '../../../../src/events/outbox.service';
 import type { StorageFacade } from '../../../../src/storage/storage.facade';
 import type { AcademiesRepository } from '../../../../src/academies/modules/academy/academies.repository';
 import { AcademiesService } from '../../../../src/academies/modules/academy/academies.service';
 import { errorWith } from '../../../helpers/error-with';
 import { academyRow } from '../../../helpers/rows';
 
-const logoFile = {
-  buffer: Buffer.from('logo'),
-  originalname: 'logo.png',
-  size: 4,
+const image = { id: 'new-logo', url: 'url' };
+const linked = {
+  name: 'files.linked',
+  payload: { file_ids: ['new-logo'], sole_use: true },
 };
 
 describe('AcademiesService', () => {
@@ -16,7 +17,8 @@ describe('AcademiesService', () => {
     'create' | 'findMany' | 'update' | 'findPublic' | 'findById',
     jest.Mock
   >;
-  let storage: { uploadLinkedImage: jest.Mock; release: jest.Mock };
+  let storage: { findNewImage: jest.Mock };
+  let outbox: { deliver: jest.Mock };
   let service: AcademiesService;
 
   beforeEach(() => {
@@ -29,13 +31,12 @@ describe('AcademiesService', () => {
       findById: jest.fn().mockResolvedValue(academyRow()),
       update: jest.fn().mockResolvedValue(academyRow()),
     };
-    storage = {
-      uploadLinkedImage: jest.fn().mockResolvedValue({ id: 'new-logo' }),
-      release: jest.fn().mockResolvedValue(undefined),
-    };
+    storage = { findNewImage: jest.fn().mockResolvedValue(image) };
+    outbox = { deliver: jest.fn() };
     service = new AcademiesService(
       repository as unknown as AcademiesRepository,
       storage as unknown as StorageFacade,
+      outbox as unknown as OutboxService,
     );
   });
 
@@ -43,40 +44,42 @@ describe('AcademiesService', () => {
     it('makes the caller the owner', async () => {
       await service.create('user-1', { name: 'A', description: 'About' });
 
-      expect(repository.create).toHaveBeenCalledWith('user-1', {
-        name: 'A',
-        description: 'About',
-        logo_id: undefined,
-      });
-      expect(storage.uploadLinkedImage).not.toHaveBeenCalled();
-    });
-
-    it('uploads the logo and attaches it', async () => {
-      await service.create('user-1', { name: 'A' }, logoFile);
-
       expect(repository.create).toHaveBeenCalledWith(
         'user-1',
-        expect.objectContaining({ logo_id: 'new-logo' }),
+        { name: 'A', description: 'About' },
+        [],
       );
+      expect(storage.findNewImage).not.toHaveBeenCalled();
     });
 
-    it('removes the uploaded logo when the write fails', async () => {
-      repository.create.mockRejectedValue(new Error('db down'));
+    it('attaches the logo the caller uploaded, and links it', async () => {
+      await service.create('user-1', { name: 'A', logo_id: 'new-logo' });
+
+      expect(storage.findNewImage).toHaveBeenCalledWith('new-logo', 'user-1');
+      expect(repository.create).toHaveBeenCalledWith(
+        'user-1',
+        expect.objectContaining({ logo_id: 'new-logo', logo_url: 'url' }),
+        [linked],
+      );
+      expect(outbox.deliver).toHaveBeenCalled();
+    });
+
+    it('writes nothing when the logo cannot be checked', async () => {
+      storage.findNewImage.mockRejectedValue(new Error('down'));
 
       await expect(
-        service.create('user-1', { name: 'A' }, logoFile),
-      ).rejects.toThrow('db down');
-      expect(storage.release).toHaveBeenCalledWith(['new-logo']);
+        service.create('user-1', { name: 'A', logo_id: 'new-logo' }),
+      ).rejects.toThrow('down');
+      expect(repository.create).not.toHaveBeenCalled();
     });
-  });
 
-  it('refuses a deleted owner and removes the uploaded logo', async () => {
-    repository.create.mockResolvedValue(null);
+    it('refuses a deleted owner', async () => {
+      repository.create.mockResolvedValue(null);
 
-    await expect(
-      service.create('user-1', { name: 'A' }, logoFile),
-    ).rejects.toThrow(errorWith(ErrorCode.USER_NOT_FOUND));
-    expect(storage.release).toHaveBeenCalledWith(['new-logo']);
+      await expect(service.create('user-1', { name: 'A' })).rejects.toThrow(
+        errorWith(ErrorCode.USER_NOT_FOUND),
+      );
+    });
   });
 
   it('list returns the rows with the page metadata', async () => {
@@ -91,36 +94,34 @@ describe('AcademiesService', () => {
   });
 
   describe('update', () => {
-    it('clears the description and leaves the rest alone', async () => {
-      await service.update(academyRow({ logo_id: 'old-logo' }), {
-        description: null,
-      });
+    const academy = academyRow({ logo_id: 'old-logo' });
 
-      expect(repository.update).toHaveBeenCalledWith('academy-1', {
-        name: undefined,
-        description: null,
-        logo_id: undefined,
-      });
-      expect(storage.release).not.toHaveBeenCalled();
-    });
+    it.each([undefined, 'old-logo'])(
+      'clears the description and leaves the logo %s alone',
+      async (logo_id) => {
+        await service.update(academy, { description: null, logo_id }, 'user-1');
 
-    it('replaces the logo and removes the old file', async () => {
-      await service.update(academyRow({ logo_id: 'old-logo' }), {}, logoFile);
+        expect(repository.update).toHaveBeenCalledWith(
+          'academy-1',
+          { description: null },
+          [],
+        );
+        expect(storage.findNewImage).not.toHaveBeenCalled();
+      },
+    );
+
+    it('replaces the logo and releases the old file', async () => {
+      await service.update(academy, { logo_id: 'new-logo' }, 'user-1');
 
       expect(repository.update).toHaveBeenCalledWith(
         'academy-1',
-        expect.objectContaining({ logo_id: 'new-logo' }),
+        expect.objectContaining({ logo_id: 'new-logo', logo_url: 'url' }),
+        [
+          linked,
+          { name: 'files.released', payload: { file_ids: ['old-logo'] } },
+        ],
       );
-      expect(storage.release.mock.calls).toEqual([[['old-logo']]]);
-    });
-
-    it('keeps the old logo and removes the new one when the write fails', async () => {
-      repository.update.mockRejectedValue(new Error('db down'));
-
-      await expect(
-        service.update(academyRow({ logo_id: 'old-logo' }), {}, logoFile),
-      ).rejects.toThrow('db down');
-      expect(storage.release.mock.calls).toEqual([[['new-logo']]]);
+      expect(outbox.deliver).toHaveBeenCalled();
     });
   });
 

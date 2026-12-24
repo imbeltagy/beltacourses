@@ -14,9 +14,20 @@ const user = (overrides: Partial<Record<string, unknown>> = {}) => ({
 });
 
 const avatarFile = () => ({
-  buffer: Buffer.from('avatar'),
-  originalname: 'avatar.png',
-  size: 1024,
+  file: {
+    buffer: Buffer.from('avatar'),
+    originalname: 'avatar.png',
+    size: 1024,
+  },
+});
+
+const linked = (...file_ids: string[]) => ({
+  name: 'files.linked',
+  payload: { file_ids, sole_use: true },
+});
+const released = (...file_ids: string[]) => ({
+  name: 'files.released',
+  payload: { file_ids },
 });
 
 describe('UserService', () => {
@@ -41,7 +52,11 @@ describe('UserService', () => {
     countPublicProfiles: jest.Mock;
   };
   let outbox: { deliver: jest.Mock };
-  let storage: { uploadLinkedImage: jest.Mock; release: jest.Mock };
+  let storage: {
+    uploadImage: jest.Mock;
+    findNewImage: jest.Mock;
+    discard: jest.Mock;
+  };
 
   beforeEach(() => {
     repository = {
@@ -65,8 +80,9 @@ describe('UserService', () => {
     };
     outbox = { deliver: jest.fn() };
     storage = {
-      uploadLinkedImage: jest.fn(),
-      release: jest.fn().mockResolvedValue(undefined),
+      uploadImage: jest.fn(),
+      findNewImage: jest.fn(),
+      discard: jest.fn().mockResolvedValue(undefined),
     };
     service = new UserService(
       repository as unknown as UserRepository,
@@ -94,7 +110,7 @@ describe('UserService', () => {
 
       const write = existing ? repository.restore : repository.create;
       expect(write).toHaveBeenCalledTimes(1);
-      expect((write.mock.calls[0] as unknown[]).at(-1)).toMatchObject({
+      expect((write.mock.calls[0] as unknown[]).at(-2)).toMatchObject({
         confirmed: false,
       });
     });
@@ -108,6 +124,7 @@ describe('UserService', () => {
 
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({ hashed_password: 'hashed-value' }),
+        [],
       );
     });
 
@@ -119,6 +136,7 @@ describe('UserService', () => {
 
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({ hashed_password: null }),
+        [],
       );
     });
 
@@ -133,17 +151,42 @@ describe('UserService', () => {
 
     it('uploads the avatar file and attaches it when provided', async () => {
       repository.findIdByEmail.mockResolvedValue(null);
-      storage.uploadLinkedImage.mockResolvedValue({ id: 'file-1', url: 'url' });
+      storage.uploadImage.mockResolvedValue({ id: 'file-1', url: 'url' });
       repository.create.mockResolvedValue(
         user({ avatar: { id: 'file-1', url: 'url' } }),
       );
 
       await service.create(input, 'hashed-value', avatarFile());
 
-      expect(storage.uploadLinkedImage).toHaveBeenCalledWith(avatarFile());
+      expect(storage.uploadImage).toHaveBeenCalledWith(avatarFile().file);
       expect(repository.create).toHaveBeenCalledWith(
-        expect.objectContaining({ avatar_id: 'file-1' }),
+        expect.objectContaining({ avatar_id: 'file-1', avatar_url: 'url' }),
+        [linked('file-1')],
       );
+      expect(outbox.deliver).toHaveBeenCalled();
+    });
+
+    it('takes an image the caller uploaded by its id', async () => {
+      repository.findIdByEmail.mockResolvedValue(null);
+      storage.findNewImage.mockResolvedValue({ id: 'file-1', url: 'url' });
+      repository.create.mockResolvedValue(user());
+
+      await service.create(input, null, { id: 'file-1', uploaderId: 'admin' });
+
+      expect(storage.findNewImage).toHaveBeenCalledWith('file-1', 'admin');
+      expect(storage.uploadImage).not.toHaveBeenCalled();
+    });
+
+    it('writes nothing while the upload service is unavailable', async () => {
+      repository.findIdByEmail.mockResolvedValue(null);
+      storage.uploadImage.mockRejectedValue(
+        new AppException(ErrorCode.UPLOAD_SERVICE_UNAVAILABLE),
+      );
+
+      await expect(service.create(input, 'hash', avatarFile())).rejects.toThrow(
+        errorWith(ErrorCode.UPLOAD_SERVICE_UNAVAILABLE),
+      );
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     it('does not upload anything when no avatar is provided', async () => {
@@ -152,32 +195,33 @@ describe('UserService', () => {
 
       await service.create(input, 'hashed-value');
 
-      expect(storage.uploadLinkedImage).not.toHaveBeenCalled();
+      expect(storage.uploadImage).not.toHaveBeenCalled();
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({ avatar_id: null }),
+        [],
       );
     });
 
-    it('soft-deletes the uploaded avatar when the create fails', async () => {
+    it('removes the uploaded avatar when the create fails', async () => {
       repository.findIdByEmail.mockResolvedValue(null);
-      storage.uploadLinkedImage.mockResolvedValue({ id: 'file-1', url: 'url' });
+      storage.uploadImage.mockResolvedValue({ id: 'file-1', url: 'url' });
       repository.create.mockRejectedValue(new Error('unique constraint'));
 
       await expect(
         service.create(input, 'hashed-value', avatarFile()),
       ).rejects.toThrow('unique constraint');
-      expect(storage.release).toHaveBeenCalledWith(['file-1']);
+      expect(storage.discard).toHaveBeenCalledWith(['file-1']);
     });
 
     it('refuses the email when another sign-up took it first', async () => {
       repository.findIdByEmail.mockResolvedValue(null);
-      storage.uploadLinkedImage.mockResolvedValue({ id: 'file-1', url: 'url' });
+      storage.uploadImage.mockResolvedValue({ id: 'file-1', url: 'url' });
       repository.create.mockResolvedValue(null);
 
       await expect(service.create(input, 'hash', avatarFile())).rejects.toThrow(
         errorWith(ErrorCode.EMAIL_ALREADY_EXISTS),
       );
-      expect(storage.release).toHaveBeenCalledWith(['file-1']);
+      expect(storage.discard).toHaveBeenCalledWith(['file-1']);
     });
 
     describe('when the email belongs to a soft-deleted user', () => {
@@ -206,12 +250,13 @@ describe('UserService', () => {
           expect.objectContaining({
             hashed_password: 'hashed-value',
           }),
+          [released('old-file')],
         );
       });
 
       it('refuses the email when another sign-up reused the row first', async () => {
         repository.restore.mockResolvedValue(null);
-        storage.uploadLinkedImage.mockResolvedValue({
+        storage.uploadImage.mockResolvedValue({
           id: 'file-1',
           url: 'url',
         });
@@ -219,7 +264,7 @@ describe('UserService', () => {
         await expect(
           service.create(input, 'hashed-value', avatarFile()),
         ).rejects.toThrow(errorWith(ErrorCode.EMAIL_ALREADY_EXISTS));
-        expect(storage.release.mock.calls).toEqual([[['file-1']]]);
+        expect(storage.discard).toHaveBeenCalledWith(['file-1']);
       });
 
       it('drops the old hash when the new account has no password', async () => {
@@ -228,6 +273,7 @@ describe('UserService', () => {
         expect(repository.restore).toHaveBeenCalledWith(
           'deleted-user',
           expect.objectContaining({ hashed_password: null }),
+          expect.any(Array),
         );
       });
 
@@ -242,12 +288,12 @@ describe('UserService', () => {
             date_of_birth: null,
             avatar_id: null,
           }),
+          [released('old-file')],
         );
-        expect(storage.release).toHaveBeenCalledWith(['old-file']);
       });
 
       it('stores the profile fields it was given', async () => {
-        storage.uploadLinkedImage.mockResolvedValue({
+        storage.uploadImage.mockResolvedValue({
           id: 'file-1',
           url: 'url',
         });
@@ -265,16 +311,18 @@ describe('UserService', () => {
             date_of_birth: new Date('1995-06-20'),
             avatar_id: 'file-1',
           }),
+          [linked('file-1'), released('old-file')],
         );
       });
 
-      it('keeps the old avatar file when the update fails', async () => {
+      it('uploads nothing to discard when the write fails', async () => {
         repository.restore.mockRejectedValue(new Error('db down'));
 
         await expect(service.create(input, 'hashed-value')).rejects.toThrow(
           'db down',
         );
-        expect(storage.release).not.toHaveBeenCalled();
+        expect(storage.discard).toHaveBeenCalledWith([]);
+        expect(outbox.deliver).not.toHaveBeenCalled();
       });
     });
   });
@@ -284,7 +332,7 @@ describe('UserService', () => {
 
     beforeEach(() => {
       repository.createInvited.mockResolvedValue(user());
-      storage.uploadLinkedImage.mockResolvedValue({ id: 'avatar-id' });
+      storage.uploadImage.mockResolvedValue({ id: 'avatar-id', url: 'url' });
     });
 
     it.each([
@@ -312,6 +360,7 @@ describe('UserService', () => {
             confirmed: true,
             bio: null,
           }),
+          [],
           invitation,
           deletedId,
         );
@@ -327,13 +376,15 @@ describe('UserService', () => {
       await expect(
         service.createInvited(invitationRow(), profile, avatarFile()),
       ).rejects.toThrow(errorWith(ErrorCode.INVALID_INVITATION_TOKEN));
-      expect(storage.release).toHaveBeenCalledWith(['avatar-id']);
+      expect(storage.discard).toHaveBeenCalledWith(['avatar-id']);
     });
   });
 
   describe('createAcademyOwner', () => {
     const input = { email: 'owner@beltacourses.com', name: 'Owner' };
-    const logo = () => ({ ...avatarFile(), originalname: 'logo.png' });
+    const logo = () => ({
+      file: { ...avatarFile().file, originalname: 'logo.png' },
+    });
     const academy = () => ({
       name: 'Belta Academy',
       description: 'About',
@@ -347,6 +398,7 @@ describe('UserService', () => {
             name: 'Belta Academy',
             description: 'About',
             logo_id: 'logo-id',
+            logo_url: 'url',
           },
         },
       },
@@ -356,10 +408,11 @@ describe('UserService', () => {
       repository.findIdByEmail.mockResolvedValue(null);
       repository.create.mockResolvedValue(user());
       repository.restore.mockResolvedValue(user());
-      storage.uploadLinkedImage.mockImplementation(
+      storage.uploadImage.mockImplementation(
         ({ originalname }: { originalname: string }) =>
           Promise.resolve({
             id: originalname === 'logo.png' ? 'logo-id' : 'avatar-id',
+            url: 'url',
           }),
       );
     });
@@ -377,6 +430,7 @@ describe('UserService', () => {
           avatar_id: 'avatar-id',
           academy_memberships: membership,
         }),
+        [linked('avatar-id', 'logo-id')],
       );
     });
 
@@ -394,6 +448,7 @@ describe('UserService', () => {
           role: Role.academy_moderator,
           academy_memberships: membership,
         }),
+        [linked('logo-id')],
       );
     });
 
@@ -403,7 +458,7 @@ describe('UserService', () => {
       await expect(
         service.createAcademyOwner(input, 'hash', academy()),
       ).rejects.toThrow(errorWith(ErrorCode.EMAIL_ALREADY_EXISTS));
-      expect(storage.uploadLinkedImage).not.toHaveBeenCalled();
+      expect(storage.uploadImage).not.toHaveBeenCalled();
     });
 
     it('removes both files when the write fails', async () => {
@@ -412,21 +467,18 @@ describe('UserService', () => {
       await expect(
         service.createAcademyOwner(input, 'hash', academy(), avatarFile()),
       ).rejects.toThrow('db down');
-      expect(storage.release.mock.calls).toEqual([
-        [['avatar-id']],
-        [['logo-id']],
-      ]);
+      expect(storage.discard).toHaveBeenCalledWith(['avatar-id', 'logo-id']);
     });
 
     it('removes the avatar when the logo cannot be uploaded', async () => {
-      storage.uploadLinkedImage
-        .mockResolvedValueOnce({ id: 'avatar-id' })
+      storage.uploadImage
+        .mockResolvedValueOnce({ id: 'avatar-id', url: 'url' })
         .mockRejectedValueOnce(new Error('s3 down'));
 
       await expect(
         service.createAcademyOwner(input, 'hash', academy(), avatarFile()),
       ).rejects.toThrow('s3 down');
-      expect(storage.release.mock.calls).toEqual([[['avatar-id']]]);
+      expect(storage.discard).toHaveBeenCalledWith(['avatar-id']);
       expect(repository.create).not.toHaveBeenCalled();
     });
   });
@@ -487,21 +539,23 @@ describe('UserService', () => {
   });
 
   describe('update', () => {
+    const newImage = { id: 'new-file', url: 'url' };
+
     it.each([Role.student, Role.teacher] as const)(
       'turns an academy moderator into a %s',
       async (role) => {
         repository.findById.mockResolvedValue(
           user({ role: Role.academy_moderator }),
         );
-
         repository.changeRole.mockResolvedValue(user({ role }));
 
-        await service.update('user-1', { role, name: 'New Name' });
+        await service.update('user-1', { role, name: 'New Name' }, 'user-1');
 
-        expect(repository.changeRole).toHaveBeenCalledWith('user-1', {
-          role,
-          name: 'New Name',
-        });
+        expect(repository.changeRole).toHaveBeenCalledWith(
+          'user-1',
+          { role, name: 'New Name' },
+          [],
+        );
         expect(repository.update).not.toHaveBeenCalled();
       },
     );
@@ -510,27 +564,26 @@ describe('UserService', () => {
       repository.findById.mockResolvedValue(
         user({ role: Role.academy_moderator }),
       );
-      storage.uploadLinkedImage.mockResolvedValue({
-        id: 'new-file',
-        url: 'url',
-      });
       repository.changeRole.mockResolvedValue(null);
 
       await expect(
-        service.update('user-1', { role: Role.teacher }, avatarFile()),
+        service.update('user-1', { role: Role.teacher }, 'user-1'),
       ).rejects.toThrow(errorWith(ErrorCode.ROLE_CANNOT_BE_CHANGED));
-      expect(storage.release).toHaveBeenCalledWith(['new-file']);
     });
 
     it.each([Role.student, Role.teacher, Role.admin, Role.super_admin])(
-      'refuses to change the role of a %s before uploading',
+      'refuses to change the role of a %s before asking about the avatar',
       async (role) => {
         repository.findById.mockResolvedValue(user({ role }));
 
         await expect(
-          service.update('user-1', { role: Role.teacher }, avatarFile()),
+          service.update(
+            'user-1',
+            { role: Role.teacher, avatar_id: 'new-file' },
+            'user-1',
+          ),
         ).rejects.toThrow(errorWith(ErrorCode.ROLE_CANNOT_BE_CHANGED));
-        expect(storage.uploadLinkedImage).not.toHaveBeenCalled();
+        expect(storage.findNewImage).not.toHaveBeenCalled();
         expect(repository.update).not.toHaveBeenCalled();
       },
     );
@@ -539,7 +592,7 @@ describe('UserService', () => {
       repository.findById.mockResolvedValue(null);
 
       await expect(
-        service.update('unknown', { name: 'New Name' }),
+        service.update('unknown', { name: 'New Name' }, 'user-1'),
       ).rejects.toThrow(errorWith(ErrorCode.USER_NOT_FOUND));
     });
 
@@ -547,10 +600,11 @@ describe('UserService', () => {
       repository.findById.mockResolvedValue(user());
       repository.update.mockResolvedValue(user());
 
-      await service.update('user-1', {
-        name: 'New Name',
-        confirmed: true,
-      } as never);
+      await service.update(
+        'user-1',
+        { name: 'New Name', confirmed: true } as never,
+        'user-1',
+      );
 
       const [, data] = repository.update.mock.calls[0] as [
         string,
@@ -560,67 +614,51 @@ describe('UserService', () => {
       expect(data).not.toHaveProperty('confirmed');
     });
 
-    it('uploads a new avatar, attaches it, and soft-deletes the previous one', async () => {
-      repository.findById.mockResolvedValue(
-        user({ avatar: { id: 'old-file', url: 'url' } }),
-      );
-      storage.uploadLinkedImage.mockResolvedValue({
-        id: 'new-file',
-        url: 'url',
-      });
-      repository.update.mockResolvedValue(
-        user({ avatar: { id: 'new-file', url: 'url' } }),
-      );
+    it.each([
+      [null, [linked('new-file')]],
+      ['old-file', [linked('new-file'), released('old-file')]],
+    ])(
+      'saves a new avatar over %s with its events',
+      async (avatar_id, events) => {
+        repository.findById.mockResolvedValue(user({ avatar_id }));
+        storage.findNewImage.mockResolvedValue(newImage);
+        repository.update.mockResolvedValue(user());
 
-      await service.update('user-1', {}, avatarFile());
+        await service.update('user-1', { avatar_id: 'new-file' }, 'admin');
 
-      expect(storage.uploadLinkedImage).toHaveBeenCalledWith(avatarFile());
-      expect(repository.update).toHaveBeenCalledWith(
-        'user-1',
-        expect.objectContaining({ avatar_id: 'new-file' }),
-      );
-      expect(storage.release).toHaveBeenCalledWith(['old-file']);
-    });
+        expect(storage.findNewImage).toHaveBeenCalledWith('new-file', 'admin');
+        expect(repository.update).toHaveBeenCalledWith(
+          'user-1',
+          { avatar_id: 'new-file', avatar_url: 'url' },
+          events,
+        );
+        expect(outbox.deliver).toHaveBeenCalled();
+      },
+    );
 
-    it('does not soft-delete anything when there was no previous avatar', async () => {
-      repository.findById.mockResolvedValue(user({ avatar: null }));
-      storage.uploadLinkedImage.mockResolvedValue({
-        id: 'new-file',
-        url: 'url',
-      });
-      repository.update.mockResolvedValue(
-        user({ avatar: { id: 'new-file', url: 'url' } }),
-      );
+    it.each([{ name: 'New Name' }, { avatar_id: 'old-file' }])(
+      'leaves the avatar alone for %j',
+      async (input) => {
+        repository.findById.mockResolvedValue(user({ avatar_id: 'old-file' }));
+        repository.update.mockResolvedValue(user());
 
-      await service.update('user-1', {}, avatarFile());
+        await service.update('user-1', input, 'user-1');
 
-      expect(storage.release).not.toHaveBeenCalled();
-    });
+        expect(storage.findNewImage).not.toHaveBeenCalled();
+        expect(outbox.deliver).not.toHaveBeenCalled();
+      },
+    );
 
-    it('does not upload or touch the avatar when none is provided', async () => {
-      repository.findById.mockResolvedValue(
-        user({ avatar: { id: 'old-file', url: 'url' } }),
-      );
-      repository.update.mockResolvedValue(user());
-
-      await service.update('user-1', { name: 'New Name' });
-
-      expect(storage.uploadLinkedImage).not.toHaveBeenCalled();
-      expect(storage.release).not.toHaveBeenCalled();
-    });
-
-    it('soft-deletes the newly uploaded avatar when the update fails', async () => {
+    it('writes nothing when the image cannot be checked', async () => {
       repository.findById.mockResolvedValue(user());
-      storage.uploadLinkedImage.mockResolvedValue({
-        id: 'new-file',
-        url: 'url',
-      });
-      repository.update.mockRejectedValue(new Error('unique constraint'));
-
-      await expect(service.update('user-1', {}, avatarFile())).rejects.toThrow(
-        'unique constraint',
+      storage.findNewImage.mockRejectedValue(
+        new AppException(ErrorCode.UPLOAD_SERVICE_UNAVAILABLE),
       );
-      expect(storage.release).toHaveBeenCalledWith(['new-file']);
+
+      await expect(
+        service.update('user-1', { avatar_id: 'new-file' }, 'user-1'),
+      ).rejects.toThrow(errorWith(ErrorCode.UPLOAD_SERVICE_UNAVAILABLE));
+      expect(repository.update).not.toHaveBeenCalled();
     });
   });
 

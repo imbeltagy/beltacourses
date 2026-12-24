@@ -11,14 +11,10 @@ import {
   Post,
   Put,
   Query,
-  UploadedFile,
-  UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
-  ApiConsumes,
   ApiHeader,
   ApiCreatedResponse,
   ApiNoContentResponse,
@@ -46,7 +42,6 @@ import { UserResponseDto } from '../dto/response/user.dto';
 import { IamFacade } from '../iam.facade';
 import { UserMapper } from '../mappers/user.mapper';
 import { UpdateMyProfileDto } from '../dto/request/update-my-profile.dto';
-import { IMAGE_UPLOAD } from '../../storage/upload.options';
 
 @ApiTags('users')
 @Controller('users')
@@ -54,8 +49,6 @@ export class UsersController {
   constructor(private readonly iam: IamFacade) {}
 
   @Post()
-  @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
-  @ApiConsumes('multipart/form-data')
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_CREATE })
   @ApiOperation({
     summary: 'Create a user',
@@ -74,11 +67,11 @@ export class UsersController {
     description: 'Email already in use.',
   })
   async create(
+    @CurrentUser() caller: RequestUser,
     @Body() dto: CreateUserDto,
-    @UploadedFile() avatar: Express.Multer.File | undefined,
     @EmailLocaleParam() locale: EmailLocale,
   ): Promise<UserResponseDto> {
-    const user = await this.iam.createUser(dto, avatar, locale);
+    const user = await this.iam.createUser(dto, caller.id, locale);
     return UserMapper.toDto(user);
   }
 
@@ -106,8 +99,6 @@ export class UsersController {
   }
 
   @Patch('me')
-  @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
-  @ApiConsumes('multipart/form-data')
   @Auth({
     public: false,
     ignore_email_confirmation: [Role.student, Role.teacher],
@@ -126,9 +117,8 @@ export class UsersController {
   async updateMe(
     @CurrentUser() user: RequestUser,
     @Body() dto: UpdateMyProfileDto,
-    @UploadedFile() avatar?: Express.Multer.File,
   ): Promise<UserResponseDto> {
-    const updated = await this.iam.updateUser(user.id, dto, avatar);
+    const updated = await this.iam.updateUser(user.id, dto, user.id);
     return UserMapper.toDto(updated);
   }
 
@@ -150,8 +140,6 @@ export class UsersController {
   }
 
   @Patch(':id')
-  @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
-  @ApiConsumes('multipart/form-data')
   @Auth({ roles: MODERATOR_ROLES, permissions: PERMISSIONS.USERS_UPDATE })
   @ApiOperation({ summary: 'Update a user' })
   @ApiParam({ name: 'id', format: 'uuid' })
@@ -165,11 +153,11 @@ export class UsersController {
     description: 'Email already in use.',
   })
   async update(
+    @CurrentUser() caller: RequestUser,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateUserDto,
-    @UploadedFile() avatar?: Express.Multer.File,
   ): Promise<UserResponseDto> {
-    const user = await this.iam.updateUser(id, dto, avatar);
+    const user = await this.iam.updateUser(id, dto, caller.id);
     return UserMapper.toDto(user);
   }
 

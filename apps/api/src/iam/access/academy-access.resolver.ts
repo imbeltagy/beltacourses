@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
-import { ACADEMY_INCLUDE, type AcademyAccess } from './access.types';
+import type { AcademyAccess } from './access.types';
 
 /** Talks to Prisma and nothing else. */
 @Injectable()
@@ -11,7 +11,6 @@ export class AcademyAccessResolver {
     const row = await this.prisma.client.academy.findUnique({
       where: { id },
       include: {
-        ...ACADEMY_INCLUDE,
         members: {
           where: { user_id: userId, deleted_at: null },
           select: { role: true },

@@ -38,13 +38,12 @@ describe('AcademiesController', () => {
   });
 
   it('create makes the caller the owner', async () => {
-    const logo = { originalname: 'logo.png' } as Express.Multer.File;
     service.create.mockResolvedValue(academyRow());
 
-    await expect(
-      controller.create(user, { name: 'A' }, logo),
-    ).resolves.toMatchObject({ id: 'academy-1' });
-    expect(service.create).toHaveBeenCalledWith('user-1', { name: 'A' }, logo);
+    await expect(controller.create(user, { name: 'A' })).resolves.toMatchObject(
+      { id: 'academy-1' },
+    );
+    expect(service.create).toHaveBeenCalledWith('user-1', { name: 'A' });
   });
 
   it('getById answers from the resource the guard loaded', () => {
@@ -58,12 +57,12 @@ describe('AcademiesController', () => {
     service.update.mockResolvedValue(academyRow({ name: 'B' }));
 
     await expect(
-      controller.update(access, { name: 'B' }),
+      controller.update(user, access, { name: 'B' }),
     ).resolves.toMatchObject({ name: 'B' });
     expect(service.update).toHaveBeenCalledWith(
       access.academy,
       { name: 'B' },
-      undefined,
+      'user-1',
     );
   });
 });

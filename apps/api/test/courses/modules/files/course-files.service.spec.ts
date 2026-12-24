@@ -1,15 +1,14 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { FileVisibility } from '@repo/db';
 import { CourseFilesService } from '../../../../src/courses/modules/files/course-files.service';
 import type { StorageFacade } from '../../../../src/storage/storage.facade';
 import { errorWith } from '../../../helpers/error-with';
-import { fileRow } from '../../../helpers/rows';
+import { storedFile } from '../../../helpers/rows';
 
-const image = fileRow({ uploaded_by: 'user-1' });
-const video = fileRow({
+const image = storedFile({ uploaded_by: 'user-1' });
+const video = storedFile({
   url: null,
   mime_type: 'video/mp4',
-  visibility: FileVisibility.private,
+  visibility: 'private',
   uploaded_by: 'user-1',
 });
 
@@ -63,9 +62,17 @@ describe('CourseFilesService', () => {
 
   it('reads the images of a text and keeps only uploads of the caller', async () => {
     storage.findByUrls.mockResolvedValue([
-      fileRow({ id: 'mine', url: 'https://cdn/a.png', uploaded_by: 'user-1' }),
-      fileRow({ id: 'other', url: 'https://cdn/b.png', uploaded_by: 'user-2' }),
-      fileRow({
+      storedFile({
+        id: 'mine',
+        url: 'https://cdn/a.png',
+        uploaded_by: 'user-1',
+      }),
+      storedFile({
+        id: 'other',
+        url: 'https://cdn/b.png',
+        uploaded_by: 'user-2',
+      }),
+      storedFile({
         id: 'pdf',
         url: 'https://cdn/c.png',
         uploaded_by: 'user-1',

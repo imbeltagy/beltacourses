@@ -12,8 +12,9 @@ import { CoursesRepository } from '../../src/courses/modules/course/courses.repo
 import { LecturesRepository } from '../../src/courses/modules/lectures/lectures.repository';
 import { PublishingRepository } from '../../src/courses/modules/publishing/publishing.repository';
 import { PlatformFeesService } from '../../src/purchases/modules/platform-fees/platform-fees.service';
-import { S3Adapter } from '../../src/storage/s3.adapter';
+import { UploadsAdapter } from '../../src/storage/uploads.adapter';
 import { errorWith } from '../helpers/error-with';
+import { FakeUploads } from './fake-uploads';
 
 const AUTHOR = randomUUID();
 
@@ -31,8 +32,8 @@ describe('Publishing and fees (integration)', () => {
 
   beforeAll(async () => {
     const fixture = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(S3Adapter)
-      .useValue({})
+      .overrideProvider(UploadsAdapter)
+      .useValue(new FakeUploads())
       .compile();
     app = fixture.createNestApplication();
     await app.init();

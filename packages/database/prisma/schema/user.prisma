@@ -11,8 +11,9 @@ model User {
   gender        Gender?
   date_of_birth DateTime? @db.Date
 
-  avatar_id String?
-  avatar    FileMetadata? @relation(fields: [avatar_id], references: [id], onDelete: SetNull)
+  // A file of the upload service, with a copy of its public URL.
+  avatar_id  String?
+  avatar_url String?
 
   // Only an `admin` ever has one. Cleared, not cascaded, if the group goes away.
   group_id String?

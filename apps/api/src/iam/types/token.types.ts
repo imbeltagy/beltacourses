@@ -1,5 +1,7 @@
 import type { Role } from '@repo/db';
 
+export type { AccessClaims } from '@repo/backend/auth';
+
 /** What a token is minted for. */
 export type TokenSubject = {
   id: string;
@@ -7,20 +9,6 @@ export type TokenSubject = {
   name: string;
   role: Role;
   confirmed: boolean;
-};
-
-export type AccessClaims = {
-  sub: string;
-  sid: string;
-  role: Role;
-  email: string;
-  name: string;
-  /** Absent from a token issued before the claim existed. */
-  email_confirmed?: boolean;
-  iss: string;
-  aud: string;
-  iat: number;
-  exp: number;
 };
 
 export type RefreshClaims = {

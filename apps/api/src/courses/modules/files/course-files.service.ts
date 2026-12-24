@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { FileVisibility } from '@repo/db';
 import { StorageFacade } from '../../../storage/storage.facade';
-import type { FileLink, StoredFile } from '../../../storage/storage.types';
+import type { FileLink, StoredFile } from '@repo/backend/uploads-contract';
 import type { ContentImages } from '../../types/courses.types';
 import { extractImageUrls } from '../../utils/markdown-images.util';
 
@@ -18,10 +17,7 @@ export class CourseFilesService {
 
   async assertVideo(id: string, uploaderId: string): Promise<void> {
     const file = await this.findUpload(id, uploaderId);
-    if (
-      file.mime_type !== 'video/mp4' ||
-      file.visibility !== FileVisibility.private
-    ) {
+    if (file.mime_type !== 'video/mp4' || file.visibility !== 'private') {
       throw new AppException(ErrorCode.UNSUPPORTED_FILE_TYPE);
     }
   }

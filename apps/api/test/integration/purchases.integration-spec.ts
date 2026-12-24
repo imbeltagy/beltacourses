@@ -16,8 +16,9 @@ import { PublishingRepository } from '../../src/courses/modules/publishing/publi
 import { SavedCoursesService } from '../../src/courses/modules/saved/saved-courses.service';
 import { PurchasesService } from '../../src/purchases/modules/purchase/purchases.service';
 import { RefundsService } from '../../src/purchases/modules/refunds/refunds.service';
-import { S3Adapter } from '../../src/storage/s3.adapter';
+import { UploadsAdapter } from '../../src/storage/uploads.adapter';
 import { errorWith } from '../helpers/error-with';
+import { FakeUploads } from './fake-uploads';
 
 const AUTHOR = randomUUID();
 const ADMIN = randomUUID();
@@ -41,8 +42,8 @@ describe('Purchases, lists and progress (integration)', () => {
 
   beforeAll(async () => {
     const fixture = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(S3Adapter)
-      .useValue({})
+      .overrideProvider(UploadsAdapter)
+      .useValue(new FakeUploads())
       .compile();
     app = fixture.createNestApplication();
     await app.init();

@@ -2,7 +2,7 @@ import type { Paginated } from '@repo/backend/pagination';
 import type { CourseModule } from '@repo/db';
 import { plainToInstance } from 'class-transformer';
 import type { Permission } from '../../iam/constants/permissions.constants';
-import type { PlaybackUrl } from '../../storage/storage.types';
+import type { PlaybackUrl } from '@repo/backend/uploads-contract';
 import { CourseDetailsResponseDto } from '../dto/response/course-details.dto';
 import { CourseModuleResponseDto } from '../dto/response/course-module.dto';
 import { CourseResponseDto } from '../dto/response/course.dto';

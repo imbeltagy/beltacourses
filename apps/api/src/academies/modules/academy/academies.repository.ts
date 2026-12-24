@@ -1,10 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
-import { AcademyRole, type Prisma } from '@repo/db';
-import {
-  ACADEMY_INCLUDE,
-  type AcademyWithLogo,
-} from '../../../iam/access/access.types';
+import { AcademyRole, type Academy, type Prisma } from '@repo/db';
+import { saveEvents } from '../../../events/save-events.util';
+import type { AppEvent } from '../../../events/events.types';
 import { lockLiveUser } from '../../../iam/utils/lock-user.util';
 import { escapeLike } from '../../../utils/escape-like.util';
 import type {
@@ -20,24 +18,30 @@ export class AcademiesRepository {
   /** The academy and its owner's membership. `null` when the owner was deleted. */
   create(
     ownerId: string,
-    data: { name: string; description?: string; logo_id?: string },
-  ): Promise<AcademyWithLogo | null> {
+    data: {
+      name: string;
+      description?: string;
+      logo_id?: string;
+      logo_url?: string;
+    },
+    events: AppEvent[],
+  ): Promise<Academy | null> {
     return this.prisma.client.$transaction(async (tx) => {
       if (!(await lockLiveUser(tx, ownerId))) return null;
 
+      await saveEvents(tx, events);
       return tx.academy.create({
         data: {
           ...data,
           members: { create: { user_id: ownerId, role: AcademyRole.owner } },
         },
-        include: ACADEMY_INCLUDE,
       });
     });
   }
 
   async findMany(
     query: ListAcademiesQueryDto,
-  ): Promise<{ items: AcademyWithLogo[]; total: number }> {
+  ): Promise<{ items: Academy[]; total: number }> {
     const where: Prisma.AcademyWhereInput = query.search
       ? { name: { contains: query.search, mode: 'insensitive' } }
       : {};
@@ -45,7 +49,6 @@ export class AcademiesRepository {
     const [items, total] = await this.prisma.client.$transaction([
       this.prisma.client.academy.findMany({
         where,
-        include: ACADEMY_INCLUDE,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
         orderBy: { created_at: 'desc' },
@@ -60,7 +63,7 @@ export class AcademiesRepository {
   async findPublic(
     ids: string[],
     { search, page, limit }: PublicAcademiesQuery,
-  ): Promise<{ items: AcademyWithLogo[]; total: number }> {
+  ): Promise<{ items: Academy[]; total: number }> {
     const where: Prisma.AcademyWhereInput = {
       id: { in: ids },
       ...(search
@@ -71,7 +74,6 @@ export class AcademiesRepository {
     const [items, total] = await this.prisma.client.$transaction([
       this.prisma.client.academy.findMany({
         where,
-        include: ACADEMY_INCLUDE,
         skip: (page - 1) * limit,
         take: limit,
         orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -82,11 +84,8 @@ export class AcademiesRepository {
     return { items, total };
   }
 
-  findById(id: string): Promise<AcademyWithLogo | null> {
-    return this.prisma.client.academy.findUnique({
-      where: { id },
-      include: ACADEMY_INCLUDE,
-    });
+  findById(id: string): Promise<Academy | null> {
+    return this.prisma.client.academy.findUnique({ where: { id } });
   }
 
   findNames(ids: string[]): Promise<AcademyName[]> {
@@ -99,11 +98,12 @@ export class AcademiesRepository {
   update(
     id: string,
     data: Prisma.AcademyUncheckedUpdateInput,
-  ): Promise<AcademyWithLogo> {
-    return this.prisma.client.academy.update({
-      where: { id },
-      data,
-      include: ACADEMY_INCLUDE,
+    events: AppEvent[],
+  ): Promise<Academy> {
+    return this.prisma.client.$transaction(async (tx) => {
+      const academy = await tx.academy.update({ where: { id }, data });
+      await saveEvents(tx, events);
+      return academy;
     });
   }
 }
