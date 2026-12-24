@@ -233,8 +233,8 @@ to show in this order:
   `groupId` is `null` and `permissions` is `[]`. `@CurrentUser()` returns it, or `null` on a public route.
 - `GET /users/me` also returns `permissions`, taken from the session, so the admin app knows what to show. It is
   empty for clients and for `super_admin`, whose role stands for everything. No other user response has it.
-  The admin app asks through `useCan`, which honours `resource:*` as the guard does. Hiding something is only a
-  convenience: the API decides.
+  The admin app checks them with `hasPermission`, directly or through `useCan`, which honours `resource:*` as
+  the guard does. Hiding something is only a convenience: the API decides.
 - Permissions are `resource:action` strings with per-segment `*` wildcards (Apache Shiro
   convention), from a hardcoded catalog covering `users`, `groups` and `academies`. Matching lives in
   `hasAllPermissions`.
