@@ -299,8 +299,13 @@
       "EMAIL_ALREADY_EXISTS": "يوجد حساب بهذا البريد الإلكتروني بالفعل.",
       "USER_NOT_FOUND": "هذا المستخدم غير موجود.",
       "ONLY_ADMIN_CAN_HAVE_GROUP": "لا يمكن تعيين مجموعة صلاحيات إلا لمسؤول.",
+      "ROLE_CANNOT_BE_CHANGED": "لا يمكن تغيير دور هذا الحساب.",
+      "USER_OWNS_ACADEMY": "هذا المستخدم يملك أكاديمية، لذا لا يمكن حذف حسابه.",
       "GROUP_NAME_ALREADY_EXISTS": "توجد مجموعة بهذا الاسم بالفعل.",
       "GROUP_NOT_FOUND": "هذه المجموعة غير موجودة.",
+      "ACADEMY_NOT_FOUND": "هذه الأكاديمية غير موجودة.",
+      "ACADEMY_MEMBER_NOT_FOUND": "هذا الشخص ليس عضواً في هذه الأكاديمية.",
+      "ACADEMY_OWNER_CANNOT_LEAVE": "لا يمكن لمالك الأكاديمية مغادرتها أو إزالته منها.",
       "FILE_NOT_FOUND": "هذا الملف غير موجود."
     },
     "client": {

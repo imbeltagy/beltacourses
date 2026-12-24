@@ -299,8 +299,13 @@
       "EMAIL_ALREADY_EXISTS": "An account with this email already exists.",
       "USER_NOT_FOUND": "That user doesn't exist.",
       "ONLY_ADMIN_CAN_HAVE_GROUP": "Only an admin can be assigned a permission group.",
+      "ROLE_CANNOT_BE_CHANGED": "This account's role can't be changed.",
+      "USER_OWNS_ACADEMY": "This user owns an academy, so the account can't be deleted.",
       "GROUP_NAME_ALREADY_EXISTS": "A group with this name already exists.",
       "GROUP_NOT_FOUND": "That group doesn't exist.",
+      "ACADEMY_NOT_FOUND": "That academy doesn't exist.",
+      "ACADEMY_MEMBER_NOT_FOUND": "That person isn't a member of this academy.",
+      "ACADEMY_OWNER_CANNOT_LEAVE": "The owner can't leave or be removed from the academy.",
       "FILE_NOT_FOUND": "That file doesn't exist."
     },
     "client": {
