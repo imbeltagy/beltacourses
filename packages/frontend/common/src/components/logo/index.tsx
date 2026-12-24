@@ -21,6 +21,7 @@ export function Logo({
       alt={alt}
       height={height}
       width={width}
+      loading="eager"
       className={cn("h-auto", className)}
     />
   );

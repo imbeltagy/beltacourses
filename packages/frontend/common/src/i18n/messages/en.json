@@ -386,7 +386,9 @@
     },
     "yourAcademies": "Your academies",
     "createAcademy": "Create academy",
-    "createAccount": "Create student or teacher account"
+    "createAccount": "Create student or teacher account",
+    "logIn": "Log in",
+    "signUp": "Sign up"
   },
   "table": {
     "search": "Search…",

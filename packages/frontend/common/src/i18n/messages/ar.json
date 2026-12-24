@@ -386,7 +386,9 @@
     },
     "yourAcademies": "أكاديمياتك",
     "createAcademy": "إنشاء أكاديمية",
-    "createAccount": "إنشاء حساب طالب أو معلّم"
+    "createAccount": "إنشاء حساب طالب أو معلّم",
+    "logIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب"
   },
   "table": {
     "search": "بحث…",
