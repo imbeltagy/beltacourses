@@ -18,6 +18,9 @@ load or isolation. Two are split: uploads (heavy traffic) and finance ([09](./09
 The cost: the database does not guard links between modules, and a list that filters on another module's data takes
 two steps.
 
+One exception reads another module's tables: the access resolvers in `apps/api/src/iam/access`, such as the one for
+courses. It stays until central access control ([10](./10-resource-access.md)) is decided.
+
 `academies` still shares relations with users. It becomes part of `iam`, so both use one datasource.
 
 ## Events
