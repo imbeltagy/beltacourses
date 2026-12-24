@@ -10,6 +10,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
+import { REGISTERABLE_ROLES } from '../../constants/auth.constants';
 import { blankToNull } from '@repo/backend/transforms';
 
 /**
@@ -22,6 +23,14 @@ export class UpdateMyProfileDto {
   @MinLength(2)
   @MaxLength(100)
   name?: string;
+
+  @ApiPropertyOptional({
+    enum: REGISTERABLE_ROLES,
+    description: 'Only for an academy moderator, once.',
+  })
+  @IsOptional()
+  @IsIn(REGISTERABLE_ROLES)
+  role?: (typeof REGISTERABLE_ROLES)[number];
 
   @ApiPropertyOptional({
     type: 'string',

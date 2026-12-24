@@ -104,8 +104,17 @@ export class UsersController {
     public: false,
     ignore_email_confirmation: [Role.student, Role.teacher],
   })
-  @ApiOperation({ summary: 'Update my own profile' })
+  @ApiOperation({
+    summary: 'Update my own profile',
+    description:
+      'An academy moderator can also turn their account into a student or teacher account, once. Refresh the tokens afterwards.',
+  })
   @ApiOkResponse({ type: UserResponseDto })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description:
+      '`ROLE_CANNOT_BE_CHANGED`: `role` was sent and the main role is not academy moderator.',
+  })
   async updateMe(
     @CurrentUser() user: RequestUser,
     @Body() dto: UpdateMyProfileDto,

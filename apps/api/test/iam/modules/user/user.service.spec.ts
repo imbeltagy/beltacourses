@@ -381,6 +381,32 @@ describe('UserService', () => {
   });
 
   describe('update', () => {
+    it.each([Role.student, Role.teacher] as const)(
+      'turns an academy moderator into a %s',
+      async (role) => {
+        repository.findById.mockResolvedValue(
+          user({ role: Role.academy_moderator }),
+        );
+
+        await service.update('user-1', { role });
+
+        expect(repository.update).toHaveBeenCalledWith('user-1', { role });
+      },
+    );
+
+    it.each([Role.student, Role.teacher, Role.admin, Role.super_admin])(
+      'refuses to change the role of a %s before uploading',
+      async (role) => {
+        repository.findById.mockResolvedValue(user({ role }));
+
+        await expect(
+          service.update('user-1', { role: Role.teacher }, avatarFile()),
+        ).rejects.toThrow(errorWith(ErrorCode.ROLE_CANNOT_BE_CHANGED));
+        expect(storageService.upload).not.toHaveBeenCalled();
+        expect(repository.update).not.toHaveBeenCalled();
+      },
+    );
+
     it('throws 404 when the user does not exist', async () => {
       repository.findById.mockResolvedValue(null);
 

@@ -23,6 +23,7 @@ import type { RegisterAcademyDto } from './dto/request/register-academy.dto';
 import type { RegisterDto } from './dto/request/register.dto';
 import type { ResetPasswordDto } from './dto/request/reset-password.dto';
 import type { UpdateGroupDto } from './dto/request/update-group.dto';
+import type { UpdateMyProfileDto } from './dto/request/update-my-profile.dto';
 import type { UpdateUserDto } from './dto/request/update-user.dto';
 import type { LoginResponseDto } from './dto/response/login.dto';
 import type { PermissionCatalogResponse } from './dto/response/permission-catalog.dto';
@@ -369,7 +370,7 @@ export class IamFacade {
 
   updateUser(
     id: string,
-    dto: UpdateUserDto,
+    dto: UpdateUserDto | UpdateMyProfileDto,
     avatar?: FileToUpload,
   ): Promise<UserWithRelations> {
     return this.userService.update(id, dto, avatar);

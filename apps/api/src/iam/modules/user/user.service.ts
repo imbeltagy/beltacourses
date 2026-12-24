@@ -6,7 +6,7 @@ import type { FileToUpload } from '../../../storage/storage.types';
 import { UserRepository } from './user.repository';
 import type { CreateUserDto } from '../../dto/request/create-user.dto';
 import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
-import type { UpdateUserDto } from '../../dto/request/update-user.dto';
+import type { UpdateMyProfileDto } from '../../dto/request/update-my-profile.dto';
 import type { Paginated } from '@repo/backend/pagination';
 import type { UserWithRelations } from '../../types/auth.types';
 import type { NewAcademy } from '../../types/user.types';
@@ -144,11 +144,14 @@ export class UserService {
 
   async update(
     id: string,
-    input: UpdateUserDto,
+    input: UpdateMyProfileDto,
     avatar?: FileToUpload,
   ): Promise<UserWithRelations> {
     const existing = await this.usersRepository.findById(id);
     if (!existing) throw new AppException(ErrorCode.USER_NOT_FOUND);
+    if (input.role && existing.role !== Role.academy_moderator) {
+      throw new AppException(ErrorCode.ROLE_CANNOT_BE_CHANGED);
+    }
 
     const uploadedAvatar = avatar
       ? await this.storageService.upload(avatar)
@@ -158,6 +161,7 @@ export class UserService {
     try {
       updated = await this.usersRepository.update(id, {
         ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.role ? { role: input.role } : {}),
         ...(input.bio !== undefined ? { bio: input.bio } : {}),
         ...(input.gender !== undefined ? { gender: input.gender } : {}),
         ...(input.date_of_birth !== undefined
