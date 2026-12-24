@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { SubmitHandler } from "react-hook-form";
+import { useFormState, type SubmitHandler } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
 import { useCheckEmail } from "../../../../api/hooks/auth/check-email-hook";
@@ -31,6 +31,10 @@ export function useRegisterAcademySubmit({
   const tErrors = useTranslations("errors");
   const accountForm = useAccountForm();
   const academyForm = useAcademyForm();
+  // React Compiler keeps the first `accountForm.formState` it reads in this hook.
+  const { errors, isSubmitting: isCheckingEmail } = useFormState({
+    control: accountForm.control,
+  });
 
   const submitAccount: SubmitHandler<AccountInputs> = async ({ email }) => {
     const result = await checkEmail({ email });
@@ -77,11 +81,11 @@ export function useRegisterAcademySubmit({
   return {
     step,
     backToAccount,
-    isEmailUsed: accountForm.formState.errors.email?.type === EMAIL_USED,
+    isEmailUsed: errors.email?.type === EMAIL_USED,
     account: {
       form: accountForm,
       onSubmit: accountForm.handleSubmit(submitAccount),
-      isPending: accountForm.formState.isSubmitting,
+      isPending: isCheckingEmail,
     },
     academy: {
       form: academyForm,
