@@ -192,11 +192,58 @@
       "subtitle": "Your link may still work. Try again."
     }
   },
+  "invitation": {
+    "title": "You're invited to {academy}",
+    "invitedAs": "Invited as {role}",
+    "accept": {
+      "subtitle": {
+        "teacher": "Accept to join the academy as a teacher.",
+        "academy_moderator": "Accept to join the academy as a moderator."
+      },
+      "yourAccount": "Your account",
+      "submit": "Accept invitation",
+      "decline": "Decline",
+      "alreadyMember": "You are already a member of this academy, so your role there stays the same."
+    },
+    "otherAccount": "You are signed in as {currentEmail}, but this invitation is for {invitedEmail}. Log out to continue.",
+    "logIn": {
+      "subtitle": "Log in as {email} to accept or decline the invitation.",
+      "submit": "Log in to continue"
+    },
+    "register": {
+      "subtitle": "Create an account for {email} to accept the invitation.",
+      "submit": "Create account"
+    },
+    "accepted": {
+      "title": "You joined {academy}",
+      "subtitle": {
+        "teacher": "You are now a teacher in this academy.",
+        "academy_moderator": "You are now a moderator in this academy."
+      },
+      "submit": "Go to the academy"
+    },
+    "declined": {
+      "title": "Invitation declined",
+      "subtitle": "You did not join {academy}. The academy can invite you again."
+    },
+    "invalidLink": {
+      "title": "This invitation no longer works",
+      "subtitle": "It has expired, was cancelled or replaced, or was already answered. Ask the academy for a new one."
+    },
+    "failed": {
+      "title": "We couldn't open your invitation",
+      "subtitle": "Your invitation may still work. Try again."
+    }
+  },
   "academies": {
     "form": {
       "name": "Academy name",
       "description": "Description (optional)",
       "logo": "Logo (optional)"
+    },
+    "roles": {
+      "academy_moderator": "Moderator",
+      "teacher": "Teacher"
     }
   },
   "nav": {
