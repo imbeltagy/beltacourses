@@ -14,3 +14,14 @@ export function blankToNull({ value }: TransformFnParams): unknown {
 export function toUnixLineBreaks({ value }: TransformFnParams): unknown {
   return typeof value === 'string' ? value.replaceAll('\r\n', '\n') : value;
 }
+
+/** Unix line breaks, and no NUL characters: Postgres cannot store them. */
+export function toCleanText({ value }: TransformFnParams): unknown {
+  return typeof value === 'string'
+    ? value.replaceAll('\0', '').replaceAll('\r\n', '\n')
+    : value;
+}
+
+export function trim({ value }: TransformFnParams): unknown {
+  return typeof value === 'string' ? value.trim() : value;
+}

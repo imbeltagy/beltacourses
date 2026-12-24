@@ -12,6 +12,7 @@ import { EventsModule } from './events/events.module';
 import { StorageModule } from './storage/storage.module';
 import { IamModule } from './iam/iam.module';
 import { AcademiesModule } from './academies/academies.module';
+import { CoursesModule } from './courses/courses.module';
 import { EmailModule } from './email/email.module';
 
 @Module({
@@ -35,6 +36,7 @@ import { EmailModule } from './email/email.module';
     EmailModule,
     IamModule,
     AcademiesModule,
+    CoursesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
