@@ -10,6 +10,7 @@
     "./utils/cookies": "./src/utils/cookies/index.ts",
     "./utils/error-notifier": "./src/utils/error-notifier/index.ts",
     "./utils/img-url": "./src/utils/img-url/index.ts",
+    "./utils/leave-guard": "./src/utils/leave-guard/index.ts",
     "./*": "./src/*/index.tsx",
     "./styles/theme.css": "./src/styles/theme.css"
   },
@@ -39,6 +40,7 @@
     "next-intl": "^4.14.9",
     "next-themes": "^0.4.6",
     "react": "^19.2.0",
+    "react-aria-components": "^1.22.1",
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.65.0",
     "react-markdown": "^10.1.0",
