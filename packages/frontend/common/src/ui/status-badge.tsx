@@ -33,7 +33,7 @@ export function StatusBadge({
   return (
     <Chip
       size="sm"
-      className={cn(variantClassName, className)}
+      className={cn("whitespace-nowrap", variantClassName, className)}
       {...style}
       {...props}
     >
