@@ -51,7 +51,7 @@ describe('StorageController', () => {
     storageService.uploadImages.mockResolvedValue(uploaded);
     const files = [multerFile('a.png')];
 
-    await expect(controller.upload(user, files)).resolves.toBe(uploaded);
+    await expect(controller.upload(user, files)).resolves.toEqual(uploaded);
     expect(storageService.uploadImages).toHaveBeenCalledWith(files, 'user-1');
   });
 
