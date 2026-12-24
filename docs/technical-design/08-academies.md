@@ -102,6 +102,8 @@ that permission.
 - **Accept** checks that the caller's email is the invited one (`403` `INVITATION_FOR_ANOTHER_ACCOUNT`),
   then in one transaction claims the row while it is still pending, saves the membership and sets
   `users.confirmed`.
+- **Joining**, by accepting or by registering, also cancels the academy's other `pending` rows of the same email in
+  that transaction, expired ones included.
 - Inviting an active member is `409` `ALREADY_ACADEMY_MEMBER`. A second pending one is `409`
   `INVITATION_ALREADY_PENDING`.
 - **Staff emails.** For an admin or super admin's email, an owner or moderator gets the same response and

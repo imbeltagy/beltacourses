@@ -36,6 +36,8 @@ Admins and super admins can never join an academy.
      decline.
 - A link that expired, was cancelled, replaced or already answered says that it no longer works.
 - Accepting confirms the email.
+- Joining an academy cancels its other pending invitations for the same email, so a member who is removed
+  later cannot come back with an old link.
 - A current member cannot be invited again. To change someone's role, remove them and invite them again.
 - An owner or moderator who invites a staff member's email sees a normal invitation, but nothing is sent
   and it simply expires. This way nobody can find out which emails belong to staff. An admin gets a clear
