@@ -1,7 +1,7 @@
 # Services and modules
 
 - **Implements:** no story, a technical decision for every feature
-- **Status:** Accepted for modules and events. Service calls are a proposal. See [Open](#open).
+- **Status:** Accepted for modules, events and service calls. See [Open](#open).
 
 ## Direction
 
@@ -47,20 +47,25 @@ A step is taken only when it is needed:
 2. One datasource per module, each with its own Prisma schema and migrations.
 3. Its own app and database.
 
-The upload service starts at step 3. In development `UPLOADS_DATABASE_URL` points to the same database with
-another Postgres schema, so a query across the two fails there too.
+The upload service is at step 3 ([05](./05-file-upload.md)). In development `UPLOADS_DATABASE_URL` points to the
+same database with another Postgres schema, so a query across the two fails there too.
 
-## Calls between services (proposal)
+## Calls between services
 
-- Each app has its own secret and signs a short JWT: `iss` (caller), `aud` (receiver), `exp` in about a minute.
-- The receiver checks it with an app guard, apart from the user guard.
-- When a call is made for a user, the user's id is in the body. The app token proves who calls, never who the user
-  is.
-- Every write takes an idempotency key, so a retry is safe.
+- A caller signs a short JWT (`@repo/backend/app-token`): `iss` (caller), `aud` (receiver), `exp` in a minute,
+  header `typ` `app+jwt`.
+- One secret per pair of apps: `UPLOADS_APP_TOKEN_SECRET` for the API and the upload service, both ways.
+- The receiver checks it with an app guard, apart from the user guard. A user token is refused there, and an app
+  token on a user route.
+- When a call is made for a user, the API has checked the user first. The app token proves who calls, never who
+  the user is.
+- Every write can be repeated: a forwarded upload is keyed by the id the caller gives the file, a link and a
+  release by the time it happened.
+- Every call has a time limit.
 
 ## Open
 
 - Whether each module has an `InternalApi` (only app tokens) and an `ExternalApi` (users and apps), both implemented
   by its facade.
 - Central access control, see [10](./10-resource-access.md).
-- One shared secret per pair of apps, or key pairs.
+- Key pairs instead of one secret per pair of apps.

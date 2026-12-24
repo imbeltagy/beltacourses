@@ -16,6 +16,7 @@ apps/
 ├── api/                  NestJS 11 HTTP app          :3000
 ├── client/               Next.js 16 public frontend  :3001
 ├── admin/                Next.js 16 staff panel      :3002
+├── uploads/              NestJS 11 upload service    :3005  (own Prisma schema and database)
 └── files/                Express static file server  :3004  (standalone, no @repo/* deps)
 packages/
 ├── backend/              @repo/backend               shared NestJS providers
@@ -64,36 +65,38 @@ every page's `components/` and `hooks/` subdirectories.
 
 ## An app feature
 
-`apps/api/src/<feature>/`. The storage feature uses every piece, so it is the fullest example:
+`apps/<app>/src/<feature>/`. The upload service's storage feature uses most pieces, so it is the fullest example:
 
 ```
-apps/api/src/storage/
-├── storage.controller.ts      HTTP surface. Swagger lives here.
-├── storage.module.ts          this app's wiring: imports, providers, exports
-├── storage.facade.ts          the only class other modules use
-├── storage.service.ts         orchestration — the only class that knows both sides exist
-├── storage.repository.ts      Prisma, and nothing else
-├── s3.adapter.ts              one external system, and nothing else
-├── storage.processor.ts       BullMQ WorkerHost
-├── storage-events.handler.ts  what it does when an event of another module arrives
-├── upload.options.ts          multer limits, for every route that takes a file
-├── temp-file.storage.ts       multer storage engine for files that wait on disk
-├── storage.constants.ts       env reads, queue and cron names
+apps/uploads/src/storage/
+├── storage.controller.ts          HTTP surface for users. Swagger lives here.
+├── internal-files.controller.ts   for the API, with an app token
+├── storage.module.ts              this app's wiring: imports, providers, exports
+├── storage.service.ts             orchestration — the only class that knows both sides exist
+├── storage.repository.ts          Prisma, and nothing else
+├── s3.adapter.ts                  one external system, and nothing else
+├── storage.processor.ts           BullMQ WorkerHost
+├── upload.options.ts              multer limits, for every route that takes a file
+├── temp-file.storage.ts           multer storage engine for files that wait on disk
+├── storage.constants.ts           env reads, queue and cron names
 ├── s3.constants.ts
-├── storage.types.ts           compile-time shapes
-├── storage.mapper.ts          row → response DTO (static toDto / toListDto)
-├── guards/                    UploadThrottlerGuard
-├── utils/                     the file type, read from its first bytes
+├── storage.types.ts               compile-time shapes
+├── storage.mapper.ts              row → response DTO (static toDto / toListDto)
+├── guards/                        UploadThrottlerGuard
+├── utils/                         the file type, read from its first bytes
 └── dto/
-    ├── request/               validated bodies — class-validator + @ApiProperty
-    │   └── soft-delete-files.dto.ts
-    └── response/              documented schemas — @ApiProperty + @Expose
-        ├── uploaded-file.dto.ts        POST   /storage
-        ├── uploaded-video.dto.ts       POST   /storage/videos
-        ├── file-link.dto.ts            a file nested in another resource
-        ├── file-metadata.dto.ts        GET    /storage/:id
-        └── soft-delete-files.dto.ts    DELETE /storage/soft
+    ├── request/                   validated bodies — class-validator + @ApiProperty
+    └── response/                  documented schemas — @ApiProperty + @Expose
 ```
+
+Around it: `auth/` (the guard and `@Auth()`), `database/` (its Prisma client), `api/` (its calls to the API) and
+`health-check/`. Its schema and migrations are in `apps/uploads/prisma/`, and `scripts/copy-files.ts` moved the
+files out of the API's database.
+
+`apps/api/src/storage/` is the API's side of it: `StorageFacade` (the only class other modules use),
+`uploads.adapter.ts` (the calls), `storage-events.handler.ts` (links and releases) and the controller the upload
+service asks to deliver events. An app can have an event handler like it, a `<feature>.facade.ts` and an
+`<feature>.adapter.ts` as needed.
 
 ### Features with several resources: `iam/` and `academies/`
 
@@ -108,7 +111,7 @@ apps/api/src/
 │   ├── controllers/                      auth, users, groups
 │   ├── decorators/                       @Auth, @CurrentUser, @AccessResource
 │   ├── guards/                           auth.guard (the one global APP_GUARD) and
-│   │                                     CallerThrottlerGuard, the base of per-caller limits
+│   │
 │   ├── access/                           ResourceAccessService, one resolver + policy per resource
 │   ├── constants/                        env reads, TTLs, issuer paths, permission catalog
 │   ├── types/  utils/  mappers/  dto/
@@ -152,7 +155,7 @@ apps/api/src/
 
 In `iam/`: `controllers → IamFacade → sub-services`. Sub-services never inject each other; the
 facade owns every rule that crosses them (loading permissions, revoking sessions, sending the
-account emails). Other features import `@Auth`, `@AccessResource`, `CallerThrottlerGuard` and `IamFacade`
+account emails). Other features import `@Auth`, `@AccessResource` and `IamFacade`
 from `../iam`, never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
 
 ### Layering
@@ -210,12 +213,19 @@ Providers shared across backend apps, plus the shared pagination DTOs:
 
 ```
 packages/backend/src/
+├── app-token/   tokens one app signs to call another.  @repo/backend/app-token
+├── auth/        access token check and session read.  @repo/backend/auth
 ├── email/       email sending provider.  @repo/backend/email
 ├── errors/      ErrorCode, AppException, AppExceptionFilter.  @repo/backend/errors
 ├── pagination/  PaginationQueryDto, PaginationMetadataDto, ListResponseDto,
 │                Paginated<T>.  @repo/backend/pagination
 ├── prisma/      PrismaService — the one Prisma handle.  @repo/backend/prisma
-└── redis/       RedisService — the one Redis connection. @repo/backend/redis
+├── multipart/   shared upload limits.  @repo/backend/multipart
+├── redis/       RedisService — the one Redis connection. @repo/backend/redis
+├── throttling/  CallerThrottlerGuard, the base of per-caller limits.  @repo/backend/throttling
+├── transforms/  DTO value transforms.  @repo/backend/transforms
+├── uploads-contract/  types the upload service and its callers share.
+└── validation/  the validation pipe with the error contract.  @repo/backend/validation
 ```
 
 **Providers only — no `@Module`, no `@Controller`.** Modules declare `imports`/`providers`/`exports`,
@@ -280,7 +290,7 @@ collected from `src/` only.
 
 Every service gets unit tests, and they mock everything external: no real database, no real Redis, no
 real third-party API. Integration tests go in `apps/api/test/integration/` with their own Jest config,
-and are for the cases where the value is in the wiring rather than the logic — a multi-step flow
+and are for the cases where the value is in the wiring rather than the logic (`apps/uploads/test/integration/` too) — a multi-step flow
 across stores, or a compensating-delete path.
 
 ---

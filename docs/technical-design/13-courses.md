@@ -35,7 +35,8 @@ The Markdown holds the public URL. On save, inside one transaction:
 1. Read the image URLs from the Markdown.
 2. An image that is not from our storage is refused with `INVALID_CONTENT_IMAGE`, because its owner could change it
    or track readers.
-3. A URL new to this text must belong to a file the caller uploaded, or to another text of the same course.
+3. A URL new to this text must belong to a file the caller uploaded, or to another text of the same course. The
+   upload service is asked which files the URLs are.
 4. Write the `course_files` rows of this text, and the events that link the new files and release a file that no
    text uses any more.
 

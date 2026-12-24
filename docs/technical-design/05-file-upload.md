@@ -5,26 +5,71 @@
 
 ## Shape
 
-`StorageService` in `apps/api/src/storage` is the only writer to the S3 bucket. Every object has
-exactly one metadata row in Postgres, and that row's id **is** the file id used everywhere else. Nothing
-outside the module deals with buckets, keys or vendors.
+The upload service is its own app, `apps/uploads` (port 3005), with its own database
+([12](./12-services-and-modules.md)). It is the only writer to the S3 bucket and the only app with S3
+credentials. Every object has exactly one row in its `files` table, and that row's id **is** the file id used
+everywhere else.
 
 ```
-controller (api) → StorageService → StorageRepository → Prisma
-                                  → S3 adapter        → S3
+browser ──user token──▶ uploads controller ─┐
+API     ──app token───▶ internal controller ┴▶ StorageService → StorageRepository → its own database
+                                                              → S3 adapter       → S3
 ```
+
+- It checks the same access tokens and sessions as the API, with the providers of `@repo/backend/auth`. It never
+  signs one.
+- Its database URL is `UPLOADS_DATABASE_URL`. In development that is the API's database with `?schema=uploads`;
+  in production another database. No join, key or query crosses the two.
+- It has the API's error shape, throttling, Swagger (`/docs`), BullBoard (`/queues`), health check, CORS list and
+  trust-proxy setting.
+
+## Endpoints
+
+| Endpoint                 | Who                                                  |
+| ------------------------ | ---------------------------------------------------- |
+| `POST /storage`          | a user with a confirmed email                        |
+| `POST /storage/avatar`   | the same, and a student or teacher not yet confirmed |
+| `POST /storage/videos`   | a user with a confirmed email                        |
+| `GET /storage/:id`       | the same; another person's private file is not found |
+| `DELETE /storage/soft`   | `super_admin`                                        |
+| `POST /internal/files/*` | the API, with an app token                           |
+
+| Internal route     | Body                           | Does                                             |
+| ------------------ | ------------------------------ | ------------------------------------------------ |
+| `images`           | multipart `file`, `id`, `name` | stores an image of a sign-up; a repeat is a noop |
+| `find`             | `ids?`, `urls?`                | what is known about live files                   |
+| `link`             | `ids`, `at`, `sole_use?`       | something saved uses them                        |
+| `release`          | `ids`, `at`                    | nothing uses them any more                       |
+| `:id/playback-url` |                                | a short-lived link to a private file             |
 
 ## Upload
 
 - `POST /storage` takes images only: JPEG, PNG, WebP or GIF, up to 5 MB each and 10 per request. Request field and
-  response are lists, order preserved, so a single file is a one-element array.
+  response are lists, order preserved. `POST /storage/avatar` takes one, in the field `file`.
 - `POST /storage/videos` takes one MP4 up to 200 MB. It is private, goes through a temporary file that is always
   removed, and is never whole in memory.
-- Both need a signed-in user with a confirmed email, and share one limit of 30 uploads a minute per person.
+- The three share one limit of 30 uploads a minute per person.
 - Keys are `public/YYYY/MM/<uuid>.<ext>` or `private/…`. Only a public file has a `url`.
 - Per file: write the object, then create the row (name, mime type, size, key, `created_at`, `url`).
 - **Compensating delete:** if the row write fails after the object write succeeded, the service removes
   the object, so no bucket object exists without a row.
+
+## How the API uses it
+
+The API keeps the file id, and for a public image a copy of its URL (`users.avatar_url`, `academies.logo_url`,
+`courses.thumbnail_url`), so no list calls the upload service. A private video keeps only the id.
+
+- **Signed in:** the browser uploads first and sends the id (`avatar_id`, `logo_id`, `thumbnail_id`, …). The API
+  accepts a new file only from its uploader. An avatar or logo must also be an image that nothing uses yet, and is
+  linked with `sole_use`, which clears its uploader, so it cannot be used a second time.
+- **Sign-up** (register, register an academy, register from an invitation) is the one case where the API takes the
+  image and forwards it, because the person has no token yet. The file is stored unlinked and without an uploader,
+  and the `files.linked` event is saved in the same transaction as the account.
+- **Failures.** A call times out after 5 seconds, 30 for a forwarded image. When the service is down, slow or
+  answers wrongly, the API answers `503` `UPLOAD_SERVICE_UNAVAILABLE` and writes nothing. A sign-up without an
+  image does not call it and works. A sign-up with an image fails as a whole: no account is made, and the person
+  can sign up again, with or without the image. A file that was stored before the failure is released at once, or,
+  when even that call fails, is never linked and runs out after 7 days.
 
 ## Delete
 
@@ -36,28 +81,25 @@ controller (api) → StorageService → StorageRepository → Prisma
 
 ## Links
 
-`files.linked_at` says that something saved uses the file. It is stored on the file because this service will
-have its own database ([12](./12-services-and-modules.md)) and cannot look for references elsewhere.
+`files.linked_at` says that something saved uses the file. It is stored on the file because this service has its
+own database and cannot look for references elsewhere.
 
-- An upload starts unlinked. The feature that saves the file id links it, and unlinks (soft-deletes) it when it
+- An upload starts unlinked. The feature that saves the file id links it, and releases (soft-deletes) it when it
   is no longer used.
 - `uploaded_by` holds the uploader. A feature accepts a new file id only from its uploader, so nobody can use
   another person's private video by guessing or copying its id.
-- The migration links every file that exists.
 
-Other modules use `StorageFacade` to look files up and to sign playback URLs, and report links and releases with
-the `files.linked` and `files.released` events ([12](./12-services-and-modules.md)). A new avatar or academy logo is
-linked on save, and the one it replaces is released.
-
-`GET /storage/:id` answers `FILE_NOT_FOUND` for another person's private file.
+The API reports links and releases with the `files.linked` and `files.released` outbox events
+([12](./12-services-and-modules.md)). Their handler calls this service, so a call that fails is retried.
 
 ## Cleanup worker
 
 BullMQ `StorageProcessor`, schedule registered with `upsertJobScheduler` in `onModuleInit` (weekly, Sunday
 00:00). One run does three steps, in this order:
 
-1. **Deliver** the waiting outbox events, so that a link that is already saved wins. If one fails, the run stops
-   and removes nothing.
+1. **Ask the API to deliver** its waiting outbox events (`POST /internal/events/deliver`, with an app token), so
+   that a link that is already saved wins. If the API cannot be reached or an event fails, the run stops and
+   removes nothing.
 2. **Remove** the files that were soft-deleted more than an hour before. The hour lets a save that was already
    under way link its file again. For each file it first **claims** the row (`purge_claimed_at`), in one
    statement that applies only while the row is still soft-deleted, then deletes the object, then the row.
@@ -84,3 +126,19 @@ BullMQ `StorageProcessor`, schedule registered with `upsertJobScheduler` in `onM
 | Weekly cleanup, no retention       | Matches the previous service. Cost: a soft delete is unrecoverable within a week.   |
 | Allow-list by content              | The type is read from the first bytes. Images 5 MB, MP4 200 MB. No SVG.             |
 | Ownership checks left to consumers | The service has no notion of owners; feature modules add access rules.              |
+| The clean-up asks before removing  | A link saved in the API but not delivered must still save its file.                 |
+
+## Moving the files out of the API's database
+
+For a database that already holds files. Stop every app first.
+
+1. `pnpm --filter uploads run db:deploy`
+2. `pnpm --filter uploads run db:copy-files`
+3. `pnpm --filter @repo/db run db:deploy`
+
+The script copies every row of `files` (ids, keys, URLs, dates and links unchanged) and records when it did. The
+API's migration copies the URLs into `avatar_url` and `logo_url` and drops the table, and refuses to run while
+`files` has a row that is newer than that record. The script can be run again. A fresh database needs no script.
+
+If step 3 ran first and failed, run steps 1 and 2, then
+`pnpm --filter @repo/db exec prisma migrate resolve --rolled-back 20261226000000_move_files_to_uploads` and step 3.

@@ -13,7 +13,8 @@ buyer shares the link, and a single-request upload cannot carry a large video re
 ## Order
 
 1. **Private files and one-request upload** (T-039): sections 1 and 3, and `POST /storage/videos` for one MP4 up to
-   200 MB, streamed through a temporary file so it never sits in memory.
+   200 MB, streamed through a temporary file so it never sits in memory. Since T-041 it is in the upload service
+   ([05](./05-file-upload.md)).
 2. **Resumable upload** (T-006): section 2, in the upload service of
    [12](./12-services-and-modules.md), MP4 up to 5 GB.
 3. **Streaming** (T-046): replaces what section 3 returns. Nothing else changes.
@@ -75,7 +76,8 @@ A locked lecture serves neither video nor content (business story 014).
 
 - `GET /lectures/:id/video` and `GET /courses/:id/intro-video` answer `{ url, expires_at }` with
   `Cache-Control: no-store`, to callers who hold `courses:read_content` on the course.
-- The URL lasts `VIDEO_URL_TTL_SECONDS`, 15 minutes when it is not set.
+- The URL lasts `VIDEO_URL_TTL_SECONDS`, 15 minutes when it is not set. The API checks the access, then asks the
+  upload service to sign it.
 - Demo lectures, students who own the course, the progress lock and the public intro video come with the catalogue
   and purchases.
 
