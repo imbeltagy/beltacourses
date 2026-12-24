@@ -45,7 +45,7 @@ export function useCreateCourseSubmit(owner: string) {
     }
 
     toast.success(tActions("courseCreated"));
-    router.push(`/teaching/${result.data.id}?tab=curriculum`);
+    router.replace(`/teaching/${result.data.id}?tab=curriculum`);
     // Keeps the button busy until the next page replaces this one.
     await new Promise(() => {});
   };

@@ -88,7 +88,7 @@ export function CourseDetails({
           selectedKey={query.tab}
           onSelectionChange={selectTab}
         >
-          <Tabs.ListContainer>
+          <Tabs.ListContainer className="w-fit max-w-full">
             <Tabs.List aria-label={t("details.sections")} className="w-fit">
               {COURSE_TABS.map((tab) => (
                 <Tabs.Tab key={tab} id={tab} className="whitespace-nowrap">

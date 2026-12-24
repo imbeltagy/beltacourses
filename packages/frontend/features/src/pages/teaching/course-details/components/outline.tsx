@@ -106,6 +106,10 @@ export function Outline({
     ),
   });
 
+  // React Aria wants these buttons on every row. A disabled, unseen one satisfies it where there is nothing to do.
+  const placeholder = (slot: "drag" | "chevron") => (
+    <Button slot={slot} isDisabled className="sr-only" aria-hidden />
+  );
   const rowClass =
     "outline-none data-focus-visible:ring-focus data-focus-visible:ring-2 data-drop-target:ring-accent data-drop-target:ring-2 data-dragging:opacity-50 rounded-lg";
   const handle = (label: string) => (
@@ -166,6 +170,8 @@ export function Outline({
                 number > 1 && "mt-2 border-t pt-3",
               )}
             >
+              {/* Modules are always open. */}
+              {placeholder("chevron")}
               {canEdit && handle(t("moveModule", { title: module.title }))}
               <span className="min-w-0 flex-1 px-1 text-sm font-semibold wrap-anywhere">
                 {t("moduleNumber", { number, title: module.title })}
@@ -206,6 +212,7 @@ export function Outline({
                 <TreeItemContent>
                   {isKind(key, ADD_KEY) ? (
                     <div className="hover:bg-default flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium">
+                      {placeholder("drag")}
                       <Plus aria-hidden className="size-4" />
                       {title}
                     </div>
@@ -216,7 +223,9 @@ export function Outline({
                     >
                       {canEdit &&
                         (isFixed(key) ? (
-                          <span className="size-7" />
+                          <span className="size-7">
+                            {placeholder("drag")}
+                          </span>
                         ) : (
                           handle(t("moveLecture", { title }))
                         ))}
