@@ -45,7 +45,7 @@ export class CoursesFacade {
     };
   }
 
-  /** Waits for a change of the course that is being saved, then answers from it. */
+  /** `COURSE_STATUS_CONFLICT` while a change of the course keeps being saved. */
   isPublished(courseId: string): Promise<boolean> {
     return this.courses.isPublished(courseId);
   }

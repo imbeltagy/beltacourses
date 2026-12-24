@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises';
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
@@ -7,6 +8,10 @@ import {
   type CourseSummary,
 } from '../../../iam/access/access.types';
 import type { ListCoursesQueryDto } from '../../dto/request/list-courses.dto';
+import {
+  LOCK_ATTEMPTS,
+  LOCK_RETRY_MS,
+} from '../../constants/courses.constants';
 import {
   LISTED_COURSE_INCLUDE,
   OUTLINE_INCLUDE,
@@ -23,7 +28,7 @@ import {
   replaceImages,
   saveFileEvents,
 } from '../files/course-files.repository';
-import { findLockedCourse, lockCourse } from '../../utils/lock-course.util';
+import { lockCourse } from '../../utils/lock-course.util';
 
 @Injectable()
 export class CoursesRepository {
@@ -165,11 +170,32 @@ export class CoursesRepository {
     });
   }
 
-  /** Waits for a change of the course that is being saved, then answers from it. */
-  isPublished(id: string): Promise<boolean> {
-    return this.prisma.client.$transaction(async (tx) => {
-      const course = await findLockedCourse(tx, id);
-      return course?.status === CourseStatus.published;
-    });
+  /**
+   * Answers only while no change of the course is being saved. It never waits for the lock:
+   * that would hold a connection that the change needs to finish.
+   */
+  async isPublished(id: string): Promise<boolean> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const [course] = await this.prisma.client.$queryRaw<
+          { status: CourseStatus }[]
+        >`
+          SELECT "status" FROM "courses"
+          WHERE "id" = ${id} AND "deleted_at" IS NULL
+          FOR SHARE NOWAIT`;
+        return course?.status === CourseStatus.published;
+      } catch (error) {
+        if (!isLockNotAvailable(error)) throw error;
+        if (attempt === LOCK_ATTEMPTS) {
+          throw new AppException(ErrorCode.COURSE_STATUS_CONFLICT);
+        }
+        await setTimeout(LOCK_RETRY_MS * attempt);
+      }
+    }
   }
+}
+
+/** Postgres `lock_not_available`, however Prisma wraps it. */
+function isLockNotAvailable(error: unknown): boolean {
+  return error instanceof Error && error.message.includes('55P03');
 }
