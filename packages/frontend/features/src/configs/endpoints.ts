@@ -37,6 +37,10 @@ export const postResetPasswordEndpoint = () =>
   `${apiBaseUrl}/auth/reset-password`;
 export const postChangePasswordEndpoint = () =>
   `${apiBaseUrl}/auth/change-password`;
+export const postConfirmEmailEndpoint = () =>
+  `${apiBaseUrl}/auth/confirm-email`;
+export const postResendConfirmationEndpoint = () =>
+  `${apiBaseUrl}/auth/resend-confirmation`;
 
 // Users
 export const getUsersListEndpoint = () => `${apiBaseUrl}/users`;

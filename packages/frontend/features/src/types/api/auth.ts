@@ -30,6 +30,10 @@ export type ChangePasswordRequest = {
   logout_other_sessions: boolean;
 };
 
+export type ConfirmEmailRequest = {
+  token: string;
+};
+
 export type LoginResponse = {
   access_token: string;
   refresh_token: string;

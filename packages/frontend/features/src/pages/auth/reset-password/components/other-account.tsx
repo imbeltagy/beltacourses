@@ -14,6 +14,7 @@ export function OtherAccount({
   linkEmail: string;
 }) {
   const t = useTranslations("auth.otherAccount");
+  const tCommon = useTranslations("common");
   // Logout reloads the page, so the same link opens again, signed out.
   const { mutate: signOut, isPending } = useLogout();
 
@@ -40,7 +41,7 @@ export function OtherAccount({
             fullWidth: true,
           })}
         >
-          {t("goHome")}
+          {tCommon("goHome")}
         </Link>
       </Card.Footer>
     </AuthCard>

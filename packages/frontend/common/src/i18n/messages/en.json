@@ -29,7 +29,9 @@
     "loading": "Loading…",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "viewImage": "View image: {name}"
+    "viewImage": "View image: {name}",
+    "goHome": "Go to home page",
+    "tryAgain": "Try again"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -130,8 +132,25 @@
     "otherAccount": {
       "title": "You're signed in with another account",
       "subtitle": "You are signed in as {currentEmail}, but this link sets the password for {linkEmail}. Log out to continue.",
-      "logOut": "Log out and continue",
-      "goHome": "Go to home page"
+      "logOut": "Log out and continue"
+    }
+  },
+  "emailConfirmation": {
+    "confirming": {
+      "title": "Confirming your email…",
+      "subtitle": "This takes a moment."
+    },
+    "confirmed": {
+      "title": "Your email is confirmed",
+      "subtitle": "You can now use your whole account."
+    },
+    "invalidLink": {
+      "title": "This link no longer works",
+      "subtitle": "It has expired or is not valid. Log in and send a new confirmation email."
+    },
+    "failed": {
+      "title": "We couldn't confirm your email",
+      "subtitle": "Your link may still work. Try again."
     }
   },
   "nav": {
@@ -282,6 +301,7 @@
       "forgotPassword": "Couldn't send the link, please try again.",
       "resetPassword": "Couldn't save your password, please try again.",
       "changePassword": "Couldn't change your password, please try again.",
+      "confirmEmail": "Couldn't confirm your email, please try again.",
       "listUsers": "Couldn't load the users list.",
       "listGroups": "Couldn't load the groups list.",
       "getUser": "Couldn't load that user.",
