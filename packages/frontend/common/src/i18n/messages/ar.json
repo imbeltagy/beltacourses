@@ -497,7 +497,8 @@
     "pageOf": "صفحة {page} من {pageCount}",
     "previous": "الصفحة السابقة",
     "next": "الصفحة التالية",
-    "rowsPerPage": "عدد الصفوف في الصفحة"
+    "rowsPerPage": "عدد الصفوف في الصفحة",
+    "clearDates": "مسح التاريخ"
   },
   "admin": {
     "home": {
@@ -613,6 +614,8 @@
       },
       "details": "التفاصيل",
       "created": "تاريخ الإنشاء",
+      "published": "تاريخ النشر",
+      "closed": "تاريخ الإغلاق",
       "contentLabel": "المحتوى",
       "contentCount": "{modules, plural, zero {لا وحدات} one {وحدة واحدة} two {وحدتان} few {# وحدات} many {# وحدة} other {# وحدة}}، {lectures, plural, zero {لا محاضرات} one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} many {# محاضرة} other {# محاضرة}}",
       "edit": "تعديل الدورة",
@@ -632,16 +635,12 @@
     "purchases": {
       "title": "المشتريات",
       "description": "كل عملية شراء لدورة على المنصة.",
-      "searchPlaceholder": "ابحث بعنوان الدورة…",
-      "searchLabel": "البحث في المشتريات بالدورة",
+      "searchPlaceholder": "ابحث برقم العملية أو الدورة…",
+      "searchLabel": "البحث في المشتريات بالرقم أو الدورة",
       "filterByStatus": "تصفية حسب الحالة",
       "allStatuses": "كل الحالات",
-      "status": {
-        "pending": "قيد الانتظار",
-        "completed": "مدفوعة",
-        "expired": "منتهية",
-        "refunded": "مستردة"
-      },
+      "filterByDate": "تصفية حسب التاريخ",
+      "paid": "مدفوعة",
       "columns": {
         "course": "الدورة",
         "student": "الطالب",
@@ -653,7 +652,6 @@
       "empty": "لا توجد مشتريات بعد.",
       "noMatch": "لا توجد مشتريات تطابق هذه التصفية.",
       "reference": "BC-{number}",
-      "view": "عرض",
       "viewNamed": "عرض عملية الشراء {number}",
       "purchase": "عملية الشراء {number}",
       "total": "الإجمالي",
@@ -662,9 +660,7 @@
       "reservedUntil": "محجوزة حتى",
       "split": "التقسيم",
       "platform": "المنصة ({percent}٪)",
-      "teacher": "المعلم",
-      "teacherShare": "المعلم ({percent}٪ من {rest})",
-      "academy": "الأكاديمية",
+      "teacherShare": "{name} ({percent}٪ من {rest})",
       "refunds": "طلبات الاسترداد"
     },
     "refunds": {
@@ -701,7 +697,8 @@
       "approveBody": "سيفقد إمكانية الوصول إلى {course} وتُسجَّل عملية الشراء كمستردة. لا يمكن التراجع عن ذلك.",
       "rejectTitle": "رفض هذا الطلب؟",
       "rejectBody": "يصل السبب إلى {student} بالبريد الإلكتروني.",
-      "rejectAction": "رفض الطلب"
+      "rejectAction": "رفض الطلب",
+      "quoted": "«{reason}»"
     },
     "fees": {
       "title": "الباقات والرسوم",

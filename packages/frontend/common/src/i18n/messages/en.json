@@ -497,7 +497,8 @@
     "pageOf": "Page {page} of {pageCount}",
     "previous": "Previous page",
     "next": "Next page",
-    "rowsPerPage": "Rows per page"
+    "rowsPerPage": "Rows per page",
+    "clearDates": "Clear the dates"
   },
   "admin": {
     "home": {
@@ -613,6 +614,8 @@
       },
       "details": "Details",
       "created": "Created",
+      "published": "Published",
+      "closed": "Closed",
       "contentLabel": "Content",
       "contentCount": "{modules, plural, one {# module} other {# modules}}, {lectures, plural, one {# lecture} other {# lectures}}",
       "edit": "Edit course",
@@ -632,16 +635,12 @@
     "purchases": {
       "title": "Purchases",
       "description": "Every course purchase on the platform.",
-      "searchPlaceholder": "Search course title…",
-      "searchLabel": "Search purchases by course",
+      "searchPlaceholder": "Search purchase number or course…",
+      "searchLabel": "Search purchases by number or course",
       "filterByStatus": "Filter by status",
       "allStatuses": "All statuses",
-      "status": {
-        "pending": "Pending",
-        "completed": "Paid",
-        "expired": "Expired",
-        "refunded": "Refunded"
-      },
+      "filterByDate": "Filter by date",
+      "paid": "Paid",
       "columns": {
         "course": "Course",
         "student": "Student",
@@ -653,7 +652,6 @@
       "empty": "No purchases yet.",
       "noMatch": "No purchases match these filters.",
       "reference": "BC-{number}",
-      "view": "View",
       "viewNamed": "View purchase {number}",
       "purchase": "Purchase {number}",
       "total": "Total",
@@ -662,9 +660,7 @@
       "reservedUntil": "Reserved until",
       "split": "Split",
       "platform": "Platform ({percent}%)",
-      "teacher": "Teacher",
-      "teacherShare": "Teacher ({percent}% of {rest})",
-      "academy": "Academy",
+      "teacherShare": "{name} ({percent}% of {rest})",
       "refunds": "Refund requests"
     },
     "refunds": {
@@ -701,7 +697,8 @@
       "approveBody": "They lose access to {course} and the purchase is marked as refunded. This cannot be undone.",
       "rejectTitle": "Reject this request?",
       "rejectBody": "{student} gets your reason by email.",
-      "rejectAction": "Reject request"
+      "rejectAction": "Reject request",
+      "quoted": "“{reason}”"
     },
     "fees": {
       "title": "Plans and fees",

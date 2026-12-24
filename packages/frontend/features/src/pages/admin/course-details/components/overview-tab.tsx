@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Alert } from "@repo/frontend/ui";
 import { CourseIntroduction } from "../../../../components/course-introduction";
 import { DetailField } from "../../../../components/detail-field";
 import { DetailsCard } from "../../../../components/details-card";
-import { DATE_FORMAT } from "../../../../configs/formats";
 import { useAuthorLabel } from "../../../../hooks/use-author-label";
+import { useDateLabel } from "../../../../hooks/use-date-label";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
 import type { CourseDetails } from "../../../../types/api/courses";
 import { MissingToPublish } from "./missing-to-publish";
@@ -15,7 +15,7 @@ import { MissingToPublish } from "./missing-to-publish";
 export function OverviewTab({ course }: { course: CourseDetails }) {
   const t = useTranslations("admin.courses");
   const tTable = useTranslations("courses.table");
-  const format = useFormatter();
+  const { date } = useDateLabel();
   const authorLabel = useAuthorLabel();
   const priceLabel = usePriceLabel();
   const { academy, modules } = course;
@@ -58,10 +58,17 @@ export function OverviewTab({ course }: { course: CourseDetails }) {
             label={tTable("price")}
             value={priceLabel(course.price_cents)}
           />
-          <DetailField
-            label={t("created")}
-            value={format.dateTime(new Date(course.created_at), DATE_FORMAT)}
-          />
+          {course.published_at ? (
+            <DetailField
+              label={t("published")}
+              value={date(course.published_at)}
+            />
+          ) : (
+            <DetailField label={t("created")} value={date(course.created_at)} />
+          )}
+          {course.closed_at && (
+            <DetailField label={t("closed")} value={date(course.closed_at)} />
+          )}
           <DetailField
             label={t("contentLabel")}
             value={t("contentCount", {
