@@ -22,6 +22,8 @@ export type UserDetails = UserWithRelations & {
 
 export type UserName = Pick<User, 'id' | 'name'>;
 
+export type UserContact = Pick<User, 'name' | 'email'>;
+
 /** The columns of an account to create. */
 export type NewUser = Prisma.UserUncheckedUpdateInput & {
   email: string;
