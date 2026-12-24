@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { AcademyRole, Role, type User } from '@repo/db';
-import { StorageService } from '../../../storage/storage.service';
+import { StorageFacade } from '../../../storage/storage.facade';
 import type { FileToUpload } from '../../../storage/storage.types';
 import { UserRepository } from './user.repository';
 import type { CreateUserDto } from '../../dto/request/create-user.dto';
@@ -13,6 +13,7 @@ import type { InvitationToAnswer } from '../../utils/invitation.util';
 import type {
   NewAcademy,
   NewUser,
+  UserName,
   UserWithAcademies,
 } from '../../types/user.types';
 
@@ -54,7 +55,7 @@ function ownedAcademy(
 export class UserService {
   constructor(
     private readonly usersRepository: UserRepository,
-    private readonly storageService: StorageService,
+    private readonly storage: StorageFacade,
   ) {}
 
   create(
@@ -108,7 +109,7 @@ export class UserService {
     const uploadedIds: string[] = [];
     const upload = async (file?: FileToUpload): Promise<string | null> => {
       if (!file) return null;
-      const { id } = await this.storageService.upload(file);
+      const { id } = await this.storage.uploadLinkedImage(file);
       uploadedIds.push(id);
       return id;
     };
@@ -135,13 +136,13 @@ export class UserService {
       );
     } catch (error) {
       for (const id of uploadedIds) {
-        await this.storageService.softDelete(id).catch(() => {});
+        await this.storage.release([id]).catch(() => {});
       }
       throw error;
     }
 
     if (existing?.avatar_id) {
-      await this.storageService.softDelete(existing.avatar_id).catch(() => {});
+      await this.storage.release([existing.avatar_id]).catch(() => {});
     }
     return entity;
   }
@@ -184,6 +185,10 @@ export class UserService {
     return user;
   }
 
+  findNames(ids: string[]): Promise<UserName[]> {
+    return this.usersRepository.findNames(ids);
+  }
+
   async list(query: ListUsersQueryDto): Promise<Paginated<UserWithRelations>> {
     const { items, total } = await this.usersRepository.findMany(query);
     return {
@@ -204,7 +209,7 @@ export class UserService {
     }
 
     const uploadedAvatar = avatar
-      ? await this.storageService.upload(avatar)
+      ? await this.storage.uploadLinkedImage(avatar)
       : undefined;
 
     let updated: UserWithRelations;
@@ -233,13 +238,13 @@ export class UserService {
       updated = saved;
     } catch (error) {
       if (uploadedAvatar) {
-        await this.storageService.softDelete(uploadedAvatar.id).catch(() => {});
+        await this.storage.release([uploadedAvatar.id]).catch(() => {});
       }
       throw error;
     }
 
     if (uploadedAvatar && existing.avatar?.id) {
-      await this.storageService.softDelete(existing.avatar.id).catch(() => {});
+      await this.storage.release([existing.avatar.id]).catch(() => {});
     }
 
     return updated;

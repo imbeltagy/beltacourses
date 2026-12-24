@@ -5,7 +5,9 @@ describe('academyPolicy', () => {
   it('gives an owner everything except leaving', () => {
     expect([...academyPolicy({ role: AcademyRole.owner })].sort()).toEqual([
       'academies:cancel_invitation',
+      'academies:create_course',
       'academies:read',
+      'academies:read_courses',
       'academies:read_invitations',
       'academies:read_members',
       'academies:remove_member',
@@ -19,8 +21,10 @@ describe('academyPolicy', () => {
       [...academyPolicy({ role: AcademyRole.academy_moderator })].sort(),
     ).toEqual([
       'academies:cancel_invitation',
+      'academies:create_course',
       'academies:leave',
       'academies:read',
+      'academies:read_courses',
       'academies:read_invitations',
       'academies:read_members',
       'academies:remove_member',
@@ -30,8 +34,10 @@ describe('academyPolicy', () => {
 
   it('lets a teacher read, see members and leave', () => {
     expect([...academyPolicy({ role: AcademyRole.teacher })].sort()).toEqual([
+      'academies:create_course',
       'academies:leave',
       'academies:read',
+      'academies:read_courses',
       'academies:read_members',
     ]);
   });

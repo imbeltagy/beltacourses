@@ -140,7 +140,6 @@ describe('InvitationAnswersService', () => {
     const avatar = {
       buffer: Buffer.from('avatar'),
       originalname: 'avatar.png',
-      mimetype: 'image/png',
       size: 6,
     };
 

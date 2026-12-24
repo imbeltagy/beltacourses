@@ -1,5 +1,6 @@
 import {
   ALL_PERMISSIONS,
+  MEMBER_PERMISSIONS,
   PERMISSION_GROUPS,
   type CatalogEntry,
 } from '../../../src/iam/constants/permissions.constants';
@@ -36,11 +37,22 @@ describe('PERMISSION_GROUPS', () => {
     ['academies:read_invitations', ['academies:read']],
     ['academies:send_invitation', ['academies:read_invitations']],
     ['academies:cancel_invitation', ['academies:read_invitations']],
+    ['courses:*', []],
+    ['courses:read', []],
+    ['courses:read_content', ['courses:read']],
+    ['courses:update', ['courses:read_content']],
+    ['courses:set_price', ['courses:read']],
+    ['courses:publish', ['courses:read']],
+    ['courses:close', ['courses:read']],
+    ['courses:delete', ['courses:read']],
   ])('%s depends on %j', (permission, expected) => {
     expect(dependenciesOf(permission)).toEqual(expected);
   });
 
-  it('does not let a group grant leaving an academy', () => {
-    expect(ALL_PERMISSIONS).not.toContain('academies:leave');
-  });
+  it.each(Object.values(MEMBER_PERMISSIONS))(
+    'does not let a group grant %s',
+    (permission) => {
+      expect(ALL_PERMISSIONS).not.toContain(permission);
+    },
+  );
 });

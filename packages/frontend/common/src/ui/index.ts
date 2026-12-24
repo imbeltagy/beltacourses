@@ -9,5 +9,6 @@ export * from "@heroui/react";
 export * from "./file-input.tsx";
 export * from "./status-badge.tsx";
 export * from "./toaster.tsx";
+export * from "./tree.ts";
 // Explicit export wins over the `export *` above: `Select` is the custom one.
 export { Select, type SelectProps } from "./select.tsx";

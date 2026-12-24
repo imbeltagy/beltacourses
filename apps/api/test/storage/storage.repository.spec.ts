@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '@repo/backend/prisma';
 import { StorageRepository } from '../../src/storage/storage.repository';
-import { FileMetadata } from '@repo/db';
+import { FileVisibility, type FileMetadata } from '@repo/db';
 
 const file = (overrides: Partial<FileMetadata> = {}): FileMetadata =>
   ({
@@ -28,7 +28,7 @@ describe('StorageRepository', () => {
         findMany: jest.Mock;
         updateMany: jest.Mock;
         updateManyAndReturn: jest.Mock;
-        delete: jest.Mock;
+        deleteMany: jest.Mock;
       };
     };
   };
@@ -43,7 +43,7 @@ describe('StorageRepository', () => {
           findMany: jest.fn(),
           updateMany: jest.fn(),
           updateManyAndReturn: jest.fn(),
-          delete: jest.fn(),
+          deleteMany: jest.fn(),
         },
       },
     };
@@ -70,6 +70,9 @@ describe('StorageRepository', () => {
         size: 1024,
         mime_type: 'image/png',
         bucket: 'my-bucket',
+        visibility: FileVisibility.public,
+        uploaded_by: 'user-1',
+        linked_at: null,
       };
 
       await expect(repository.create(data)).resolves.toBe(row);
@@ -95,38 +98,64 @@ describe('StorageRepository', () => {
     });
   });
 
-  describe('findByIdIncludingDeleted', () => {
-    it('does not filter on deleted_at', async () => {
-      const row = file({ deleted_at: new Date() });
-      prisma.client.fileMetadata.findUnique.mockResolvedValue(row);
+  it.each([
+    ['findByIds', 'id'],
+    ['findByUrls', 'url'],
+  ] as const)('%s leaves deleted files out', async (method, field) => {
+    prisma.client.fileMetadata.findMany.mockResolvedValue([]);
 
-      await expect(
-        repository.findByIdIncludingDeleted('file-id'),
-      ).resolves.toBe(row);
-      expect(prisma.client.fileMetadata.findUnique).toHaveBeenCalledWith({
-        where: { id: 'file-id' },
-      });
+    await repository[method](['a', 'b']);
+
+    expect(prisma.client.fileMetadata.findMany).toHaveBeenCalledWith({
+      where: { [field]: { in: ['a', 'b'] }, deleted_at: null },
     });
   });
 
-  describe('softDelete', () => {
-    it('guards on deleted_at: null so a re-delete cannot move the timestamp', async () => {
-      prisma.client.fileMetadata.updateMany.mockResolvedValue({ count: 1 });
+  it('link loses against a later release, and against itself', async () => {
+    const at = new Date();
 
-      await repository.softDelete('file-id');
+    await repository.link(['a'], at);
 
-      expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
-        where: { id: 'file-id', deleted_at: null },
-        data: { deleted_at: expect.any(Date) as Date },
-      });
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: { in: ['a'] },
+        purge_claimed_at: null,
+        AND: [
+          { OR: [{ linked_at: null }, { linked_at: { lt: at } }] },
+          { OR: [{ deleted_at: null }, { deleted_at: { lt: at } }] },
+        ],
+      },
+      data: { linked_at: at, deleted_at: null },
     });
+  });
 
-    it('returns the number of rows changed', async () => {
-      prisma.client.fileMetadata.updateMany.mockResolvedValue({ count: 1 });
-      await expect(repository.softDelete('file-id')).resolves.toBe(1);
+  it('release loses against a later link', async () => {
+    const at = new Date();
 
-      prisma.client.fileMetadata.updateMany.mockResolvedValue({ count: 0 });
-      await expect(repository.softDelete('file-id')).resolves.toBe(0);
+    await repository.release(['a'], at);
+
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: { in: ['a'] },
+        deleted_at: null,
+        OR: [{ linked_at: null }, { linked_at: { lte: at } }],
+      },
+      data: { deleted_at: at },
+    });
+  });
+
+  it('softDeleteUnlinked takes only old files that nothing uses', async () => {
+    const uploadedBefore = new Date();
+
+    await repository.softDeleteUnlinked(uploadedBefore);
+
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: {
+        linked_at: null,
+        deleted_at: null,
+        created_at: { lt: uploadedBefore },
+      },
+      data: { deleted_at: uploadedBefore },
     });
   });
 
@@ -155,26 +184,41 @@ describe('StorageRepository', () => {
   });
 
   describe('hardDelete', () => {
-    it('removes the row and never touches S3', async () => {
-      prisma.client.fileMetadata.delete.mockResolvedValue(file());
+    it('removes the row, and accepts that another run did', async () => {
+      prisma.client.fileMetadata.deleteMany.mockResolvedValue({ count: 0 });
 
       await repository.hardDelete('file-id');
 
-      expect(prisma.client.fileMetadata.delete).toHaveBeenCalledWith({
+      expect(prisma.client.fileMetadata.deleteMany).toHaveBeenCalledWith({
         where: { id: 'file-id' },
       });
     });
   });
 
-  describe('findSoftDeleted', () => {
-    it('selects deleted rows oldest first, limited to the page size', async () => {
-      prisma.client.fileMetadata.findMany.mockResolvedValue([]);
+  it.each([
+    [1, true],
+    [0, false],
+  ])('claimForPurge with %i row changed is %s', async (count, claimed) => {
+    prisma.client.fileMetadata.updateMany.mockResolvedValue({ count });
+    const before = new Date();
 
-      await repository.findSoftDeleted({ skip: 0, take: 100 });
+    await expect(repository.claimForPurge('a', before)).resolves.toBe(claimed);
+    expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
+      where: { id: 'a', deleted_at: { lt: before } },
+      data: { purge_claimed_at: expect.any(Date) as Date },
+    });
+  });
+
+  describe('findSoftDeleted', () => {
+    it('selects rows deleted before the time, oldest first, one page', async () => {
+      prisma.client.fileMetadata.findMany.mockResolvedValue([]);
+      const deletedBefore = new Date();
+
+      await repository.findSoftDeleted({ deletedBefore, skip: 0, take: 100 });
 
       expect(prisma.client.fileMetadata.findMany).toHaveBeenCalledWith({
-        where: { deleted_at: { not: null } },
-        orderBy: { deleted_at: 'asc' },
+        where: { deleted_at: { lt: deletedBefore } },
+        orderBy: [{ deleted_at: 'asc' }, { id: 'asc' }],
         take: 100,
         skip: 0,
       });

@@ -6,6 +6,7 @@ import {
   type AcademyWithLogo,
 } from '../../../iam/access/access.types';
 import { lockLiveUser } from '../../../iam/utils/lock-user.util';
+import type { AcademyName } from '../../types/academies.types';
 import type { ListAcademiesQueryDto } from '../../dto/request/list-academies.dto';
 
 @Injectable()
@@ -49,6 +50,13 @@ export class AcademiesRepository {
     ]);
 
     return { items, total };
+  }
+
+  findNames(ids: string[]): Promise<AcademyName[]> {
+    return this.prisma.client.academy.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, name: true },
+    });
   }
 
   update(

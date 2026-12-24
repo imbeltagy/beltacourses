@@ -10,7 +10,16 @@ export function blankToNull({ value }: TransformFnParams): unknown {
   return value === '' ? null : value;
 }
 
-/** A multipart form sends every line break as two characters. */
-export function toUnixLineBreaks({ value }: TransformFnParams): unknown {
-  return typeof value === 'string' ? value.replaceAll('\r\n', '\n') : value;
+/**
+ * For every free text a request brings. A multipart form sends each line break as two
+ * characters, and Postgres cannot store NUL.
+ */
+export function toCleanText({ value }: TransformFnParams): unknown {
+  return typeof value === 'string'
+    ? value.replaceAll('\0', '').replaceAll('\r\n', '\n')
+    : value;
+}
+
+export function trim({ value }: TransformFnParams): unknown {
+  return typeof value === 'string' ? value.trim() : value;
 }

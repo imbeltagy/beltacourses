@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { blankToUndefined, toUnixLineBreaks } from '@repo/backend/transforms';
+import { blankToUndefined, toCleanText } from '@repo/backend/transforms';
 import { Transform } from 'class-transformer';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import {
@@ -14,6 +14,7 @@ export class CreateAcademyDto {
     maxLength: ACADEMY_NAME_MAX_LENGTH,
     example: 'Belta Academy',
   })
+  @Transform(toCleanText)
   @IsString()
   @MinLength(ACADEMY_NAME_MIN_LENGTH)
   @MaxLength(ACADEMY_NAME_MAX_LENGTH)
@@ -22,7 +23,7 @@ export class CreateAcademyDto {
   @ApiPropertyOptional({ maxLength: ACADEMY_DESCRIPTION_MAX_LENGTH })
   @IsOptional()
   @Transform(blankToUndefined)
-  @Transform(toUnixLineBreaks)
+  @Transform(toCleanText)
   @IsString()
   @MaxLength(ACADEMY_DESCRIPTION_MAX_LENGTH)
   description?: string;

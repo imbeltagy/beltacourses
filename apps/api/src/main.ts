@@ -14,6 +14,9 @@ async function bootstrap() {
     app.set('trust proxy', process.env.TRUST_PROXY);
   }
 
+  // The longest lecture text takes about 400 KB; the default limit is 100 KB.
+  app.useBodyParser('json', { limit: '1mb' });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

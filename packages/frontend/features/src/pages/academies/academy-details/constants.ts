@@ -9,6 +9,7 @@ export const FORBIDDEN: ApiErrorCode = "FORBIDDEN";
 export const ACADEMY_ACCESS: Record<AcademyRole, AcademyAccess> = {
   owner: {
     canEdit: true,
+    canReadCourses: true,
     canReadMembers: true,
     canReadMemberDetails: true,
     canReadInvitations: true,
@@ -19,6 +20,7 @@ export const ACADEMY_ACCESS: Record<AcademyRole, AcademyAccess> = {
   },
   academy_moderator: {
     canEdit: false,
+    canReadCourses: true,
     canReadMembers: true,
     canReadMemberDetails: true,
     canReadInvitations: true,
@@ -29,6 +31,7 @@ export const ACADEMY_ACCESS: Record<AcademyRole, AcademyAccess> = {
   },
   teacher: {
     canEdit: false,
+    canReadCourses: true,
     canReadMembers: true,
     canReadMemberDetails: false,
     canReadInvitations: false,

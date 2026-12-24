@@ -4,6 +4,8 @@ import type { ListState } from "../../utils/list-query";
 /** What the caller may do in an academy. */
 export type AcademyAccess = {
   canEdit: boolean;
+  /** Sees the tab with the courses of the academy. */
+  canReadCourses: boolean;
   canReadMembers: boolean;
   /** Sees every member with their role, status and leaving date. */
   canReadMemberDetails: boolean;

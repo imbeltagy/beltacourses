@@ -64,6 +64,8 @@ Other sessions pick the role up at their next refresh.
 | `DELETE /academies/:academyId/invitations/:invitationId`       | `academies:cancel_invitation`                     |
 | `POST /invitations/lookup`                                     | public, the token is in the body                  |
 | `POST /invitations/accept`, `POST /invitations/decline`        | signed in as the invited email, token in the body |
+| `GET /academies/:academyId/courses` ([13](./13-courses.md))    | `academies:read_courses`                          |
+| `POST /courses` with `academy_id`                              | `academies:create_course`                         |
 
 ## Who holds what
 
@@ -74,6 +76,9 @@ The academy policy (see [10](./10-resource-access.md)) grants, to an **active** 
 | `owner`             | every `academies:*` permission, `leave` excepted                                                  |
 | `academy_moderator` | `read`, `read_members`, `remove_member`, `read_invitations`, `send_`/`cancel_invitation`, `leave` |
 | `teacher`           | `read`, `read_members`, `leave`                                                                   |
+
+Every active member also holds `academies:create_course` and `academies:read_courses`. A teacher's course list
+holds only the courses they wrote.
 
 An admin holds what their group holds, and `super_admin` everything except `leave`. `leave` is not in the
 group catalog.

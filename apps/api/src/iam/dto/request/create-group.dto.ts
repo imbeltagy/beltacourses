@@ -1,3 +1,5 @@
+import { Transform } from 'class-transformer';
+import { toCleanText } from '@repo/backend/transforms';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ALL_PERMISSIONS,
@@ -16,6 +18,7 @@ import {
 
 export class CreateGroupDto {
   @ApiProperty({ minLength: 2, maxLength: 100, example: 'Support' })
+  @Transform(toCleanText)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
@@ -23,6 +26,7 @@ export class CreateGroupDto {
 
   @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
+  @Transform(toCleanText)
   @IsString()
   @MaxLength(1000)
   description?: string | null;

@@ -8,4 +8,11 @@ export type Permission =
   | "academies:remove_member"
   | "academies:read_invitations"
   | "academies:send_invitation"
-  | "academies:cancel_invitation";
+  | "academies:cancel_invitation"
+  | "courses:read"
+  | "courses:read_content"
+  | "courses:update"
+  | "courses:set_price"
+  | "courses:publish"
+  | "courses:close"
+  | "courses:delete";

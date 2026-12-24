@@ -45,6 +45,7 @@ import { RegisterDto } from '../dto/request/register.dto';
 import { ResetPasswordDto } from '../dto/request/reset-password.dto';
 import { LoginResponseDto } from '../dto/response/login.dto';
 import { RefreshResponseDto } from '../dto/response/refresh.dto';
+import { IMAGE_UPLOAD } from '../../storage/upload.options';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -54,7 +55,7 @@ export class AuthController {
   @Post('register')
   @Auth({ public: true })
   @Throttle(AUTH_THROTTLE)
-  @UseInterceptors(FileInterceptor('avatar'))
+  @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Register as a student or a teacher',
@@ -88,10 +89,13 @@ export class AuthController {
   @Auth({ public: true })
   @Throttle(AUTH_THROTTLE)
   @UseInterceptors(
-    FileFieldsInterceptor([
-      { name: 'avatar', maxCount: 1 },
-      { name: 'academy_logo', maxCount: 1 },
-    ]),
+    FileFieldsInterceptor(
+      [
+        { name: 'avatar', maxCount: 1 },
+        { name: 'academy_logo', maxCount: 1 },
+      ],
+      IMAGE_UPLOAD,
+    ),
   )
   @ApiConsumes('multipart/form-data')
   @ApiOperation({

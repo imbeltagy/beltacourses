@@ -6,6 +6,11 @@ import type { S3Adapter as S3AdapterClass } from '../../src/storage/s3.adapter';
 // Must be prefixed `mock` — jest.mock factories may not close over anything else.
 const mockSend = jest.fn();
 const mockS3Client = jest.fn();
+const mockGetSignedUrl = jest.fn();
+
+jest.mock('@aws-sdk/s3-request-presigner', () => ({
+  getSignedUrl: (...args: unknown[]) => mockGetSignedUrl(...args) as unknown,
+}));
 
 jest.mock('@aws-sdk/client-s3', () => ({
   S3Client: jest.fn().mockImplementation((config: unknown) => {
@@ -15,6 +20,9 @@ jest.mock('@aws-sdk/client-s3', () => ({
   PutObjectCommand: jest
     .fn()
     .mockImplementation((input: unknown) => ({ type: 'PutObject', input })),
+  GetObjectCommand: jest
+    .fn()
+    .mockImplementation((input: unknown) => ({ type: 'GetObject', input })),
   DeleteObjectCommand: jest
     .fn()
     .mockImplementation((input: unknown) => ({ type: 'DeleteObject', input })),
@@ -124,7 +132,12 @@ describe('S3Adapter', () => {
     it('upload sends a PutObjectCommand with bucket, key, body and content type', async () => {
       const body = Buffer.from('file-contents');
 
-      await adapter.upload('2026/08/abc.png', body, 'image/png');
+      await adapter.upload({
+        key: '2026/08/abc.png',
+        body,
+        size: 13,
+        contentType: 'image/png',
+      });
 
       expect(mockSend).toHaveBeenCalledTimes(1);
       expect(mockSend).toHaveBeenCalledWith({
@@ -133,9 +146,26 @@ describe('S3Adapter', () => {
           Bucket: 'my-bucket',
           Key: '2026/08/abc.png',
           Body: body,
+          ContentLength: 13,
           ContentType: 'image/png',
         },
       });
+    });
+
+    it('signUrl signs a read of the object for the given time', async () => {
+      mockGetSignedUrl.mockResolvedValue('https://signed');
+
+      await expect(adapter.signUrl('private/a.mp4', 900)).resolves.toBe(
+        'https://signed',
+      );
+      expect(mockGetSignedUrl).toHaveBeenCalledWith(
+        expect.anything(),
+        {
+          type: 'GetObject',
+          input: { Bucket: 'my-bucket', Key: 'private/a.mp4' },
+        },
+        { expiresIn: 900 },
+      );
     });
 
     it('delete sends a DeleteObjectCommand', async () => {

@@ -1,41 +1,64 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { UploadedFileResponseDto } from './uploaded-file.dto';
-import { FileMetadata } from '@repo/db';
+import { FileVisibility, type FileMetadata } from '@repo/db';
+import { Expose } from 'class-transformer';
 
-export class FileMetadataResponseDto
-  extends UploadedFileResponseDto
-  implements FileMetadata
-{
+export class FileMetadataResponseDto implements Omit<
+  FileMetadata,
+  'uploaded_by' | 'linked_at' | 'purge_claimed_at'
+> {
+  @ApiProperty({ format: 'uuid' })
+  @Expose()
+  id: string;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    format: 'uri',
+    description: '`null` for a private file.',
+  })
+  @Expose()
+  url: string | null;
+
+  @ApiProperty({ enum: FileVisibility, enumName: 'FileVisibility' })
+  @Expose()
+  visibility: FileVisibility;
+
   @ApiProperty({
     description: 'S3 object key.',
-    example: '2026/08/3f6c2b1e-....png',
+    example: 'public/2026/08/3f6c2b1e-....png',
   })
+  @Expose()
   key: string;
 
   @ApiProperty({
     description: 'metadata of the uploaded file',
-    example: 'invoice.pdf',
+    example: 'cover.png',
   })
+  @Expose()
   name: string;
 
   @ApiProperty({ description: 'Size in bytes.', example: 184320 })
+  @Expose()
   size: number;
 
   @ApiProperty({
-    description: 'metadata of the uploaded file',
-    example: 'application/pdf',
+    description: 'Read from the content of the file.',
+    example: 'image/png',
   })
+  @Expose()
   mime_type: string;
 
   @ApiProperty({
     description: 'Bucket holding the object.',
     example: 'my-bucket',
   })
+  @Expose()
   bucket: string;
 
   @ApiProperty({
     format: 'date-time',
   })
+  @Expose()
   created_at: Date;
 
   @ApiProperty({
@@ -46,5 +69,6 @@ export class FileMetadataResponseDto
     format: 'date-time',
     example: null,
   })
+  @Expose()
   deleted_at: Date | null;
 }

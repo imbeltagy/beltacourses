@@ -1,0 +1,178 @@
+/*
+ * The look of Markdown text, shared by `MarkdownView` and the content area of
+ * `MarkdownEditor`, so writers see what students see.
+ */
+@layer components {
+  .markdown-content {
+    font-size: 1rem;
+    line-height: 1.625;
+    overflow-wrap: anywhere;
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    :is(p, ul, ol, blockquote, pre, .markdown-table) {
+      margin-block: 0 1rem;
+    }
+
+    :is(h1, h2, h3, h4, h5, h6) {
+      margin-block: 1.5rem 0.75rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    h3 {
+      font-size: 1.125rem;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    :is(ul, ol) {
+      padding-inline-start: 1.5rem;
+
+      :is(ul, ol) {
+        margin-bottom: 0;
+      }
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    li {
+      margin-block: 0.375rem;
+
+      &::marker {
+        color: var(--accent);
+      }
+
+      > p {
+        margin-bottom: 0.375rem;
+      }
+    }
+
+    .contains-task-list {
+      padding-inline-start: 0;
+      list-style: none;
+
+      .contains-task-list {
+        padding-inline-start: 1.5rem;
+      }
+    }
+
+    /* The boxes of a task list: a real checkbox in the view, drawn by the list item in the editor. */
+    input[type="checkbox"],
+    .markdown-task::before {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      margin-inline-end: 0.5rem;
+      appearance: none;
+      border: 1px solid var(--muted);
+      border-radius: 0.25rem;
+      vertical-align: -0.125em;
+    }
+
+    input[type="checkbox"]:checked,
+    .markdown-task--done::before {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    blockquote {
+      border-inline-start: 3px solid var(--accent);
+      padding-inline-start: 1rem;
+      color: var(--muted);
+
+      > :last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    /* Isolated, so code inside an Arabic sentence keeps its own order. */
+    code {
+      border-radius: 0.375rem;
+      background: var(--surface-secondary);
+      padding: 0.125rem 0.375rem;
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+      unicode-bidi: isolate;
+    }
+
+    pre {
+      overflow-x: auto;
+      border-radius: 0.75rem;
+      background: var(--surface-secondary);
+      padding: 0.875rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      text-align: left;
+
+      code {
+        background: none;
+        padding: 0;
+        font-size: inherit;
+      }
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 0.75rem;
+    }
+
+    hr {
+      margin-block: 1.5rem;
+      border: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .markdown-table {
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      min-width: 50%;
+      font-size: 0.9375rem;
+    }
+
+    :is(th, td) {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: start;
+    }
+
+    th {
+      background: var(--surface-secondary);
+      font-weight: 600;
+    }
+  }
+}

@@ -1,0 +1,244 @@
+import { ErrorCode } from '@repo/backend/errors';
+import { AcademyRole } from '@repo/db';
+import type { CourseNamesService } from '../../../../src/courses/modules/course/course-names.service';
+import type { CoursesRepository } from '../../../../src/courses/modules/course/courses.repository';
+import { CoursesService } from '../../../../src/courses/modules/course/courses.service';
+import type { CourseFilesService } from '../../../../src/courses/modules/files/course-files.service';
+import type { OutboxService } from '../../../../src/events/outbox.service';
+import type { StorageFacade } from '../../../../src/storage/storage.facade';
+import { errorWith } from '../../../helpers/error-with';
+import { academyRow, courseRow } from '../../../helpers/rows';
+
+const thumbnail = { id: 'new-thumbnail', url: 'https://cdn/new.png' };
+const images = { urls: [], uploads: [] };
+const names = { author: { id: 'user-1', name: 'Jane' }, academy: null };
+
+describe('CoursesService', () => {
+  let repository: Record<
+    | 'create'
+    | 'findWithOutline'
+    | 'findMany'
+    | 'update'
+    | 'setPrice'
+    | 'softDelete',
+    jest.Mock
+  >;
+  let files: Record<'findThumbnail' | 'assertVideo' | 'readImages', jest.Mock>;
+  let storage: { signPlaybackUrl: jest.Mock };
+  let outbox: { deliver: jest.Mock };
+  let service: CoursesService;
+
+  beforeEach(() => {
+    repository = {
+      create: jest.fn().mockResolvedValue(courseRow()),
+      findWithOutline: jest.fn(),
+      findMany: jest.fn().mockResolvedValue({ items: [courseRow()], total: 1 }),
+      update: jest.fn().mockResolvedValue(courseRow()),
+      setPrice: jest.fn().mockResolvedValue(1),
+      softDelete: jest.fn().mockResolvedValue(1),
+    };
+    files = {
+      findThumbnail: jest.fn().mockResolvedValue(thumbnail),
+      assertVideo: jest.fn().mockResolvedValue(undefined),
+      readImages: jest.fn((text?: string | null) =>
+        Promise.resolve(text === undefined ? undefined : images),
+      ),
+    };
+    storage = { signPlaybackUrl: jest.fn() };
+    outbox = { deliver: jest.fn() };
+    service = new CoursesService(
+      repository as unknown as CoursesRepository,
+      files as unknown as CourseFilesService,
+      {
+        loadFor: () => Promise.resolve(() => names),
+      } as unknown as CourseNamesService,
+      storage as unknown as StorageFacade,
+      outbox as unknown as OutboxService,
+    );
+  });
+
+  describe('create', () => {
+    const dto = {
+      title: 'Algebra',
+      description: 'From zero',
+      thumbnail_id: 'new-thumbnail',
+    };
+    const accessAs = (role: AcademyRole) => ({ academy: academyRow(), role });
+
+    it("makes the caller's own course", async () => {
+      await expect(service.create('user-1', dto, null)).resolves.toEqual({
+        ...courseRow(),
+        ...names,
+      });
+
+      expect(repository.create).toHaveBeenCalledWith({
+        title: 'Algebra',
+        description: 'From zero',
+        introduction: undefined,
+        intro_video_id: undefined,
+        thumbnail,
+        images: undefined,
+        author_id: 'user-1',
+        academy_id: null,
+      });
+      expect(files.findThumbnail).toHaveBeenCalledWith(
+        'new-thumbnail',
+        'user-1',
+      );
+      expect(outbox.deliver).toHaveBeenCalled();
+    });
+
+    it.each([
+      [AcademyRole.teacher, 'user-1'],
+      [AcademyRole.academy_moderator, null],
+      [AcademyRole.owner, null],
+    ])('of an academy, by its %s, has the author %s', async (role, author) => {
+      await service.create('user-1', dto, accessAs(role));
+
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ author_id: author, academy_id: 'academy-1' }),
+      );
+    });
+
+    it('checks the intro video and the images', async () => {
+      await service.create(
+        'user-1',
+        { ...dto, intro_video_id: 'video-1', introduction: 'Hi' },
+        null,
+      );
+
+      expect(files.assertVideo).toHaveBeenCalledWith('video-1', 'user-1');
+      expect(files.readImages).toHaveBeenCalledWith('Hi', 'user-1');
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ images, intro_video_id: 'video-1' }),
+      );
+    });
+  });
+
+  describe('update', () => {
+    const current = courseRow({ intro_video_id: 'video-1' });
+
+    it('does not check files that did not change', async () => {
+      await service.update(current, 'user-2', {
+        thumbnail_id: 'thumbnail-1',
+        intro_video_id: 'video-1',
+      });
+
+      expect(files.findThumbnail).not.toHaveBeenCalled();
+      expect(files.assertVideo).not.toHaveBeenCalled();
+      expect(repository.update).toHaveBeenCalledWith('course-1', {
+        thumbnail: undefined,
+        intro_video_id: undefined,
+        images: undefined,
+      });
+      expect(outbox.deliver).toHaveBeenCalled();
+    });
+
+    it('checks new files as uploads of the caller', async () => {
+      await service.update(current, 'user-2', {
+        thumbnail_id: 'new-thumbnail',
+        intro_video_id: 'video-2',
+      });
+
+      expect(files.findThumbnail).toHaveBeenCalledWith(
+        'new-thumbnail',
+        'user-2',
+      );
+      expect(files.assertVideo).toHaveBeenCalledWith('video-2', 'user-2');
+      expect(repository.update).toHaveBeenCalledWith(
+        'course-1',
+        expect.objectContaining({ thumbnail, intro_video_id: 'video-2' }),
+      );
+    });
+
+    it('drops the images of a cleared introduction', async () => {
+      await service.update(current, 'user-1', { introduction: null });
+
+      expect(files.readImages).toHaveBeenCalledWith(null, 'user-1');
+      expect(repository.update).toHaveBeenCalledWith(
+        'course-1',
+        expect.objectContaining({ introduction: null, images }),
+      );
+    });
+
+    it('removes the intro video', async () => {
+      await service.update(current, 'user-1', { intro_video_id: null });
+
+      expect(files.assertVideo).not.toHaveBeenCalled();
+      expect(repository.update).toHaveBeenCalledWith(
+        'course-1',
+        expect.objectContaining({ intro_video_id: null }),
+      );
+    });
+  });
+
+  describe('lists', () => {
+    const query = { page: 2, limit: 5 };
+
+    it('adds the names and the page', async () => {
+      await expect(service.list(query)).resolves.toEqual({
+        data: [{ ...courseRow(), ...names }],
+        meta: { total: 1, page: 2, limit: 5 },
+      });
+    });
+
+    it('of a writer holds only their courses', async () => {
+      await service.listWrittenBy('user-1', query);
+
+      expect(repository.findMany).toHaveBeenCalledWith({
+        ...query,
+        author_id: 'user-1',
+      });
+    });
+
+    it.each([
+      [AcademyRole.owner, undefined],
+      [AcademyRole.academy_moderator, undefined],
+      [AcademyRole.teacher, 'user-1'],
+    ])('of an academy, for its %s, has the author %s', async (role, author) => {
+      await service.listOfAcademy(
+        { academy: academyRow(), role },
+        'user-1',
+        query,
+      );
+
+      expect(repository.findMany).toHaveBeenCalledWith({
+        ...query,
+        academy_id: 'academy-1',
+        author_id: author,
+      });
+    });
+  });
+
+  it('findDetails throws for a course that was just deleted', async () => {
+    repository.findWithOutline.mockResolvedValue(null);
+
+    await expect(service.findDetails('course-1')).rejects.toThrow(
+      errorWith(ErrorCode.COURSE_NOT_FOUND),
+    );
+  });
+
+  it('setPrice and softDelete throw for a course that was just deleted', async () => {
+    repository.setPrice.mockResolvedValue(0);
+    repository.softDelete.mockResolvedValue(0);
+
+    await expect(service.setPrice('course-1', 0)).rejects.toThrow(
+      errorWith(ErrorCode.COURSE_NOT_FOUND),
+    );
+    await expect(service.softDelete('course-1')).rejects.toThrow(
+      errorWith(ErrorCode.COURSE_NOT_FOUND),
+    );
+  });
+
+  it('signs the intro video, when there is one', async () => {
+    const playback = { url: 'https://signed', expires_at: new Date() };
+    storage.signPlaybackUrl.mockResolvedValue(playback);
+
+    await expect(
+      service.signIntroVideo(courseRow({ intro_video_id: 'video-1' })),
+    ).resolves.toBe(playback);
+    await expect(service.signIntroVideo(courseRow())).rejects.toThrow(
+      errorWith(ErrorCode.VIDEO_NOT_FOUND),
+    );
+  });
+});

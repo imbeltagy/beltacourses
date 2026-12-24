@@ -1,3 +1,5 @@
+import { Transform } from 'class-transformer';
+import { toCleanText } from '@repo/backend/transforms';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@repo/backend/pagination';
 import { IsIn, IsOptional, IsString } from 'class-validator';
@@ -10,6 +12,7 @@ import { InvitationStatus } from '../../types/academies.types';
 export class ListAcademyInvitationsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Matches the email, case-insensitive.' })
   @IsOptional()
+  @Transform(toCleanText)
   @IsString()
   search?: string;
 

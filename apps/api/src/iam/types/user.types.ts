@@ -1,4 +1,4 @@
-import type { Prisma } from '@repo/db';
+import type { Prisma, User } from '@repo/db';
 import { USER_INCLUDE, type UserWithRelations } from './auth.types';
 import type { FileToUpload } from '../../storage/storage.types';
 
@@ -19,6 +19,8 @@ export type UserWithAcademies = Prisma.UserGetPayload<{
 export type UserDetails = UserWithRelations & {
   academy_memberships: UserWithAcademies['academy_memberships'] | null;
 };
+
+export type UserName = Pick<User, 'id' | 'name'>;
 
 /** The columns of an account to create. */
 export type NewUser = Prisma.UserUncheckedUpdateInput & {

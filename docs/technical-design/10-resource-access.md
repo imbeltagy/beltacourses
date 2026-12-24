@@ -2,8 +2,8 @@
 
 - **Implements:** `004-authZ`, and the access rules of `022-academy-accounts`, `024-academy-course-workflow`,
   `035-academy-staff`
-- **Status:** Implemented for academies, the first version: ids are read from path params only. Body and query
-  ids, and nested resources, come with courses.
+- **Status:** Implemented for academies and courses. Ids come from path params, and from a body field for
+  `POST /courses`. Query ids are not needed yet.
 - **Builds on:** [02-auth.md](./02-auth.md), [07-tenancy-and-courses.md](./07-tenancy-and-courses.md),
   [08-academies.md](./08-academies.md)
 
@@ -152,6 +152,12 @@ Courses follow this design. Two details differ from the lecture example above:
 - Permissions are plural like the others: `courses:read_content`, `courses:update`. A lecture and a module have no
   permissions of their own. The route names the lecture, and the policy answers with the permissions on its course.
 - The writer keeps `courses:read_content` after leaving the academy, and loses `courses:update`.
+
+- A module or lecture route names its course: `access: { courses: { param: 'lectureId', of: 'lecture' } }`. The
+  not-found code follows `of`.
+- A body id that may be left out names the main role that may act without it:
+  `access: { academies: { body: 'academy_id', otherwise: Role.teacher } }`. A body id that is not a UUID answers
+  as an unknown one.
 
 The table of who holds what is in [13](./13-courses.md).
 

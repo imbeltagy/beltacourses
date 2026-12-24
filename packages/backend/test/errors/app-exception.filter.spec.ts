@@ -91,7 +91,7 @@ describe('AppExceptionFilter', () => {
 
     expect(reply).toHaveBeenCalledWith(
       response,
-      { code: 413, error: ErrorCode.BAD_REQUEST, message: 'too big' },
+      { code: 413, error: ErrorCode.PAYLOAD_TOO_LARGE, message: 'too big' },
       413,
     );
   });

@@ -1,0 +1,28 @@
+"use client";
+
+import { cn } from "@repo/frontend/utils";
+import { RequireConfirmedEmail } from "../../../../components/require-confirmed-email";
+import { NARROW_PAGE_WIDTH } from "../../../../configs/page-width";
+import type { CourseQuery } from "../constants";
+import { CourseDetails } from "./course-details";
+import { CourseUnavailable } from "./course-unavailable";
+
+export function CourseDetailsContent({
+  id,
+  query,
+}: {
+  id: string | undefined;
+  query: CourseQuery;
+}) {
+  return (
+    <div className={cn("mx-auto w-full px-4 py-6 sm:px-6", NARROW_PAGE_WIDTH)}>
+      <RequireConfirmedEmail area="teaching">
+        {id ? (
+          <CourseDetails id={id} query={query} />
+        ) : (
+          <CourseUnavailable reason="notFound" />
+        )}
+      </RequireConfirmedEmail>
+    </div>
+  );
+}

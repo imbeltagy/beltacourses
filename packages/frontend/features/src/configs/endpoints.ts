@@ -108,3 +108,41 @@ export const patchGroupByIdEndpoint = (groupId: string) =>
   `${apiBaseUrl}/groups/${groupId}`;
 export const deleteGroupByIdEndpoint = (groupId: string) =>
   `${apiBaseUrl}/groups/${groupId}`;
+
+// Storage
+export const postUploadImagesEndpoint = () => `${apiBaseUrl}/storage`;
+export const postUploadVideoEndpoint = () => `${apiBaseUrl}/storage/videos`;
+
+// Courses
+export const postCreateCourseEndpoint = () => `${apiBaseUrl}/courses`;
+export const getMyCoursesEndpoint = () => `${apiBaseUrl}/courses/mine`;
+export const getAcademyCoursesEndpoint = (academyId: string) =>
+  `${apiBaseUrl}/academies/${academyId}/courses`;
+export const getCourseByIdEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}`;
+export const patchCourseByIdEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}`;
+export const deleteCourseByIdEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}`;
+export const putCoursePriceEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/price`;
+export const getCourseIntroVideoEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/intro-video`;
+export const postCreateModuleEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/modules`;
+export const putCourseOutlineEndpoint = (courseId: string) =>
+  `${apiBaseUrl}/courses/${courseId}/outline`;
+export const patchModuleByIdEndpoint = (moduleId: string) =>
+  `${apiBaseUrl}/modules/${moduleId}`;
+export const deleteModuleByIdEndpoint = (moduleId: string) =>
+  `${apiBaseUrl}/modules/${moduleId}`;
+export const postCreateLectureEndpoint = (moduleId: string) =>
+  `${apiBaseUrl}/modules/${moduleId}/lectures`;
+export const getLectureByIdEndpoint = (lectureId: string) =>
+  `${apiBaseUrl}/lectures/${lectureId}`;
+export const patchLectureByIdEndpoint = (lectureId: string) =>
+  `${apiBaseUrl}/lectures/${lectureId}`;
+export const deleteLectureByIdEndpoint = (lectureId: string) =>
+  `${apiBaseUrl}/lectures/${lectureId}`;
+export const getLectureVideoEndpoint = (lectureId: string) =>
+  `${apiBaseUrl}/lectures/${lectureId}/video`;

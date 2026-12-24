@@ -127,6 +127,7 @@ export class AuthGuard implements CanActivate {
       access,
       required,
       params: request.params,
+      body: request.body as unknown,
       user,
     });
     request.user = user;

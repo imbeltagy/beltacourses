@@ -1,6 +1,7 @@
 import { ErrorCode } from '@repo/backend/errors';
 import { AcademyRole, Role } from '@repo/db';
 import type { AcademyAccessResolver } from '../../../src/iam/access/academy-access.resolver';
+import type { CourseAccessResolver } from '../../../src/iam/access/course-access.resolver';
 import { ResourceAccessService } from '../../../src/iam/access/resource-access.service';
 import type { RoutePermission } from '../../../src/iam/constants/permissions.constants';
 import type { RequestUser } from '../../../src/iam/types/auth.types';
@@ -13,6 +14,7 @@ const caller = (role: Role, permissions: string[] = []) =>
 
 describe('ResourceAccessService', () => {
   let resolve: jest.Mock;
+  let resolveCourse: jest.Mock;
   let service: ResourceAccessService;
 
   const authorize = (
@@ -24,6 +26,7 @@ describe('ResourceAccessService', () => {
       access: { academies: { param: 'academyId' } },
       required,
       params,
+      body: undefined,
       user,
     });
 
@@ -32,9 +35,13 @@ describe('ResourceAccessService', () => {
       academy: { id: ACADEMY_ID },
       role: null,
     });
-    service = new ResourceAccessService({
-      resolve,
-    } as unknown as AcademyAccessResolver);
+    resolveCourse = jest.fn();
+    service = new ResourceAccessService(
+      {
+        resolve,
+      } as unknown as AcademyAccessResolver,
+      { resolve: resolveCourse } as unknown as CourseAccessResolver,
+    );
   });
 
   it('loads nothing for a route without `access`', async () => {
@@ -43,6 +50,7 @@ describe('ResourceAccessService', () => {
         access: {},
         required: ['users:read'],
         params: {},
+        body: undefined,
         user: caller(Role.admin),
       }),
     ).resolves.toEqual({});
@@ -119,5 +127,98 @@ describe('ResourceAccessService', () => {
     await expect(
       authorize(caller(Role.super_admin), ['users:read']),
     ).rejects.toThrow(/no permission to check/);
+  });
+
+  describe('with an optional id in the body', () => {
+    const create = (user: RequestUser, body: unknown) =>
+      service.authorize({
+        access: {
+          academies: { body: 'academy_id', otherwise: Role.teacher },
+        },
+        required: ['academies:create_course'],
+        params: {},
+        body,
+        user,
+      });
+
+    it.each([undefined, {}, { academy_id: null }, []])(
+      'loads nothing for a teacher who sends %j',
+      async (body) => {
+        await expect(create(caller(Role.teacher), body)).resolves.toEqual({
+          academies: null,
+        });
+        expect(resolve).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([Role.student, Role.academy_moderator, Role.super_admin])(
+      'refuses the main role %s without an id',
+      async (role) => {
+        await expect(create(caller(role), {})).rejects.toThrow(
+          errorWith(ErrorCode.FORBIDDEN),
+        );
+      },
+    );
+
+    it('checks the academy when there is an id, whatever the main role', async () => {
+      const access = { academy: { id: ACADEMY_ID }, role: AcademyRole.teacher };
+      resolve.mockResolvedValue(access);
+
+      await expect(
+        create(caller(Role.student), { academy_id: ACADEMY_ID }),
+      ).resolves.toEqual({ academies: access });
+    });
+
+    it.each([Role.teacher, Role.super_admin])(
+      'refuses a %s who is not a member of the academy',
+      async (role) => {
+        await expect(
+          create(caller(role), { academy_id: ACADEMY_ID }),
+        ).rejects.toThrow(errorWith(ErrorCode.FORBIDDEN));
+      },
+    );
+
+    it.each(['', 'nope', 7, [ACADEMY_ID], { id: ACADEMY_ID }])(
+      'answers not found for the malformed id %j, without a query',
+      async (academy_id) => {
+        await expect(
+          create(caller(Role.teacher), { academy_id }),
+        ).rejects.toThrow(errorWith(ErrorCode.ACADEMY_NOT_FOUND));
+        expect(resolve).not.toHaveBeenCalled();
+      },
+    );
+  });
+
+  describe('with a course named by what it holds', () => {
+    const update = (of?: 'module' | 'lecture') =>
+      service.authorize({
+        access: { courses: { param: 'id', of } },
+        required: ['courses:update'],
+        params: { id: ACADEMY_ID },
+        body: undefined,
+        user: caller(Role.teacher),
+      });
+
+    it('asks for the course of the lecture', async () => {
+      const access = { course: { academy_id: null }, is_author: true };
+      resolveCourse.mockResolvedValue(access);
+
+      await expect(update('lecture')).resolves.toEqual({ courses: access });
+      expect(resolveCourse).toHaveBeenCalledWith(
+        ACADEMY_ID,
+        'user-1',
+        'lecture',
+      );
+    });
+
+    it.each([
+      [undefined, ErrorCode.COURSE_NOT_FOUND],
+      ['module', ErrorCode.COURSE_MODULE_NOT_FOUND],
+      ['lecture', ErrorCode.LECTURE_NOT_FOUND],
+    ] as const)('says which one is missing: %s', async (of, error) => {
+      resolveCourse.mockResolvedValue(null);
+
+      await expect(update(of)).rejects.toThrow(errorWith(error));
+    });
   });
 });

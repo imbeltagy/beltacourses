@@ -70,19 +70,27 @@ every page's `components/` and `hooks/` subdirectories.
 apps/api/src/storage/
 ├── storage.controller.ts      HTTP surface. Swagger lives here.
 ├── storage.module.ts          this app's wiring: imports, providers, exports
+├── storage.facade.ts          the only class other modules use
 ├── storage.service.ts         orchestration — the only class that knows both sides exist
 ├── storage.repository.ts      Prisma, and nothing else
 ├── s3.adapter.ts              one external system, and nothing else
 ├── storage.processor.ts       BullMQ WorkerHost
+├── storage-events.handler.ts  what it does when an event of another module arrives
+├── upload.options.ts          multer limits, for every route that takes a file
+├── temp-file.storage.ts       multer storage engine for files that wait on disk
 ├── storage.constants.ts       env reads, queue and cron names
 ├── s3.constants.ts
 ├── storage.types.ts           compile-time shapes
-├── <feature>.mapper.ts        row → response DTO (static toDto / toListDto)
+├── storage.mapper.ts          row → response DTO (static toDto / toListDto)
+├── guards/                    UploadThrottlerGuard
+├── utils/                     the file type, read from its first bytes
 └── dto/
     ├── request/               validated bodies — class-validator + @ApiProperty
     │   └── soft-delete-files.dto.ts
     └── response/              documented schemas — @ApiProperty + @Expose
         ├── uploaded-file.dto.ts        POST   /storage
+        ├── uploaded-video.dto.ts       POST   /storage/videos
+        ├── file-link.dto.ts            a file nested in another resource
         ├── file-metadata.dto.ts        GET    /storage/:id
         └── soft-delete-files.dto.ts    DELETE /storage/soft
 ```
@@ -99,7 +107,8 @@ apps/api/src/
 │   ├── iam.module.ts  iam.facade.ts      wiring; the only class controllers inject
 │   ├── controllers/                      auth, users, groups
 │   ├── decorators/                       @Auth, @CurrentUser, @AccessResource
-│   ├── guards/auth.guard.ts              the one global APP_GUARD
+│   ├── guards/                           auth.guard (the one global APP_GUARD) and
+│   │                                     CallerThrottlerGuard, the base of per-caller limits
 │   ├── access/                           ResourceAccessService, one resolver + policy per resource
 │   ├── constants/                        env reads, TTLs, issuer paths, permission catalog
 │   ├── types/  utils/  mappers/  dto/
@@ -110,7 +119,8 @@ apps/api/src/
 │       ├── user/                         UserService + repository
 │       └── groups/                       GroupsService + repository
 ├── academies/
-│   ├── academies.module.ts               wiring; no facade, controllers inject the services
+│   ├── academies.module.ts               wiring
+│   ├── academies.facade.ts               the only class other modules use
 │   ├── controllers/                      academies, members, invitations, and the invited person's
 │   │                                     /invitations and /auth/register/invitation
 │   ├── guards/                           SendInvitationThrottlerGuard
@@ -120,13 +130,23 @@ apps/api/src/
 │       ├── members/                      AcademyMembersService + repository
 │       └── invitations/                  AcademyInvitationsService + repository,
 │                                         InvitationAnswersService
+├── courses/
+│   ├── courses.module.ts                 wiring; no facade, controllers inject the services
+│   ├── controllers/                      courses, academy courses, modules, lectures
+│   ├── constants/  types/  utils/  mappers/  dto/
+│   └── modules/
+│       ├── course/                       CoursesService + repository, CourseNamesService
+│       ├── course-modules/               CourseModulesService + repository
+│       ├── lectures/                     LecturesService + repository
+│       └── files/                        CourseFilesService, and the queries of course files
+├── events/                               outbox: OutboxService + repository, processor, saveEvents
 └── email/                                email.module, account-emails.service, URL envs, role names
 ```
 
 In `iam/`: `controllers → IamFacade → sub-services`. Sub-services never inject each other; the
 facade owns every rule that crosses them (loading permissions, revoking sessions, sending the
-account emails). Other features import `@Auth`, `@AccessResource` and `IamFacade` from `../iam`,
-never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
+account emails). Other features import `@Auth`, `@AccessResource`, `CallerThrottlerGuard` and `IamFacade`
+from `../iam`, never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
 
 ### Layering
 
@@ -296,7 +316,7 @@ apps/admin/src/app/
 `apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
 an `(auth)` group with no guard that also holds the two password pages, `confirm-email` and `invitation`, and a `(main)` group
 whose layout is `MainLayout`: `AppHeader`, and for a signed-in user `EmailConfirmationGate` and the alert. Home sits
-directly in it and is open to guests. Pages that need a login (`profile`, `academies/new` and `academies/[id]`) sit in
+directly in it and is open to guests. Pages that need a login (`profile`, `academies/new`, `academies/[id]`, `teaching`, `teaching/new` and `teaching/[id]`) sit in
 `(main)/(protected)`, whose layout adds `AuthGuard`. (Paths above omit the `[locale]` segment.)
 
 Only what genuinely cannot leave the app stays in it: `middleware.ts`, route handlers,
@@ -312,7 +332,7 @@ The test is: **would a second app reuse this unchanged?** A `Button`, yes. The l
 
 ```
 packages/frontend/common/src/           @repo/frontend
-├── ui/                  re-exports HeroUI + custom components (file-input, select — shadows HeroUI's, status-badge, toaster) → @repo/frontend/ui
+├── ui/                  re-exports HeroUI + custom components (file-input, select — shadows HeroUI's, status-badge, toaster) and React Aria's tree → @repo/frontend/ui
 ├── components/          composite components (form/, logo, container, query-provider)
 ├── theme/app-theme/     theme provider + toaster (HeroUI)
 ├── fonts/
@@ -321,6 +341,7 @@ packages/frontend/common/src/           @repo/frontend
     ├── index.tsx        cn()
     ├── api-client/      browser-only static ApiClient (`{ guest: true }` per call) → @repo/frontend/utils/api-client
     ├── auth-store/      zustand `useAuthStore`, the in-memory access token → @repo/frontend/utils/auth-store
+    ├── leave-guard/     lets a page with unsaved changes hold navigation → @repo/frontend/utils/leave-guard
     └── cookies/         "use server" cookie accessors  → @repo/frontend/utils/cookies
 ```
 
@@ -342,8 +363,8 @@ packages/frontend/features/src/         @repo/frontend-features
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
-├── utils/                localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
-└── hooks/                use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
+├── utils/                can-write-courses, file-size, is-accepted-image, price, localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
+└── hooks/                use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label, use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 
 ## The page triad

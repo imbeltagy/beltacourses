@@ -1,20 +1,13 @@
+import { getOptionsToken, getStorageToken } from '@nestjs/throttler';
+import { ErrorCode } from '@repo/backend/errors';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StorageService } from '../../src/storage/storage.service';
+import type { RequestUser } from '../../src/iam/types/auth.types';
 import { StorageController } from '../../src/storage/storage.controller';
-import { FileMetadata } from '@repo/db';
+import { errorWith } from '../helpers/error-with';
+import { fileRow } from '../helpers/rows';
 
-const metadata = (): FileMetadata =>
-  ({
-    id: 'file-id',
-    key: '2026/08/abc.png',
-    url: 'https://my-bucket.s3.eu-central-1.amazonaws.com/2026/08/abc.png',
-    name: 'abc.png',
-    size: 1024,
-    mime_type: 'image/png',
-    bucket: 'my-bucket',
-    created_at: new Date('2026-08-01T00:00:00.000Z'),
-    deleted_at: null,
-  }) as FileMetadata;
+const user = { id: 'user-1' } as RequestUser;
 
 const multerFile = (name: string): Express.Multer.File =>
   ({
@@ -27,78 +20,65 @@ const multerFile = (name: string): Express.Multer.File =>
 describe('StorageController', () => {
   let controller: StorageController;
   let storageService: {
-    uploadMany: jest.Mock;
+    uploadImages: jest.Mock;
     getById: jest.Mock;
     softDeleteMany: jest.Mock;
-    upload: jest.Mock;
-    softDelete: jest.Mock;
-    hardDelete: jest.Mock;
+    uploadVideo: jest.Mock;
   };
 
   beforeEach(async () => {
     storageService = {
-      uploadMany: jest.fn(),
+      uploadImages: jest.fn(),
       getById: jest.fn(),
       softDeleteMany: jest.fn(),
-      upload: jest.fn(),
-      softDelete: jest.fn(),
-      hardDelete: jest.fn(),
+      uploadVideo: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [StorageController],
-      providers: [{ provide: StorageService, useValue: storageService }],
+      providers: [
+        { provide: StorageService, useValue: storageService },
+        { provide: getOptionsToken(), useValue: [] },
+        { provide: getStorageToken(), useValue: {} },
+      ],
     }).compile();
 
     controller = module.get(StorageController);
   });
 
-  describe('upload', () => {
-    it('delegates the whole list to uploadMany and returns it unchanged', async () => {
-      const uploaded = [
-        { id: 'a', url: 'url-a' },
-        { id: 'b', url: 'url-b' },
-      ];
-      storageService.uploadMany.mockResolvedValue(uploaded);
-      const files = [multerFile('a.png'), multerFile('b.png')];
+  it('uploads the images as the caller', async () => {
+    const uploaded = [{ id: 'a', url: 'url-a' }];
+    storageService.uploadImages.mockResolvedValue(uploaded);
+    const files = [multerFile('a.png')];
 
-      await expect(controller.upload(files)).resolves.toBe(uploaded);
-      expect(storageService.uploadMany).toHaveBeenCalledWith(files);
-    });
-
-    it('returns an array even for a single file', async () => {
-      storageService.uploadMany.mockResolvedValue([{ id: 'a', url: 'url-a' }]);
-
-      await expect(controller.upload([multerFile('a.png')])).resolves.toEqual([
-        { id: 'a', url: 'url-a' },
-      ]);
-    });
-
-    it('never calls the single-file upload method', async () => {
-      storageService.uploadMany.mockResolvedValue([]);
-
-      await controller.upload([multerFile('a.png')]);
-
-      expect(storageService.upload).not.toHaveBeenCalled();
-    });
+    await expect(controller.upload(user, files)).resolves.toEqual(uploaded);
+    expect(storageService.uploadImages).toHaveBeenCalledWith(files, 'user-1');
   });
 
-  describe('getById', () => {
-    it('delegates to getById and returns the metadata', async () => {
-      const row = metadata();
-      storageService.getById.mockResolvedValue(row);
+  it('uploads the video as the caller', async () => {
+    storageService.uploadVideo.mockResolvedValue(fileRow({ name: 'a.mp4' }));
+    const video = multerFile('a.mp4');
 
-      await expect(controller.getById('file-id')).resolves.toBe(row);
-      expect(storageService.getById).toHaveBeenCalledWith('file-id');
+    await expect(controller.uploadVideo(user, video)).resolves.toMatchObject({
+      id: 'file-1',
+      name: 'a.mp4',
     });
+    expect(storageService.uploadVideo).toHaveBeenCalledWith(video, 'user-1');
+  });
 
-    it('lets a missing resource from the service propagate', async () => {
-      storageService.getById.mockRejectedValue(new Error('File x not found'));
+  it('refuses a video request without a file', async () => {
+    await expect(controller.uploadVideo(user)).rejects.toThrow(
+      errorWith(ErrorCode.VALIDATION_FAILED),
+    );
+  });
 
-      await expect(controller.getById('file-id')).rejects.toThrow(
-        'File x not found',
-      );
+  it('reads the metadata as the caller', async () => {
+    storageService.getById.mockResolvedValue(fileRow());
+
+    await expect(controller.getById(user, 'file-1')).resolves.toMatchObject({
+      id: 'file-1',
     });
+    expect(storageService.getById).toHaveBeenCalledWith('file-1', 'user-1');
   });
 
   describe('softDelete', () => {
@@ -118,14 +98,6 @@ describe('StorageController', () => {
         controller.softDelete({ ids: ['unknown'] }),
       ).resolves.toEqual({ deleted: [] });
     });
-
-    it('calls the soft delete, never the hard one', async () => {
-      storageService.softDeleteMany.mockResolvedValue([]);
-
-      await controller.softDelete({ ids: ['a'] });
-
-      expect(storageService.hardDelete).not.toHaveBeenCalled();
-    });
   });
 
   describe('HTTP surface', () => {
@@ -136,7 +108,13 @@ describe('StorageController', () => {
         expect.not.arrayContaining(['hardDelete', 'delete', 'destroy']),
       );
       expect(handlers.sort()).toEqual(
-        ['constructor', 'getById', 'softDelete', 'upload'].sort(),
+        [
+          'constructor',
+          'getById',
+          'softDelete',
+          'upload',
+          'uploadVideo',
+        ].sort(),
       );
     });
   });

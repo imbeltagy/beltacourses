@@ -12,7 +12,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { ASSIGNABLE_ROLES } from '../../constants/auth.constants';
-import { blankToUndefined, toUnixLineBreaks } from '@repo/backend/transforms';
+import { blankToUndefined, toCleanText } from '@repo/backend/transforms';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'student@beltacourses.com' })
@@ -20,6 +20,7 @@ export class CreateUserDto {
   email: string;
 
   @ApiProperty({ minLength: 2, maxLength: 100, example: 'Jane Doe' })
+  @Transform(toCleanText)
   @IsString()
   @MinLength(2)
   @MaxLength(100)
@@ -42,7 +43,7 @@ export class CreateUserDto {
   @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()
   @Transform(blankToUndefined)
-  @Transform(toUnixLineBreaks)
+  @Transform(toCleanText)
   @IsString()
   @MaxLength(1000)
   bio?: string;

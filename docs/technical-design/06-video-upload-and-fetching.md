@@ -1,7 +1,7 @@
 # Video upload and fetching
 
 - **Implements:** `007-video-upload`, `014-progress-tracking` (access gate)
-- **Status:** Accepted, in three steps — see [Order](#order)
+- **Status:** Accepted, in three steps. Step 1 is implemented — see [Order](#order)
 - **Builds on:** [05-file-upload.md](./05-file-upload.md)
 - **Blocks:** course authoring and purchase. No paid content may be uploaded before this lands.
 
@@ -70,6 +70,14 @@ A locked lecture serves neither video nor content (business story 014).
   config, not a constant.
 - The presigned URL is the capability: it is not logged and not cached by the API.
 - Streaming goes direct from S3 (range requests) — the API never proxies video bytes.
+
+### What step 1 built
+
+- `GET /lectures/:id/video` and `GET /courses/:id/intro-video` answer `{ url, expires_at }` with
+  `Cache-Control: no-store`, to callers who hold `courses:read_content` on the course.
+- The URL lasts `VIDEO_URL_TTL_SECONDS`, 15 minutes when it is not set.
+- Demo lectures, students who own the course, the progress lock and the public intro video come with the catalogue
+  and purchases.
 
 ## Proposed: HLS streaming (to check later)
 
