@@ -77,6 +77,7 @@ export function PermissionPicker({
                             <Checkbox.Indicator />
                           </Checkbox.Control>
                           <Label
+                            dir="ltr"
                             className="cursor-pointer font-mono text-xs font-normal"
                             title={action}
                           >

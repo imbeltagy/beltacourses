@@ -62,7 +62,7 @@ export function GroupsTable({ groups }: { groups: Group[] }) {
                           variant="secondary"
                           className="font-mono text-xs"
                         >
-                          {permission}
+                          <span dir="ltr">{permission}</span>
                         </StatusBadge>
                       ))}
                       {hidden > 0 && (
