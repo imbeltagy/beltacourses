@@ -56,17 +56,14 @@ describe('UsersController', () => {
     ['getMe', true],
     ['updateMe', [Role.student, Role.teacher]],
     ['list', undefined],
-  ] as const)(
-    '%s sets ignore_email_confirmation to %s',
-    (method, expected) => {
-      const options = Reflect.getMetadata(
-        AUTH_OPTIONS_KEY,
-        controller[method],
-      ) as AuthOptions;
+  ] as const)('%s sets ignore_email_confirmation to %s', (method, expected) => {
+    const options = Reflect.getMetadata(
+      AUTH_OPTIONS_KEY,
+      controller[method],
+    ) as AuthOptions;
 
-      expect(options.ignore_email_confirmation).toEqual(expected);
-    },
-  );
+    expect(options.ignore_email_confirmation).toEqual(expected);
+  });
 
   it('create delegates to the service', async () => {
     const dto = { email: 'a@example.com', name: 'A' };

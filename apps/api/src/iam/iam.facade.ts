@@ -104,7 +104,9 @@ export class IamFacade {
     try {
       await this.sendConfirmationLink(user, locale);
     } catch (error) {
-      this.logger.error(`Could not issue a confirmation link: ${String(error)}`);
+      this.logger.error(
+        `Could not issue a confirmation link: ${String(error)}`,
+      );
     }
   }
 
