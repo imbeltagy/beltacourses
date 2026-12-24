@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AuthCard } from "../../../components/auth-card";
 import { safeRedirectPath } from "../../../utils/safe-redirect-path";
 import { ModeratorLoginForm } from "./components/moderator-login-form";
+
+export const metadata: Metadata = { referrer: "no-referrer" };
 
 export default async function ModeratorLoginPage({
   searchParams,
