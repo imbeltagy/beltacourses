@@ -21,7 +21,7 @@ Ids of users, academies and files are plain columns.
 | `course_files`        | `file_id`, `url`, `course_id`, `lecture_id?`: which text uses which image                                                                                                                                                                               |
 | `saved_courses`       | `user_id`, `course_id`                                                                                                                                                                                                                                  |
 | `owned_courses`       | `purchase_id` (key), `user_id`, `course_id`, `revoked_at?`                                                                                                                                                                                              |
-| `lecture_completions` | `user_id`, `lecture_id`, `course_id`, `completed_at?`                                                                                                                                                                                                   |
+| `lecture_completions` | `user_id`, `lecture_id`, `course_id`, `first_completed_at?`, `completed_at?`                                                                                                                                                                            |
 
 - Money is integer cents, as in [09](./09-finance-service.md).
 - A course has an `author_id`, an `academy_id`, or both. A teacher of an academy is the author of what they create
@@ -112,11 +112,17 @@ draft), `courses:close`, `courses:delete`.
 
 ## Progress
 
-- A completion row means the lecture was completed at least once. Undoing empties `completed_at` and keeps the row,
-  so the next lecture stays open.
-- A lecture is open when it is the first one, a demo, when it has a row itself, or when the one before it has a row.
-- The order runs across modules. The percentage is rounded down, so 100 means every lecture.
-- Percentage: rows with `completed_at` divided by the lectures of the course now.
+- A row in `lecture_completions` means the lecture is open to the student for good. `first_completed_at` is set once
+  it was completed and never emptied; `completed_at` is emptied by an undo. A row with neither was only opened.
+- A lecture is open when it is a demo, has a row, is the first that is not a demo, or follows a lecture that was
+  completed once. "Follows" is read over the lectures that are not demos: a demo opens nothing.
+- What the sequence opens is stored as a row on first need: when the progress is read or completed, and when the
+  lecture is asked for. So adding, moving or deleting lectures never locks it again. A lecture added after the last
+  completed one is open through the same rule.
+- A demo stores nothing, unless it is completed. Switched to a normal lecture it joins the sequence, and a completion
+  made while it was a demo then counts. Switched to a demo, what was opened stays open.
+- The order runs across modules. The percentage is the rows with `completed_at` divided by the lectures now, rounded
+  down, so 100 means every lecture. A refund keeps the rows, and buying again finds them.
 
 ## Lists and owners
 

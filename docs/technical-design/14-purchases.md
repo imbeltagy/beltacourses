@@ -81,8 +81,21 @@ Courses asks `PurchasesFacade.hasSales` while it holds the lock of the course ro
 refunded, or pending and not expired. Neither module reads the other's tables, so buying closes the gap itself:
 
 1. Save the pending purchase and commit.
-2. Ask courses whether the course is still published. The question takes the lock of the course row.
-3. If not, remove the purchase and refuse.
+2. Ask courses whether the course is still published. The question takes a shared lock of the course row without
+   waiting (`FOR SHARE NOWAIT`). While the row is locked it is asked again, and after a few tries the answer is
+   `COURSE_STATUS_CONFLICT`.
+3. If the answer is not "published", remove the purchase and refuse.
 
-A return to draft that did not see the purchase holds the lock, so step 2 waits for it and then sees a draft. One that
-starts after step 1 sees the purchase and is refused. A crash between 1 and 3 leaves a pending purchase that expires.
+A return to draft that did not see the purchase holds the lock, so step 2 is answered only after it, with a draft. One
+that starts after step 1 sees the purchase and is refused. A buyer never waits for the lock while holding a
+connection: the change holding it needs a second one for `hasSales`, and waiting buyers would empty the pool. A crash
+between 1 and 3 leaves a pending purchase that expires.
+
+## For the webhook (T-011)
+
+- It calls `PurchasesService.confirmPayment(purchaseId)`. A repeated confirmation of a completed or refunded purchase
+  changes nothing. The student's own endpoint answers a refunded one with `PURCHASE_STATUS_CONFLICT`.
+- Two paid sessions can exist for one student and course, for example after an expired purchase was replaced.
+  `confirmPayment` then refuses the second with `COURSE_ALREADY_OWNED`. T-011 needs a "paid, to be returned" path for
+  it, and must not let the provider retry forever.
+- The provider reference and the paid date are columns that T-011 adds.
