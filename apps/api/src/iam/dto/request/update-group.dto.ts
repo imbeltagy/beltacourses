@@ -5,6 +5,7 @@ import {
 } from '../../constants/permissions.constants';
 import {
   ArrayNotEmpty,
+  ArrayUnique,
   IsArray,
   IsIn,
   IsOptional,
@@ -37,6 +38,7 @@ export class UpdateGroupDto {
   @ValidateIf((_, value) => value !== undefined)
   @IsArray()
   @ArrayNotEmpty()
+  @ArrayUnique()
   @IsIn(ALL_PERMISSIONS, { each: true })
   permissions?: Permission[];
 }
