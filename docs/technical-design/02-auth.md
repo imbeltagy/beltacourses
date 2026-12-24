@@ -218,8 +218,8 @@ to show in this order:
 - `ignore_email_confirmation` lets unconfirmed users in: `true` for every main role, or a list of roles.
   [11-email-confirmation.md](./11-email-confirmation.md#enforcement) lists the routes that use it.
 - A route with no `@Auth()` metadata throws a plain error, so a forgotten decorator is a `500` wiring
-  failure, never an open route. Login, both register endpoints, check-email, refresh,
-  forgot-password, reset-password, confirm-email and health are `{ public: true }`.
+  failure, never an open route. Login, all three register endpoints, check-email, refresh,
+  forgot-password, reset-password, confirm-email, the invitation lookup and health are `{ public: true }`.
 - Order of decisions: no bearer token → `UNAUTHORIZED` `401`; verification fails (signature,
   `alg`, `typ`, `iss`, `aud`, role/issuer mismatch) → `UNAUTHORIZED` `401`; role not in the
   required roles, or a client on a route that requires a global permission → `FORBIDDEN` `403`; no live

@@ -108,8 +108,10 @@ apps/api/src/
 │       │                                 EmailConfirmationService + repository
 │       ├── user/                         UserService + repository
 │       └── groups/                       GroupsService + repository
-├── academies/                            academies + academy members: controller, service,
-│                                         repository and mapper each, one module
+├── academies/                            academies, academy members, academy invitations: controller,
+│                                         service, repository and mapper each, one module; also the
+│                                         invited person's side: InvitationAnswersService with the
+│                                         /invitations and /auth/register/invitation controllers
 └── email/                                email.module, account-emails.service, URL envs
 ```
 

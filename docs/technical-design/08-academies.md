@@ -1,8 +1,7 @@
 # Academies
 
 - **Implements:** `022-academy-accounts`, `035-academy-staff`; `024-academy-course-workflow` later
-- **Status:** Academies, members and `POST /auth/register/academy` are implemented in the API. Invitations and
-  the pages are not.
+- **Status:** The API is implemented. The pages are not.
 - **Builds on:** [02-auth.md](./02-auth.md), [10-resource-access.md](./10-resource-access.md),
   [11-email-confirmation.md](./11-email-confirmation.md)
 
@@ -38,8 +37,8 @@ the same row, and sets the new `role` and `joined_at`.
 | `POST /auth/register/invitation` | A confirmed account whose main role is the invited one, and its membership |
 | `POST /auth/check-email`         | Nothing. `204`, or `409` `EMAIL_ALREADY_EXISTS`. Used after the first step |
 
-- The invitation variant takes `invitation_token`, `name` and `password`. Email and role come from the
-  invitation, never from the body.
+- The invitation variant takes `invitation_token`, `name`, `password` and an optional `avatar`. Email and role
+  come from the invitation, never from the body.
 - All four are public and use the sign-in rate limit. Sign-up already reveals whether an email is used, so
   `check-email` reveals nothing new.
 - Uploaded files are removed if the transaction fails.
@@ -94,7 +93,10 @@ that permission.
 ## Invitations
 
 - The token is 32 random bytes, base64url, and only its SHA-256 is stored. Resending replaces it.
-- **Lookup** returns the academy's name and logo, the email, the role, and `has_account`. Any token that
+- The invited email is stored in lowercase. Accounts keep theirs as typed, so the two are always compared without
+  case.
+- **Lookup** returns the academy's id, name and logo, the email, the role, and `has_account`. The email is spelled
+  as the account spells it when there is one, because login needs that. Any token that
   cannot be used is `400` `INVALID_INVITATION_TOKEN`. The page asks the API instead of decoding a token, so
   a cancelled invitation or an account created later is always seen.
 - **Accept** checks that the caller's email is the invited one (`403` `INVITATION_FOR_ANOTHER_ACCOUNT`),
@@ -106,7 +108,9 @@ that permission.
   row as usual, and the email is skipped. Resending checks again, so no flag is stored. The email is sent
   after the response, so timing does not tell either. An admin caller gets `400` `STAFF_CANNOT_JOIN_ACADEMY`.
   Accepting and registering refuse a staff account too.
-- Sending is limited to 10 per minute per caller.
+- Resending and cancelling work on a pending invitation, expired or not. Any other one, or one the caller may not
+  see, is `404` `INVITATION_NOT_FOUND`.
+- Sending and resending share a limit of 10 per minute per caller.
 - Links go to the client app: `/<locale>/invitation?token=`. The email uses the sender's language.
 
 ## Deleting a user
@@ -115,8 +119,8 @@ An owner's account is refused with `409` `USER_OWNS_ACADEMY`. Otherwise the same
 `deleted_at` on the user and on their memberships. A re-created account keeps the user id (see
 [01](./01-users.md)), so its old memberships stay ended.
 
-Creating an academy locks the user's row in the same way as the deletion does, and is refused once the account
-is deleted. Accepting an invitation must do the same.
+Creating an academy and accepting an invitation lock the user's row in the same way as the deletion does, and are
+refused once the account is deleted.
 
 ## Pages
 
