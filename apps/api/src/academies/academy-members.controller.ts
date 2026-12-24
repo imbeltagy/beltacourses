@@ -83,7 +83,8 @@ export class AcademyMembersController {
   @ApiNoContentResponse({ description: 'The membership ended.' })
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
-    description: 'Unknown academy.',
+    description:
+      '`ACADEMY_NOT_FOUND`, or `ACADEMY_MEMBER_NOT_FOUND`: the membership has just ended.',
   })
   leave(
     @AccessResource('academies') access: AcademyAccess,
