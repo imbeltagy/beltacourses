@@ -1,8 +1,7 @@
 import type { useTranslations } from "next-intl";
 import * as yup from "yup";
+import { ACADEMY_DESCRIPTION_LENGTH } from "../../../../configs/academy-description";
 import { NAME_LENGTH } from "../../../../configs/name";
-
-const DESCRIPTION = { max: 1000 };
 
 type T = ReturnType<typeof useTranslations<"validation">>;
 
@@ -15,7 +14,10 @@ export const buildAcademySchema = (t: T) =>
       .max(NAME_LENGTH.max, t("nameMax", NAME_LENGTH)),
     academy_description: yup
       .string()
-      .max(DESCRIPTION.max, t("descriptionMax", DESCRIPTION))
+      .max(
+        ACADEMY_DESCRIPTION_LENGTH.max,
+        t("descriptionMax", ACADEMY_DESCRIPTION_LENGTH),
+      )
       .default(""),
     academy_logo: yup.mixed<File>().optional(),
   });
