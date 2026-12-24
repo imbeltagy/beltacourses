@@ -6,9 +6,13 @@ import {
   HttpCode,
   Post,
   UploadedFile,
+  UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  FileFieldsInterceptor,
+  FileInterceptor,
+} from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import {
   ApiBadRequestResponse,
@@ -31,10 +35,12 @@ import { UserMapper } from '../mappers/user.mapper';
 import { IamFacade } from '../iam.facade';
 import { Auth } from '../decorators/auth.decorator';
 import { ChangePasswordDto } from '../dto/request/change-password.dto';
+import { CheckEmailDto } from '../dto/request/check-email.dto';
 import { ConfirmEmailDto } from '../dto/request/confirm-email.dto';
 import { ForgotPasswordDto } from '../dto/request/forgot-password.dto';
 import { LoginDto } from '../dto/request/login.dto';
 import { RefreshDto } from '../dto/request/refresh.dto';
+import { RegisterAcademyDto } from '../dto/request/register-academy.dto';
 import { RegisterDto } from '../dto/request/register.dto';
 import { ResetPasswordDto } from '../dto/request/reset-password.dto';
 import { LoginResponseDto } from '../dto/response/login.dto';
@@ -47,6 +53,7 @@ export class AuthController {
 
   @Post('register')
   @Auth({ public: true })
+  @Throttle(AUTH_THROTTLE)
   @UseInterceptors(FileInterceptor('avatar'))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
@@ -64,6 +71,10 @@ export class AuthController {
     type: ErrorResponseDto,
     description: 'Email already in use.',
   })
+  @ApiTooManyRequestsResponse({
+    type: ErrorResponseDto,
+    description: 'Too many attempts.',
+  })
   async register(
     @Body() dto: RegisterDto,
     @UploadedFile() avatar: Express.Multer.File | undefined,
@@ -71,6 +82,70 @@ export class AuthController {
   ): Promise<UserResponseDto> {
     const user = await this.iam.register(dto, avatar, locale);
     return UserMapper.toDto(user);
+  }
+
+  @Post('register/academy')
+  @Auth({ public: true })
+  @Throttle(AUTH_THROTTLE)
+  @UseInterceptors(
+    FileFieldsInterceptor([
+      { name: 'avatar', maxCount: 1 },
+      { name: 'academy_logo', maxCount: 1 },
+    ]),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({
+    summary: 'Register together with a new academy',
+    description:
+      'Creates an academy moderator who owns the academy. Emails a link to confirm the address, valid for 24 hours.',
+  })
+  @ApiHeader({
+    name: 'Accept-Language',
+    required: false,
+    description:
+      'Language of the email, `en` or `ar`. Anything else gets `en`.',
+  })
+  @ApiCreatedResponse({ type: UserResponseDto })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: 'Email already in use.',
+  })
+  @ApiTooManyRequestsResponse({
+    type: ErrorResponseDto,
+    description: 'Too many attempts.',
+  })
+  async registerAcademy(
+    @Body() dto: RegisterAcademyDto,
+    @UploadedFiles()
+    files:
+      | { avatar?: Express.Multer.File[]; academy_logo?: Express.Multer.File[] }
+      | undefined,
+    @EmailLocaleParam() locale: EmailLocale,
+  ): Promise<UserResponseDto> {
+    const user = await this.iam.registerAcademy(
+      dto,
+      { avatar: files?.avatar?.[0], logo: files?.academy_logo?.[0] },
+      locale,
+    );
+    return UserMapper.toDto(user);
+  }
+
+  @Post('check-email')
+  @Auth({ public: true })
+  @HttpCode(204)
+  @Throttle(AUTH_THROTTLE)
+  @ApiOperation({ summary: 'Check that an email is free to register with' })
+  @ApiNoContentResponse({ description: 'The email is free.' })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: '`EMAIL_ALREADY_EXISTS`: email already in use.',
+  })
+  @ApiTooManyRequestsResponse({
+    type: ErrorResponseDto,
+    description: 'Too many attempts.',
+  })
+  checkEmail(@Body() dto: CheckEmailDto): Promise<void> {
+    return this.iam.checkEmail(dto.email);
   }
 
   @Post('login')

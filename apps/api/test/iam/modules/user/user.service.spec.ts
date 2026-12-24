@@ -237,6 +237,128 @@ describe('UserService', () => {
     });
   });
 
+  describe('createAcademyOwner', () => {
+    const input = { email: 'owner@beltacourses.com', name: 'Owner' };
+    const logo = () => ({ ...avatarFile(), originalname: 'logo.png' });
+    const academy = () => ({
+      name: 'Belta Academy',
+      description: 'About',
+      logo: logo(),
+    });
+    const membership = {
+      create: {
+        role: 'owner',
+        academy: {
+          create: {
+            name: 'Belta Academy',
+            description: 'About',
+            logo_id: 'logo-id',
+          },
+        },
+      },
+    };
+
+    beforeEach(() => {
+      repository.findIdByEmail.mockResolvedValue(null);
+      repository.create.mockResolvedValue(user());
+      repository.update.mockResolvedValue(user());
+      storageService.upload.mockImplementation(
+        ({ originalname }: { originalname: string }) =>
+          Promise.resolve({
+            id: originalname === 'logo.png' ? 'logo-id' : 'avatar-id',
+          }),
+      );
+    });
+
+    it('writes the academy moderator, the academy and the ownership at once', async () => {
+      await service.createAcademyOwner(input, 'hash', academy(), avatarFile());
+
+      expect(repository.create).toHaveBeenCalledTimes(1);
+      expect(repository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ...input,
+          hashed_password: 'hash',
+          role: Role.academy_moderator,
+          confirmed: false,
+          avatar_id: 'avatar-id',
+          academy_memberships: membership,
+        }),
+      );
+    });
+
+    it('reuses the row of a deleted account', async () => {
+      repository.findIdByEmail.mockResolvedValue(
+        user({ id: 'deleted-user', deleted_at: new Date() }),
+      );
+
+      await service.createAcademyOwner(input, 'hash', academy());
+
+      expect(repository.create).not.toHaveBeenCalled();
+      expect(repository.update).toHaveBeenCalledWith(
+        'deleted-user',
+        expect.objectContaining({
+          role: Role.academy_moderator,
+          deleted_at: null,
+          academy_memberships: membership,
+        }),
+      );
+    });
+
+    it('refuses a used email before uploading', async () => {
+      repository.findIdByEmail.mockResolvedValue(user());
+
+      await expect(
+        service.createAcademyOwner(input, 'hash', academy()),
+      ).rejects.toThrow(errorWith(ErrorCode.EMAIL_ALREADY_EXISTS));
+      expect(storageService.upload).not.toHaveBeenCalled();
+    });
+
+    it('removes both files when the write fails', async () => {
+      repository.create.mockRejectedValue(new Error('db down'));
+
+      await expect(
+        service.createAcademyOwner(input, 'hash', academy(), avatarFile()),
+      ).rejects.toThrow('db down');
+      expect(storageService.softDelete.mock.calls).toEqual([
+        ['avatar-id'],
+        ['logo-id'],
+      ]);
+    });
+
+    it('removes the avatar when the logo cannot be uploaded', async () => {
+      storageService.upload
+        .mockResolvedValueOnce({ id: 'avatar-id' })
+        .mockRejectedValueOnce(new Error('s3 down'));
+
+      await expect(
+        service.createAcademyOwner(input, 'hash', academy(), avatarFile()),
+      ).rejects.toThrow('s3 down');
+      expect(storageService.softDelete.mock.calls).toEqual([['avatar-id']]);
+      expect(repository.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('assertEmailIsFree', () => {
+    it.each([
+      ['an unknown email', null],
+      ['the email of a deleted account', user({ deleted_at: new Date() })],
+    ])('accepts %s', async (_, existing) => {
+      repository.findIdByEmail.mockResolvedValue(existing);
+
+      await expect(
+        service.assertEmailIsFree('a@x.com'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('refuses the email of a live account', async () => {
+      repository.findIdByEmail.mockResolvedValue(user());
+
+      await expect(service.assertEmailIsFree('a@x.com')).rejects.toThrow(
+        errorWith(ErrorCode.EMAIL_ALREADY_EXISTS),
+      );
+    });
+  });
+
   describe('findById', () => {
     it('throws 404 when the user is missing or soft-deleted', async () => {
       repository.findById.mockResolvedValue(null);

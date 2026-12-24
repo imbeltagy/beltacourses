@@ -51,6 +51,8 @@ describe('IamFacade', () => {
   };
   let userService: {
     create: jest.Mock;
+    createAcademyOwner: jest.Mock;
+    assertEmailIsFree: jest.Mock;
     findById: jest.Mock;
     findByEmailWithPassword: jest.Mock;
     list: jest.Mock;
@@ -108,6 +110,8 @@ describe('IamFacade', () => {
     };
     userService = {
       create: jest.fn(),
+      createAcademyOwner: jest.fn(),
+      assertEmailIsFree: jest.fn(),
       findById: jest.fn(),
       findByEmailWithPassword: jest.fn(),
       list: jest.fn(),
@@ -203,6 +207,57 @@ describe('IamFacade', () => {
         user(),
       );
     });
+  });
+
+  describe('registerAcademy', () => {
+    const dto = {
+      email: 'a@example.com',
+      password: 'plaintext-password',
+      name: 'A',
+      academy_name: 'Belta Academy',
+      academy_description: 'About',
+    };
+
+    beforeEach(() => {
+      userService.createAcademyOwner.mockResolvedValue(user());
+    });
+
+    it('creates the owner with the hash, the academy and both files', async () => {
+      const avatar = { originalname: 'avatar.png' } as Express.Multer.File;
+      const logo = { originalname: 'logo.png' } as Express.Multer.File;
+
+      await expect(
+        facade.registerAcademy(dto, { avatar, logo }, 'en'),
+      ).resolves.toEqual(user());
+
+      expect(userService.createAcademyOwner).toHaveBeenCalledWith(
+        { email: 'a@example.com', name: 'A' },
+        'hashed-value',
+        { name: 'Belta Academy', description: 'About', logo },
+        avatar,
+      );
+    });
+
+    it('emails a confirmation link like a normal sign-up', async () => {
+      await facade.registerAcademy(dto, {}, 'ar');
+
+      expect(accountEmails.sendEmailConfirmation).toHaveBeenCalledWith(
+        user(),
+        'a-confirmation-token',
+        'ar',
+      );
+    });
+  });
+
+  it('checkEmail reports a used email', async () => {
+    userService.assertEmailIsFree.mockRejectedValue(
+      new AppException(ErrorCode.EMAIL_ALREADY_EXISTS),
+    );
+
+    await expect(facade.checkEmail('a@example.com')).rejects.toThrow(
+      errorWith(ErrorCode.EMAIL_ALREADY_EXISTS),
+    );
+    expect(userService.assertEmailIsFree).toHaveBeenCalledWith('a@example.com');
   });
 
   describe('confirmEmail', () => {

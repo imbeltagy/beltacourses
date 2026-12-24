@@ -19,6 +19,7 @@ import type { CreateUserDto } from './dto/request/create-user.dto';
 import type { ListGroupsQueryDto } from './dto/request/list-groups.dto';
 import type { ListUsersQueryDto } from './dto/request/list-users.dto';
 import type { LoginDto } from './dto/request/login.dto';
+import type { RegisterAcademyDto } from './dto/request/register-academy.dto';
 import type { RegisterDto } from './dto/request/register.dto';
 import type { ResetPasswordDto } from './dto/request/reset-password.dto';
 import type { UpdateGroupDto } from './dto/request/update-group.dto';
@@ -74,6 +75,30 @@ export class IamFacade {
     );
     await this.sendFirstConfirmationLink(user, locale);
     return user;
+  }
+
+  async registerAcademy(
+    dto: RegisterAcademyDto,
+    files: { avatar?: FileToUpload; logo?: FileToUpload },
+    locale: EmailLocale,
+  ): Promise<UserWithRelations> {
+    const hashedPassword = await this.passwordService.hash(dto.password);
+    const user = await this.userService.createAcademyOwner(
+      { email: dto.email, name: dto.name },
+      hashedPassword,
+      {
+        name: dto.academy_name,
+        description: dto.academy_description,
+        logo: files.logo,
+      },
+      files.avatar,
+    );
+    await this.sendFirstConfirmationLink(user, locale);
+    return user;
+  }
+
+  checkEmail(email: string): Promise<void> {
+    return this.userService.assertEmailIsFree(email);
   }
 
   async confirmEmail(token: string): Promise<void> {

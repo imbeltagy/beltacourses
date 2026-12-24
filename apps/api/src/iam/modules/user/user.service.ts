@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import type { User } from '@repo/db';
+import { AcademyRole, Role, type User } from '@repo/db';
 import { StorageService } from '../../../storage/storage.service';
 import type { FileToUpload } from '../../../storage/storage.types';
 import { UserRepository } from './user.repository';
@@ -9,6 +9,14 @@ import type { ListUsersQueryDto } from '../../dto/request/list-users.dto';
 import type { UpdateUserDto } from '../../dto/request/update-user.dto';
 import type { Paginated } from '@repo/backend/pagination';
 import type { UserWithRelations } from '../../types/auth.types';
+import type { NewAcademy } from '../../types/user.types';
+
+type NewAccount = {
+  input: CreateUserDto;
+  hashedPassword: string | null;
+  avatar?: FileToUpload;
+  academy?: NewAcademy;
+};
 
 @Injectable()
 export class UserService {
@@ -17,58 +25,107 @@ export class UserService {
     private readonly storageService: StorageService,
   ) {}
 
-  async create(
+  create(
     input: CreateUserDto,
     hashedPassword: string | null,
     avatar?: FileToUpload,
   ): Promise<UserWithRelations> {
-    const existing = await this.usersRepository.findIdByEmail(input.email);
-    if (existing && !existing.deleted_at)
-      throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+    return this.createAccount({ input, hashedPassword, avatar });
+  }
 
-    const uploadedAvatar = avatar
-      ? await this.storageService.upload(avatar)
-      : undefined;
+  /** The account, the academy and its `owner` membership, in one write. */
+  createAcademyOwner(
+    input: Pick<CreateUserDto, 'email' | 'name'>,
+    hashedPassword: string,
+    academy: NewAcademy,
+    avatar?: FileToUpload,
+  ): Promise<UserWithRelations> {
+    return this.createAccount({
+      input: { ...input, role: Role.academy_moderator },
+      hashedPassword,
+      avatar,
+      academy,
+    });
+  }
 
-    // Explicit nulls: a re-created user must not inherit the deleted account's profile.
-    const sharedFields = {
-      hashed_password: hashedPassword,
-      name: input.name,
-      role: input.role,
-      confirmed: false,
-      bio: input.bio ?? null,
-      gender: input.gender ?? null,
-      date_of_birth: input.date_of_birth ? new Date(input.date_of_birth) : null,
-      avatar_id: uploadedAvatar?.id ?? null,
+  async assertEmailIsFree(email: string): Promise<void> {
+    await this.findDeletedByEmail(email);
+  }
+
+  private async createAccount({
+    input,
+    hashedPassword,
+    avatar,
+    academy,
+  }: NewAccount): Promise<UserWithRelations> {
+    const existing = await this.findDeletedByEmail(input.email);
+    const uploadedIds: string[] = [];
+    const upload = async (file?: FileToUpload): Promise<string | null> => {
+      if (!file) return null;
+      const { id } = await this.storageService.upload(file);
+      uploadedIds.push(id);
+      return id;
     };
 
     let entity: UserWithRelations;
     try {
-      if (existing) {
-        entity = await this.usersRepository.update(existing.id, {
-          ...sharedFields,
-          group_id: null,
-          deleted_at: null,
-        });
+      // Explicit nulls: a re-created user must not inherit the deleted account's profile.
+      const fields = {
+        hashed_password: hashedPassword,
+        name: input.name,
+        role: input.role,
+        confirmed: false,
+        bio: input.bio ?? null,
+        gender: input.gender ?? null,
+        date_of_birth: input.date_of_birth
+          ? new Date(input.date_of_birth)
+          : null,
+        avatar_id: await upload(avatar),
+        ...(academy
+          ? {
+              academy_memberships: {
+                create: {
+                  role: AcademyRole.owner,
+                  academy: {
+                    create: {
+                      name: academy.name,
+                      description: academy.description,
+                      logo_id: await upload(academy.logo),
+                    },
+                  },
+                },
+              },
+            }
+          : {}),
+      };
 
-        if (existing.avatar_id)
-          await this.storageService
-            .softDelete(existing.avatar_id)
-            .catch(() => {});
-      } else {
-        entity = await this.usersRepository.create({
-          email: input.email,
-          ...sharedFields,
-        });
-      }
+      entity = existing
+        ? await this.usersRepository.update(existing.id, {
+            ...fields,
+            group_id: null,
+            deleted_at: null,
+          })
+        : await this.usersRepository.create({ email: input.email, ...fields });
     } catch (error) {
-      if (uploadedAvatar)
-        await this.storageService.softDelete(uploadedAvatar.id).catch(() => {});
-
+      for (const id of uploadedIds) {
+        await this.storageService.softDelete(id).catch(() => {});
+      }
       throw error;
     }
 
+    if (existing?.avatar_id) {
+      await this.storageService.softDelete(existing.avatar_id).catch(() => {});
+    }
     return entity;
+  }
+
+  /** The deleted account to reuse, if any. Throws when a live one has the email. */
+  private async findDeletedByEmail(email: string): Promise<User | null> {
+    const existing = await this.usersRepository.findIdByEmail(email);
+    if (existing && !existing.deleted_at) {
+      throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+    }
+    return existing;
   }
 
   async findById(id: string): Promise<UserWithRelations> {
