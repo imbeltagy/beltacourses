@@ -14,6 +14,23 @@ export type RegisterRequest = {
   role: RegisterableRole;
 };
 
+export type RegisterAcademyRequest = Omit<RegisterRequest, "role"> & {
+  /** 2–100 characters, enforced by the API. */
+  academy_name: string;
+  /** At most 1000 characters, enforced by the API. */
+  academy_description?: string;
+  academy_logo?: File;
+};
+
+/** The API takes the role from the invitation; `email` is only for the sign-in that follows. */
+export type RegisterInvitationRequest = Omit<RegisterRequest, "role"> & {
+  invitation_token: string;
+};
+
+export type CheckEmailRequest = {
+  email: string;
+};
+
 export type ForgotPasswordRequest = {
   email: string;
 };

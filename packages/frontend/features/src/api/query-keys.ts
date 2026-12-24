@@ -26,4 +26,9 @@ export const queryKeys = {
     permissionCatalog: () =>
       [...queryKeys.groups.all, "permission-catalog"] as const,
   },
+  invitations: {
+    all: ["invitations"] as const,
+    lookup: (token: string) =>
+      [...queryKeys.invitations.all, "lookup", token] as const,
+  },
 };

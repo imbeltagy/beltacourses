@@ -29,6 +29,11 @@ export const postLoginEndpoint = () => `${apiBaseUrl}/auth/login`;
 export const postModeratorLoginEndpoint = () =>
   `${apiBaseUrl}/auth/moderators/login`;
 export const postRegisterEndpoint = () => `${apiBaseUrl}/auth/register`;
+export const postRegisterAcademyEndpoint = () =>
+  `${apiBaseUrl}/auth/register/academy`;
+export const postRegisterInvitationEndpoint = () =>
+  `${apiBaseUrl}/auth/register/invitation`;
+export const postCheckEmailEndpoint = () => `${apiBaseUrl}/auth/check-email`;
 export const postLogoutEndpoint = () => `${apiBaseUrl}/auth/logout`;
 export const postRefreshEndpoint = () => `${apiBaseUrl}/auth/refresh`;
 export const postForgotPasswordEndpoint = () =>
@@ -41,6 +46,14 @@ export const postConfirmEmailEndpoint = () =>
   `${apiBaseUrl}/auth/confirm-email`;
 export const postResendConfirmationEndpoint = () =>
   `${apiBaseUrl}/auth/resend-confirmation`;
+
+// Invitations
+export const postLookupInvitationEndpoint = () =>
+  `${apiBaseUrl}/invitations/lookup`;
+export const postAcceptInvitationEndpoint = () =>
+  `${apiBaseUrl}/invitations/accept`;
+export const postDeclineInvitationEndpoint = () =>
+  `${apiBaseUrl}/invitations/decline`;
 
 // Users
 export const getUsersListEndpoint = () => `${apiBaseUrl}/users`;
