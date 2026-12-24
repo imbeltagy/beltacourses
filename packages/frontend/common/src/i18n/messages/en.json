@@ -66,7 +66,10 @@
     "passwordSaved": "Your password was saved.",
     "roleChanged": "Your account was changed.",
     "academyCreated": "Academy created.",
-    "memberRemoved": "Member removed."
+    "memberRemoved": "Member removed.",
+    "invitationSent": "Invitation sent.",
+    "invitationResent": "Invitation sent again.",
+    "invitationCancelled": "Invitation cancelled."
   },
   "roles": {
     "student": "Student",
@@ -297,6 +300,37 @@
       "removeTitle": "Remove {name}?",
       "removeBody": "They lose access to {academy}, and we email them about it. You can invite them again later.",
       "removeConfirm": "Yes, remove"
+    },
+    "invitations": {
+      "searchPlaceholder": "Search email…",
+      "searchLabel": "Search invitations",
+      "columns": {
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "sent": "Sent",
+        "expires": "Expires"
+      },
+      "status": {
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "declined": "Declined",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      },
+      "empty": "No invitations yet.",
+      "emptyFiltered": "No invitations match these filters.",
+      "resend": "Resend",
+      "resendTo": "Resend the invitation to {email}",
+      "cancel": "Cancel",
+      "cancelTo": "Cancel the invitation to {email}",
+      "send": "Send invitation",
+      "sendDescription": "We email them a link that works for 7 days.",
+      "rolePlaceholder": "Choose a role",
+      "cancelTitle": "Cancel this invitation?",
+      "cancelBody": "The link sent to {email} stops working. You can send a new invitation later.",
+      "keep": "Keep invitation",
+      "cancelConfirm": "Yes, cancel it"
     }
   },
   "nav": {

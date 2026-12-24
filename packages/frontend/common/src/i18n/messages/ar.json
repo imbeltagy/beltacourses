@@ -66,7 +66,10 @@
     "passwordSaved": "تم حفظ كلمة المرور.",
     "roleChanged": "تم تغيير حسابك.",
     "academyCreated": "تم إنشاء الأكاديمية.",
-    "memberRemoved": "تمت إزالة العضو."
+    "memberRemoved": "تمت إزالة العضو.",
+    "invitationSent": "تم إرسال الدعوة.",
+    "invitationResent": "تمت إعادة إرسال الدعوة.",
+    "invitationCancelled": "تم إلغاء الدعوة."
   },
   "roles": {
     "student": "طالب",
@@ -297,6 +300,37 @@
       "removeTitle": "هل تريد إزالة {name}؟",
       "removeBody": "سيفقد هذا العضو الوصول إلى {academy}، وسنرسل إليه بريدًا إلكترونيًا بذلك. يمكنك دعوته مرة أخرى لاحقًا.",
       "removeConfirm": "نعم، أزِل"
+    },
+    "invitations": {
+      "searchPlaceholder": "ابحث بالبريد الإلكتروني…",
+      "searchLabel": "بحث في الدعوات",
+      "columns": {
+        "email": "البريد الإلكتروني",
+        "role": "الدور",
+        "status": "الحالة",
+        "sent": "تاريخ الإرسال",
+        "expires": "تاريخ الانتهاء"
+      },
+      "status": {
+        "pending": "قيد الانتظار",
+        "accepted": "مقبولة",
+        "declined": "مرفوضة",
+        "cancelled": "ملغاة",
+        "expired": "منتهية"
+      },
+      "empty": "لا توجد دعوات بعد.",
+      "emptyFiltered": "لا توجد دعوات تطابق هذه المرشحات.",
+      "resend": "إعادة الإرسال",
+      "resendTo": "إعادة إرسال الدعوة إلى {email}",
+      "cancel": "إلغاء",
+      "cancelTo": "إلغاء الدعوة المرسلة إلى {email}",
+      "send": "إرسال دعوة",
+      "sendDescription": "نرسل إليه رابطًا بالبريد الإلكتروني يعمل لمدة 7 أيام.",
+      "rolePlaceholder": "اختر دورًا",
+      "cancelTitle": "هل تريد إلغاء هذه الدعوة؟",
+      "cancelBody": "سيتوقف الرابط المرسل إلى {email} عن العمل. يمكنك إرسال دعوة جديدة لاحقًا.",
+      "keep": "الإبقاء على الدعوة",
+      "cancelConfirm": "نعم، ألغِها"
     }
   },
   "nav": {

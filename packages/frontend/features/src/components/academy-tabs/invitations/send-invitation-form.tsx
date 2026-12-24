@@ -1,0 +1,62 @@
+"use client";
+
+import { useId } from "react";
+import { useTranslations } from "next-intl";
+import { Button, Modal } from "@repo/frontend/ui";
+import { Form } from "@repo/frontend/components/form/form-provider";
+import { RHFInput } from "@repo/frontend/components/form/rhf-input";
+import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
+import type { InvitableRole } from "../../../types/api/academies";
+import { useSendInvitationSubmit } from "./use-send-invitation-submit";
+
+export function SendInvitationForm({
+  academyId,
+  invitableRoles,
+  onClose,
+}: {
+  academyId: string;
+  invitableRoles: readonly InvitableRole[];
+  onClose: () => void;
+}) {
+  const t = useTranslations("academies.invitations");
+  const tCommon = useTranslations("common");
+  const tRoles = useTranslations("academies.roles");
+  const { form, onSubmit, isPending } = useSendInvitationSubmit({
+    academyId,
+    invitableRoles,
+    onSent: onClose,
+  });
+  const formId = useId();
+
+  return (
+    <>
+      <Modal.Body className="text-foreground">
+        <Form
+          id={formId}
+          methods={form}
+          onSubmit={onSubmit}
+          className="flex flex-col gap-4 pt-2"
+        >
+          <RHFInput name="email" label={tCommon("email")} type="email" />
+          <RHFSelect
+            name="role"
+            label={t("columns.role")}
+            placeholder={t("rolePlaceholder")}
+            options={invitableRoles.map((value) => ({
+              value,
+              label: tRoles(value),
+            }))}
+          />
+        </Form>
+      </Modal.Body>
+      <Modal.Footer className="flex-wrap">
+        <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
+          {tCommon("cancel")}
+        </Button>
+        <Button type="submit" form={formId} isPending={isPending}>
+          {t("send")}
+        </Button>
+      </Modal.Footer>
+    </>
+  );
+}
