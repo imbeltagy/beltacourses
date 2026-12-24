@@ -9,7 +9,6 @@ import type {
 } from "../../../types/api/academies";
 import { SendInvitationDialog } from "./send-invitation-dialog";
 
-/** A cancelled invitation cannot be renewed, so this sends a new one. */
 export function SendInvitationAgainButton({
   academyId,
   invitableRoles,
