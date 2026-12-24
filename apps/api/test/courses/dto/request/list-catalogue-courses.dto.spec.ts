@@ -48,7 +48,7 @@ it('reads a blank filter as not given', () => {
   const query = plainToInstance(ListCatalogueCoursesQueryDto, blank);
 
   expect(validateSync(query)).toEqual([]);
-  expect(Object.values({ ...query, page: undefined, limit: undefined })).toEqual(
-    Array(8).fill(undefined),
-  );
+  expect(
+    Object.values({ ...query, page: undefined, limit: undefined }),
+  ).toEqual(Array(8).fill(undefined));
 });
