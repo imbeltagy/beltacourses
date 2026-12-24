@@ -91,8 +91,8 @@ expires_in, refresh_expires_in }`.
 - Header `alg` is pinned to `HS256` on sign and verify; any other algorithm is rejected. Header `typ`
   is `at+jwt` for access and `rt+jwt` for refresh, and verify rejects a mismatch, so one cannot be
   used as the other. No `kid`: there is one key per token kind.
-- Access claims: `sub`, `sid`, `role`, `email`, `name`, `iss`, `aud`, `iat`, `exp`. Refresh claims:
-  `sid`, `userId`, `jti`, `iss`, `aud`, `iat`, `exp`. The refresh `jti` is a random UUID per token:
+- Access claims: `sub`, `sid`, `role`, `email`, `name`, `email_confirmed`, `iss`, `aud`, `iat`, `exp`.
+  Refresh claims: `sid`, `userId`, `jti`, `iss`, `aud`, `iat`, `exp`. The refresh `jti` is a random UUID per token:
   without it two refreshes in the same second would sign identical tokens (same hash), which would
   defeat single-use rotation.
 - `aud` is the `API_DOMAIN` env. `iss` is `${API_DOMAIN}/auth/login` for clients and
@@ -162,6 +162,8 @@ follow the user's role, as in login.
 - Order: verify the JWT, load the user, check the `jti`, check that the password differs, hash, then
   compare-and-delete the `jti` atomically. Only then update the password and the sessions. A rejected
   password therefore does not use up the link, and of two parallel submits exactly one wins.
+- A successful reset also confirms the user's email, in the same write as the password. See
+  [11-email-confirmation.md](./11-email-confirmation.md).
 
 ### Races
 
@@ -202,23 +204,26 @@ to show in this order:
 - One global `AuthGuard` (`APP_GUARD`, provided by `IamModule`) does authentication and authorization.
   Every route declares its access with `@Auth()`; there are no separate roles or permissions guards
   or decorators.
-- `@Auth()` takes one options object: `public`, `roles`, `permissions`. `{ public: true }` lets a
-  request with a missing or invalid token through with `request.user` set to `null`; it cannot carry
-  `roles` or `permissions`.
-  `{ public: false }` means any authenticated user. `@Auth({})` is a type error. It also adds the
+- `@Auth()` takes one options object: `public`, `roles`, `permissions`, `ignore_email_confirmation`.
+  `{ public: true }` lets a request with a missing or invalid token through with `request.user` set to
+  `null`; it cannot carry any of the other options.
+  `{ public: false }` means any authenticated user with a confirmed email. `@Auth({})` is a type error. It also adds the
   bearer-auth and `401`/`403` Swagger documentation unless the route is public.
+- `ignore_email_confirmation` lets unconfirmed users in: `true` for every main role, or a list of roles.
+  [11-email-confirmation.md](./11-email-confirmation.md#enforcement) lists the routes that use it.
 - A route with no `@Auth()` metadata throws a plain error, so a forgotten decorator is a `500` wiring
   failure, never an open route. Login, register, refresh, forgot-password,
-  reset-password and health are `{ public: true }`.
+  reset-password, confirm-email and health are `{ public: true }`.
 - Order of decisions: no bearer token → `UNAUTHORIZED` `401`; verification fails (signature,
   `alg`, `typ`, `iss`, `aud`, role/issuer mismatch) → `UNAUTHORIZED` `401`; role not in the
   required roles, or a client on a route that requires permissions → `FORBIDDEN` `403`; no live
-  session for `sid` → `SESSION_EXPIRED` `401`.
+  session for `sid` → `SESSION_EXPIRED` `401`; an admin without the required permissions → `FORBIDDEN`
+  `403`; an unconfirmed email on a route that does not ignore it → `EMAIL_NOT_CONFIRMED` `403`.
 - The session check applies to every role, so ending a session takes effect on the next request.
 - An admin must hold every required permission in the session snapshot, else `403`;
   `super_admin` bypasses the permission check.
-- `request.user` is `{ id, email, name, role, sid, groupId, permissions }`; for clients `groupId` is
-  `null` and `permissions` is `[]`. `@CurrentUser()` returns it, or `null` on a public route.
+- `request.user` is `{ id, email, emailConfirmed, name, role, sid, groupId, permissions }`; for clients
+  `groupId` is `null` and `permissions` is `[]`. `@CurrentUser()` returns it, or `null` on a public route.
 - Permissions are `resource:action` strings with per-segment `*` wildcards (Apache Shiro
   convention), from a hardcoded catalog covering `users` and `groups`. Matching lives in
   `hasAllPermissions`.
@@ -237,11 +242,13 @@ are used by one app. Nothing here is shared through `@repo/backend`.
 ```
 controllers (auth, users, groups)  →  IamFacade  →  AuthService, SessionService,
                                                     PasswordService, PasswordResetService,
+                                                    EmailConfirmationService,
                                                     UserService, GroupsService,
                                                     AccountEmailsService
 AuthService     →  TokensUtil, PasswordService, SessionService
 SessionService  →  SessionRepository  →  Redis
 PasswordResetService  →  TokensUtil, PasswordResetRepository  →  Redis
+EmailConfirmationService  →  EmailConfirmationRepository  →  Redis
 UserService     →  UserRepository, StorageService
 GroupsService   →  GroupsRepository
 ```
@@ -251,7 +258,7 @@ GroupsService   →  GroupsRepository
   permissions at login and refresh, revoking sessions, sending the account emails. The modules for
   auth, user and groups export only their services; `IamModule` provides the facade, the three
   controllers and the global guard.
-- The account-created and reset-password emails are sent from the facade by `AccountEmailsService`
+- The account-created, reset-password and verify-email emails are sent from the facade by `AccountEmailsService`
   (`apps/api/src/email/`), which also builds the link. A failure is logged and swallowed; it never
   fails the request.
 

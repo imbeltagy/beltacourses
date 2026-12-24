@@ -103,7 +103,8 @@ apps/api/src/
 │   ├── types/  utils/  mappers/  dto/
 │   └── modules/
 │       ├── auth/                         AuthService, SessionService + repository,
-│       │                                 PasswordService, PasswordResetService + repository
+│       │                                 PasswordService, PasswordResetService + repository,
+│       │                                 EmailConfirmationService + repository
 │       ├── user/                         UserService + repository
 │       └── groups/                       GroupsService + repository
 └── email/                                email.module, account-emails.service, URL envs

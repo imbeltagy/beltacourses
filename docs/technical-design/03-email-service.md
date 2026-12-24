@@ -42,6 +42,8 @@ Wired:
 
 - `account-created`: a staff-created account, with a link to set the password that lasts 6 hours.
 - `reset-password`: a forgotten password, with a link that lasts 30 minutes.
+- `verify-email`: a sign-up, or a user who asks for it again, with a link that lasts 24 hours.
 
-Both links are described in [02-auth.md](./02-auth.md#passwords). `verify-email` and
-`login-notification` templates exist, waiting for their endpoints.
+The first two links are described in [02-auth.md](./02-auth.md#passwords), the third in
+[11-email-confirmation.md](./11-email-confirmation.md). The `login-notification` template exists, waiting
+for its endpoint.
