@@ -148,7 +148,8 @@ apps/api/src/
 ├── utils/                                helpers of several features
 ├── events/                               outbox: OutboxService + repository, processor, saveEvents
 ├── ledger/                               ledger.facade is the only export; ledger.service holds the rules,
-│                                         formance.adapter is the only code that knows Formance
+│                                         formance.adapter and the two formance-*.util files are the only
+│                                         code that knows Formance
 └── email/                                email.module, account-emails.service, URL envs, role names
 ```
 

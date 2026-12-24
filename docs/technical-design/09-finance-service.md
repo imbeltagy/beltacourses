@@ -52,6 +52,9 @@ A caller sends a list of transactions:
   covers every source of a transaction, so the adapter writes a Numscript that allows it for the listed ones only.
 - Callers never send Numscript, the script language of Formance.
 - The module checks the format of an address, the asset and the amount.
+- **It refuses what Formance would answer with a 500**, or the outbox would repeat it forever: more than 100
+  transactions in a list, a reference or an address longer than 255 characters, and a NUL character (`\u0000`) in a
+  reference, a reason or a metadata value.
 
 ### Idempotency
 
@@ -123,10 +126,12 @@ later (T-047).
   and not with the page numbers used elsewhere in this API: `page_size` and `cursor` in, `meta.next` and
   `meta.previous` out.
 - `from` is inclusive and `to` is not. A metadata filter is `metadata=type:sale`, repeated for more keys.
+  All of them must match, and the same key twice is refused.
 - The list also returns the total, which Formance counts in a second request. A cursor cannot be used for the count, so
   the client sends its filters again with every cursor.
-- The module checks a cursor before it sends it. Formance answers some malformed ones with a 500, and
-  puts a part of others in its SQL.
+- **A cursor works only with the filters of its own list.** Formance's cursor holds the filters and is not signed, so
+  the module compares it with what Formance writes for the filters of the request, and refuses any other. This also
+  keeps out cursors that Formance answers with a 500 or puts in its SQL.
 - A transaction carries `balances_after`: the balance of each of its accounts right after it. The wallet screens show it
   in every row.
 - An account is returned with its balance in each asset. An account that was never used has zero balances, it is not
@@ -134,9 +139,8 @@ later (T-047).
 - Creating and reverting need a `reason`. It is saved in the metadata with the admin's id as `created_by`.
 - A transaction made over HTTP cannot use `overdraft`. A revert can use `force`, which the admin sets explicitly.
 
-A user reads their own wallet through the module that knows who owns an address, not here. **Formance's cursor holds the
-filters and is not signed**, so a changed cursor can read another account. That module must check that every transaction
-it returns belongs to the caller's account.
+A user reads their own wallet through the module that knows who owns an address, not here. That module sets the
+`account` filter itself and never takes it from the request, so a changed cursor cannot read another account.
 
 ## What the wallet screens need
 
@@ -158,7 +162,8 @@ Checked against the Figma screens of the teacher, student, academy and platform 
 The rest of the API keeps working: a missing ledger stops the start, but an unreachable Formance does not.
 
 - If Formance was unreachable at the start, the check of the ledger's name runs before the first ledger call.
-- The health check shows the ledger as `down`, and still answers 200.
+- The health check shows the ledger as `down`, and still answers 200. It
+  waits one second for Formance, not five.
 - Every ledger call fails with `LEDGER_UNAVAILABLE`, status 500. Wallet and transaction pages show that error.
 - Purchases are locked until it is back. Login, courses and everything else work as usual.
 
@@ -174,7 +179,7 @@ outbox ([12](./12-services-and-modules.md)) repeats it until it succeeds.
 | `LEDGER_ALREADY_REVERTED`      | 409    | the transaction was reverted before          |
 | `LEDGER_TRANSACTION_NOT_FOUND` | 404    | no transaction has this id                   |
 
-A malformed address, asset, amount, metadata key or cursor is a `VALIDATION_FAILED`, status 400.
+Input that the module refuses, such as a malformed address or cursor, is a `VALIDATION_FAILED`, status 400.
 
 ### One write at a time
 
