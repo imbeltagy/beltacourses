@@ -2,7 +2,8 @@
 
 - **Implements:** `004-authZ`, and the access rules of `022-academy-accounts`, `024-academy-course-workflow`,
   `035-academy-staff`
-- **Status:** Proposed — nothing is built
+- **Status:** Proposed. The first version covers academies only, with ids read from path params. Body and query
+  ids, and nested resources, come with courses.
 - **Builds on:** [02-auth.md](./02-auth.md), [07-tenancy-and-courses.md](./07-tenancy-and-courses.md),
   [08-academies.md](./08-academies.md)
 
@@ -83,12 +84,12 @@ Routes:
 })
 @Post('lectures/:lectureId/copy')
 
-// Invite a moderator: the academy policy grants academy:invite_moderator to its owner only.
+// Send an invitation: the academy policy grants it to the owner and moderators.
 @Auth({
-  permissions: ['academy:invite_moderator'],
-  access: { academy: { param: 'academyId' } },
+  permissions: ['academies:send_invitation'],
+  access: { academies: { param: 'academyId' } },
 })
-@Post('academies/:academyId/moderators/invitations')
+@Post('academies/:academyId/invitations')
 
 // Existing staff-panel route, unchanged: no access entry, so users:create is global.
 @Auth({ permissions: ['users:create'] })

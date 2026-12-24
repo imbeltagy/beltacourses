@@ -48,25 +48,27 @@ Rules:
 
 ## Phase 2 — Teacher Platform & Monetization
 
-| #     | Task                                                                               | Story                                          | Status  | Depends on   |
-| ----- | ---------------------------------------------------------------------------------- | ---------------------------------------------- | ------- | ------------ |
-| T-016 | Banners (image + optional link to teacher profile or course, shown in home swiper) | [016](./user-stories/016-banners.md)           | Pending | T-001, T-005 |
-| T-017 | OAuth login                                                                        | [033](./user-stories/033-oauth-login.md)       | Pending | T-004        |
-| T-018 | Password reset / forgot password                                                   | [032](./user-stories/032-password-reset.md)    | Done    | T-002, T-004 |
-| T-019 | Teacher website (per-teacher site with only his courses)                           | [017](./user-stories/017-teacher-website.md)   | Pending | T-008        |
-| T-020 | Exclusive content (tenant-scoped accounts on the teacher website)                  | [018](./user-stories/018-exclusive-content.md) | Pending | T-019        |
-| T-021 | Teacher plans — free / website / exclusive                                         | [019](./user-stories/019-teacher-plans.md)     | Pending | T-019, T-020 |
-| T-022 | Multi-currency (course currency, viewing currency, wallet balance per currency)    | [020](./user-stories/020-multi-currency.md)    | Pending | T-011, T-009 |
-| T-023 | Offers & coupons (system-created vs teacher-created, first-purchase or all)        | [021](./user-stories/021-offers-coupons.md)    | Pending | T-011        |
+| #     | Task                                                                               | Story                                           | Status  | Depends on   |
+| ----- | ---------------------------------------------------------------------------------- | ----------------------------------------------- | ------- | ------------ |
+| T-016 | Banners (image + optional link to teacher profile or course, shown in home swiper) | [016](./user-stories/016-banners.md)            | Pending | T-001, T-005 |
+| T-017 | OAuth login                                                                        | [033](./user-stories/033-oauth-login.md)        | Pending | T-004        |
+| T-018 | Password reset / forgot password                                                   | [032](./user-stories/032-password-reset.md)     | Done    | T-002, T-004 |
+| T-036 | Email confirmation — link, alert, and limits for unconfirmed users                 | [036](./user-stories/036-email-confirmation.md) | Pending | T-018        |
+| T-019 | Teacher website (per-teacher site with only his courses)                           | [017](./user-stories/017-teacher-website.md)    | Pending | T-008        |
+| T-020 | Exclusive content (tenant-scoped accounts on the teacher website)                  | [018](./user-stories/018-exclusive-content.md)  | Pending | T-019        |
+| T-021 | Teacher plans — free / website / exclusive                                         | [019](./user-stories/019-teacher-plans.md)      | Pending | T-019, T-020 |
+| T-022 | Multi-currency (course currency, viewing currency, wallet balance per currency)    | [020](./user-stories/020-multi-currency.md)     | Pending | T-011, T-009 |
+| T-023 | Offers & coupons (system-created vs teacher-created, first-purchase or all)        | [021](./user-stories/021-offers-coupons.md)     | Pending | T-011        |
 
 ## Phase 3 — Academies
 
-| #     | Task                                                                                                              | Story                                                | Status  | Depends on          |
-| ----- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------- | ------------------- |
-| T-024 | Academy sign up                                                                                                   | [022](./user-stories/022-academy-accounts.md)        | Pending | T-003               |
-| T-025 | Academy plans + academy size tiers (≤10, ≤50, >50 teachers) with website/exclusive add-ons                        | [023](./user-stories/023-academy-plans.md)           | Pending | T-021, T-024        |
-| T-026 | Academy staff — owner and moderators, academy wallet, teacher and moderator invitations                           | [035](./user-stories/035-academy-staff.md)           | Pending | T-024, T-009        |
-| T-027 | Academy course workflow — teacher authors, academy staff publish, academy sets price and per-teacher profit share | [024](./user-stories/024-academy-course-workflow.md) | Pending | T-026, T-007, T-011 |
+| #     | Task                                                                                                              | Story                                                | Status  | Depends on                 |
+| ----- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------- | -------------------------- |
+| T-024 | Academy sign up, creating an academy, academies in the profile                                                    | [022](./user-stories/022-academy-accounts.md)        | Pending | T-003, T-036               |
+| T-025 | Academy plans + academy size tiers (≤10, ≤50, >50 teachers) with website/exclusive add-ons                        | [023](./user-stories/023-academy-plans.md)           | Pending | T-021, T-024               |
+| T-026 | Academy members — owner, moderators and teachers, invitations, leaving and removal, admin pages                   | [035](./user-stories/035-academy-staff.md)           | Pending | T-024                      |
+| T-037 | Academy wallet                                                                                                    | [035](./user-stories/035-academy-staff.md)           | Pending | T-026, T-009               |
+| T-027 | Academy course workflow — teacher authors, academy staff publish, academy sets price and per-teacher profit share | [024](./user-stories/024-academy-course-workflow.md) | Pending | T-026, T-037, T-007, T-011 |
 
 ## Phase 4 — Live Courses & Assignments
 
