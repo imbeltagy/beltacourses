@@ -10,7 +10,13 @@ export function useUpdateLecture(courseId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ lectureId, input }: { lectureId: string; input: LectureInput }) => updateLectureAction(lectureId, input),
+    mutationFn: ({
+      lectureId,
+      input,
+    }: {
+      lectureId: string;
+      input: LectureInput;
+    }) => updateLectureAction(lectureId, input),
     onSuccess: (result) => {
       if (!result.success) return;
 

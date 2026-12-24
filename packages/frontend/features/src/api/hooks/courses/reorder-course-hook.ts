@@ -1,10 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type {
-  CourseDetails,
-  OutlineModule,
-} from "../../../types/api/courses";
+import type { CourseDetails, OutlineModule } from "../../../types/api/courses";
 import { reorderCourseAction } from "../../actions/courses/reorder-course-action";
 import { queryKeys } from "../../query-keys";
 

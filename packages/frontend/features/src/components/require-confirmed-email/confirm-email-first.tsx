@@ -7,7 +7,13 @@ import { useSendConfirmationEmail } from "../../hooks/use-send-confirmation-emai
 import { AuthCard } from "../auth-card";
 import { IconBox } from "../icon-box";
 
-export function ConfirmEmailFirst({ email }: { email: string }) {
+export function ConfirmEmailFirst({
+  email,
+  area,
+}: {
+  email: string;
+  area: "academies" | "teaching";
+}) {
   const t = useTranslations("emailConfirmation");
   const { sendConfirmationEmail, isPending, status } =
     useSendConfirmationEmail();
@@ -20,12 +26,10 @@ export function ConfirmEmailFirst({ email }: { email: string }) {
             <Mail className="text-primary size-6" />
           </IconBox>
         }
-        title={
-          status === "notSent" ? t("academies.title") : t(`${status}.title`)
-        }
+        title={status === "notSent" ? t(`${area}.title`) : t(`${status}.title`)}
         subtitle={
           status === "notSent"
-            ? t("academies.description", { email })
+            ? t(`${area}.description`, { email })
             : t(`${status}.description`, { email })
         }
       >

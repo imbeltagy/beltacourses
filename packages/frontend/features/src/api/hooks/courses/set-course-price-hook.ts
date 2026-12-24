@@ -9,7 +9,8 @@ export function useSetCoursePrice(courseId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (priceCents: number) => setCoursePriceAction(courseId, priceCents),
+    mutationFn: (priceCents: number) =>
+      setCoursePriceAction(courseId, priceCents),
     onSuccess: (result) => {
       if (!result.success) return;
 

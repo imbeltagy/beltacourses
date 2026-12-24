@@ -14,7 +14,9 @@ export function useDeleteCourse(courseId: string) {
       if (!result.success) return;
 
       // The page that shows it is still mounted, so a refetch of it would answer "not found".
-      void queryClient.invalidateQueries({ queryKey: queryKeys.courses.lists() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.courses.lists(),
+      });
     },
   });
 }

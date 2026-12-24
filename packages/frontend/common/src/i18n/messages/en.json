@@ -51,7 +51,14 @@
     "roleRequired": "Role is required",
     "bioMax": "Bio must be at most {max} characters",
     "descriptionMax": "Description must be at most {max} characters",
-    "permissionsRequired": "Pick at least one permission"
+    "permissionsRequired": "Pick at least one permission",
+    "titleRequired": "Title is required",
+    "titleMax": "Title must be at most {max} characters",
+    "descriptionRequired": "Description is required",
+    "thumbnailRequired": "Thumbnail is required",
+    "textMax": "The text must be at most {max, number} characters",
+    "ownerRequired": "Pick an owner",
+    "priceInvalid": "Enter 0, or a price from $1 to $10,000"
   },
   "actions": {
     "welcomeBack": "Welcome back!",
@@ -73,7 +80,12 @@
     "invitationCancelled": "Invitation cancelled.",
     "academyUpdated": "Academy saved.",
     "academyLeft": "You left the academy.",
-    "profileUpdated": "Profile saved."
+    "profileUpdated": "Profile saved.",
+    "courseCreated": "Course created.",
+    "courseSaved": "Course saved.",
+    "courseDeleted": "Course deleted.",
+    "lectureSaved": "Lecture saved.",
+    "lectureDeleted": "Lecture deleted."
   },
   "roles": {
     "student": "Student",
@@ -213,6 +225,10 @@
     "academies": {
       "title": "Confirm your email first",
       "description": "You can create and open academies once you confirm {email}."
+    },
+    "teaching": {
+      "title": "Confirm your email first",
+      "description": "You can write courses once you confirm {email}."
     }
   },
   "invitation": {
@@ -284,7 +300,8 @@
       "members": "Members",
       "invitations": "Invitations",
       "label": "Academy sections",
-      "overview": "Overview"
+      "overview": "Overview",
+      "courses": "Courses"
     },
     "members": {
       "searchPlaceholder": "Search name or email…",
@@ -389,7 +406,8 @@
     "createAccount": "Create student or teacher account",
     "logIn": "Log in",
     "signUp": "Sign up",
-    "profile": "Profile"
+    "profile": "Profile",
+    "teaching": "Teaching"
   },
   "table": {
     "search": "Search…",
@@ -592,7 +610,19 @@
       "sendAcademyInvitation": "Couldn't send the invitation, please try again.",
       "resendAcademyInvitation": "Couldn't resend the invitation, please try again.",
       "cancelAcademyInvitation": "Couldn't cancel the invitation, please try again.",
-      "updateCurrentUser": "Couldn't save your account, please try again."
+      "updateCurrentUser": "Couldn't save your account, please try again.",
+      "listCourses": "Couldn't load the courses.",
+      "getCourse": "Couldn't load the course.",
+      "createCourse": "Couldn't create the course.",
+      "updateCourse": "Couldn't save the course.",
+      "deleteCourse": "Couldn't delete the course.",
+      "saveModule": "Couldn't save the module.",
+      "deleteModule": "Couldn't delete the module.",
+      "reorderCourse": "Couldn't save the new order.",
+      "getLecture": "Couldn't load the lecture.",
+      "saveLecture": "Couldn't save the lecture.",
+      "deleteLecture": "Couldn't delete the lecture.",
+      "uploadFile": "Couldn't upload the file."
     }
   },
   "genders": {
@@ -676,5 +706,162 @@
     "loading": "Loading the video",
     "failed": "The video could not be played",
     "failedHint": "Check your connection and try again."
+  },
+  "courses": {
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "closed": "Closed"
+    },
+    "table": {
+      "course": "Course",
+      "owner": "Owner",
+      "teacher": "Teacher",
+      "status": "Status",
+      "price": "Price",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editNamed": "Edit {title}",
+      "ownCourse": "Your own course",
+      "academyStaff": "Academy staff",
+      "deletedAcademy": "Deleted academy",
+      "deletedUser": "Deleted user",
+      "notSet": "Not set",
+      "setByAcademy": "Set by academy",
+      "free": "Free"
+    },
+    "list": {
+      "newCourse": "New course",
+      "searchPlaceholder": "Search course title…",
+      "searchLabel": "Search courses",
+      "filterByStatus": "Filter by status",
+      "allStatuses": "All statuses",
+      "filterByOwner": "Filter by academy",
+      "allOwners": "Mine and academies",
+      "noMatch": "No courses match these filters."
+    },
+    "teaching": {
+      "title": "Teaching",
+      "description": "Your own courses, and the ones you write for an academy.",
+      "emptyTitle": "Create your first course",
+      "emptyBody": "Start with a title and a thumbnail. Add lectures next. Students see nothing until you publish."
+    },
+    "academy": {
+      "title": "Courses",
+      "empty": "No courses yet."
+    },
+    "notTeaching": {
+      "title": "Teaching is for course writers",
+      "subtitle": "Teachers and academy members can write courses."
+    },
+    "notFound": {
+      "title": "Course not found",
+      "subtitle": "This course does not exist or was deleted."
+    },
+    "forbidden": {
+      "title": "You can't open this course",
+      "subtitle": "Only its writer and the academy's staff can manage it."
+    },
+    "failed": {
+      "title": "We couldn't load the course",
+      "subtitle": "Check your connection and try again."
+    },
+    "create": {
+      "title": "New course",
+      "description": "It starts as a draft. Only you can see it until it is published."
+    },
+    "form": {
+      "owner": "Owner",
+      "ownCourse": "My own course",
+      "ownerHint": "Pick an academy to write this course for it. The academy sets the price and publishes.",
+      "title": "Title",
+      "description": "Short description",
+      "thumbnail": "Thumbnail",
+      "introduction": "Introduction (optional)",
+      "introVideo": "Intro video (optional)",
+      "introVideoHint": "MP4 only, up to 200 MB. Shown to everyone on the course page.",
+      "price": "Price in US dollars",
+      "priceHint": "0 makes the course free. Otherwise at least $1.",
+      "createAndAddLectures": "Create and add lectures",
+      "waitForUploads": "Wait until the uploads finish."
+    },
+    "upload": {
+      "dropImage": "Drop an image here or choose a file",
+      "imageHint": "PNG, JPG, WebP or GIF, up to 5 MB",
+      "dropVideo": "Drop a video here or choose a file",
+      "imageRules": "Choose a PNG, JPG, WebP or GIF image, up to 5 MB",
+      "videoRules": "Choose an MP4 file, up to 200 MB",
+      "uploading": "Uploading…",
+      "uploaded": "{size}, uploaded",
+      "replace": "Replace",
+      "remove": "Remove",
+      "tryAgain": "Try again",
+      "cancelUpload": "Cancel upload",
+      "progress": "{loaded} of {total}, {percent}",
+      "keepWriting": "You can keep writing while the video uploads.",
+      "notUploaded": "{name} was not uploaded",
+      "currentImage": "Current image",
+      "currentVideo": "Current video"
+    },
+    "details": {
+      "sections": "Course sections",
+      "tabs": {
+        "details": "Details",
+        "curriculum": "Curriculum"
+      },
+      "edit": "Edit details",
+      "introVideo": "Intro video",
+      "backToTeaching": "Back to Teaching"
+    },
+    "delete": {
+      "action": "Delete course",
+      "title": "Delete \"{title}\"?",
+      "body": "Its modules and lectures go with it. This cannot be undone."
+    },
+    "curriculum": {
+      "outline": "Modules and lectures",
+      "moduleNumber": "{number, number}. {title}",
+      "addModule": "Add module",
+      "addLecture": "Add lecture",
+      "newLecture": "New lecture",
+      "editModule": "Edit module {title}",
+      "editModuleTitle": "Edit module",
+      "deleteModule": "Delete module {title}",
+      "deleteModuleTitle": "Delete \"{title}\"?",
+      "deleteModuleBody": "{count, plural, =0 {This cannot be undone.} one {Its lecture is deleted too. This cannot be undone.} other {Its # lectures are deleted too. This cannot be undone.}}",
+      "moveModule": "Move module {title}",
+      "moveLecture": "Move lecture {title}",
+      "moduleTitle": "Title",
+      "moduleDescription": "Description (optional)",
+      "emptyTitle": "No modules yet",
+      "emptyBody": "Add a module first. Then add lectures to it.",
+      "emptyReadOnly": "There are no lectures yet.",
+      "noLecture": "Add a lecture to a module to start writing."
+    },
+    "lecture": {
+      "newTitle": "New lecture",
+      "title": "Title",
+      "description": "Short description",
+      "descriptionPlaceholder": "What will the student learn?",
+      "freeDemo": "Free demo",
+      "freeDemoHint": "Anyone can open this lecture without buying the course.",
+      "video": "Video (optional)",
+      "videoHint": "MP4 only, up to 200 MB. Students see it above the text.",
+      "content": "Content",
+      "save": "Save lecture",
+      "saved": "Saved",
+      "unsaved": "Unsaved changes",
+      "waitForUploads": "Uploading…",
+      "delete": "Delete lecture",
+      "deleteTitle": "Delete \"{title}\"?",
+      "deleteBody": "Its images and its video are deleted too. This cannot be undone.",
+      "leaveBody": "Your changes to \"{title}\" will be lost."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "Your changes to \"{title}\" will be lost.",
+      "stay": "Stay",
+      "leave": "Leave"
+    }
   }
 }

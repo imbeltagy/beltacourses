@@ -10,7 +10,13 @@ export function useCreateLecture(courseId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ moduleId, input }: { moduleId: string; input: LectureInput }) => createLectureAction(moduleId, input),
+    mutationFn: ({
+      moduleId,
+      input,
+    }: {
+      moduleId: string;
+      input: LectureInput;
+    }) => createLectureAction(moduleId, input),
     onSuccess: (result) => {
       if (!result.success) return;
 

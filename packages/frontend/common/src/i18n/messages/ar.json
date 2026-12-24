@@ -51,7 +51,14 @@
     "roleRequired": "الدور مطلوب",
     "bioMax": "يجب ألا تتجاوز النبذة {max, plural, one {حرف واحد} two {حرفين} few {{max} أحرف} many {{max} حرفًا} other {{max} حرف}}",
     "descriptionMax": "يجب ألا يتجاوز الوصف {max, plural, one {حرف واحد} two {حرفين} few {{max} أحرف} many {{max} حرفًا} other {{max} حرف}}",
-    "permissionsRequired": "اختر صلاحية واحدة على الأقل"
+    "permissionsRequired": "اختر صلاحية واحدة على الأقل",
+    "titleRequired": "العنوان مطلوب",
+    "titleMax": "يجب ألا يتجاوز العنوان {max} حرفًا",
+    "descriptionRequired": "الوصف مطلوب",
+    "thumbnailRequired": "الصورة المصغرة مطلوبة",
+    "textMax": "يجب ألا يتجاوز النص {max, number} حرف",
+    "ownerRequired": "اختر المالك",
+    "priceInvalid": "أدخل 0 أو سعرًا من 1 إلى 10,000 دولار"
   },
   "actions": {
     "welcomeBack": "مرحبًا بعودتك!",
@@ -73,7 +80,12 @@
     "invitationCancelled": "تم إلغاء الدعوة.",
     "academyUpdated": "تم حفظ الأكاديمية.",
     "academyLeft": "لقد غادرت الأكاديمية.",
-    "profileUpdated": "تم حفظ الملف الشخصي."
+    "profileUpdated": "تم حفظ الملف الشخصي.",
+    "courseCreated": "تم إنشاء الدورة.",
+    "courseSaved": "تم حفظ الدورة.",
+    "courseDeleted": "تم حذف الدورة.",
+    "lectureSaved": "تم حفظ المحاضرة.",
+    "lectureDeleted": "تم حذف المحاضرة."
   },
   "roles": {
     "student": "طالب",
@@ -213,6 +225,10 @@
     "academies": {
       "title": "أكّد بريدك الإلكتروني أولًا",
       "description": "يمكنك إنشاء الأكاديميات وفتحها بعد تأكيد {email}."
+    },
+    "teaching": {
+      "title": "أكد بريدك الإلكتروني أولًا",
+      "description": "يمكنك كتابة الدورات بعد تأكيد {email}."
     }
   },
   "invitation": {
@@ -284,7 +300,8 @@
       "members": "الأعضاء",
       "invitations": "الدعوات",
       "label": "أقسام الأكاديمية",
-      "overview": "نظرة عامة"
+      "overview": "نظرة عامة",
+      "courses": "الدورات"
     },
     "members": {
       "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني…",
@@ -389,7 +406,8 @@
     "createAccount": "إنشاء حساب طالب أو معلّم",
     "logIn": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
-    "profile": "الملف الشخصي"
+    "profile": "الملف الشخصي",
+    "teaching": "التدريس"
   },
   "table": {
     "search": "بحث…",
@@ -592,7 +610,19 @@
       "sendAcademyInvitation": "تعذّر إرسال الدعوة، يرجى المحاولة مرة أخرى.",
       "resendAcademyInvitation": "تعذّرت إعادة إرسال الدعوة، يرجى المحاولة مرة أخرى.",
       "cancelAcademyInvitation": "تعذّر إلغاء الدعوة، يرجى المحاولة مرة أخرى.",
-      "updateCurrentUser": "تعذّر حفظ حسابك، يرجى المحاولة مرة أخرى."
+      "updateCurrentUser": "تعذّر حفظ حسابك، يرجى المحاولة مرة أخرى.",
+      "listCourses": "تعذر تحميل الدورات.",
+      "getCourse": "تعذر تحميل الدورة.",
+      "createCourse": "تعذر إنشاء الدورة.",
+      "updateCourse": "تعذر حفظ الدورة.",
+      "deleteCourse": "تعذر حذف الدورة.",
+      "saveModule": "تعذر حفظ الوحدة.",
+      "deleteModule": "تعذر حذف الوحدة.",
+      "reorderCourse": "تعذر حفظ الترتيب الجديد.",
+      "getLecture": "تعذر تحميل المحاضرة.",
+      "saveLecture": "تعذر حفظ المحاضرة.",
+      "deleteLecture": "تعذر حذف المحاضرة.",
+      "uploadFile": "تعذر رفع الملف."
     }
   },
   "genders": {
@@ -676,5 +706,162 @@
     "loading": "جارٍ تحميل الفيديو",
     "failed": "تعذر تشغيل الفيديو",
     "failedHint": "تحقق من اتصالك وحاول مرة أخرى."
+  },
+  "courses": {
+    "status": {
+      "draft": "مسودة",
+      "published": "منشورة",
+      "closed": "مغلقة"
+    },
+    "table": {
+      "course": "الدورة",
+      "owner": "المالك",
+      "teacher": "المعلم",
+      "status": "الحالة",
+      "price": "السعر",
+      "actions": "إجراءات",
+      "edit": "تعديل",
+      "editNamed": "تعديل {title}",
+      "ownCourse": "دورتك الخاصة",
+      "academyStaff": "إدارة الأكاديمية",
+      "deletedAcademy": "أكاديمية محذوفة",
+      "deletedUser": "مستخدم محذوف",
+      "notSet": "غير محدد",
+      "setByAcademy": "تحدده الأكاديمية",
+      "free": "مجانية"
+    },
+    "list": {
+      "newCourse": "دورة جديدة",
+      "searchPlaceholder": "ابحث بعنوان الدورة…",
+      "searchLabel": "البحث في الدورات",
+      "filterByStatus": "تصفية حسب الحالة",
+      "allStatuses": "كل الحالات",
+      "filterByOwner": "تصفية حسب الأكاديمية",
+      "allOwners": "دوراتي والأكاديميات",
+      "noMatch": "لا توجد دورات تطابق هذه التصفية."
+    },
+    "teaching": {
+      "title": "التدريس",
+      "description": "دوراتك الخاصة، والدورات التي تكتبها لأكاديمية.",
+      "emptyTitle": "أنشئ دورتك الأولى",
+      "emptyBody": "ابدأ بعنوان وصورة مصغرة، ثم أضف المحاضرات. لن يرى الطلاب شيئًا حتى تنشر الدورة."
+    },
+    "academy": {
+      "title": "الدورات",
+      "empty": "لا توجد دورات بعد."
+    },
+    "notTeaching": {
+      "title": "التدريس مخصص لكتّاب الدورات",
+      "subtitle": "يمكن للمعلمين وأعضاء الأكاديميات كتابة الدورات."
+    },
+    "notFound": {
+      "title": "الدورة غير موجودة",
+      "subtitle": "هذه الدورة غير موجودة أو تم حذفها."
+    },
+    "forbidden": {
+      "title": "لا يمكنك فتح هذه الدورة",
+      "subtitle": "يديرها كاتبها وإدارة الأكاديمية فقط."
+    },
+    "failed": {
+      "title": "تعذر تحميل الدورة",
+      "subtitle": "تحقق من اتصالك وحاول مرة أخرى."
+    },
+    "create": {
+      "title": "دورة جديدة",
+      "description": "تبدأ كمسودة، ولا يراها غيرك حتى تُنشر."
+    },
+    "form": {
+      "owner": "المالك",
+      "ownCourse": "دورتي الخاصة",
+      "ownerHint": "اختر أكاديمية لتكتب هذه الدورة لها. الأكاديمية تحدد السعر وتنشرها.",
+      "title": "العنوان",
+      "description": "وصف قصير",
+      "thumbnail": "الصورة المصغرة",
+      "introduction": "المقدمة (اختياري)",
+      "introVideo": "الفيديو التعريفي (اختياري)",
+      "introVideoHint": "بصيغة MP4 فقط حتى 200 ميجابايت. يظهر للجميع في صفحة الدورة.",
+      "price": "السعر بالدولار الأمريكي",
+      "priceHint": "0 تجعل الدورة مجانية، وإلا فالحد الأدنى دولار واحد.",
+      "createAndAddLectures": "إنشاء وإضافة المحاضرات",
+      "waitForUploads": "انتظر حتى ينتهي الرفع."
+    },
+    "upload": {
+      "dropImage": "أفلت صورة هنا أو اختر ملفًا",
+      "imageHint": "PNG أو JPG أو WebP أو GIF حتى 5 ميجابايت",
+      "dropVideo": "أفلت فيديو هنا أو اختر ملفًا",
+      "imageRules": "اختر صورة PNG أو JPG أو WebP أو GIF حتى 5 ميجابايت",
+      "videoRules": "اختر ملف MP4 حتى 200 ميجابايت",
+      "uploading": "جارٍ الرفع…",
+      "uploaded": "{size}، تم الرفع",
+      "replace": "استبدال",
+      "remove": "إزالة",
+      "tryAgain": "حاول مرة أخرى",
+      "cancelUpload": "إلغاء الرفع",
+      "progress": "{loaded} من {total}، {percent}",
+      "keepWriting": "يمكنك متابعة الكتابة أثناء رفع الفيديو.",
+      "notUploaded": "لم يتم رفع {name}",
+      "currentImage": "الصورة الحالية",
+      "currentVideo": "الفيديو الحالي"
+    },
+    "details": {
+      "sections": "أقسام الدورة",
+      "tabs": {
+        "details": "التفاصيل",
+        "curriculum": "المنهج"
+      },
+      "edit": "تعديل التفاصيل",
+      "introVideo": "الفيديو التعريفي",
+      "backToTeaching": "العودة إلى التدريس"
+    },
+    "delete": {
+      "action": "حذف الدورة",
+      "title": "حذف «{title}»؟",
+      "body": "تُحذف معها وحداتها ومحاضراتها، ولا يمكن التراجع عن ذلك."
+    },
+    "curriculum": {
+      "outline": "الوحدات والمحاضرات",
+      "moduleNumber": "{number, number}. {title}",
+      "addModule": "إضافة وحدة",
+      "addLecture": "إضافة محاضرة",
+      "newLecture": "محاضرة جديدة",
+      "editModule": "تعديل الوحدة {title}",
+      "editModuleTitle": "تعديل الوحدة",
+      "deleteModule": "حذف الوحدة {title}",
+      "deleteModuleTitle": "حذف «{title}»؟",
+      "deleteModuleBody": "{count, plural, =0 {لا يمكن التراجع عن ذلك.} one {تُحذف محاضرتها أيضًا. لا يمكن التراجع عن ذلك.} two {تُحذف محاضرتاها أيضًا. لا يمكن التراجع عن ذلك.} few {تُحذف محاضراتها الـ# أيضًا. لا يمكن التراجع عن ذلك.} many {تُحذف محاضراتها الـ# أيضًا. لا يمكن التراجع عن ذلك.} other {تُحذف محاضراتها الـ# أيضًا. لا يمكن التراجع عن ذلك.}}",
+      "moveModule": "نقل الوحدة {title}",
+      "moveLecture": "نقل المحاضرة {title}",
+      "moduleTitle": "العنوان",
+      "moduleDescription": "الوصف (اختياري)",
+      "emptyTitle": "لا توجد وحدات بعد",
+      "emptyBody": "أضف وحدة أولًا، ثم أضف إليها المحاضرات.",
+      "emptyReadOnly": "لا توجد محاضرات بعد.",
+      "noLecture": "أضف محاضرة إلى وحدة لتبدأ الكتابة."
+    },
+    "lecture": {
+      "newTitle": "محاضرة جديدة",
+      "title": "العنوان",
+      "description": "وصف قصير",
+      "descriptionPlaceholder": "ماذا سيتعلم الطالب؟",
+      "freeDemo": "عرض مجاني",
+      "freeDemoHint": "يمكن لأي شخص فتح هذه المحاضرة دون شراء الدورة.",
+      "video": "الفيديو (اختياري)",
+      "videoHint": "بصيغة MP4 فقط حتى 200 ميجابايت. يراه الطلاب أعلى النص.",
+      "content": "المحتوى",
+      "save": "حفظ المحاضرة",
+      "saved": "محفوظ",
+      "unsaved": "تغييرات غير محفوظة",
+      "waitForUploads": "جارٍ الرفع…",
+      "delete": "حذف المحاضرة",
+      "deleteTitle": "حذف «{title}»؟",
+      "deleteBody": "تُحذف صورها وفيديوها أيضًا، ولا يمكن التراجع عن ذلك.",
+      "leaveBody": "ستفقد تغييراتك على «{title}»."
+    },
+    "leave": {
+      "title": "المغادرة دون حفظ؟",
+      "body": "ستفقد تغييراتك على «{title}».",
+      "stay": "البقاء",
+      "leave": "مغادرة"
+    }
   }
 }
