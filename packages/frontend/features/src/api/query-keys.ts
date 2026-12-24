@@ -3,6 +3,7 @@ import type {
   ListAcademyInvitationsQuery,
   ListAcademyMembersQuery,
 } from "../types/api/academies";
+import type { ListCoursesQuery } from "../types/api/courses";
 import type { ListGroupsQuery } from "../types/api/groups";
 import type { ListUsersQuery } from "../types/api/users";
 
@@ -46,6 +47,16 @@ export const queryKeys = {
       [...queryKeys.academies.all, "invitations", id] as const,
     invitationList: (id: string, query: ListAcademyInvitationsQuery) =>
       [...queryKeys.academies.invitationLists(id), query] as const,
+  },
+  courses: {
+    all: ["courses"] as const,
+    lists: () => [...queryKeys.courses.all, "list"] as const,
+    myList: (query: ListCoursesQuery) =>
+      [...queryKeys.courses.lists(), "mine", query] as const,
+    academyList: (academyId: string, query: ListCoursesQuery) =>
+      [...queryKeys.courses.lists(), academyId, query] as const,
+    detail: (id: string) => [...queryKeys.courses.all, "detail", id] as const,
+    lecture: (id: string) => [...queryKeys.courses.all, "lecture", id] as const,
   },
   invitations: {
     all: ["invitations"] as const,
