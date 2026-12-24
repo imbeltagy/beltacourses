@@ -35,7 +35,7 @@ export class UserService {
       hashed_password: hashedPassword,
       name: input.name,
       role: input.role,
-      confirmed: input.confirmed,
+      confirmed: false,
       bio: input.bio ?? null,
       gender: input.gender ?? null,
       date_of_birth: input.date_of_birth ? new Date(input.date_of_birth) : null,
@@ -101,9 +101,6 @@ export class UserService {
     try {
       updated = await this.usersRepository.update(id, {
         ...(input.name !== undefined ? { name: input.name } : {}),
-        ...(input.confirmed !== undefined
-          ? { confirmed: input.confirmed }
-          : {}),
         ...(input.bio !== undefined ? { bio: input.bio } : {}),
         ...(input.gender !== undefined ? { gender: input.gender } : {}),
         ...(input.date_of_birth !== undefined

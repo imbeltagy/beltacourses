@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Gender, Role } from '@repo/db';
 import { Transform } from 'class-transformer';
 import {
-  IsBoolean,
   IsDateString,
   IsEmail,
   IsIn,
@@ -12,7 +11,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { ASSIGNABLE_ROLES } from '../../constants/auth.constants';
-import { blankToUndefined, toBoolean } from '@repo/backend/transforms';
+import { blankToUndefined } from '@repo/backend/transforms';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'student@beltacourses.com' })
@@ -38,12 +37,6 @@ export class CreateUserDto {
   @IsOptional()
   @IsIn(ASSIGNABLE_ROLES)
   role: Role = Role.student;
-
-  @ApiPropertyOptional({ default: false })
-  @IsOptional()
-  @Transform(toBoolean)
-  @IsBoolean()
-  confirmed: boolean = false;
 
   @ApiPropertyOptional({ maxLength: 1000 })
   @IsOptional()

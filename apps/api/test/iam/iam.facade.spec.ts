@@ -138,7 +138,7 @@ describe('IamFacade', () => {
       );
     });
 
-    it('forces confirmed: false and passes the chosen role through', async () => {
+    it('passes the chosen role through', async () => {
       userService.create.mockResolvedValue({ id: 'user-1' });
 
       await facade.register({
@@ -149,25 +149,7 @@ describe('IamFacade', () => {
       });
 
       expect(userService.create).toHaveBeenCalledWith(
-        expect.objectContaining({ role: Role.teacher, confirmed: false }),
-        'hashed-value',
-        undefined,
-      );
-    });
-
-    it('ignores a smuggled confirmed: true on the body', async () => {
-      userService.create.mockResolvedValue({ id: 'user-1' });
-
-      await facade.register({
-        email: 'a@example.com',
-        password: 'password',
-        name: 'A',
-        role: Role.student,
-        confirmed: true,
-      } as never);
-
-      expect(userService.create).toHaveBeenCalledWith(
-        expect.objectContaining({ confirmed: false }),
+        expect.objectContaining({ role: Role.teacher }),
         'hashed-value',
         undefined,
       );

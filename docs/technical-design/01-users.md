@@ -26,6 +26,7 @@ super admins) may leave them empty.
 
 - `POST /users` takes no password: it stores `null` and emails a link to set one (see
   [02-auth.md](./02-auth.md#passwords)). Self-registration and the seeds store a hash.
+- `confirmed` is never accepted from a request; every new account starts unconfirmed.
 - `email` stays unique across soft-deleted rows, so creating a user with a deleted account's email
-  updates that row: it clears `deleted_at` and `group_id`, stores the new password value, and
+  updates that row: it clears `deleted_at`, `group_id` and `confirmed`, stores the new password value, and
   overwrites every profile field, with `null` for those not given. The old avatar file is soft-deleted.

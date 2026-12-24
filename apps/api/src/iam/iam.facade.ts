@@ -65,7 +65,6 @@ export class IamFacade {
         email: dto.email,
         name: dto.name,
         role: dto.role,
-        confirmed: false,
       },
       hashedPassword,
       avatar,

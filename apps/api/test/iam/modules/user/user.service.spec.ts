@@ -61,8 +61,24 @@ describe('UserService', () => {
       email: 'student@beltacourses.com',
       name: 'Jane Doe',
       role: Role.student,
-      confirmed: false,
     };
+
+    it.each([
+      ['a new', null],
+      ['a re-created', { id: 'user-1', deleted_at: new Date() }],
+    ])('stores %s account as unconfirmed', async (_, existing) => {
+      repository.findIdByEmail.mockResolvedValue(existing);
+      repository.create.mockResolvedValue(user());
+      repository.update.mockResolvedValue(user());
+
+      await service.create({ ...input, confirmed: true } as never, null);
+
+      const write = existing ? repository.update : repository.create;
+      expect(write).toHaveBeenCalledTimes(1);
+      expect((write.mock.calls[0] as unknown[]).at(-1)).toMatchObject({
+        confirmed: false,
+      });
+    });
 
     // The row keeps its hash; UserResponseDto's @Expose list is what drops it.
     it('stores the given hash', async () => {
@@ -245,17 +261,21 @@ describe('UserService', () => {
       ).rejects.toThrow(errorWith(ErrorCode.USER_NOT_FOUND));
     });
 
-    it('never writes hashed_password', async () => {
+    it('never writes hashed_password or confirmed', async () => {
       repository.findById.mockResolvedValue(user());
       repository.update.mockResolvedValue(user());
 
-      await service.update('user-1', { name: 'New Name' });
+      await service.update('user-1', {
+        name: 'New Name',
+        confirmed: true,
+      } as never);
 
       const [, data] = repository.update.mock.calls[0] as [
         string,
         Record<string, unknown>,
       ];
       expect(data).not.toHaveProperty('hashed_password');
+      expect(data).not.toHaveProperty('confirmed');
     });
 
     it('uploads a new avatar, attaches it, and soft-deletes the previous one', async () => {
