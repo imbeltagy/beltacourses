@@ -26,7 +26,7 @@
     "title": "Reset your password",
     "intro": "We received a request to reset the password for your account. Use the button below to choose a new one.",
     "action": "Reset password",
-    "expiry": "For your security, this link expires in {{expiresInMinutes}} minutes.",
+    "expiry": "This link expires in {{expiresInMinutes}} minutes.",
     "ignore": "If you didn't ask for this, ignore this email — your password stays the same."
   },
   "login-notification": {

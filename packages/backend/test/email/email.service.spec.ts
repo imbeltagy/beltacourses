@@ -39,6 +39,7 @@ describe('EmailService', () => {
       load: jest.fn().mockResolvedValue({
         subject: 'Welcome {{name}}',
         html: '<a href="{{setPasswordUrl}}">{{name}}</a>',
+        text: '{{name}} {{setPasswordUrl}}',
       }),
     };
     mail = { send: jest.fn().mockResolvedValue(undefined) };
@@ -62,6 +63,7 @@ describe('EmailService', () => {
       to: 'a@b.com',
       subject: 'Welcome Jane <script>',
       html: '<a href="https://x.test/ar/login?a=1&amp;b=2">Jane &lt;script&gt;</a>',
+      text: 'Jane <script> https://x.test/ar/login?a=1&b=2',
     });
   });
 

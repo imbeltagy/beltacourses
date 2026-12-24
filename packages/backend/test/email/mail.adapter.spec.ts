@@ -18,23 +18,24 @@ describe('MailAdapter', () => {
     });
   });
 
-  it('sends the html from the sender with auto-reply suppression headers', async () => {
+  it('sends html and text from the named sender with auto-reply suppression headers', async () => {
     await new MailAdapter().send({
       to: 'a@b.com',
       subject: 'Hi',
       html: '<p>hi</p>',
+      text: 'hi',
     });
 
     expect(sendMail).toHaveBeenCalledWith({
-      from: 'no-reply@beltacourses.com',
+      from: { name: 'BeltaCourses', address: 'no-reply@beltacourses.com' },
       to: 'a@b.com',
       subject: 'Hi',
       html: '<p>hi</p>',
-      headers: expect.objectContaining({
-        'Message-ID': expect.stringMatching(/^<\d+-\w+@beltacourses\.com>$/),
+      text: 'hi',
+      headers: {
         'Auto-Submitted': 'auto-generated',
         'X-Auto-Response-Suppress': 'All',
-      }),
+      },
     });
   });
 });

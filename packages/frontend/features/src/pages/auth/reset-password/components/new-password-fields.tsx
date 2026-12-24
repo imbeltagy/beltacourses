@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { RHFCheckbox } from "@repo/frontend/components/form/rhf-checkbox";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 
 export function NewPasswordFields() {
@@ -20,10 +19,6 @@ export function NewPasswordFields() {
         label={t("confirmPassword")}
         type="password"
         autoComplete="new-password"
-      />
-      <RHFCheckbox
-        name="logout_other_sessions"
-        label={t("logoutOtherSessions")}
       />
     </>
   );

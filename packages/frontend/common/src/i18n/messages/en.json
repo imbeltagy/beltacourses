@@ -26,7 +26,10 @@
     "authImageAlt": "Auth Background",
     "cancel": "Cancel",
     "confirmDelete": "Yes, delete",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "viewImage": "View image: {name}"
   },
   "validation": {
     "invalidEmail": "Invalid email",

@@ -2,10 +2,11 @@
 
 import { notFound } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { Alert, Avatar, Skeleton, StatusBadge } from "@repo/frontend/ui";
+import { Alert, Skeleton, StatusBadge } from "@repo/frontend/ui";
 import { useListGroups } from "../../../../api/hooks/groups/list-groups-hook";
 import { useGetUser } from "../../../../api/hooks/users/get-user-hook";
 import { PageWrapper } from "../../../../components/page-wrapper";
+import { UserAvatar } from "../../../../components/user-avatar";
 import { UserForm } from "../../../../components/user-form";
 import { DATE_FORMAT } from "../../../../configs/formats";
 import { errorCode } from "../../../../utils/action-error";
@@ -66,12 +67,7 @@ export function UserDetailsContent({ id }: { id: string }) {
       action={<DeleteUserButton userId={user.id} />}
     >
       <div className="mb-6 flex items-center gap-4">
-        <Avatar className="size-16">
-          {user.avatar && <Avatar.Image src={user.avatar.url} alt="" />}
-          <Avatar.Fallback>
-            {user.name.slice(0, 1).toUpperCase()}
-          </Avatar.Fallback>
-        </Avatar>
+        <UserAvatar user={user} className="size-16" />
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge variant="secondary">{tRoles(user.role)}</StatusBadge>
           <StatusBadge variant={user.confirmed ? "default" : "outline"}>

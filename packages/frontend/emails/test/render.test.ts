@@ -45,6 +45,16 @@ describe("run-time variables", () => {
   });
 });
 
+describe("plain text", () => {
+  for (const locale of LOCALES) {
+    it(`${locale} holds the link and no markup`, async () => {
+      const { text } = await render("reset-password", locale);
+      assert.match(text, /\{\{resetUrl\}\}/);
+      assert.doesNotMatch(text, /<[a-z]/i);
+    });
+  }
+});
+
 describe("account-created", () => {
   for (const locale of LOCALES) {
     it(`${locale} links to setting a password and says how long it lasts`, async () => {

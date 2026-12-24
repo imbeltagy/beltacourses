@@ -36,6 +36,9 @@ HeroUI differs from the shadcn habits: handlers are `onPress`, not `onClick`
 Add a component HeroUI lacks as `src/ui/<name>.tsx`, with one line in
 `src/ui/index.ts`: `export * from "./<name>.tsx";`. Import `cn` from `../utils`.
 
+A `password` field from `FormInput` or `RHFInput` always has its own show/hide button.
+For a date use `RHFDatePicker`, never `type="date"`: its form value is a `YYYY-MM-DD` string.
+
 ## Theme
 
 `src/styles/theme.css` maps HeroUI's tokens (`--accent`, `--danger`, `--surface`,
@@ -104,6 +107,9 @@ consume it. Built on `next-intl`, with the locale always in the URL
 - `proxy.ts` — re-exported by each app as `src/proxy.ts` (with its own `config`).
 - `messages/en.json`, `messages/ar.json` — one file per locale. `ar` is checked
   against `en` at compile time, and keys passed to `t()` are typed.
+
+`components/lightbox-image` wraps a thumbnail so that a click opens the full image in a white box. Use it
+for content images, such as a user's picture. Use a plain `next/image` for a logo or an illustration.
 
 `components/query-provider` (react-query cache, mounted by each app's root layout),
 `components/i18n-provider` (messages + react-aria locale) and

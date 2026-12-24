@@ -67,8 +67,9 @@ export function useUserForm(user?: User) {
       confirmed: user?.confirmed ?? false,
       bio: user?.bio ?? "",
       gender: user?.gender ?? NO_GENDER,
-      // The API sends an ISO timestamp; <input type="date"> wants `YYYY-MM-DD`.
+      // The API sends an ISO timestamp; the date picker wants `YYYY-MM-DD`.
       date_of_birth: user?.date_of_birth?.slice(0, 10) ?? "",
+      avatar: undefined,
     },
   });
 

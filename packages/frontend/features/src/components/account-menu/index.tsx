@@ -6,6 +6,7 @@ import { Avatar, Dropdown, Label, Separator } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { useLogout } from "../../api/hooks/auth/logout-hook";
 import type { User } from "../../types/api/users";
+import { initials } from "../../utils/initials";
 
 export function AccountMenu({ user }: { user: User | null }) {
   const t = useTranslations("nav");
@@ -57,19 +58,11 @@ export function AccountMenu({ user }: { user: User | null }) {
             variant="danger"
             isDisabled={pending}
           >
-            <LogOut aria-hidden="true" className="size-4" />
+            <LogOut aria-hidden="true" className="size-4 text-danger" />
             <Label>{pending ? t("signingOut") : t("logOut")}</Label>
           </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown.Popover>
     </Dropdown>
   );
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
 }

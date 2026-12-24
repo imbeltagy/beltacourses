@@ -26,7 +26,10 @@
     "authImageAlt": "خلفية تسجيل الدخول",
     "cancel": "إلغاء",
     "confirmDelete": "نعم، احذف",
-    "loading": "جارٍ التحميل…"
+    "loading": "جارٍ التحميل…",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "viewImage": "عرض الصورة: {name}"
   },
   "validation": {
     "invalidEmail": "البريد الإلكتروني غير صالح",

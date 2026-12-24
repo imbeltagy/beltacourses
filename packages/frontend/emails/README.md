@@ -17,7 +17,9 @@ through `imgUrl()` and an email opens far from any app, so a relative path canno
 dist/
 ├── en/
 │   ├── account-created.html
+│   ├── account-created.txt    plain-text part of the same email
 │   ├── reset-password.html
+│   ├── reset-password.txt
 │   └── subjects.json          { "<template>": "<subject>" }
 └── ar/ …
 ```
@@ -27,7 +29,7 @@ locale is a missing directory, and the fallback is one `path.join`.
 
 ## Authoring
 
-Templates are [React Email](https://react.email) components; only they are committed, the HTML in
+Templates are [React Email](https://react.email) components; only they are committed, everything in
 `dist/` is generated.
 
 - `src/templates/<name>.tsx` is one email; register it in `src/templates/index.ts`.

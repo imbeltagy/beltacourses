@@ -8,6 +8,7 @@ import {
   TextField,
 } from "../../../ui";
 import { cn } from "../../../utils";
+import { PasswordControl } from "./password-control";
 
 interface InputType extends Omit<
   React.ComponentProps<"input">,
@@ -53,9 +54,13 @@ export function FormInput({
   autoComplete,
   ...inputProps
 }: FormInputProps) {
-  const Component = multiline ? TextArea : Input;
   // Only `<input>` has a type; the textarea half of the union does not.
   const { type, ...fieldProps } = inputProps as { type?: string };
+  const Component = multiline
+    ? TextArea
+    : type === "password"
+      ? PasswordControl
+      : Input;
 
   return (
     <TextField

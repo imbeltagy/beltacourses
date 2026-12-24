@@ -7,6 +7,12 @@ import {
 } from './email.constants';
 import type { RawEmail } from './email.types';
 
+const SENDER_NAME = 'BeltaCourses';
+const AUTOMATED_MAIL_HEADERS = {
+  'Auto-Submitted': 'auto-generated',
+  'X-Auto-Response-Suppress': 'All',
+};
+
 /** The only class that knows nodemailer (and Gmail behind it) exists. */
 @Injectable()
 export class MailAdapter {
@@ -36,21 +42,9 @@ export class MailAdapter {
 
   async send(email: RawEmail): Promise<void> {
     await this.transporter.sendMail({
-      from: this.senderEmail,
+      from: { name: SENDER_NAME, address: this.senderEmail },
       ...email,
-      headers: this.headers(),
+      headers: AUTOMATED_MAIL_HEADERS,
     });
-  }
-
-  private headers(): Record<string, string> {
-    const domain = this.senderEmail.split('@')[1] || 'beltacourse.com';
-    const random = () => Math.random().toString(36).substring(2, 13);
-    return {
-      'Message-ID': `<${Date.now()}-${random()}@${domain}>`,
-      'X-Auto-Response-Suppress': 'All',
-      'Auto-Submitted': 'auto-generated',
-      'X-Mailer': 'BeltaCourse',
-      'X-Entity-Ref-ID': `${Date.now()}-${random()}`,
-    };
   }
 }

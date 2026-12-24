@@ -11,16 +11,17 @@ describe('EmailTemplatesAdapter', () => {
   beforeAll(() => {
     mkdirSync(path.join(dir, 'en'));
     writeFileSync(path.join(dir, 'en', 'reset-password.html'), '<p>hi</p>');
+    writeFileSync(path.join(dir, 'en', 'reset-password.txt'), 'hi');
     writeFileSync(
       path.join(dir, 'en', 'subjects.json'),
       JSON.stringify({ 'reset-password': 'Reset' }),
     );
   });
 
-  it('reads the html and the subject for a locale', async () => {
+  it('reads the html, the text and the subject for a locale', async () => {
     await expect(
       new EmailTemplatesAdapter().load('reset-password', 'en'),
-    ).resolves.toEqual({ html: '<p>hi</p>', subject: 'Reset' });
+    ).resolves.toEqual({ html: '<p>hi</p>', text: 'hi', subject: 'Reset' });
   });
 
   it('names the build command when the output is missing', async () => {

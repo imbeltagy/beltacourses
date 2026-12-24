@@ -1,4 +1,4 @@
-import { render } from "@react-email/components";
+import { render, toPlainText } from "@react-email/components";
 import { createElement } from "react";
 import { translator, type Messages } from "./i18n.ts";
 import type { Locale } from "./locales.ts";
@@ -17,10 +17,10 @@ export async function renderEmail({
   locale,
   messages,
   logoUrl,
-}: RenderOptions): Promise<{ html: string; subject: string }> {
+}: RenderOptions): Promise<{ html: string; text: string; subject: string }> {
   const { t, common } = translator(messages, name);
   const html = await render(
     createElement(templates[name], { locale, t, common, logoUrl }),
   );
-  return { html, subject: t("subject") };
+  return { html, text: toPlainText(html), subject: t("subject") };
 }

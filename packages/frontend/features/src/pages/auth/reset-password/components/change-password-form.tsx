@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { useChangePasswordSubmit } from "../hooks/use-change-password-submit";
+import { LogoutOtherSessionsField } from "./logout-other-sessions-field";
 import { NewPasswordFields } from "./new-password-fields";
 import { PasswordForm } from "./password-form";
 
@@ -19,6 +20,7 @@ export function ChangePasswordForm() {
         autoComplete="current-password"
       />
       <NewPasswordFields />
+      <LogoutOtherSessionsField />
     </PasswordForm>
   );
 }

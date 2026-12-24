@@ -5,6 +5,7 @@ import { AuthCard } from "../../../../components/auth-card";
 import { useResetLink } from "../hooks/use-reset-link";
 import { CheckingSession } from "./checking-session";
 import { InvalidLink } from "./invalid-link";
+import { LogoutOtherSessionsField } from "./logout-other-sessions-field";
 import { OtherAccount } from "./other-account";
 import { ResetPasswordForm } from "./reset-password-form";
 import { SessionCheckError } from "./session-check-error";
@@ -48,7 +49,9 @@ export function ResetLink({
             token={token}
             submitLabel={t("submit")}
             onRejected={onRejected}
-          />
+          >
+            {!isFirstPassword && <LogoutOtherSessionsField />}
+          </ResetPasswordForm>
         </AuthCard>
       );
   }

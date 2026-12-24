@@ -51,7 +51,10 @@ export class EmailService {
   ): Promise<void> {
     this.logInDevelopment(template, input);
 
-    const { html, subject } = await this.templates.load(template, input.locale);
+    const { html, text, subject } = await this.templates.load(
+      template,
+      input.locale,
+    );
     const variables: Record<string, string | number> = { ...input.variables };
 
     await this.mail.send({
@@ -59,6 +62,7 @@ export class EmailService {
       subject: fillVariables(subject, variables, false),
       // Values are user data (a name can contain `<`), so they are escaped into HTML.
       html: fillVariables(html, variables, true),
+      text: fillVariables(text, variables, false),
     });
   }
 

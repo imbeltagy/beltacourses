@@ -7,16 +7,17 @@ import type { EmailLocale, EmailTemplateName } from './email.types';
 export interface LoadedTemplate {
   subject: string;
   html: string;
+  text: string;
 }
 
 /**
- * Reads the output of `@repo/frontend-emails` (`<locale>/<name>.html` and
- * `<locale>/subjects.json`) from disk. Files do not change while the process
- * runs, so each one is read once.
+ * Reads the output of `@repo/frontend-emails` (`<locale>/<name>.html`,
+ * `<locale>/<name>.txt` and `<locale>/subjects.json`) from disk. Files do not
+ * change while the process runs, so each one is read once.
  */
 @Injectable()
 export class EmailTemplatesAdapter {
-  private readonly html = new Map<string, Promise<string>>();
+  private readonly files = new Map<string, Promise<string>>();
   private readonly subjects = new Map<
     EmailLocale,
     Promise<Record<string, string>>
@@ -26,10 +27,9 @@ export class EmailTemplatesAdapter {
     name: EmailTemplateName,
     locale: EmailLocale,
   ): Promise<LoadedTemplate> {
-    const [html, subjects] = await Promise.all([
-      this.cached(this.html, `${locale}/${name}`, () =>
-        this.read(`${locale}/${name}.html`),
-      ),
+    const [html, text, subjects] = await Promise.all([
+      this.readCached(`${locale}/${name}.html`),
+      this.readCached(`${locale}/${name}.txt`),
       this.cached(
         this.subjects,
         locale,
@@ -45,7 +45,11 @@ export class EmailTemplatesAdapter {
     if (subject === undefined) {
       throw new Error(`No "${name}" subject for locale "${locale}"`);
     }
-    return { html, subject };
+    return { html, text, subject };
+  }
+
+  private readCached(file: string): Promise<string> {
+    return this.cached(this.files, file, () => this.read(file));
   }
 
   private cached<K, V>(

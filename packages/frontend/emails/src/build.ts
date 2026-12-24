@@ -31,13 +31,14 @@ async function main() {
 
     for (const name of names) {
       try {
-        const { html, subject } = await renderEmail({
+        const { html, text, subject } = await renderEmail({
           name,
           locale,
           messages,
           logoUrl,
         });
         await writeFile(path.join(outDir, locale, `${name}.html`), html);
+        await writeFile(path.join(outDir, locale, `${name}.txt`), text);
         subjects[name] = subject;
       } catch (error) {
         throw new Error(`${locale}/${name}: ${(error as Error).message}`);

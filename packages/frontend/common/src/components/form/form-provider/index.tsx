@@ -10,7 +10,8 @@ export function Form<TFieldValues extends FieldValues = FieldValues>({
 } & React.ComponentProps<"form">) {
   return (
     <FormProvider {...methods}>
-      <form onSubmit={onSubmit} {...props}>
+      {/* `noValidate`: the browser's own check would block the submit before the schema can show its message. */}
+      <form noValidate onSubmit={onSubmit} {...props}>
         {children}
       </form>
     </FormProvider>

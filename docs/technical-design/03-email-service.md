@@ -8,8 +8,8 @@
 `EmailService` in `@repo/backend/email`: `send(template, { to, locale, variables })`.
 
 - Transport: nodemailer over Gmail (`NODEMAILER_USER`, `NODEMAILER_PASS`, `NODEMAILER_SENDER_EMAIL`).
-- Templates: React Email in `@repo/frontend-emails`, rendered to `dist/<locale>/<name>.html` at build
-  time. Nothing is rendered at request time.
+- Templates: React Email in `@repo/frontend-emails`, rendered to `dist/<locale>/<name>.html` and `.txt`
+  at build time, so every email carries a plain-text part. Nothing is rendered at request time.
 - At send time `{{variable}}` placeholders are filled and **HTML-escaped**.
 - Locale: `Accept-Language` through `@EmailLocaleParam()`; `en` and `ar` (rtl), unknown or missing → `en`.
 
@@ -18,6 +18,17 @@
 When `NODE_ENV` is exactly `development`, `EmailService` logs each email's template, recipient and
 variables before it sends. The email is still sent. Variables can hold password links, so any other
 value, or none, logs nothing. The API's `dev` script sets it.
+
+## Staying out of spam
+
+Gmail judges the content as well as the sender. A reset email looks like phishing by nature, so:
+
+- Every email has a plain-text part and a `BeltaCourses` sender name.
+- `Message-ID` is left to nodemailer; do not build one by hand.
+- Links and the logo must use a public `https` address. In development they point to `localhost`, so a
+  reset email can still land in spam.
+- Production needs a sender on our own domain with SPF, DKIM and DMARC, not a personal Gmail address.
+  [04-smtp-service.md](./04-smtp-service.md) covers this.
 
 ## Failure policy
 

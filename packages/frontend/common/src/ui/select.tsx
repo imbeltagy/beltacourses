@@ -8,7 +8,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { CheckIcon } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   Description,
   FieldError,
@@ -193,7 +193,7 @@ export function Select<T>(props: SelectProps<T>) {
                 <div className="flex w-full items-center gap-2">
                   <div className="min-w-0 flex-1">{renderListItem(option)}</div>
                   {multiple && selectedIds.has(id) && (
-                    <CheckIcon className="size-4 shrink-0" aria-hidden="true" />
+                    <Check className="size-4 shrink-0" aria-hidden="true" />
                   )}
                 </div>
               </ListBox.Item>

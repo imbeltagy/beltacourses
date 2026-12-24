@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
-import { Avatar, StatusBadge, Table } from "@repo/frontend/ui";
+import { StatusBadge, Table } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
+import { UserAvatar } from "../../../../components/user-avatar";
 import { DATE_FORMAT } from "../../../../configs/formats";
 import type { User } from "../../../../types/api/users";
 
@@ -36,27 +37,20 @@ export function UsersTable({ users }: { users: User[] }) {
             {users.map((user) => (
               <Table.Row key={user.id} id={user.id}>
                 <Table.Cell>
-                <div className="flex items-center gap-3">
-                  <Avatar className="size-8">
-                    {user.avatar && (
-                      <Avatar.Image src={user.avatar.url} alt="" />
-                    )}
-                    <Avatar.Fallback className="text-xs">
-                      {initials(user.name)}
-                    </Avatar.Fallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <Link
-                      href={`/users/${user.id}`}
-                      className="block truncate font-medium hover:text-accent hover:underline"
-                    >
-                      {user.name}
-                    </Link>
-                    <div className="truncate text-xs text-muted">
-                      {user.email}
+                  <div className="flex items-center gap-3">
+                    <UserAvatar user={user} className="size-8" />
+                    <div className="min-w-0">
+                      <Link
+                        href={`/users/${user.id}`}
+                        className="block truncate font-medium hover:text-accent hover:underline"
+                      >
+                        {user.name}
+                      </Link>
+                      <div className="truncate text-xs text-muted">
+                        {user.email}
+                      </div>
                     </div>
                   </div>
-                </div>
                 </Table.Cell>
                 <Table.Cell>
                   <StatusBadge variant="secondary">
@@ -81,12 +75,4 @@ export function UsersTable({ users }: { users: User[] }) {
       </Table.ScrollContainer>
     </Table>
   );
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
 }

@@ -7,6 +7,9 @@ this before you add or change a screen.
 
 - Design first: update Figma before you write the UI code. When the two drift, fix both.
 - Draw every state a user can reach: empty, sent, error, expired.
+- Every form has an error screen named `<App> / <screen> (errors)`. It shows each field that can fail as
+  invalid, with its message from `en.json`. Place it at the end of the resource's row, and update it when
+  the form's fields or rules change.
 - Draw screens in English, light mode, desktop. The code covers Arabic, RTL and small screens.
 - Save a named version before you move or delete many nodes.
 - Do not delete a node you did not create without asking.
@@ -48,6 +51,14 @@ A page is split into groups, and a group into resources.
 | Last row to the next group's title | 400  |
 
 When a row grows taller, resize its row title and move everything below it down.
+
+## Icons
+
+- Use [Lucide](https://lucide.dev) icons only.
+- Every icon is a component in the `Icons` section of `Foundations`, named `Icon/<Name>` and labelled with
+  `<Name>`: the exact name the code imports from `lucide-react`, such as `Trash2`.
+- Everywhere else an icon is an instance of that component. Do not paste or draw an icon on a screen.
+- To use a new icon, add it to the `Icons` section first, on a 24 × 24 frame with a stroke of 2.
 
 ## Building a screen
 
