@@ -12,7 +12,7 @@ export function ConfirmEmailFirst({
   area,
 }: {
   email: string;
-  area: "academies" | "teaching";
+  area: "academies" | "teaching" | "learning";
 }) {
   const t = useTranslations("emailConfirmation");
   const { sendConfirmationEmail, isPending, status } =

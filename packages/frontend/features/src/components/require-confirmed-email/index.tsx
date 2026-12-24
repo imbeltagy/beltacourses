@@ -13,7 +13,7 @@ export function RequireConfirmedEmail({
   children,
 }: {
   /** What the text says they cannot do yet. */
-  area?: "academies" | "teaching";
+  area?: "academies" | "teaching" | "learning";
   children: React.ReactNode;
 }) {
   const { data: user, isPending } = useGetCurrentUser();
