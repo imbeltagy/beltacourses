@@ -4,7 +4,6 @@ import { useFormState } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Button } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
-import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import { useGetIntroVideo } from "../../../../api/hooks/courses/get-intro-video-hook";
 import { CourseFields } from "../../../../components/course-form/course-fields";
@@ -44,15 +43,6 @@ export function EditCourseForm({
         uploads={uploads}
         getSavedIntroVideo={course.intro_video_id ? getIntroVideo : undefined}
       />
-      {course.permissions.includes("courses:set_price") && (
-        <RHFInput
-          name="price"
-          label={t("form.price")}
-          helperText={t("form.priceHint")}
-          inputMode="decimal"
-          dir="ltr"
-        />
-      )}
       {uploads.isUploading && (
         <p className="text-muted text-sm" role="status">
           {t("form.waitForUploads")}

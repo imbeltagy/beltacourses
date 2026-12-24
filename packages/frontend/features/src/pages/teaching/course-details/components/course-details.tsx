@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ChevronLeft } from "lucide-react";
-import { Skeleton, Tabs } from "@repo/frontend/ui";
+import { ChevronLeft, Eye } from "lucide-react";
+import { Alert, buttonVariants, Skeleton, Tabs } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import { useGetCourse } from "../../../../api/hooks/courses/get-course-hook";
@@ -16,6 +16,7 @@ import { COURSE_TABS, type CourseQuery } from "../constants";
 import { CourseUnavailable } from "./course-unavailable";
 import { Curriculum } from "./curriculum";
 import { DetailsTab } from "./details-tab";
+import { PublishTab } from "./publish-tab";
 
 export function CourseDetails({
   id,
@@ -82,7 +83,27 @@ export function CourseDetails({
         className="p-0 pt-2 sm:p-0 sm:pt-2"
         title={course.title}
         badge={<CourseStatusBadge status={course.status} />}
+        action={
+          course.status === "published" && (
+            <Link
+              href={`/courses/${course.id}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <Eye aria-hidden />
+              {t("publish.view")}
+            </Link>
+          )
+        }
       >
+        {course.status === "published" &&
+          course.permissions.includes("courses:update") && (
+            <Alert status="accent" className="mb-4">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Description>{t("publish.live")}</Alert.Description>
+              </Alert.Content>
+            </Alert>
+          )}
         <Tabs
           variant="secondary"
           selectedKey={query.tab}
@@ -104,6 +125,9 @@ export function CourseDetails({
           </Tabs.Panel>
           <Tabs.Panel id="curriculum" className="px-0 pt-4">
             <Curriculum course={course} query={query} />
+          </Tabs.Panel>
+          <Tabs.Panel id="publish" className="px-0 pt-4">
+            <PublishTab course={course} />
           </Tabs.Panel>
         </Tabs>
       </PageWrapper>

@@ -9,7 +9,8 @@ import type { VideoValue } from "../../../../components/video-field/types";
 
 type T = ReturnType<typeof useTranslations<"validation">>;
 
-export const buildLectureSchema = (t: T) =>
+/** In a published course a lecture needs text or a video. */
+export const buildLectureSchema = (t: T, needsBody: boolean) =>
   yup.object({
     title: yup
       .string()
@@ -31,7 +32,14 @@ export const buildLectureSchema = (t: T) =>
         LECTURE_CONTENT_MAX_LENGTH,
         t("textMax", { max: LECTURE_CONTENT_MAX_LENGTH }),
       )
-      .default(""),
+      .default("")
+      .when("video", ([video], schema) =>
+        needsBody && !video
+          ? schema.test("body", t("lectureBodyRequired"), (value) =>
+              Boolean(value?.trim()),
+            )
+          : schema,
+      ),
     video: yup.mixed<VideoValue>().nullable().default(null),
   });
 

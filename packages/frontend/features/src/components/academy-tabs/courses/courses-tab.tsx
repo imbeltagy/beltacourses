@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@repo/frontend/ui";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
+import { useListAcademyMembers } from "../../../api/hooks/academies/list-academy-members-hook";
 import { useListAcademyCourses } from "../../../api/hooks/courses/list-academy-courses-hook";
 import type { Academy } from "../../../types/api/academies";
 import type { ListCoursesQuery } from "../../../types/api/courses";
@@ -12,14 +13,18 @@ import { CourseFilters } from "../../course-list/course-filters";
 import { CoursesTable } from "../../course-table";
 import { NewCourseLink } from "../../new-course-link";
 import { TableEmpty } from "../../table-empty";
+import { TableFilter } from "../../table-filter";
 import { TablePagination } from "../../table-pagination";
 
 export function CoursesTab({
   academy,
   query,
+  canFilterByTeacher,
 }: {
   academy: Academy;
   query: ListCoursesQuery;
+  /** A teacher only gets their own courses, so has nothing to pick. */
+  canFilterByTeacher: boolean;
 }) {
   const t = useTranslations("courses");
 
@@ -29,9 +34,31 @@ export function CoursesTab({
         <h2 className="text-lg font-semibold">{t("academy.title")}</h2>
         <NewCourseLink academyId={academy.id} />
       </div>
-      <CourseFilters />
+      <CourseFilters>
+        {canFilterByTeacher && <TeacherFilter academyId={academy.id} />}
+      </CourseFilters>
       <CourseList academy={academy} query={query} />
     </>
+  );
+}
+
+function TeacherFilter({ academyId }: { academyId: string }) {
+  const t = useTranslations("courses.list");
+  const { data } = useListAcademyMembers(academyId, {
+    role: "teacher",
+    limit: 100,
+  });
+
+  return (
+    <TableFilter
+      name="author_id"
+      label={t("filterByTeacher")}
+      allLabel={t("allTeachers")}
+      options={(data?.data ?? []).map(({ user }) => ({
+        id: user.id,
+        label: user.name,
+      }))}
+    />
   );
 }
 
@@ -69,7 +96,7 @@ function CourseList({
       ) : (
         <TableEmpty
           message={
-            query.search || query.status
+            query.search || query.status || query.author_id
               ? t("list.noMatch")
               : t("academy.empty")
           }

@@ -7,6 +7,7 @@ export function parseAcademyTabsQuery(params: SearchParams): AcademyTabsQuery {
     tab: toText(params.tab),
     role: toText(params.role),
     status: toText(params.status),
+    author_id: toText(params.author_id),
   };
 }
 

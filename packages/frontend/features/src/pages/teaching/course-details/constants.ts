@@ -1,6 +1,6 @@
 import { toOneOf, toUuid, type SearchParams } from "../../../utils/list-query";
 
-export const COURSE_TABS = ["details", "curriculum"] as const;
+export const COURSE_TABS = ["details", "curriculum", "publish"] as const;
 export type CourseTab = (typeof COURSE_TABS)[number];
 
 /** `lecture=new` with `module` is a lecture that is not saved yet. */
