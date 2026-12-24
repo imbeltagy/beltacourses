@@ -241,9 +241,9 @@ describe('Purchases, lists and progress (integration)', () => {
       refunds.create(student, purchase.id, 'two'),
     ]);
     expect(asked.sort()).toEqual(['fulfilled', 'rejected']);
-    const [{ id }] = (await prisma.refundRequest.findMany({
+    const { id } = await prisma.refundRequest.findFirstOrThrow({
       where: { purchase_id: purchase.id },
-    })) as [{ id: string }];
+    });
 
     const results = await Promise.allSettled([
       refunds.approve(id, ADMIN),
