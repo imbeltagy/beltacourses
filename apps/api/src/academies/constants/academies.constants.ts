@@ -10,6 +10,10 @@ export const INVITABLE_ROLES = [
 ] as const;
 export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 
+/** A whole percent: the story asks for no fractions, and money is split in cents. */
+export const PROFIT_SHARE_MIN = 0;
+export const PROFIT_SHARE_MAX = 100;
+
 export const INVITATION_TTL_DAYS = 7;
 export const INVITATION_TOKEN_BYTES = 32;
 

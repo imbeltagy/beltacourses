@@ -21,7 +21,13 @@ const access = (
   academy_id: string | null,
   is_author: boolean,
   role: AcademyRole | null,
-): CourseAccess => ({ course: courseRow({ academy_id }), is_author, role });
+  is_preview = false,
+): CourseAccess => ({
+  course: courseRow({ academy_id }),
+  is_author,
+  role,
+  is_preview,
+});
 
 describe('coursePolicy', () => {
   it.each([
@@ -38,6 +44,16 @@ describe('coursePolicy', () => {
       ALL,
     ],
     ['anyone else', access('a', false, null), []],
+    [
+      'anyone, for what is open',
+      access('a', false, null, true),
+      ['courses:read_content'],
+    ],
+    [
+      'its owner, open or not',
+      access('a', false, AcademyRole.owner, true),
+      ALL,
+    ],
   ])('gives %s what they may do', (_, input, expected) => {
     expect(coursePolicy(input)).toEqual(expected);
   });
@@ -66,5 +82,14 @@ describe('heldCoursePermissions', () => {
       heldCoursePermissions(none, user(Role.admin, ['courses:*'])),
     ).toEqual(ALL);
     expect(heldCoursePermissions(none, user(Role.super_admin))).toEqual(ALL);
+  });
+
+  it('leaves out what anyone may watch', () => {
+    expect(
+      heldCoursePermissions(
+        access(null, false, null, true),
+        user(Role.student),
+      ),
+    ).toEqual([]);
   });
 });

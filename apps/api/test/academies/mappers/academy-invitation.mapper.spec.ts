@@ -9,6 +9,7 @@ describe('AcademyInvitationMapper', () => {
       id: 'invitation-1',
       email: 'new@beltacourses.com',
       role: 'teacher',
+      profit_share: null,
       status: 'pending',
       expires_at: row.expires_at,
       created_at: row.created_at,
@@ -20,6 +21,7 @@ describe('AcademyInvitationMapper', () => {
       academy: academyRow({ description: 'About', logo: fileRow() }),
       email: 'new@beltacourses.com',
       role: 'teacher',
+      profit_share: 40,
       has_account: false,
     });
 
@@ -31,6 +33,7 @@ describe('AcademyInvitationMapper', () => {
       },
       email: 'new@beltacourses.com',
       role: 'teacher',
+      profit_share: 40,
       has_account: false,
     });
   });

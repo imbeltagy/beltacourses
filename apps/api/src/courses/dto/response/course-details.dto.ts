@@ -5,6 +5,7 @@ import {
   type Permission,
 } from '../../../iam/constants/permissions.constants';
 import type { CourseWithOutline } from '../../types/courses.types';
+import { PublishRequirement } from '../../utils/publish-requirements.util';
 import { CourseModuleResponseDto } from './course-module.dto';
 import { CourseResponseDto } from './course.dto';
 
@@ -62,4 +63,20 @@ export class CourseDetailsResponseDto extends CourseResponseDto {
   })
   @Expose()
   permissions: Permission[];
+
+  @ApiProperty({
+    isArray: true,
+    enum: PublishRequirement,
+    description:
+      'What a draft still needs to be published. `[]` for any other status.',
+  })
+  @Expose()
+  missing_to_publish: PublishRequirement[];
+
+  @ApiProperty({
+    type: [String],
+    description: 'Lectures of a draft with neither content nor a video.',
+  })
+  @Expose()
+  empty_lecture_ids: string[];
 }

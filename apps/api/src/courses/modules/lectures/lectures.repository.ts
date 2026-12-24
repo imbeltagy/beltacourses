@@ -12,6 +12,7 @@ import {
   saveFileEvents,
 } from '../files/course-files.repository';
 import { lockCourse } from '../../utils/lock-course.util';
+import { assertStillPublishable } from '../publishing/lecture-state.queries';
 
 @Injectable()
 export class LecturesRepository {
@@ -25,7 +26,7 @@ export class LecturesRepository {
   ): Promise<Lecture> {
     const videos = data.video_id ? [data.video_id] : [];
     return this.prisma.client.$transaction(async (tx) => {
-      await lockCourse(tx, course_id);
+      const { status } = await lockCourse(tx, course_id);
       const module = await tx.courseModule.findUnique({
         where: { id: module_id },
       });
@@ -46,6 +47,7 @@ export class LecturesRepository {
           position: (last._max.position ?? -1) + 1,
         },
       });
+      await assertStillPublishable(tx, course_id, status);
       await saveFileEvents(tx, [
         { added: videos, dropped: [] },
         await replaceImages(tx, { course_id, lecture_id: lecture.id }, images),
@@ -67,7 +69,7 @@ export class LecturesRepository {
     const content = { course_id: courseId, lecture_id: id };
 
     return this.prisma.client.$transaction(async (tx) => {
-      await lockCourse(tx, courseId);
+      const { status } = await lockCourse(tx, courseId);
       const current = await tx.lecture.findUnique({ where: { id } });
       if (!current) return null;
 
@@ -81,6 +83,7 @@ export class LecturesRepository {
       await assertUnused(tx, video.added);
 
       const updated = await tx.lecture.update({ where: { id }, data });
+      await assertStillPublishable(tx, courseId, status);
       await saveFileEvents(tx, [
         video,
         ...(images ? [await replaceImages(tx, content, images)] : []),
@@ -92,7 +95,7 @@ export class LecturesRepository {
   /** Releases its files. Returns how many lectures changed: 0 when it was just deleted. */
   delete(courseId: string, id: string): Promise<number> {
     return this.prisma.client.$transaction(async (tx) => {
-      await lockCourse(tx, courseId);
+      const { status } = await lockCourse(tx, courseId);
       const lecture = await tx.lecture.findUnique({ where: { id } });
       if (!lecture) return 0;
 
@@ -102,6 +105,7 @@ export class LecturesRepository {
       ];
       await lockFiles(tx, dropped);
       await tx.lecture.delete({ where: { id } });
+      await assertStillPublishable(tx, courseId, status);
       await saveFileEvents(tx, [{ added: [], dropped }]);
       return 1;
     });

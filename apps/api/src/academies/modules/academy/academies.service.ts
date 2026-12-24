@@ -4,7 +4,10 @@ import type { Paginated } from '@repo/backend/pagination';
 import type { AcademyWithLogo } from '../../../iam/access/access.types';
 import { StorageFacade } from '../../../storage/storage.facade';
 import type { FileToUpload } from '../../../storage/storage.types';
-import type { AcademyName } from '../../types/academies.types';
+import type {
+  AcademyName,
+  PublicAcademiesQuery,
+} from '../../types/academies.types';
 import { AcademiesRepository } from './academies.repository';
 import type { CreateAcademyDto } from '../../dto/request/create-academy.dto';
 import type { ListAcademiesQueryDto } from '../../dto/request/list-academies.dto';
@@ -41,6 +44,24 @@ export class AcademiesService {
       data: items,
       meta: { total, page: query.page, limit: query.limit },
     };
+  }
+
+  async listPublic(
+    ids: string[],
+    query: PublicAcademiesQuery,
+  ): Promise<Paginated<AcademyWithLogo>> {
+    const { items, total } = await this.academiesRepository.findPublic(
+      ids,
+      query,
+    );
+    return {
+      data: items,
+      meta: { total, page: query.page, limit: query.limit },
+    };
+  }
+
+  findById(id: string): Promise<AcademyWithLogo | null> {
+    return this.academiesRepository.findById(id);
   }
 
   findNames(ids: string[]): Promise<AcademyName[]> {

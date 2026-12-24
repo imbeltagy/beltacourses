@@ -6,7 +6,7 @@ import {
 
 export type InvitationToAnswer = Pick<
   AcademyInvitation,
-  'id' | 'token_hash' | 'academy_id' | 'email' | 'role'
+  'id' | 'token_hash' | 'academy_id' | 'email' | 'role' | 'profit_share'
 >;
 
 /** False when it was answered, cancelled, resent or has expired since it was read. */
@@ -38,12 +38,21 @@ export async function joinInvitedMember(
     academy_id,
     email,
     role,
-  }: Pick<InvitationToAnswer, 'academy_id' | 'email' | 'role'>,
+    profit_share,
+  }: Pick<InvitationToAnswer, 'academy_id' | 'email' | 'role' | 'profit_share'>,
 ): Promise<void> {
+  // Without one in the invitation, a share from an earlier membership stays: the courses
+  // they wrote then still need it.
+  const share = profit_share ?? undefined;
   await tx.academyMember.upsert({
     where: { academy_id_user_id: { academy_id, user_id: userId } },
-    create: { academy_id, user_id: userId, role },
-    update: { role, joined_at: new Date(), deleted_at: null },
+    create: { academy_id, user_id: userId, role, profit_share: share },
+    update: {
+      role,
+      profit_share: share,
+      joined_at: new Date(),
+      deleted_at: null,
+    },
   });
   await tx.academyInvitation.updateMany({
     where: { academy_id, email, status: AcademyInvitationStatus.pending },

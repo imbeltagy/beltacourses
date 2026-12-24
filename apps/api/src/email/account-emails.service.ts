@@ -146,6 +146,18 @@ export class AccountEmailsService {
     });
   }
 
+  async sendProfitShare(
+    user: Pick<User, 'name' | 'email'>,
+    { academyName, profitShare }: { academyName: string; profitShare: number },
+    locale: EmailLocale,
+  ): Promise<void> {
+    await this.send('profit-share', {
+      to: user.email,
+      locale,
+      variables: { name: user.name, academyName, profitShare },
+    });
+  }
+
   private resetPasswordUrl(
     user: Recipient,
     token: string,

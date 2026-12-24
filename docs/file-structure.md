@@ -132,13 +132,20 @@ apps/api/src/
 │                                         InvitationAnswersService
 ├── courses/
 │   ├── courses.module.ts                 wiring; no facade, controllers inject the services
-│   ├── controllers/                      courses, academy courses, modules, lectures
+│   ├── controllers/                      courses, academy courses, modules, lectures, catalogue
 │   ├── constants/  types/  utils/  mappers/  dto/
 │   └── modules/
 │       ├── course/                       CoursesService + repository, CourseNamesService
 │       ├── course-modules/               CourseModulesService + repository
 │       ├── lectures/                     LecturesService + repository
-│       └── files/                        CourseFilesService, and the queries of course files
+│       ├── files/                        CourseFilesService, and the queries of course files
+│       ├── publishing/                   PublishingService + repository, and the lecture checks
+│       └── catalogue/                    CatalogueService + repository: the public search and pages
+├── purchases/
+│   ├── purchases.module.ts               wiring
+│   ├── controllers/  constants/  mappers/  dto/
+│   └── modules/platform-fees/            PlatformFeesService + repository
+├── utils/                                helpers of several features
 ├── events/                               outbox: OutboxService + repository, processor, saveEvents
 └── email/                                email.module, account-emails.service, URL envs, role names
 ```

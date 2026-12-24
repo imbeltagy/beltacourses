@@ -21,6 +21,10 @@ export class AcademyInvitationResponseDto {
   @Expose()
   role: InvitableRole;
 
+  @ApiProperty({ nullable: true, type: 'integer' })
+  @Expose()
+  profit_share: number | null;
+
   @ApiProperty({
     enum: InvitationStatus,
     description: '`expired` is a pending invitation past its `expires_at`.',

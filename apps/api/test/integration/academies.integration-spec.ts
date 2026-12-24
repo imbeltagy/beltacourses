@@ -242,6 +242,7 @@ describe('Academies (integration)', () => {
             avatar: null,
           },
           joined_at: expect.any(String) as string,
+          profit_share: null,
         },
       ],
       meta: { total: 1, page: 1, limit: 20 },

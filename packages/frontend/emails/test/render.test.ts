@@ -87,6 +87,17 @@ for (const name of ["academy-member-removed", "academy-member-left"] as const) {
   });
 }
 
+describe("profit-share", () => {
+  for (const locale of LOCALES) {
+    it(`${locale} names the academy and the share`, async () => {
+      const { html, subject } = await render("profit-share", locale);
+      assert.match(subject, /\{\{academyName\}\}/);
+      assert.match(html, /\{\{academyName\}\}/);
+      assert.match(html, /\{\{profitShare\}\}/);
+    });
+  }
+});
+
 describe("academy-invitation", () => {
   for (const locale of LOCALES) {
     it(`${locale} names the academy and the role, and links the invitation`, async () => {

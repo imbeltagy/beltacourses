@@ -16,10 +16,15 @@ describe('AcademyMembersService', () => {
     findMany: jest.Mock;
     findActive: jest.Mock;
     end: jest.Mock;
+    findMembership: jest.Mock;
+    setProfitShare: jest.Mock;
+    findRoles: jest.Mock;
+    findActiveUserIds: jest.Mock;
   };
   let emails: {
     sendAcademyMemberRemoved: jest.Mock;
     sendAcademyMemberLeft: jest.Mock;
+    sendProfitShare: jest.Mock;
   };
   let service: AcademyMembersService;
 
@@ -28,10 +33,15 @@ describe('AcademyMembersService', () => {
       findMany: jest.fn().mockResolvedValue({ items: [], total: 0 }),
       findActive: jest.fn().mockResolvedValue(academyMemberRow()),
       end: jest.fn().mockResolvedValue(1),
+      findMembership: jest.fn().mockResolvedValue(academyMemberRow()),
+      setProfitShare: jest.fn().mockResolvedValue(1),
+      findRoles: jest.fn().mockResolvedValue([]),
+      findActiveUserIds: jest.fn().mockResolvedValue([]),
     };
     emails = {
       sendAcademyMemberRemoved: jest.fn().mockResolvedValue(undefined),
       sendAcademyMemberLeft: jest.fn().mockResolvedValue(undefined),
+      sendProfitShare: jest.fn().mockResolvedValue(undefined),
     };
     service = new AcademyMembersService(
       repository as unknown as AcademyMembersRepository,
@@ -165,5 +175,86 @@ describe('AcademyMembersService', () => {
         service.leave(accessAs(AcademyRole.teacher), 'user-1', 'en'),
       ).rejects.toThrow(errorWith(ErrorCode.ACADEMY_MEMBER_NOT_FOUND));
     });
+  });
+
+  describe('setProfitShare', () => {
+    const set = (caller: AcademyRole | null) =>
+      service.setProfitShare(accessAs(caller), 'user-1', 40, 'ar');
+
+    it.each([
+      [AcademyRole.owner, AcademyRole.teacher],
+      [AcademyRole.owner, AcademyRole.academy_moderator],
+      [AcademyRole.academy_moderator, AcademyRole.teacher],
+      [null, AcademyRole.teacher],
+    ])('lets %s set it for %s and emails them', async (caller, target) => {
+      repository.findMembership.mockResolvedValue(
+        academyMemberRow({ role: target, deleted_at: new Date() }),
+      );
+
+      await set(caller);
+
+      expect(repository.setProfitShare).toHaveBeenCalledWith('member-1', 40);
+      expect(emails.sendProfitShare).toHaveBeenCalledWith(
+        userRow(),
+        { academyName: 'Belta Academy', profitShare: 40 },
+        'ar',
+      );
+    });
+
+    it.each([
+      [AcademyRole.academy_moderator, AcademyRole.academy_moderator],
+      [AcademyRole.owner, AcademyRole.owner],
+      [null, AcademyRole.owner],
+    ])('refuses %s setting it for %s', async (caller, target) => {
+      repository.findMembership.mockResolvedValue(
+        academyMemberRow({ role: target }),
+      );
+
+      await expect(set(caller)).rejects.toThrow(errorWith(ErrorCode.FORBIDDEN));
+      expect(repository.setProfitShare).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['was never a member', null],
+      [
+        'deleted their account',
+        academyMemberRow({ user: userRow({ deleted_at: new Date() }) }),
+      ],
+    ])('404s someone who %s', async (_, member) => {
+      repository.findMembership.mockResolvedValue(member);
+
+      await expect(set(AcademyRole.owner)).rejects.toThrow(
+        errorWith(ErrorCode.ACADEMY_MEMBER_NOT_FOUND),
+      );
+    });
+
+    it('sends no email when the share did not change', async () => {
+      repository.setProfitShare.mockResolvedValue(0);
+
+      await set(AcademyRole.owner);
+
+      expect(emails.sendProfitShare).not.toHaveBeenCalled();
+    });
+  });
+
+  it.each([
+    [null, null],
+    [academyMemberRow(), null],
+    [academyMemberRow({ profit_share: 0 }), 0],
+  ])('findProfitShare of %p is %p', async (member, share) => {
+    repository.findMembership.mockResolvedValue(member);
+
+    await expect(service.findProfitShare('academy-1', 'user-1')).resolves.toBe(
+      share,
+    );
+  });
+
+  it('passes on the roles and the active members', async () => {
+    await expect(service.findRoles('user-1', ['academy-1'])).resolves.toEqual(
+      [],
+    );
+    await expect(
+      service.findActiveUserIds('academy-1', ['user-1']),
+    ).resolves.toEqual([]);
   });
 });

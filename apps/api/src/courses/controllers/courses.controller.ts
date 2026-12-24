@@ -51,6 +51,7 @@ import { ListCoursesResponseDto } from '../dto/response/list-courses.dto';
 import { PlaybackUrlResponseDto } from '../dto/response/playback-url.dto';
 import { CourseMapper } from '../mappers/course.mapper';
 import { CoursesService } from '../modules/course/courses.service';
+import { PublishingService } from '../modules/publishing/publishing.service';
 
 const INVALID_BODY =
   '`VALIDATION_FAILED`, or `INVALID_CONTENT_IMAGE`: the introduction has an image that is not an upload of the caller.';
@@ -62,7 +63,10 @@ const UNSUPPORTED_FILE_TYPE =
 @ApiTags('courses')
 @Controller('courses')
 export class CoursesController {
-  constructor(private readonly courses: CoursesService) {}
+  constructor(
+    private readonly courses: CoursesService,
+    private readonly publishing: PublishingService,
+  ) {}
 
   @Post()
   @Auth({
@@ -103,9 +107,10 @@ export class CoursesController {
   @ApiOperation({ summary: 'List every course (admins only)' })
   @ApiOkResponse({ type: ListCoursesResponseDto })
   async list(
+    @CurrentUser() user: RequestUser,
     @Query() query: ListCoursesQueryDto,
   ): Promise<ListCoursesResponseDto> {
-    const page = await this.courses.list(query);
+    const page = await this.courses.list(user, query);
     return CourseMapper.toListDto(page);
   }
 
@@ -122,7 +127,7 @@ export class CoursesController {
     @CurrentUser() user: RequestUser,
     @Query() query: ListCoursesQueryDto,
   ): Promise<ListCoursesResponseDto> {
-    const page = await this.courses.listWrittenBy(user.id, query);
+    const page = await this.courses.listWrittenBy(user, query);
     return CourseMapper.toListDto(page);
   }
 
@@ -147,6 +152,7 @@ export class CoursesController {
     return CourseMapper.toDetailsDto(
       course,
       heldCoursePermissions(access, user),
+      await this.publishing.findPublishState(access.course),
     );
   }
 
@@ -201,6 +207,70 @@ export class CoursesController {
     return this.courses.setPrice(course.id, dto.price_cents);
   }
 
+  @Post(':courseId/publish')
+  @HttpCode(204)
+  @Auth({
+    permissions: PERMISSIONS.COURSES_PUBLISH,
+    access: { courses: { param: 'courseId' } },
+  })
+  @ApiOperation({
+    summary: 'Publish a draft',
+    description:
+      '`missing_to_publish` of `GET /courses/{courseId}` says what it still needs.',
+  })
+  @ApiParam({ name: 'courseId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown id.' })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description:
+      '`COURSE_NOT_PUBLISHABLE`, or `COURSE_STATUS_CONFLICT`: it is not a draft.',
+  })
+  publish(@AccessResource('courses') { course }: CourseAccess): Promise<void> {
+    return this.publishing.publish(course);
+  }
+
+  @Delete(':courseId/publish')
+  @HttpCode(204)
+  @Auth({
+    permissions: PERMISSIONS.COURSES_PUBLISH,
+    access: { courses: { param: 'courseId' } },
+  })
+  @ApiOperation({ summary: 'Take a published course back to draft' })
+  @ApiParam({ name: 'courseId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown id.' })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: '`COURSE_STATUS_CONFLICT`: it is not published.',
+  })
+  unpublish(
+    @AccessResource('courses') { course }: CourseAccess,
+  ): Promise<void> {
+    return this.publishing.unpublish(course.id);
+  }
+
+  @Post(':courseId/close')
+  @HttpCode(204)
+  @Auth({
+    permissions: PERMISSIONS.COURSES_CLOSE,
+    access: { courses: { param: 'courseId' } },
+  })
+  @ApiOperation({
+    summary: 'Close a published course',
+    description: 'It leaves the catalogue. It cannot be reopened.',
+  })
+  @ApiParam({ name: 'courseId', format: 'uuid' })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown id.' })
+  @ApiConflictResponse({
+    type: ErrorResponseDto,
+    description: '`COURSE_STATUS_CONFLICT`: it is not published.',
+  })
+  close(@AccessResource('courses') { course }: CourseAccess): Promise<void> {
+    return this.publishing.close(course.id);
+  }
+
   @Delete(':courseId')
   @HttpCode(204)
   @Auth({
@@ -218,10 +288,14 @@ export class CoursesController {
   @Get(':courseId/intro-video')
   @Header('Cache-Control', 'no-store')
   @Auth({
+    public: true,
     permissions: PERMISSIONS.COURSES_READ_CONTENT,
     access: { courses: { param: 'courseId' } },
   })
-  @ApiOperation({ summary: 'Get a short-lived URL of the intro video' })
+  @ApiOperation({
+    summary: 'Get a short-lived URL of the intro video',
+    description: 'No token is needed for a published course.',
+  })
   @ApiParam({ name: 'courseId', format: 'uuid' })
   @ApiOkResponse({ type: PlaybackUrlResponseDto })
   @ApiNotFoundResponse({

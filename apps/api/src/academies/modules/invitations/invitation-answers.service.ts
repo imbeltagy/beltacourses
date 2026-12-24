@@ -39,6 +39,7 @@ export class InvitationAnswersService {
       academy: invitation.academy,
       email: account?.email ?? invitation.email,
       role: invitation.role,
+      profit_share: invitation.profit_share,
       has_account: account !== undefined,
     };
   }

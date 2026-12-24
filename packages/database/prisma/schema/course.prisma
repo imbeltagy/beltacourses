@@ -7,6 +7,9 @@ model Course {
   status       CourseStatus @default(draft)
   price_cents  Int?
 
+  published_at DateTime?
+  closed_at    DateTime?
+
   thumbnail_id   String  @unique
   thumbnail_url  String
   intro_video_id String? @unique
@@ -24,6 +27,8 @@ model Course {
 
   @@index([author_id])
   @@index([academy_id])
+  // The catalogue: published courses, newest first.
+  @@index([status, published_at, id])
   @@map("courses")
 }
 

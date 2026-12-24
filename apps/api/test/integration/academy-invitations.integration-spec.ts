@@ -180,6 +180,7 @@ describe('Academy invitations (integration)', () => {
       academy: { id: academy.id, name: 'Belta Academy', logo: null },
       email: typed,
       role: 'teacher',
+      profit_share: null,
       has_account: true,
     });
 

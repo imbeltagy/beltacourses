@@ -6,6 +6,9 @@ import { AcademyRole, type AcademyInvitation } from '@repo/db';
 import { AccountEmailsService } from '../../../email/account-emails.service';
 import type { AcademyAccess } from '../../../iam/access/access.types';
 import { isModerator } from '../../../iam/constants/auth.constants';
+import { PERMISSIONS } from '../../../iam/constants/permissions.constants';
+import type { RequestUser } from '../../../iam/types/auth.types';
+import { hasGlobalPermission } from '../../../iam/utils/permissions.util';
 import {
   INVITATION_TTL_DAYS,
   type InvitableRole,
@@ -48,11 +51,19 @@ export class AcademyInvitationsService {
 
   async send(
     access: AcademyAccess,
-    invitedBy: string,
-    { email, role }: SendAcademyInvitationDto,
+    caller: RequestUser,
+    { email, role, profit_share }: SendAcademyInvitationDto,
     locale: EmailLocale,
   ): Promise<AcademyInvitation> {
     if (!canManageRole(access.role, role)) {
+      throw new AppException(ErrorCode.FORBIDDEN);
+    }
+    // An admin needs the second permission only when a share comes along.
+    if (
+      profit_share !== undefined &&
+      access.role === null &&
+      !hasGlobalPermission(caller, PERMISSIONS.ACADEMIES_SET_PROFIT_SHARE)
+    ) {
       throw new AppException(ErrorCode.FORBIDDEN);
     }
     const isStaff = await this.checkInvitee(access, email);
@@ -64,7 +75,8 @@ export class AcademyInvitationsService {
       role,
       token_hash: hashInvitationToken(token),
       expires_at: newExpiry(),
-      invited_by: invitedBy,
+      invited_by: caller.id,
+      profit_share,
     });
     if (!invitation) {
       throw new AppException(ErrorCode.INVITATION_ALREADY_PENDING);

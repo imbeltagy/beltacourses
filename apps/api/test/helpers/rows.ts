@@ -112,6 +112,7 @@ export const academyMemberRow = (
   role: AcademyRole.teacher,
   joined_at: DATE,
   deleted_at: null,
+  profit_share: null,
   ...overrides,
 });
 
@@ -136,6 +137,7 @@ export const invitationRow = (
   status: AcademyInvitationStatus.pending,
   expires_at: new Date('2999-01-01T00:00:00.000Z'),
   invited_by: 'user-1',
+  profit_share: null,
   created_at: DATE,
   updated_at: DATE,
   ...overrides,
@@ -150,6 +152,8 @@ export const courseRow = (
   description: 'From zero',
   status: CourseStatus.draft,
   price_cents: null,
+  published_at: null,
+  closed_at: null,
   thumbnail_id: 'thumbnail-1',
   thumbnail_url: 'https://cdn/thumbnail.png',
   intro_video_id: null,

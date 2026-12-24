@@ -85,10 +85,14 @@ export class LecturesController {
 
   @Get('lectures/:lectureId')
   @Auth({
+    public: true,
     permissions: PERMISSIONS.COURSES_READ_CONTENT,
     access: { courses: { param: 'lectureId', of: 'lecture' } },
   })
-  @ApiOperation({ summary: 'Get a lecture with its content' })
+  @ApiOperation({
+    summary: 'Get a lecture with its content',
+    description: 'A demo lecture of a published course needs no token.',
+  })
   @ApiParam({ name: 'lectureId', format: 'uuid' })
   @ApiOkResponse({ type: LectureResponseDto })
   @ApiNotFoundResponse({
@@ -103,10 +107,14 @@ export class LecturesController {
   @Get('lectures/:lectureId/video')
   @Header('Cache-Control', 'no-store')
   @Auth({
+    public: true,
     permissions: PERMISSIONS.COURSES_READ_CONTENT,
     access: { courses: { param: 'lectureId', of: 'lecture' } },
   })
-  @ApiOperation({ summary: 'Get a short-lived URL of the video' })
+  @ApiOperation({
+    summary: 'Get a short-lived URL of the video',
+    description: 'A demo lecture of a published course needs no token.',
+  })
   @ApiParam({ name: 'lectureId', format: 'uuid' })
   @ApiOkResponse({ type: PlaybackUrlResponseDto })
   @ApiNotFoundResponse({

@@ -72,6 +72,15 @@ export class AcademyMemberResponseDto {
   @Expose({ groups: [STAFF_GROUP] })
   @Transform(({ obj }: Source) => obj.deleted_at)
   left_at?: Date | null;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    nullable: true,
+    description:
+      'The percent of a sale. `null` until set. A teacher gets it only on their own row.',
+  })
+  @Expose()
+  profit_share?: number | null;
 }
 
 export class ListAcademyMembersResponseDto implements ListResponseDto<AcademyMemberResponseDto> {

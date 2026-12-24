@@ -63,7 +63,7 @@ describe('AcademyInvitationsController', () => {
       expect(invitation).toHaveProperty('id', 'invitation-1');
       expect(invitation).not.toHaveProperty('token_hash');
     }
-    expect(service.send).toHaveBeenCalledWith(access, 'user-1', dto, 'ar');
+    expect(service.send).toHaveBeenCalledWith(access, user, dto, 'ar');
     expect(service.resend).toHaveBeenCalledWith(access, 'invitation-1', 'ar');
   });
 

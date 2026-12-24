@@ -22,7 +22,8 @@ import { coursePolicy } from './course.policy';
 type ResourceDefinition<R extends ResourceName> = {
   resolve: (
     id: string,
-    userId: string,
+    /** `null` for a guest. */
+    userId: string | null,
     source: AccessSources[R],
   ) => Promise<AccessResources[R] | null>;
   policy: (resource: AccessResources[R]) => readonly RoutePermission[];
@@ -50,7 +51,8 @@ export class ResourceAccessService {
   constructor(academies: AcademyAccessResolver, courses: CourseAccessResolver) {
     this.definitions = {
       academies: {
-        resolve: (id, userId) => academies.resolve(id, userId),
+        // Never asked for a guest: `authorizeGuest` opens only courses.
+        resolve: (id, userId) => academies.resolve(id, userId as string),
         policy: academyPolicy,
         notFound: () => ErrorCode.ACADEMY_NOT_FOUND,
       },
@@ -69,6 +71,23 @@ export class ResourceAccessService {
       await this.authorizeOne(name, request, resources);
     }
     return resources;
+  }
+
+  /** `null` when a guest may not. Only a course has anything a guest may use. */
+  async authorizeGuest(
+    source: AccessSources['courses'],
+    required: readonly RoutePermission[],
+    params: Record<string, unknown>,
+  ): Promise<LoadedResources | null> {
+    const id = this.readParam(source.param, params);
+    const { resolve, policy, notFound } = this.definitions.courses;
+    const course = isUUID(id) ? await resolve(id, null, source) : null;
+    if (!course) throw new AppException(notFound(source));
+
+    const granted = policy(course);
+    return required.every((permission) => granted.includes(permission))
+      ? { courses: course }
+      : null;
   }
 
   private async authorizeOne<R extends ResourceName>(
@@ -112,13 +131,7 @@ export class ResourceAccessService {
     source: AccessSources[ResourceName],
     { params, body, user }: AccessRequest,
   ): unknown {
-    if ('param' in source) {
-      const id = params[source.param];
-      if (typeof id !== 'string') {
-        throw new Error(`The route has no "${source.param}" path param`);
-      }
-      return id;
-    }
+    if ('param' in source) return this.readParam(source.param, params);
 
     const id = (body as Record<string, unknown> | undefined)?.[source.body];
     if (id !== undefined && id !== null) return id;
@@ -126,5 +139,13 @@ export class ResourceAccessService {
       throw new AppException(ErrorCode.FORBIDDEN);
     }
     return null;
+  }
+
+  private readParam(name: string, params: Record<string, unknown>): string {
+    const id = params[name];
+    if (typeof id !== 'string') {
+      throw new Error(`The route has no "${name}" path param`);
+    }
+    return id;
   }
 }

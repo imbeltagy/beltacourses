@@ -48,10 +48,18 @@ export type AuthorizedRequest = Request & {
 type PublicAuthOptions = {
   public: true;
   roles?: never;
-  permissions?: never;
-  access?: never;
   ignore_email_confirmation?: never;
-};
+} & (
+  | { permissions?: never; access?: never }
+  /**
+   * Open to anyone the resource's policy grants to a guest, such as a demo lecture.
+   * Everyone else needs a session, as on a private route.
+   */
+  | {
+      permissions: RoutePermission | readonly RoutePermission[];
+      access: Required<Pick<AccessOptions, 'courses'>>;
+    }
+);
 
 type SignedInAuthOptions = {
   /** Lets an unconfirmed user in: every main role, or only the listed ones. */

@@ -29,6 +29,8 @@ model AcademyMember {
   joined_at  DateTime  @default(now())
   deleted_at DateTime?
 
+  profit_share Int? // percent
+
   @@unique([academy_id, user_id])
   @@index([user_id])
   @@map("academy_members")
@@ -43,6 +45,8 @@ model AcademyInvitation {
   token_hash String                  @unique
   status     AcademyInvitationStatus @default(pending)
   expires_at DateTime
+
+  profit_share Int? // percent, for a teacher
 
   academy_id String
   academy    Academy @relation(fields: [academy_id], references: [id], onDelete: Cascade)

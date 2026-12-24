@@ -5,6 +5,7 @@ import AcademyMemberLeft from "./academy-member-left.tsx";
 import AcademyMemberRemoved from "./academy-member-removed.tsx";
 import AccountCreated from "./account-created.tsx";
 import LoginNotification from "./login-notification.tsx";
+import ProfitShare from "./profit-share.tsx";
 import ResetPassword from "./reset-password.tsx";
 import VerifyEmail from "./verify-email.tsx";
 
@@ -16,6 +17,7 @@ export const templates = {
   "academy-invitation": AcademyInvitation,
   "academy-member-removed": AcademyMemberRemoved,
   "academy-member-left": AcademyMemberLeft,
+  "profit-share": ProfitShare,
   "login-notification": LoginNotification,
 } satisfies Record<string, ComponentType<EmailProps & { logoUrl: string }>>;
 

@@ -6,7 +6,7 @@ import { academyMemberRow, fileRow, userRow } from '../../helpers/rows';
 const mapOne = (row: AcademyMemberWithUser, viewer: AcademyRole | null) => {
   const { data } = AcademyMemberMapper.toListDto(
     { data: [row], meta: { total: 1, page: 1, limit: 20 } },
-    viewer,
+    { id: 'viewer', role: viewer },
   );
   return JSON.parse(JSON.stringify(data[0])) as unknown;
 };
@@ -35,6 +35,7 @@ describe('AcademyMemberMapper', () => {
     (viewer) => {
       expect(mapOne(row, viewer)).toEqual({
         ...visibleToAll,
+        profit_share: null,
         role: 'teacher',
         status: 'left',
         left_at: '2026-09-01T00:00:00.000Z',
@@ -47,5 +48,23 @@ describe('AcademyMemberMapper', () => {
       status: 'active',
       left_at: null,
     });
+  });
+
+  it('shows a teacher no share but their own', () => {
+    const { data } = AcademyMemberMapper.toListDto(
+      {
+        data: [
+          academyMemberRow({ user_id: 'viewer', profit_share: 30 }),
+          academyMemberRow({ user_id: 'other', profit_share: 50 }),
+        ],
+        meta: { total: 2, page: 1, limit: 20 },
+      },
+      { id: 'viewer', role: AcademyRole.teacher },
+    );
+
+    expect(data[0]?.profit_share).toBe(30);
+    expect(JSON.parse(JSON.stringify(data[1]))).not.toHaveProperty(
+      'profit_share',
+    );
   });
 });

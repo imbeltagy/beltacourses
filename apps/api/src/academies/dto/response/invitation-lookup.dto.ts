@@ -39,6 +39,14 @@ export class InvitationLookupResponseDto {
   @Expose()
   role: InvitableRole;
 
+  @ApiProperty({
+    nullable: true,
+    type: 'integer',
+    description: "The proposed percent of a sale, for a teacher's invitation.",
+  })
+  @Expose()
+  profit_share: number | null;
+
   @ApiProperty({ description: 'Whether the invited email has an account.' })
   @Expose()
   has_account: boolean;

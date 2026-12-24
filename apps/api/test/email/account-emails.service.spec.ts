@@ -171,4 +171,22 @@ describe('AccountEmailsService', () => {
       service.sendAcademyMemberRemoved(student, 'Belta Academy', 'en'),
     ).resolves.toBeUndefined();
   });
+
+  it('tells a teacher their new share', async () => {
+    await service.sendProfitShare(
+      student,
+      { academyName: 'Belta Academy', profitShare: 40 },
+      'en',
+    );
+
+    expect(emailService.send).toHaveBeenCalledWith('profit-share', {
+      to: 'j@x.com',
+      locale: 'en',
+      variables: {
+        name: 'Jane',
+        academyName: 'Belta Academy',
+        profitShare: 40,
+      },
+    });
+  });
 });

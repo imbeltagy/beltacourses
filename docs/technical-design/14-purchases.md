@@ -1,7 +1,8 @@
 # Purchases
 
 - **Implements:** `012`, `015`, `038`, and the split of `024`, without money movement
-- **Status:** Accepted, being built. Stripe (T-011) and the ledger (T-009) come later.
+- **Status:** Accepted, being built. Only the platform fees are built. Stripe (T-011) and the
+  ledger (T-009) come later.
 - **Builds on:** [09](./09-finance-service.md), [12](./12-services-and-modules.md), [13](./13-courses.md)
 
 One module, `apps/api/src/purchases`.
@@ -15,6 +16,12 @@ One module, `apps/api/src/purchases`.
   `decided_by?`, `decided_at?`.
 - `platform_fees`: one row per seller type (`teacher`, `academy`) with `percent`.
 - A partial unique index allows one `pending` or `completed` purchase per student and course.
+
+## Platform fees
+
+`GET /platform-fees` (`fees:read`) and `PATCH /platform-fees` (`fees:update`), for admins. The migration starts both
+rows at 20. A percent is a whole number from 0 to 100, as a teacher share is: the stories ask for no fractions, and a
+split of cents then rounds only once per part. A finer percent is a migration to a decimal column.
 
 ## Split
 
