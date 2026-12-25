@@ -44,7 +44,7 @@ export function Navbar({
         className,
       )}
     >
-      <div className={cn("shrink-0", mini ? "p-2" : "ps-3 pe-4 pt-2")}>
+      <div className={cn("shrink-0", mini ? "p-2" : "ps-3 pe-4 pt-3 pb-4")}>
         {mini ? (
           <Logo
             src={imgUrl("/assets/logo/logo-sm.png")}
