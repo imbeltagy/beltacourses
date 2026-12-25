@@ -50,6 +50,19 @@ export class CourseDetailsResponseDto extends CourseResponseDto {
   @Expose()
   intro_video_id: string | null;
 
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    format: 'date-time',
+    description: 'The last time it was published. `null` for a draft.',
+  })
+  @Expose()
+  published_at: Date | null;
+
+  @ApiProperty({ nullable: true, type: String, format: 'date-time' })
+  @Expose()
+  closed_at: Date | null;
+
   @ApiProperty({ type: [ModuleOutlineDto], description: 'In order.' })
   @Expose()
   @Type(() => ModuleOutlineDto)

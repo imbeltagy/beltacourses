@@ -8,11 +8,13 @@ import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { Link, useRouter } from "@repo/frontend/i18n/navigation";
 import { useCompleteLecture } from "../../../../api/hooks/learning/complete-lecture-hook";
 import { useUndoLecture } from "../../../../api/hooks/learning/undo-lecture-hook";
+import { useIsMounted } from "../../../../hooks/use-is-mounted";
 import { useSubmitOnce } from "../../../../hooks/use-submit-once";
 import type { LearnCourse } from "../../../../types/api/learn-course";
 import type { CourseProgress } from "../../../../types/api/learning";
 import {
   lecturePath,
+  lectureState,
   placedLectures,
   type PlacedLecture,
 } from "../../../../utils/course-lectures";
@@ -33,6 +35,7 @@ export function OpenLecture({
   const router = useRouter();
   const complete = useCompleteLecture(course.id);
   const undo = useUndoLecture(course.id);
+  const isMounted = useIsMounted();
   const [hasEnded, setHasEnded] = useState(false);
   const lectures = placedLectures(course);
   const index = lectures.findIndex(({ id }) => id === lecture.id);
@@ -42,10 +45,16 @@ export function OpenLecture({
   const answer = complete.data ?? undo.data;
 
   const completeAndContinue = useSubmitOnce(async () => {
+    undo.reset();
     const result = await complete.mutateAsync(lecture.id);
-    if (result.success && next) {
-      router.push(lecturePath(course.id, next.id));
-    }
+    if (!result.success || !next || !isMounted()) return;
+
+    // A completed demo opens nothing, so what comes after it can still be locked.
+    const target =
+      lectureState(next, result.data) === "locked"
+        ? result.data.next_lecture
+        : next;
+    if (target) router.push(lecturePath(course.id, target.id));
   });
 
   return (
@@ -95,7 +104,10 @@ export function OpenLecture({
               <Button
                 variant="tertiary"
                 isPending={undo.isPending}
-                onPress={() => undo.mutate(lecture.id)}
+                onPress={() => {
+                  complete.reset();
+                  undo.mutate(lecture.id);
+                }}
               >
                 {t("undo")}
               </Button>

@@ -9,7 +9,7 @@ export function useCompletePurchase() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: string) => completePurchaseAction(input),
+    mutationFn: (purchaseId: string) => completePurchaseAction(purchaseId),
     // A refused request can also mean that the page is out of date.
     onSettled: () => refreshPurchases(queryClient),
   });

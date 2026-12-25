@@ -23,16 +23,16 @@
 pnpm install
 ```
 
-This will automatically trigger this command after finish:
+Then generate the two database clients:
 
-```
+```sh
 pnpm dlx turbo run db:generate
 ```
 
 `@repo/db` (like `@repo/backend` and the `@repo/frontend*` packages) is consumed as raw TypeScript
 source, not a compiled package — apps bundle it themselves. `db:generate`
 still has to run first though: it's Prisma codegen (into the gitignored
-`packages/database/generated/`), not a package build, and both `@repo/db`'s
+`packages/database/generated/` and `apps/uploads/generated/`), not a package build, and both `@repo/db`'s
 source and anything importing it need that generated client to exist.
 
 ## Run for development
@@ -43,8 +43,12 @@ Start the database:
 docker compose up -d
 ```
 
-Copy every app's `.env.example` to `.env`. Apply the migrations of both databases. Repeat this after every pull
-or branch change that adds one, or an app answers with "The table does not exist in the current database":
+Copy every `.env.example` to `.env`, also those of `packages/database` and `packages/frontend/emails`, and fill in
+the empty values. `ACCESS_TOKEN_SECRET` and `UPLOADS_APP_TOKEN_SECRET` must be the same in `apps/api` and
+`apps/uploads`, and the `PASSWORD_SALT*` values the same in `packages/database` and `apps/api`.
+
+Apply the migrations of both databases. Repeat this after every pull or branch change that adds one, or an app
+answers with "The table does not exist in the current database":
 
 ```sh
 pnpm --filter uploads run db:deploy
@@ -53,6 +57,12 @@ pnpm --filter @repo/db run db:deploy
 
 A database that already holds uploaded files needs one more step between the two, once:
 [moving the files](./docs/technical-design/05-file-upload.md#moving-the-files-out-of-the-apis-database).
+
+Add the first admin and the demo users, once:
+
+```sh
+pnpm --filter @repo/db run db:seed
+```
 
 Start the apps:
 
@@ -70,6 +80,7 @@ pnpm dlx turbo run dev
 | **3001** | `apps/client` — the public Next.js frontend. |
 | **3002** | `apps/admin` — the staff control panel.      |
 | **3003** | Prisma Studio (`@repo/db`'s `dev` script).   |
+| **3004** | `apps/files` — the static images.            |
 | **3005** | `apps/uploads` — the upload service.         |
 
 Both frontends read the API's location from `NEXT_PUBLIC_API_BASE_URL` and the upload service's from

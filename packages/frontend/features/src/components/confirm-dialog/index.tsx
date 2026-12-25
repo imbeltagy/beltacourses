@@ -9,6 +9,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel,
+  confirmVariant = "danger",
   isOpen,
   isPending,
   onClose,
@@ -19,6 +20,7 @@ export function ConfirmDialog({
   confirmLabel: string;
   /** Defaults to "Cancel". */
   cancelLabel?: string;
+  confirmVariant?: "danger" | "primary";
   isOpen: boolean;
   isPending: boolean;
   onClose: () => void;
@@ -39,7 +41,11 @@ export function ConfirmDialog({
         <Button variant="tertiary" isDisabled={isPending} onPress={onClose}>
           {cancelLabel ?? t("cancel")}
         </Button>
-        <Button variant="danger" isPending={isPending} onPress={onConfirm}>
+        <Button
+          variant={confirmVariant}
+          isPending={isPending}
+          onPress={onConfirm}
+        >
           {confirmLabel}
         </Button>
       </Modal.Footer>

@@ -14,14 +14,24 @@ import { Dialog } from "../dialog";
 /** A dialog around an edit form. Its children are the fields. */
 export function EditDialog<TFieldValues extends FieldValues>({
   title,
+  description,
   size = "lg",
+  submitLabel,
+  submitVariant = "primary",
+  isUploading = false,
   form,
   onSubmit,
   onClose,
   children,
 }: {
   title: string;
+  description?: string;
   size?: "lg" | "xl";
+  /** Defaults to "Save changes". */
+  submitLabel?: string;
+  submitVariant?: "primary" | "danger";
+  /** Saving waits for the uploads of the fields. */
+  isUploading?: boolean;
   form: UseFormReturn<TFieldValues>;
   onSubmit: React.ComponentProps<"form">["onSubmit"];
   onClose: () => void;
@@ -34,6 +44,7 @@ export function EditDialog<TFieldValues extends FieldValues>({
   return (
     <Dialog
       title={title}
+      description={description}
       size={size}
       isOpen
       isPending={isSubmitting}
@@ -57,9 +68,10 @@ export function EditDialog<TFieldValues extends FieldValues>({
           type="submit"
           form={formId}
           isPending={isSubmitting}
-          isDisabled={!isDirty}
+          variant={submitVariant}
+          isDisabled={!isDirty || isUploading}
         >
-          {t("saveChanges")}
+          {submitLabel ?? t("saveChanges")}
         </Button>
       </Modal.Footer>
     </Dialog>

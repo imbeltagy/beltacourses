@@ -326,7 +326,11 @@ apps/admin/src/app/
     ├── users/page.tsx         → pages/admin/users (also users/new and users/[id])
     ├── groups/page.tsx        → pages/admin/groups (also groups/new and groups/[id])
     ├── academies/page.tsx     → pages/admin/academies
-    └── academies/[id]/page.tsx  → pages/admin/academy-details
+    ├── academies/[id]/page.tsx  → pages/admin/academy-details
+    ├── courses/page.tsx       → pages/admin/courses
+    ├── courses/[id]/page.tsx  → pages/admin/course-details
+    ├── purchases/page.tsx     → pages/admin/purchases
+    └── refunds/page.tsx       → pages/admin/refunds
 ```
 
 `apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
@@ -380,7 +384,7 @@ packages/frontend/features/src/         @repo/frontend-features
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
 ├── utils/                can-write-courses, file-size, is-accepted-image, price, localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
-└── hooks/                use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label, use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
+└── hooks/                use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label, use-author-label, use-student-label, use-status-actions, use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 
 ## The page triad

@@ -61,6 +61,9 @@ export type CourseDetails = Course & {
   empty_lecture_ids: string[];
   introduction: string | null;
   intro_video_id: string | null;
+  /** The last time. `null` for a draft. */
+  published_at: string | null;
+  closed_at: string | null;
   modules: OutlineModule[];
   permissions: Permission[];
 };

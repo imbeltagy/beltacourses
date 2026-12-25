@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { LoginRequest } from "../../../types/api/auth";
 import { loginModeratorAction } from "../../actions/auth/login-moderator-action";
-import { queryKeys } from "../../query-keys";
+import { startSession } from "./start-session";
 
 /** Resolves to the action's result; a failed login is `success: false`, not a throw. */
 export function useLoginModerator() {
@@ -12,11 +12,7 @@ export function useLoginModerator() {
   return useMutation({
     mutationFn: (data: LoginRequest) => loginModeratorAction(data),
     onSuccess: (result) => {
-      if (result.success) {
-        void queryClient.invalidateQueries({
-          queryKey: queryKeys.users.current(),
-        });
-      }
+      if (result.success) startSession(queryClient);
     },
   });
 }

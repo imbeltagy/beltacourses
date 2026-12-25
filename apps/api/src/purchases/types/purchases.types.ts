@@ -1,4 +1,5 @@
 import type { Prisma, Purchase } from '@repo/db';
+import type { NamedRef } from '../../courses/types/courses.types';
 import type { SoldCourse } from '../../courses/types/learning.types';
 
 export type Split = {
@@ -33,7 +34,7 @@ export type PurchaseWithRequests = Prisma.PurchaseGetPayload<{
 }>;
 
 export const REFUND_REQUEST_INCLUDE = {
-  purchase: true,
+  purchase: { include: PURCHASE_INCLUDE },
 } as const satisfies Prisma.RefundRequestInclude;
 
 export type RefundRequestWithPurchase = Prisma.RefundRequestGetPayload<{
@@ -43,7 +44,13 @@ export type RefundRequestWithPurchase = Prisma.RefundRequestGetPayload<{
 /** The buyer sees what was sold and by whom. */
 export type MyPurchase = PurchaseWithRequests & SoldCourse;
 
-/** Staff see who bought. `null` when the account was deleted. */
-export type WithStudent<T> = T & {
-  student: { id: string; name: string | null };
+/** Staff see who bought too. */
+export type StaffPurchase = MyPurchase & { student: NamedRef };
+
+export type StaffRefundRequest = Omit<RefundRequestWithPurchase, 'purchase'> & {
+  purchase: StaffPurchase;
+};
+
+export type StaffRefundRequestDetails = StaffRefundRequest & {
+  progress_percent: number;
 };

@@ -1,7 +1,7 @@
 # Purchases
 
 - **Implements:** `012`, `015`, `038`, and the split of `024`, without money movement
-- **Status:** Accepted. The API and the client pages are built; the admin pages are not. Stripe (T-011) and the ledger (T-009) come later.
+- **Status:** Accepted. The API, the client pages and the admin pages are built. Stripe (T-011) and the ledger (T-009) come later.
 - **Builds on:** [09](./09-finance-service.md), [12](./12-services-and-modules.md), [13](./13-courses.md)
 
 One module, `apps/api/src/purchases`.
@@ -68,6 +68,16 @@ T-011 must give the Stripe session the same 30 minutes, and accept a payment con
 | `GET /purchases`, `GET /purchases/:id`        | admins, `purchases:read`      |
 | `GET /refund-requests`, `GET …/:id`           | admins, `refunds:read`        |
 | `POST /refund-requests/:id/approve`, `reject` | admins, `refunds:decide`      |
+
+## Admin pages
+
+- `/purchases` (`purchases:read`) lists the sales, with the stored split in a drawer. `/refunds` (`refunds:read`) has a
+  tab per status, and deciding needs `refunds:decide`.
+- An approval says only that the student loses the course and the purchase is marked as refunded.
+- When another admin was faster (`REFUND_ALREADY_DECIDED`), the drawer closes and the lists are loaded again.
+- Staff get the thumbnail, the names of the sellers and the status of the latest refund request, as a buyer does. The
+  search takes a course title or a purchase number (`BC-7` or `7`), and `created_from` and `created_to` are whole days
+  in UTC, as the dates are shown.
 
 ## Rules of the build
 

@@ -9,8 +9,7 @@ export function toAcademyAccess(admin: CurrentUser): AcademyAccess {
 
   return {
     canEdit: can("academies:update"),
-    // The admin app lists courses on their own page.
-    canReadCourses: false,
+    canReadCourses: can("courses:read"),
     canReadMembers: can("academies:read_members"),
     canReadMemberDetails: true,
     canReadInvitations: can("academies:read_invitations"),

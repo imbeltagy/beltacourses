@@ -71,6 +71,19 @@ async function exists(client: Client, table: string): Promise<boolean> {
   return rows[0]?.found === true;
 }
 
+async function hasColumn(
+  client: Client,
+  table: string,
+  column: string,
+): Promise<boolean> {
+  const { rowCount } = await client.query(
+    `SELECT 1 FROM information_schema.columns
+     WHERE table_schema = current_schema() AND table_name = $1 AND column_name = $2`,
+    [table, column],
+  );
+  return rowCount === 1;
+}
+
 async function copy(from: Client, to: Client): Promise<number> {
   const select = COLUMNS.map((c) => (AS_TEXT.has(c) ? `${c}::text` : c));
   const values = COLUMNS.map((c, i) => {
@@ -116,6 +129,11 @@ async function main(): Promise<void> {
     if (!(await exists(from, 'files'))) {
       report('The API database has no `files` table: nothing to copy.');
       return;
+    }
+    if (!(await hasColumn(from, 'files', 'purge_claimed_at'))) {
+      throw new Error(
+        'The API database misses migrations from before this move: run `pnpm --filter @repo/db run db:deploy`. It applies them, stops at the move and says what to run next.',
+      );
     }
     if (!(await exists(to, 'files'))) {
       throw new Error(

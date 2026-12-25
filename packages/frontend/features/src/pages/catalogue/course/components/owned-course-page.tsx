@@ -6,8 +6,13 @@ import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { useGetCourseProgress } from "../../../../api/hooks/learning/get-course-progress-hook";
 import { CourseProgressBar } from "../../../../components/course-progress-bar";
+import { useDateLabel } from "../../../../hooks/use-date-label";
 import type { LearnCourse } from "../../../../types/api/learn-course";
-import type { CourseProgress } from "../../../../types/api/learning";
+import type {
+  CourseProgress,
+  CourseViewer,
+  ViewerPurchase,
+} from "../../../../types/api/learning";
 import { errorCode } from "../../../../utils/action-error";
 import { lecturePath, placedLectures } from "../../../../utils/course-lectures";
 import { localizeError } from "../../../../utils/localize-error";
@@ -20,14 +25,15 @@ import { ManageCourse } from "./manage-course";
 /** The course for someone who has it: the owner with their progress, or its writer. */
 export function OwnedCoursePage({
   course,
-  isOwner,
+  viewer,
 }: {
   course: LearnCourse;
-  isOwner: boolean;
+  /** `null` for a guest. */
+  viewer: CourseViewer | null;
 }) {
   const tErrors = useTranslations("errors");
   const { data: progress, error } = useGetCourseProgress(course.id, {
-    enabled: isOwner,
+    enabled: !!viewer?.owned,
   });
   const code = errorCode(error);
 
@@ -53,10 +59,14 @@ export function OwnedCoursePage({
           <CourseOwner course={course} />
         </div>
         <aside className="order-first flex flex-col gap-3 rounded-2xl border p-4 lg:order-none">
-          {!isOwner ? (
+          {!viewer?.owned ? (
             <ManageCourse courseId={course.id} />
           ) : progress ? (
-            <ProgressSummary course={course} progress={progress} />
+            <ProgressSummary
+              course={course}
+              progress={progress}
+              purchase={viewer.purchase}
+            />
           ) : (
             !code && <Skeleton className="h-32 w-full" />
           )}
@@ -69,11 +79,14 @@ export function OwnedCoursePage({
 function ProgressSummary({
   course,
   progress: { percent, next_lecture },
+  purchase,
 }: {
   course: LearnCourse;
   progress: CourseProgress;
+  purchase: ViewerPurchase | null;
 }) {
   const t = useTranslations("learning");
+  const label = useDateLabel();
   const [first] = placedLectures(course);
   const target = next_lecture?.id ?? first?.id;
 
@@ -98,12 +111,19 @@ function ProgressSummary({
               : t("continueLearning")}
         </Link>
       )}
-      <Link
-        href={withQuery("/purchases", { search: course.title })}
-        className={buttonVariants({ variant: "tertiary", size: "sm" })}
-      >
-        {t("viewPurchase")}
-      </Link>
+      {purchase?.completed_at && (
+        <div className="border-separator flex flex-col items-start gap-2 border-t pt-3">
+          <p className="text-muted text-sm">
+            {t("boughtOn", { date: label.date(purchase.completed_at) })}
+          </p>
+          <Link
+            href={withQuery("/purchases", { purchase: purchase.id })}
+            className={buttonVariants({ variant: "tertiary", size: "sm" })}
+          >
+            {t("viewPurchase")}
+          </Link>
+        </div>
+      )}
     </>
   );
 }

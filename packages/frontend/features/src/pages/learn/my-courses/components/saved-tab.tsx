@@ -1,51 +1,32 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Button, Skeleton } from "@repo/frontend/ui";
-import { ErrorAlert } from "@repo/frontend/components/error-alert";
-import type { useListSavedCourses } from "../../../../api/hooks/learning/list-saved-courses-hook";
+import { useListSavedCourses } from "../../../../api/hooks/learning/list-saved-courses-hook";
 import {
   CourseCard,
   WIDE_COURSE_GRID,
 } from "../../../../components/course-card";
-import { errorCode } from "../../../../utils/action-error";
-import { localizeError } from "../../../../utils/localize-error";
+import { InfiniteList } from "../../../../components/infinite-list";
 import { EmptyCourses } from "./empty-courses";
 
 export function SavedTab({
-  list: { data, error, refetch },
+  savedIds,
 }: {
-  list: ReturnType<typeof useListSavedCourses>;
+  /** A course whose heart was just pressed leaves the list at once. */
+  savedIds: string[] | undefined;
 }) {
   const t = useTranslations("myCourses");
-  const tCommon = useTranslations("common");
-  const tErrors = useTranslations("errors");
-  const code = errorCode(error);
-
-  if (!data && code) {
-    return (
-      <div className="flex flex-col items-center gap-3">
-        <ErrorAlert
-          message={localizeError(tErrors, code, "listSavedCourses")}
-        />
-        <Button variant="outline" onPress={() => void refetch()}>
-          {tCommon("tryAgain")}
-        </Button>
-      </div>
-    );
-  }
-  if (!data) return <Skeleton className="h-64 w-full" />;
-  if (data.length === 0) {
-    return <EmptyCourses title={t("noSavedTitle")} body={t("noSavedBody")} />;
-  }
+  const list = useListSavedCourses();
+  const courses = savedIds
+    ? list.data?.filter(({ id }) => savedIds.includes(id))
+    : list.data;
 
   return (
-    <ul className={WIDE_COURSE_GRID}>
-      {data.map((course) => (
-        <li key={course.id}>
-          <CourseCard course={course} />
-        </li>
-      ))}
-    </ul>
+    <InfiniteList
+      list={{ ...list, data: courses }}
+      renderItem={(course) => <CourseCard course={course} />}
+      className={WIDE_COURSE_GRID}
+      empty={<EmptyCourses title={t("noSavedTitle")} body={t("noSavedBody")} />}
+    />
   );
 }

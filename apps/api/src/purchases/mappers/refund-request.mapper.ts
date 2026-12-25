@@ -5,9 +5,9 @@ import { ListRefundRequestsResponseDto } from '../dto/response/list-refund-reque
 import { RefundRequestDetailsResponseDto } from '../dto/response/refund-request-details.dto';
 import { RefundRequestResponseDto } from '../dto/response/refund-request.dto';
 import type {
-  ListedRefundRequest,
-  RefundRequestDetails,
-} from '../modules/refunds/refunds.service';
+  StaffRefundRequest,
+  StaffRefundRequestDetails,
+} from '../types/purchases.types';
 
 const OPTIONS = { excludeExtraneousValues: true };
 
@@ -17,20 +17,14 @@ export class RefundRequestMapper {
   }
 
   static toListDto(
-    page: Paginated<ListedRefundRequest>,
+    page: Paginated<StaffRefundRequest>,
   ): ListRefundRequestsResponseDto {
     return plainToInstance(ListRefundRequestsResponseDto, page, OPTIONS);
   }
 
   static toDetailsDto(
-    request: RefundRequestDetails,
+    request: StaffRefundRequestDetails,
   ): RefundRequestDetailsResponseDto {
-    // The student is part of the request here, not of its purchase.
-    const { purchase, student } = request;
-    return plainToInstance(
-      RefundRequestDetailsResponseDto,
-      { ...request, purchase: { ...purchase, student } },
-      OPTIONS,
-    );
+    return plainToInstance(RefundRequestDetailsResponseDto, request, OPTIONS);
   }
 }

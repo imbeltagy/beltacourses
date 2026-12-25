@@ -11,9 +11,13 @@ import { PageWrapper } from "../../../components/page-wrapper";
 import { UserAvatar } from "../../../components/user-avatar";
 import { DATE_FORMAT } from "../../../configs/formats";
 import { NARROW_PAGE_WIDTH } from "../../../configs/page-width";
+import { canWriteCourses } from "../../../utils/can-write-courses";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
 import { EditProfileDialog } from "./edit-profile-dialog";
+import { PurchasedRow } from "./purchased-row";
+import { SavedRow } from "./saved-row";
+import { TeachingRow } from "./teaching-row";
 
 export function ProfileContent() {
   const t = useTranslations("profile");
@@ -74,6 +78,10 @@ export function ProfileContent() {
           />
         </dl>
       </DetailsCard>
+      {/* The API lists these two only for a confirmed email. */}
+      {user.confirmed && canWriteCourses(user) && <TeachingRow />}
+      {user.confirmed && user.role === "student" && <PurchasedRow />}
+      {user.role === "student" && <SavedRow />}
     </PageWrapper>
   );
 }

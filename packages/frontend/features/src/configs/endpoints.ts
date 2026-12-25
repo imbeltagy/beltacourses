@@ -136,6 +136,7 @@ export const deleteUploadByIdEndpoint = (id: string) =>
 
 // Courses
 export const postCreateCourseEndpoint = () => `${apiBaseUrl}/courses`;
+export const getCoursesListEndpoint = () => `${apiBaseUrl}/courses`;
 export const getMyCoursesEndpoint = () => `${apiBaseUrl}/courses/mine`;
 export const getAcademyCoursesEndpoint = (academyId: string) =>
   `${apiBaseUrl}/academies/${academyId}/courses`;
@@ -190,6 +191,18 @@ export const getCatalogueAcademiesEndpoint = () =>
 export const getCatalogueAcademyEndpoint = (academyId: string) =>
   `${apiBaseUrl}/catalogue/academies/${academyId}`;
 
+// Purchases and refunds (admin)
+export const getStaffPurchasesEndpoint = () => `${apiBaseUrl}/purchases`;
+export const getStaffPurchaseEndpoint = (purchaseId: string) =>
+  `${apiBaseUrl}/purchases/${purchaseId}`;
+export const getRefundRequestsEndpoint = () => `${apiBaseUrl}/refund-requests`;
+export const getRefundRequestEndpoint = (requestId: string) =>
+  `${apiBaseUrl}/refund-requests/${requestId}`;
+export const postApproveRefundEndpoint = (requestId: string) =>
+  `${apiBaseUrl}/refund-requests/${requestId}/approve`;
+export const postRejectRefundEndpoint = (requestId: string) =>
+  `${apiBaseUrl}/refund-requests/${requestId}/reject`;
+
 // Platform fees and profit shares
 export const getPlatformFeesEndpoint = () => `${apiBaseUrl}/platform-fees`;
 export const patchPlatformFeesEndpoint = () => `${apiBaseUrl}/platform-fees`;
@@ -213,6 +226,8 @@ export const postRefundRequestEndpoint = (purchaseId: string) =>
 export const getCourseViewerEndpoint = (courseId: string) =>
   `${apiBaseUrl}/courses/${courseId}/viewer`;
 export const getSavedCoursesEndpoint = () => `${apiBaseUrl}/saved-courses`;
+export const getSavedCourseIdsEndpoint = () =>
+  `${apiBaseUrl}/saved-courses/ids`;
 export const putSavedCourseEndpoint = (courseId: string) =>
   `${apiBaseUrl}/saved-courses/${courseId}`;
 export const deleteSavedCourseEndpoint = (courseId: string) =>

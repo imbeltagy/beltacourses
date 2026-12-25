@@ -46,11 +46,15 @@ src/
 ├── configs/             endpoints and other per-feature constants
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps,
 │                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page,
+│                        `data-table` is a table whose header stays for errors and empty lists,
+│                        `details-drawer` shows one row beside its list, `more-menu` holds the actions without a button,
+│                        `table-date-range` keeps two days in the URL,
 │                        `image-field` and `video-field` upload on pick (`video-field/upload/` sends a video in
 │                        parts with Uppy, without React), `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
 └── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label,
+                         use-author-label, use-student-label, use-status-actions,
                          use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email
 ```
@@ -94,13 +98,12 @@ tokens. `layout/auth-provider` hydrates `useAuthStore` from the access cookie;
 `layout/email-confirmation-gate` shows the "Confirm your email" page instead of the app
 to users who can do nothing until they confirm.
 
+`types/api/` mirrors the API's wire shapes. These are hand-written rather than
+generated from the OpenAPI schema for now; if that becomes a drift problem the
+generator is the fix, not looser types.
+
 ### Buying and learning
 
 Public pages ask about the signed-in user only when `components/session` says there is one; `MainLayout` sets it.
 `useLearnCourse` reads the public course and falls back to the management view, which an owner can still read once
-a course is closed. The API says which courses are saved only by listing them, so `useListSavedCourses` reads the
-whole list once and every heart looks in it.
-
-`types/api/` mirrors the API's wire shapes. These are hand-written rather than
-generated from the OpenAPI schema for now; if that becomes a drift problem the
-generator is the fix, not looser types.
+a course is closed. Every heart looks in the one answer of `useGetSavedCourseIds`.
