@@ -190,6 +190,7 @@ export class UploadRequests {
       }
       await wait(delay);
       await backOnline();
+      if (this.isStopped) throw new UploadError(result.error);
     }
   }
 }

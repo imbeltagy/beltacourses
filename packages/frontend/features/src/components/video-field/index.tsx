@@ -136,7 +136,7 @@ export function VideoField({
           unfinished={video.unfinished}
           needsFile={video.needsFile}
           onContinue={thenFocusGroup(video.resumeUnfinished)}
-          onDiscard={thenFocusGroup(video.cancel)}
+          onDiscard={thenFocusGroup(() => void video.discardUnfinished())}
           onFile={video.pickAgain}
         />
       )}

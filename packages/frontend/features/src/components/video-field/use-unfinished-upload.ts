@@ -16,6 +16,7 @@ export function useUnfinishedUpload(userId: string | undefined, form: string) {
     upload: StoredUpload;
     isElsewhere: boolean;
   }>();
+  const [looks, setLooks] = useState(0);
   const { data, error, isPending } = useGetUpload(
     found && !found.isElsewhere ? found.upload.id : undefined,
   );
@@ -43,7 +44,7 @@ export function useUnfinishedUpload(userId: string | undefined, form: string) {
     look(userId).catch(() => undefined);
 
     return () => controller.abort();
-  }, [userId, form]);
+  }, [userId, form, looks]);
 
   const expiredId = isExpired ? found?.upload.id : undefined;
   useEffect(() => {
@@ -64,5 +65,7 @@ export function useUnfinishedUpload(userId: string | undefined, form: string) {
           }
         : undefined,
     hide: () => setFound(undefined),
+    /** For when another tab may have taken the upload since. */
+    lookAgain: () => setLooks((count) => count + 1),
   };
 }

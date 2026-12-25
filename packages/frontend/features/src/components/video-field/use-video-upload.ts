@@ -9,6 +9,7 @@ import { useGetCurrentUser } from "../../api/hooks/users/get-current-user-hook";
 import { VIDEO_MAX_BYTES, VIDEO_TYPES } from "../../configs/courses";
 import { KEPT_FILE_MAX_BYTES } from "../../configs/uploads";
 import type { UploadedVideo } from "../../types/api/storage";
+import { localizeError } from "../../utils/localize-error";
 import type { VideoValue } from "./types";
 import type {
   ResumableUpload,
@@ -20,7 +21,7 @@ import {
   type StoredUpload,
   storeUpload,
 } from "./upload/stored-upload";
-import { takeUploadLock } from "./upload/upload-lock";
+import { isUploadLocked, takeUploadLock } from "./upload/upload-lock";
 import { useUnfinishedUpload } from "./use-unfinished-upload";
 
 export type ActiveUpload = Omit<UploadProgress, "status"> & {
@@ -57,10 +58,11 @@ export function useVideoUpload({
   onUploadingChange: (isUploading: boolean) => void;
 }) {
   const t = useTranslations("courses.upload");
+  const tErrors = useTranslations("errors");
   const { data: user } = useGetCurrentUser();
   const { mutateAsync: startUpload } = useStartUpload();
   const { mutate: cancelUpload } = useCancelUpload();
-  const { unfinished, hide } = useUnfinishedUpload(user?.id, form);
+  const { unfinished, hide, lookAgain } = useUnfinishedUpload(user?.id, form);
   const [active, setActive] = useState<ActiveUpload>();
   const [refusal, setRefusal] = useState<string>();
   const [needsFile, setNeedsFile] = useState(false);
@@ -120,16 +122,17 @@ export function useVideoUpload({
       // The code may not load without a connection.
       loadSender().catch(() => undefined),
     ]);
-    if (!release || !Sender || attempt !== attemptRef.current) {
+    if (attempt !== attemptRef.current) {
       release?.();
-      if (!Sender && file) {
-        setActive({
-          file,
-          status: "failed",
-          loaded: 0,
-          error: ClientErrorCode.NETWORK_ERROR,
-        });
-      }
+      return;
+    }
+    if (!release) {
+      lookAgain();
+      return;
+    }
+    if (!Sender) {
+      release();
+      failToLoad(upload, { file, isNew });
       return;
     }
 
@@ -163,6 +166,30 @@ export function useVideoUpload({
     sender.start(sent);
   }
 
+  function failToLoad(
+    upload: StoredUpload,
+    { file, isNew }: { file?: File; isNew?: boolean },
+  ) {
+    const error = ClientErrorCode.NETWORK_ERROR;
+    if (!file || !isNew) {
+      setRefusal(localizeError(tErrors, error, "uploadFile"));
+      return;
+    }
+    // "Try again" starts a new one.
+    forget(upload.id);
+    cancelUpload(upload.id);
+    setActive({ file, status: "failed", loaded: 0, error });
+  }
+
+  /** Another tab may have gone on with the unfinished upload since this one looked. */
+  async function isTaken(): Promise<boolean> {
+    if (!canContinue || !(await isUploadLocked(unfinished.upload.id))) {
+      return false;
+    }
+    lookAgain();
+    return true;
+  }
+
   async function start(file: File) {
     if (!VIDEO_TYPES.includes(file.type) || file.size > VIDEO_MAX_BYTES) {
       setRefusal(t("videoRules"));
@@ -174,6 +201,7 @@ export function useVideoUpload({
       return;
     }
 
+    if (await isTaken()) return;
     cancel();
     const attempt = attemptRef.current;
     setActive({ file, status: "waiting", loaded: 0 });
@@ -211,8 +239,13 @@ export function useVideoUpload({
     setRefusal(undefined);
   }
 
+  async function discardUnfinished() {
+    if (!(await isTaken())) cancel();
+  }
+
   function resumeUnfinished() {
     if (!unfinished) return;
+    setRefusal(undefined);
     if (unfinished.isFinished) finish(unfinished.upload);
     else if (unfinished.upload.size > KEPT_FILE_MAX_BYTES) setNeedsFile(true);
     else void send(unfinished.upload, {});
@@ -245,6 +278,7 @@ export function useVideoUpload({
     pause: () => runningRef.current?.sender.pause(),
     resume: () => runningRef.current?.sender.resume(),
     resumeUnfinished,
+    discardUnfinished,
     pickAgain,
   };
 }

@@ -4,6 +4,8 @@ import GoldenRetriever from "@uppy/golden-retriever";
 import { ClientErrorCode } from "@repo/frontend/utils/api-client";
 import {
   KEPT_FILE_MAX_BYTES,
+  NETWORK_RETRIES_MAX,
+  NETWORK_RETRY_MS,
   PROGRESS_EVERY_MS,
   RESTORE_TIMEOUT_MS,
   UPLOAD_IDLE_MS,
@@ -35,6 +37,10 @@ export class ResumableUpload {
   private hasStopped = false;
 
   private isClosed = false;
+  /** Tells a connection that broke from one that never worked, such as a blocked bucket. */
+  private hasSent = false;
+  private networkRetries = 0;
+  private networkTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private readonly upload: StoredUpload,
@@ -67,9 +73,11 @@ export class ResumableUpload {
     this.uppy.on("upload-progress", (_, { bytesUploaded }) =>
       this.onBytes(bytesUploaded || 0),
     );
-    this.uppy.on("s3-multipart:part-uploaded", (_, { PartNumber, ETag }) =>
-      this.requests.addSentPart({ part_number: PartNumber, etag: ETag }),
-    );
+    this.uppy.on("s3-multipart:part-uploaded", (_, { PartNumber, ETag }) => {
+      this.hasSent = true;
+      this.networkRetries = 0;
+      this.requests.addSentPart({ part_number: PartNumber, etag: ETag });
+    });
     this.uppy.on("upload-error", (_, error) => this.onError(error));
     window.addEventListener("offline", this.onOffline);
     window.addEventListener("online", this.onOnline);
@@ -110,6 +118,7 @@ export class ResumableUpload {
   }
 
   resume() {
+    clearTimeout(this.networkTimer);
     if (!navigator.onLine) {
       this.report({ status: "offline" });
       return;
@@ -137,6 +146,7 @@ export class ResumableUpload {
 
   private stopListening() {
     this.requests.stop();
+    clearTimeout(this.networkTimer);
     window.removeEventListener("offline", this.onOffline);
     window.removeEventListener("online", this.onOnline);
     this.isClosed = true;
@@ -170,11 +180,27 @@ export class ResumableUpload {
       this.report({ status: "offline" });
       return;
     }
+    // The first is the plugin's own code for a request that got no answer.
+    const isNetwork =
+      code === "NETWORK" || code === ClientErrorCode.NETWORK_ERROR;
+    if (isNetwork && this.canWaitForNetwork()) return;
+
     this.report({
       status: "failed",
-      // The plugin's own code for a request that got no answer.
-      error: code === "NETWORK" ? ClientErrorCode.NETWORK_ERROR : code,
+      error: isNetwork ? ClientErrorCode.NETWORK_ERROR : code,
     });
+  }
+
+  /** The browser may say it is online while nothing gets through. */
+  private canWaitForNetwork(): boolean {
+    if (!this.hasSent || this.networkRetries >= NETWORK_RETRIES_MAX) {
+      this.networkRetries = 0;
+      return false;
+    }
+    this.networkRetries += 1;
+    this.report({ status: "offline" });
+    this.networkTimer = setTimeout(() => this.resume(), NETWORK_RETRY_MS);
+    return true;
   }
 
   private onOffline = () => {
