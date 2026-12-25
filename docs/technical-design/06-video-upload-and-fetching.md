@@ -52,12 +52,15 @@ All are for a user with a confirmed email, and answer `404` `UPLOAD_NOT_FOUND` t
 - **`complete`** can be repeated and called twice at once: every call answers with the same file. S3 puts the parts
   together, then the service reads the size and the first bytes. A size that is not the declared one
   (`UPLOAD_SIZE_MISMATCH`) or a file that is not an MP4 (`UNSUPPORTED_FILE_TYPE`) removes everything. A missing part
-  (`UPLOAD_INCOMPLETE`) keeps the rest.
-- **Limits:** 5 GB (`PAYLOAD_TOO_LARGE`), 10 open uploads per person (`UPLOAD_LIMIT_REACHED`), 30 starts a minute
+  (`UPLOAD_INCOMPLETE`) keeps the rest. When S3 does not take a recorded ETag, the answer is the same and the records
+  are dropped, so that the parts are sent again.
+- **Limits:** 5 GB (`PAYLOAD_TOO_LARGE`), 10 open uploads per person (`UPLOAD_LIMIT_REACHED`; the one idle for the
+  longest gives way when that is an hour or more), 30 starts a minute
   together with images, and 600 calls a minute for the two routes about parts.
 
 **Idle clean-up.** An hourly BullMQ job (`idle-uploads`) discards uploads without activity for 4 hours. Activity is a
-start, or signing, recording or completing. An upload that is idle for that long is refused even before the job ran.
+start, or signing, recording or completing. An upload that is idle for that long is refused even before the job ran. The job
+reads 100 uploads at a time, and stops when none of a page can be removed.
 
 Every step that goes on with an upload first moves `last_activity_at` in one statement, which applies only while the
 upload is neither idle nor being removed. A removal first sets `aborting_at`, then aborts on S3, deletes the object
@@ -84,6 +87,8 @@ loaded when a video is sent, not with the page.
   Golden Retriever keeps files up to 10 MB in IndexedDB for 4 hours. A larger file is picked again and compared by
   name, size and last change.
 - The tab that sends holds a Web Lock. Another tab with the same form says so and offers nothing.
+- A connection that breaks without the browser noticing is tried again every 15 seconds, for about 15 minutes.
+- A form that exists can be saved during an upload and stays open for it. The finished video is an unsaved change.
 - A video that is complete but whose form was not saved is not offered again. It runs out like any unused file.
 
 ### Bucket settings

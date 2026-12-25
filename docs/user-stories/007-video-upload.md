@@ -19,7 +19,9 @@ Videos are large, up to **5 GB**, so uploading must survive a bad connection and
   discard it. For a file over 10 MB the person chooses the same file again, and only the missing part is sent.
 - Only the person who started an upload can see it, also when several people use one browser.
 - An upload nobody continued for **4 hours** is discarded. That includes a paused one.
-- A person can have 10 unfinished uploads at a time.
+- A person can have 10 unfinished uploads at a time. One more replaces the one left alone the longest, if that was at
+  least an hour.
+- The text of a course or lecture that exists can be saved while its video uploads (see 008, Saving).
 - A video can be used only when all of it arrived and it was checked.
 
 ### Format
