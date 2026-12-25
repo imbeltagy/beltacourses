@@ -77,13 +77,12 @@ apps/uploads/src/storage/
 ├── s3.adapter.ts                  one external system, and nothing else
 ├── storage.processor.ts           BullMQ WorkerHost
 ├── upload.options.ts              multer limits, for every route that takes a file
-├── temp-file.storage.ts           multer storage engine for files that wait on disk
 ├── storage.constants.ts           env reads, queue and cron names
 ├── s3.constants.ts
-├── storage.types.ts               compile-time shapes
+├── multipart-uploads.*.ts         videos sent to S3 in parts: controller, service, repository, processor, mapper, types
 ├── storage.mapper.ts              row → response DTO (static toDto / toListDto)
-├── guards/                        UploadThrottlerGuard
-├── utils/                         the file type, read from its first bytes
+├── guards/                        UploadThrottlerGuard, UploadPartsThrottlerGuard
+├── utils/                         the file type, read from its first bytes, and the S3 key
 └── dto/
     ├── request/                   validated bodies — class-validator + @ApiProperty
     └── response/                  documented schemas — @ApiProperty + @Expose

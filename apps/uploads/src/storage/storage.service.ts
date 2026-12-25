@@ -7,10 +7,6 @@ import type {
   FileLink,
   PlaybackUrl,
 } from '@repo/backend/uploads-contract';
-import { randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { open, unlink } from 'node:fs/promises';
-import type { Readable } from 'node:stream';
 import {
   FileVisibility,
   type FileMetadata,
@@ -21,17 +17,12 @@ import {
   VIDEO_URL_TTL_SECONDS,
 } from './storage.constants';
 import { StorageRepository } from './storage.repository';
-import type { FileOnDisk } from './storage.types';
-import {
-  detectFileType,
-  extensionOf,
-  FILE_TYPE_BYTES,
-  type FileType,
-} from './utils/file-type.util';
+import { detectFileType, type FileType } from './utils/file-type.util';
+import { generateKey } from './utils/object-key.util';
 
 type NewFile = {
   id?: string;
-  body: Buffer | Readable;
+  body: Buffer;
   type: FileType;
   name: string;
   size: number;
@@ -94,35 +85,6 @@ export class StorageService {
       uploaded_by: null,
     });
     return toFileLink(saved);
-  }
-
-  /** Always removes the file from the disk. */
-  async uploadVideo(
-    file: FileOnDisk,
-    uploaderId: string,
-  ): Promise<FileMetadata> {
-    let body: Readable | undefined;
-    try {
-      const type = detectFileType(await readHead(file.path));
-      if (type !== 'video/mp4') {
-        throw new AppException(ErrorCode.UNSUPPORTED_FILE_TYPE);
-      }
-      body = createReadStream(file.path);
-      return await this.save({
-        body,
-        type,
-        name: file.originalname,
-        size: file.size,
-        visibility: FileVisibility.private,
-        uploaded_by: uploaderId,
-      });
-    } finally {
-      // S3 may fail without reading to the end, which would leave the file open.
-      body?.destroy();
-      await unlink(file.path).catch((error: unknown) =>
-        this.logger.error(`Could not remove ${file.path}`, error),
-      );
-    }
   }
 
   async getById(id: string, callerId: string): Promise<FileMetadata> {
@@ -232,13 +194,14 @@ export class StorageService {
    * object is removed so no orphan is left behind.
    */
   private async save({ body, type, ...file }: NewFile): Promise<FileMetadata> {
-    const key = this.generateKey(file.visibility, type);
+    const key = generateKey(file.visibility, type);
 
     await this.s3.upload({ key, body, size: file.size, contentType: type });
 
     try {
       return await this.repository.create({
         ...file,
+        size: BigInt(file.size),
         linked_at: null,
         key,
         url:
@@ -258,14 +221,6 @@ export class StorageService {
       throw error;
     }
   }
-
-  /** `public/2026/08/<uuid>.png` */
-  private generateKey(visibility: FileVisibility, type: FileType): string {
-    const now = new Date();
-    const year = now.getUTCFullYear();
-    const month = String(now.getUTCMonth() + 1).padStart(2, '0');
-    return `${visibility}/${year}/${month}/${randomUUID()}${extensionOf(type)}`;
-  }
 }
 
 function isOfType(
@@ -283,16 +238,4 @@ function isOfType(
 function toFileLink({ id, url }: FileMetadata): FileLink {
   if (url === null) throw new Error(`File ${id} is private`);
   return { id, url };
-}
-
-async function readHead(path: string): Promise<Buffer> {
-  const file = await open(path);
-  try {
-    const { buffer, bytesRead } = await file.read({
-      buffer: Buffer.alloc(FILE_TYPE_BYTES),
-    });
-    return buffer.subarray(0, bytesRead);
-  } finally {
-    await file.close();
-  }
 }

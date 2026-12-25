@@ -49,7 +49,8 @@ src/
 │                        `data-table` is a table whose header stays for errors and empty lists,
 │                        `details-drawer` shows one row beside its list, `more-menu` holds the actions without a button,
 │                        `table-date-range` keeps two days in the URL,
-│                        `image-field` and `video-field` upload on pick, `unsaved-changes` asks before leaving
+│                        `image-field` and `video-field` upload on pick (`video-field/upload/` sends a video in
+│                        parts with Uppy, without React), `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
 └── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label,

@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import type { Readable } from 'node:stream';
 import {
+  AbortMultipartUploadCommand,
+  CompleteMultipartUploadCommand,
+  CreateMultipartUploadCommand,
   DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
+  UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
@@ -16,10 +19,14 @@ import {
 
 type ObjectToUpload = {
   key: string;
-  body: Buffer | Readable;
+  body: Buffer;
   size: number;
   contentType: string;
 };
+
+export type MultipartUploadRef = { key: string; uploadId: string };
+
+export type S3Part = { part_number: number; etag: string };
 
 @Injectable()
 export class S3Adapter {
@@ -58,6 +65,8 @@ export class S3Adapter {
 
     this.client = new S3Client({
       region: this.region,
+      // The default puts a checksum of an empty body in the signed URL of a part.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
       credentials: {
         accessKeyId: this.accessKeyId,
         secretAccessKey: this.secretAccessKey,
@@ -107,4 +116,116 @@ export class S3Adapter {
       new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
     );
   }
+
+  async startMultipartUpload(
+    key: string,
+    contentType: string,
+  ): Promise<string> {
+    const { UploadId } = await this.client.send(
+      new CreateMultipartUploadCommand({
+        Bucket: this.bucket,
+        Key: key,
+        ContentType: contentType,
+      }),
+    );
+    if (!UploadId) throw new Error('S3 started an upload without an id');
+    return UploadId;
+  }
+
+  /** The size is part of the signature, so nothing larger can be sent. */
+  signPartUrl(
+    { key, uploadId }: MultipartUploadRef,
+    { part_number, size }: { part_number: number; size: number },
+    ttlSeconds: number,
+  ): Promise<string> {
+    return getSignedUrl(
+      this.client,
+      new UploadPartCommand({
+        Bucket: this.bucket,
+        Key: key,
+        UploadId: uploadId,
+        PartNumber: part_number,
+        ContentLength: size,
+      }),
+      {
+        expiresIn: ttlSeconds,
+        signableHeaders: new Set(['host', 'content-length']),
+      },
+    );
+  }
+
+  /** `gone`: S3 does not know the upload, so it was completed or aborted before. */
+  async completeMultipartUpload(
+    { key, uploadId }: MultipartUploadRef,
+    parts: S3Part[],
+  ): Promise<'completed' | 'gone' | 'invalid_parts'> {
+    try {
+      await this.client.send(
+        new CompleteMultipartUploadCommand({
+          Bucket: this.bucket,
+          Key: key,
+          UploadId: uploadId,
+          MultipartUpload: {
+            Parts: parts.map(({ part_number, etag }) => ({
+              PartNumber: part_number,
+              ETag: etag,
+            })),
+          },
+        }),
+      );
+      return 'completed';
+    } catch (error) {
+      if (isS3Error(error, 'NoSuchUpload')) return 'gone';
+      if (isS3Error(error, 'InvalidPart', 'EntityTooSmall')) {
+        return 'invalid_parts';
+      }
+      throw error;
+    }
+  }
+
+  /** Idempotent: an upload that S3 does not know is fine. */
+  async abortMultipartUpload({
+    key,
+    uploadId,
+  }: MultipartUploadRef): Promise<void> {
+    try {
+      await this.client.send(
+        new AbortMultipartUploadCommand({
+          Bucket: this.bucket,
+          Key: key,
+          UploadId: uploadId,
+        }),
+      );
+    } catch (error) {
+      if (!isS3Error(error, 'NoSuchUpload')) throw error;
+    }
+  }
+
+  /** The size of an object and its first bytes, or `null` when there is no such object. */
+  async inspect(
+    key: string,
+    bytes: number,
+  ): Promise<{ size: number; head: Buffer } | null> {
+    try {
+      const { Body, ContentRange } = await this.client.send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          Range: `bytes=0-${bytes - 1}`,
+        }),
+      );
+      return {
+        // `bytes 0-11/73400320`
+        size: Number(ContentRange?.split('/')[1]),
+        head: Buffer.from((await Body?.transformToByteArray()) ?? []),
+      };
+    } catch (error) {
+      if (isS3Error(error, 'NoSuchKey')) return null;
+      throw error;
+    }
+  }
+}
+
+function isS3Error(error: unknown, ...names: string[]): boolean {
+  return error instanceof Error && names.includes(error.name);
 }

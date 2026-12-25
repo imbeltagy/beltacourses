@@ -56,7 +56,7 @@ export function TablePagination({
             {t("pageOf", { page, pageCount })}
           </span>
         </Pagination.Item>
-        <Pagination.Item>
+        <Pagination.Item className="flex items-center gap-2">
           <Pagination.Previous
             aria-label={t("previous")}
             isDisabled={pending || page <= 1}
@@ -64,8 +64,6 @@ export function TablePagination({
           >
             <Pagination.PreviousIcon className="rtl:rotate-180" />
           </Pagination.Previous>
-        </Pagination.Item>
-        <Pagination.Item>
           <Pagination.Next
             aria-label={t("next")}
             isDisabled={pending || page >= pageCount}

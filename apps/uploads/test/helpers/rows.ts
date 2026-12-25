@@ -1,4 +1,5 @@
 import {
+  FileStatus,
   FileVisibility,
   type FileMetadata,
 } from '../../generated/prisma/client';
@@ -13,9 +14,10 @@ export const fileRow = (
   key: 'public/2026/08/x.png',
   url: 'https://cdn/x.png',
   name: 'x.png',
-  size: 1,
+  size: 1n,
   mime_type: 'image/png',
   bucket: 'bucket',
+  status: FileStatus.ready,
   visibility: FileVisibility.public,
   uploaded_by: null,
   claimed_by: null,

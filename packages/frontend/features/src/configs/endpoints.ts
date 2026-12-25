@@ -121,7 +121,18 @@ export const deleteGroupByIdEndpoint = (groupId: string) =>
 export const postUploadImagesEndpoint = () => `${uploadsBaseUrl}/storage`;
 export const postUploadAvatarEndpoint = () =>
   `${uploadsBaseUrl}/storage/avatar`;
-export const postUploadVideoEndpoint = () => `${uploadsBaseUrl}/storage/videos`;
+export const postStartUploadEndpoint = () =>
+  `${uploadsBaseUrl}/storage/uploads`;
+export const getUploadByIdEndpoint = (id: string) =>
+  `${uploadsBaseUrl}/storage/uploads/${id}`;
+export const postUploadPartUrlsEndpoint = (id: string) =>
+  `${uploadsBaseUrl}/storage/uploads/${id}/part-urls`;
+export const postUploadPartsEndpoint = (id: string) =>
+  `${uploadsBaseUrl}/storage/uploads/${id}/parts`;
+export const postCompleteUploadEndpoint = (id: string) =>
+  `${uploadsBaseUrl}/storage/uploads/${id}/complete`;
+export const deleteUploadByIdEndpoint = (id: string) =>
+  `${uploadsBaseUrl}/storage/uploads/${id}`;
 
 // Courses
 export const postCreateCourseEndpoint = () => `${apiBaseUrl}/courses`;

@@ -3,8 +3,7 @@ import {
   IMAGE_MAX_BYTES,
   multipartLimits,
 } from '@repo/backend/multipart';
-import { IMAGES_MAX_COUNT, VIDEO_MAX_BYTES } from './storage.constants';
-import { tempFileStorage } from './temp-file.storage';
+import { IMAGES_MAX_COUNT } from './storage.constants';
 
 export const AVATAR_UPLOAD = {
   limits: { ...multipartLimits(1, 0), fileSize: IMAGE_MAX_BYTES },
@@ -24,10 +23,4 @@ export const IMAGE_LIST_UPLOAD = {
     ...multipartLimits(IMAGES_MAX_COUNT, 0),
     fileSize: IMAGE_MAX_BYTES,
   },
-};
-
-/** The file waits on disk, so a video is never whole in memory. */
-export const VIDEO_UPLOAD = {
-  storage: tempFileStorage,
-  limits: { ...multipartLimits(1, 0), fileSize: VIDEO_MAX_BYTES },
 };

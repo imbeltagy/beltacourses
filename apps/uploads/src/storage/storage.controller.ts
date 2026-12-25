@@ -13,7 +13,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiConsumes,
   ApiCreatedResponse,
@@ -38,16 +37,11 @@ import { UploadThrottlerGuard } from './guards/upload-throttler.guard';
 import { IMAGES_MAX_COUNT } from './storage.constants';
 import { StorageMapper } from './storage.mapper';
 import { StorageService } from './storage.service';
-import {
-  AVATAR_UPLOAD,
-  IMAGE_LIST_UPLOAD,
-  VIDEO_UPLOAD,
-} from './upload.options';
+import { AVATAR_UPLOAD, IMAGE_LIST_UPLOAD } from './upload.options';
 import { SoftDeleteFilesDto } from './dto/request/soft-delete-files.dto';
 import { FileMetadataResponseDto } from './dto/response/file-metadata.dto';
 import { SoftDeleteFilesResponseDto } from './dto/response/soft-delete-files.dto';
 import { UploadedFileResponseDto } from './dto/response/uploaded-file.dto';
-import { UploadedVideoResponseDto } from './dto/response/uploaded-video.dto';
 
 @ApiTags('storage')
 @Controller('storage')
@@ -123,7 +117,7 @@ export class StorageController {
   @ApiTooManyRequestsResponse({
     type: ErrorResponseDto,
     description:
-      'More than 30 uploads in a minute, images and videos together.',
+      'More than 30 uploads in a minute, images and started videos together.',
   })
   async upload(
     @CurrentUser() user: RequestUser,
@@ -131,52 +125,6 @@ export class StorageController {
   ): Promise<UploadedFileResponseDto[]> {
     const images = await this.storageService.uploadImages(files, user.id);
     return StorageMapper.toUploadedDtos(images);
-  }
-
-  @Post('videos')
-  @Auth({ caller: 'user' })
-  @UseGuards(UploadThrottlerGuard)
-  @UseInterceptors(FileInterceptor('file', VIDEO_UPLOAD))
-  @ApiOperation({
-    summary: 'Upload a private video',
-    description:
-      'One MP4, up to 200 MB. It has no URL: it is watched through what uses it. A video that nothing uses is removed after 7 days.',
-  })
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      required: ['file'],
-      properties: { file: { type: 'string', format: 'binary' } },
-    },
-  })
-  @ApiCreatedResponse({ type: UploadedVideoResponseDto })
-  @ApiBadRequestResponse({
-    type: ErrorResponseDto,
-    description: '`VALIDATION_FAILED`: there is no file.',
-  })
-  @ApiUnsupportedMediaTypeResponse({
-    type: ErrorResponseDto,
-    description: '`UNSUPPORTED_FILE_TYPE`: not an MP4.',
-  })
-  @ApiPayloadTooLargeResponse({
-    type: ErrorResponseDto,
-    description: '`PAYLOAD_TOO_LARGE`: over 200 MB.',
-  })
-  @ApiTooManyRequestsResponse({
-    type: ErrorResponseDto,
-    description:
-      'More than 30 uploads in a minute, images and videos together.',
-  })
-  async uploadVideo(
-    @CurrentUser() user: RequestUser,
-    @UploadedFile() file?: Express.Multer.File,
-  ): Promise<UploadedVideoResponseDto> {
-    if (!file) {
-      throw new AppException(ErrorCode.VALIDATION_FAILED, 'file is required');
-    }
-    const video = await this.storageService.uploadVideo(file, user.id);
-    return StorageMapper.toVideoDto(video);
   }
 
   @Delete('soft')

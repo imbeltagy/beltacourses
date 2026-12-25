@@ -27,6 +27,9 @@ text. Saving keeps the images that are still in the text and removes the ones th
 The writer saves with a button, because changes to a published course are visible at once. Leaving a lecture
 with unsaved changes asks for confirmation.
 
+A video that is still uploading does not hold up saving: the text is saved with the video that was there before, and
+the new one is added by the next save. A new course or lecture waits for its uploads, and images are always waited for.
+
 ## Access
 
 | Action                                | Writer, own course | Writer, academy course | Academy owner, moderator | Admin           |

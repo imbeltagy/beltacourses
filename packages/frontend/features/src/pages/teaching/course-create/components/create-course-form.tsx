@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useFormState } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@repo/frontend/ui";
@@ -37,6 +38,7 @@ export function CreateCourseForm({
   const { form, onSubmit } = useCreateCourseSubmit(preselected?.value ?? "");
   const { isSubmitting, isDirty } = useFormState({ control: form.control });
   const uploads = useBusyUploads();
+  const hintId = useId();
 
   return (
     <Form
@@ -54,10 +56,10 @@ export function CreateCourseForm({
         options={owners}
         helperText={t("ownerHint")}
       />
-      <CourseFields uploads={uploads} />
+      <CourseFields videoForm="new-course" uploads={uploads} />
       {uploads.isUploading && (
-        <p className="text-muted text-sm" role="status">
-          {t("waitForUploads")}
+        <p id={hintId} className="text-muted text-sm" role="status">
+          {uploads.isVideoUploading ? t("waitForVideo") : t("waitForUploads")}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -65,6 +67,7 @@ export function CreateCourseForm({
           type="submit"
           isPending={isSubmitting}
           isDisabled={uploads.isUploading}
+          aria-describedby={uploads.isUploading ? hintId : undefined}
         >
           {t("createAndAddLectures")}
         </Button>

@@ -27,6 +27,7 @@ export function DashboardShell({
   initialNavbarType: NavbarType;
 }) {
   const t = useTranslations("nav");
+  const tCommon = useTranslations("common");
   const dir = getDirection(useLocale());
   const [navbarType, setNavbarType] = useState<NavbarType>(initialNavbarType);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -120,7 +121,7 @@ export function DashboardShell({
             >
               <Drawer.Dialog aria-label={t("navigation")} className="p-0">
                 {/* pt-10 clears the close button, which sits over the top corner. */}
-                <Drawer.CloseTrigger />
+                <Drawer.CloseTrigger aria-label={tCommon("close")} />
                 <Navbar
                   variant="full"
                   className="pt-10 shadow-none"

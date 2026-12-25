@@ -5,12 +5,16 @@ export function formatFileSize(
   format: ReturnType<typeof useFormatter>,
   bytes: number,
 ) {
-  const unit = bytes >= 1024 * 1024 ? "megabyte" : "kilobyte";
-  const size = bytes / (unit === "megabyte" ? 1024 * 1024 : 1024);
+  const [unit, divisor, maximumFractionDigits] =
+    bytes >= 1024 ** 3
+      ? (["gigabyte", 1024 ** 3, 2] as const)
+      : bytes >= 1024 ** 2
+        ? (["megabyte", 1024 ** 2, 1] as const)
+        : (["kilobyte", 1024, 0] as const);
 
-  return format.number(size, {
+  return format.number(bytes / divisor, {
     style: "unit",
     unit,
-    maximumFractionDigits: unit === "megabyte" ? 1 : 0,
+    maximumFractionDigits,
   });
 }

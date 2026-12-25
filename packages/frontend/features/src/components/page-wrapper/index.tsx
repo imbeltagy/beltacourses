@@ -26,7 +26,7 @@ export function PageWrapper({
   className?: string;
 }) {
   return (
-    <div
+    <main
       className={cn(
         "mx-auto w-full max-w-[1536px] px-4 py-6 sm:px-6",
         className,
@@ -53,6 +53,6 @@ export function PageWrapper({
       </div>
 
       <div className="mt-6">{children}</div>
-    </div>
+    </main>
   );
 }

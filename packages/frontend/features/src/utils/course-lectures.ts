@@ -34,5 +34,22 @@ export function lectureState(
     : "locked";
 }
 
+/** The lecture to complete before a locked one opens. Demos are outside the sequence: they open nothing. */
+export function lectureToUnlock(
+  course: LearnCourse,
+  locked: PlacedLecture,
+  { unlocked_lecture_ids }: CourseProgress,
+) {
+  const lectures = placedLectures(course);
+  const before = lectures.slice(
+    0,
+    lectures.findIndex(({ id }) => id === locked.id),
+  );
+
+  return before
+    .filter(({ id, is_demo }) => !is_demo && unlocked_lecture_ids.includes(id))
+    .at(-1);
+}
+
 export const lecturePath = (courseId: string, lectureId: string) =>
   `/courses/${courseId}/lectures/${lectureId}`;

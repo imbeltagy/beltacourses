@@ -77,7 +77,7 @@ T-011 must give the Stripe session the same 30 minutes, and accept a payment con
 - When another admin was faster (`REFUND_ALREADY_DECIDED`), the drawer closes and the lists are loaded again.
 - Staff get the thumbnail, the names of the sellers and the status of the latest refund request, as a buyer does. The
   search takes a course title or a purchase number (`BC-7` or `7`), and `created_from` and `created_to` are whole days
-  in UTC, as the dates are shown.
+  in UTC, as the dates are shown. A time of day, such as the end of a reservation, is in the reader's own time zone.
 
 ## Rules of the build
 

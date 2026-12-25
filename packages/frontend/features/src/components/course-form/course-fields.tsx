@@ -11,9 +11,12 @@ import { useUploadContentImage } from "../../hooks/use-upload-content-image";
 import { VideoField } from "../video-field";
 
 export function CourseFields({
+  videoForm,
   uploads,
   getSavedIntroVideo,
 }: {
+  /** Where an unfinished upload of the intro video belongs. */
+  videoForm: string;
   uploads: ReturnType<typeof useBusyUploads>;
   getSavedIntroVideo?: () => Promise<{ url: string }>;
 }) {
@@ -58,6 +61,7 @@ export function CourseFields({
           <VideoField
             label={t("introVideo")}
             hint={t("introVideoHint")}
+            form={videoForm}
             poster={thumbnail?.url}
             value={field.value}
             onChange={field.onChange}

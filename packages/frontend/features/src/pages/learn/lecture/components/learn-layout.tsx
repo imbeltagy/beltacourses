@@ -10,6 +10,7 @@ import type { CourseProgress } from "../../../../types/api/learning";
 import {
   lecturePath,
   lectureState,
+  lectureToUnlock,
   type PlacedLecture,
 } from "../../../../utils/course-lectures";
 import { LectureNav } from "./lecture-nav";
@@ -45,7 +46,10 @@ export function LearnLayout({
           {t("outline")}
         </Button>
         {isLocked ? (
-          <Locked courseId={course.id} next={progress.next_lecture} />
+          <Locked
+            courseId={course.id}
+            blocker={lectureToUnlock(course, lecture, progress)}
+          />
         ) : (
           <OpenLecture
             key={lecture.id}
@@ -71,10 +75,10 @@ export function LearnLayout({
 
 function Locked({
   courseId,
-  next,
+  blocker,
 }: {
   courseId: string;
-  next: CourseProgress["next_lecture"];
+  blocker: PlacedLecture | undefined;
 }) {
   const t = useTranslations("learning");
 
@@ -82,16 +86,16 @@ function Locked({
     <div className="flex flex-col items-center gap-3 rounded-2xl border px-4 py-12 text-center">
       <Lock aria-hidden className="text-muted size-7" />
       <h1 className="text-lg font-semibold">{t("lockedTitle")}</h1>
-      {next && (
+      {blocker && (
         <>
           <p className="text-muted text-sm wrap-anywhere">
-            {t("lockedBody", { title: next.title })}
+            {t("lockedBody", { title: blocker.title })}
           </p>
           <Link
-            href={lecturePath(courseId, next.id)}
+            href={lecturePath(courseId, blocker.id)}
             className={buttonVariants()}
           >
-            {t("goTo", { title: next.title })}
+            {t("goTo", { title: blocker.title })}
           </Link>
         </>
       )}

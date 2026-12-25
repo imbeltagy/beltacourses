@@ -1,11 +1,15 @@
 import { useFormatter, useTranslations } from "next-intl";
 
-/** An amount in cents as US dollars. */
+const LEFT_TO_RIGHT_MARK = "\u200e";
+
+/** An amount in cents as US dollars. The mark keeps "US$" from turning into "$US" in Arabic text. */
 export function useMoneyLabel() {
   const format = useFormatter();
 
   return (cents: number) =>
-    format.number(cents / 100, { style: "currency", currency: "USD" });
+    format
+      .number(cents / 100, { style: "currency", currency: "USD" })
+      .replace("US$", (symbol) => symbol + LEFT_TO_RIGHT_MARK);
 }
 
 /** A price in cents as text; `null` is "Not set". */

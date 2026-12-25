@@ -14,7 +14,7 @@ const file = (overrides: Partial<FileMetadata> = {}): FileMetadata =>
     key: '2026/08/abc.png',
     url: 'https://my-bucket.s3.eu-central-1.amazonaws.com/2026/08/abc.png',
     name: 'abc.png',
-    size: 1024,
+    size: 1024n,
     mime_type: 'image/png',
     bucket: 'my-bucket',
     created_at: new Date('2026-08-01T00:00:00.000Z'),
@@ -76,7 +76,7 @@ describe('StorageRepository', () => {
         key: '2026/08/abc.png',
         url: 'https://my-bucket.s3.eu-central-1.amazonaws.com/2026/08/abc.png',
         name: 'abc.png',
-        size: 1024,
+        size: 1024n,
         mime_type: 'image/png',
         bucket: 'my-bucket',
         visibility: FileVisibility.public,
@@ -96,7 +96,7 @@ describe('StorageRepository', () => {
       await repository.findById('file-id');
 
       expect(prisma.client.fileMetadata.findFirst).toHaveBeenCalledWith({
-        where: { id: 'file-id', deleted_at: null },
+        where: { id: 'file-id', status: 'ready', deleted_at: null },
       });
     });
 
@@ -114,6 +114,7 @@ describe('StorageRepository', () => {
 
     expect(prisma.client.fileMetadata.findMany).toHaveBeenCalledWith({
       where: {
+        status: 'ready',
         purge_claimed_at: null,
         OR: [{ id: { in: ['a'] } }, { url: { in: ['u'] } }],
       },
@@ -232,6 +233,7 @@ describe('StorageRepository', () => {
 
     expect(prisma.client.fileMetadata.updateMany).toHaveBeenCalledWith({
       where: {
+        status: 'ready',
         linked_at: null,
         deleted_at: null,
         created_at: { lt: uploadedBefore },
@@ -265,7 +267,7 @@ describe('StorageRepository', () => {
       expect(
         prisma.client.fileMetadata.updateManyAndReturn,
       ).toHaveBeenCalledWith({
-        where: { id: { in: ['a', 'b'] }, deleted_at: null },
+        where: { id: { in: ['a', 'b'] }, status: 'ready', deleted_at: null },
         data: { deleted_at: expect.any(Date) as Date },
       });
     });

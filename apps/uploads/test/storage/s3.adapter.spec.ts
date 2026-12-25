@@ -26,6 +26,17 @@ jest.mock('@aws-sdk/client-s3', () => ({
   DeleteObjectCommand: jest
     .fn()
     .mockImplementation((input: unknown) => ({ type: 'DeleteObject', input })),
+  ...Object.fromEntries(
+    [
+      'CreateMultipartUpload',
+      'UploadPart',
+      'CompleteMultipartUpload',
+      'AbortMultipartUpload',
+    ].map((type) => [
+      `${type}Command`,
+      jest.fn((input: unknown) => ({ type, input })),
+    ]),
+  ),
 }));
 
 const FULL_ENV = {
@@ -101,6 +112,7 @@ describe('S3Adapter', () => {
 
       expect(mockS3Client).toHaveBeenCalledWith({
         region: 'eu-central-1',
+        requestChecksumCalculation: 'WHEN_REQUIRED',
         credentials: {
           accessKeyId: 'key-id',
           secretAccessKey: 'secret-key',
@@ -184,6 +196,107 @@ describe('S3Adapter', () => {
       await expect(adapter.delete('2026/08/abc.png')).rejects.toThrow(
         'AccessDenied',
       );
+    });
+
+    describe('multipart uploads', () => {
+      const ref = { key: 'private/a.mp4', uploadId: 's3-1' };
+      const input = {
+        Bucket: 'my-bucket',
+        Key: 'private/a.mp4',
+        UploadId: 's3-1',
+      };
+      const fails = (name: string) =>
+        mockSend.mockRejectedValue(Object.assign(new Error(name), { name }));
+
+      it('starts one and returns its id', async () => {
+        mockSend.mockResolvedValue({ UploadId: 's3-1' });
+
+        await expect(
+          adapter.startMultipartUpload('private/a.mp4', 'video/mp4'),
+        ).resolves.toBe('s3-1');
+      });
+
+      it('signs the size of a part, so nothing larger can be sent', async () => {
+        mockGetSignedUrl.mockResolvedValue('https://part');
+
+        await expect(
+          adapter.signPartUrl(ref, { part_number: 2, size: 5 }, 60),
+        ).resolves.toBe('https://part');
+        expect(mockGetSignedUrl).toHaveBeenCalledWith(
+          expect.anything(),
+          {
+            type: 'UploadPart',
+            input: { ...input, PartNumber: 2, ContentLength: 5 },
+          },
+          {
+            expiresIn: 60,
+            signableHeaders: new Set(['host', 'content-length']),
+          },
+        );
+      });
+
+      it('completes with the recorded parts', async () => {
+        await expect(
+          adapter.completeMultipartUpload(ref, [{ part_number: 1, etag: 'e' }]),
+        ).resolves.toBe('completed');
+        expect(mockSend).toHaveBeenCalledWith({
+          type: 'CompleteMultipartUpload',
+          input: {
+            ...input,
+            MultipartUpload: { Parts: [{ PartNumber: 1, ETag: 'e' }] },
+          },
+        });
+      });
+
+      it.each([
+        ['NoSuchUpload', 'gone'],
+        ['InvalidPart', 'invalid_parts'],
+        ['EntityTooSmall', 'invalid_parts'],
+      ])('tells %s apart when completing', async (name, result) => {
+        fails(name);
+        await expect(adapter.completeMultipartUpload(ref, [])).resolves.toBe(
+          result,
+        );
+      });
+
+      it('aborts an upload that is gone without an error, and no other', async () => {
+        fails('NoSuchUpload');
+        await expect(
+          adapter.abortMultipartUpload(ref),
+        ).resolves.toBeUndefined();
+
+        fails('AccessDenied');
+        await expect(adapter.abortMultipartUpload(ref)).rejects.toThrow(
+          'AccessDenied',
+        );
+      });
+
+      it('reads the size and only the first bytes of an object', async () => {
+        mockSend.mockResolvedValue({
+          ContentRange: 'bytes 0-11/73400320',
+          Body: {
+            transformToByteArray: () => Promise.resolve(Buffer.from('abc')),
+          },
+        });
+
+        await expect(adapter.inspect('private/a.mp4', 12)).resolves.toEqual({
+          size: 73400320,
+          head: Buffer.from('abc'),
+        });
+        expect(mockSend).toHaveBeenCalledWith({
+          type: 'GetObject',
+          input: {
+            Bucket: 'my-bucket',
+            Key: 'private/a.mp4',
+            Range: 'bytes=0-11',
+          },
+        });
+      });
+
+      it('tells that there is no such object', async () => {
+        fails('NoSuchKey');
+        await expect(adapter.inspect('private/a.mp4', 12)).resolves.toBeNull();
+      });
     });
   });
 });

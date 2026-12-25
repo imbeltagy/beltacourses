@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 
-/** Collects which parts of a form are uploading; saving waits for all of them. */
+/** Collects which parts of a form are uploading. */
 export function useBusyUploads() {
   const [busy, setBusy] = useState<string[]>([]);
 
@@ -21,5 +21,12 @@ export function useBusyUploads() {
   const setText = useCallback((is: boolean) => set("text", is), [set]);
   const setVideo = useCallback((is: boolean) => set("video", is), [set]);
 
-  return { isUploading: busy.length > 0, setThumbnail, setText, setVideo };
+  return {
+    isUploading: busy.length > 0,
+    isImageUploading: busy.some((key) => key !== "video"),
+    isVideoUploading: busy.includes("video"),
+    setThumbnail,
+    setText,
+    setVideo,
+  };
 }

@@ -25,14 +25,14 @@ API     ──app token───▶ internal controller ┴▶ StorageService �
 
 ## Endpoints
 
-| Endpoint                 | Who                                                  |
-| ------------------------ | ---------------------------------------------------- |
-| `POST /storage`          | a user with a confirmed email                        |
-| `POST /storage/avatar`   | the same, and a student or teacher not yet confirmed |
-| `POST /storage/videos`   | a user with a confirmed email                        |
-| `GET /storage/:id`       | the same; another person's private file is not found |
-| `DELETE /storage/soft`   | `super_admin`                                        |
-| `POST /internal/files/*` | the API, with an app token                           |
+| Endpoint                 | Who                                                                        |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `POST /storage`          | a user with a confirmed email                                              |
+| `POST /storage/avatar`   | the same, and a student or teacher not yet confirmed                       |
+| `/storage/uploads/*`     | a user with a confirmed email, see [06](./06-video-upload-and-fetching.md) |
+| `GET /storage/:id`       | the same; another person's private file is not found                       |
+| `DELETE /storage/soft`   | `super_admin`                                                              |
+| `POST /internal/files/*` | the API, with an app token                                                 |
 
 | Internal route     | Body                                                | Does                                             |
 | ------------------ | --------------------------------------------------- | ------------------------------------------------ |
@@ -47,9 +47,9 @@ API     ──app token───▶ internal controller ┴▶ StorageService �
 
 - `POST /storage` takes images only: JPEG, PNG, WebP or GIF, up to 5 MB each and 10 per request. Request field and
   response are lists, order preserved. `POST /storage/avatar` takes one, in the field `file`.
-- `POST /storage/videos` takes one MP4 up to 200 MB. It is private, goes through a temporary file that is always
-  removed, and is never whole in memory.
-- The three share one limit of 30 uploads a minute per person.
+- A video is sent to S3 in parts, see [06](./06-video-upload-and-fetching.md). Its row has the status `uploading`
+  until it is complete, and nothing finds it before. Its 7 days as an unused file start when it is ready.
+- Images and started videos share one limit of 30 a minute per person.
 - Keys are `public/YYYY/MM/<uuid>.<ext>` or `private/…`. Only a public file has a `url`.
 - Per file: write the object, then create the row (name, mime type, size, key, `created_at`, `url`).
 - **Compensating delete:** if the row write fails after the object write succeeded, the service removes
@@ -144,7 +144,7 @@ BullMQ `StorageProcessor`, schedule registered with `upsertJobScheduler` in `onM
 | ---------------------------------- | ----------------------------------------------------------------------------------- |
 | Stable public `url` column         | Phase 1 content (avatars, banners, covers) is public. Private files: see video doc. |
 | Weekly cleanup, no retention       | Matches the previous service. Cost: a soft delete is unrecoverable within a week.   |
-| Allow-list by content              | The type is read from the first bytes. Images 5 MB, MP4 200 MB. No SVG.             |
+| Allow-list by content              | The type is read from the first bytes. Images 5 MB, MP4 5 GB. No SVG.               |
 | Ownership checks left to consumers | The service has no notion of owners; feature modules add access rules.              |
 | The clean-up asks before removing  | A link saved in the API but not delivered must still save its file.                 |
 
