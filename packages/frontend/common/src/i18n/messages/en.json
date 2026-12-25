@@ -670,7 +670,7 @@
       "UPLOAD_NOT_FOUND": "This upload has expired, start again.",
       "UPLOAD_INCOMPLETE": "A part of the file did not arrive. Please try again.",
       "UPLOAD_SIZE_MISMATCH": "The file changed while it was being uploaded. Please choose it again.",
-      "UPLOAD_LIMIT_REACHED": "You have too many unfinished uploads. Finish or cancel one, or wait 4 hours."
+      "UPLOAD_LIMIT_REACHED": "You have too many unfinished uploads. Finish or cancel one, or try again in an hour."
     },
     "client": {
       "NETWORK_ERROR": "We couldn't reach the server. Please check your internet connection and try again.",
@@ -907,6 +907,8 @@
       "priceHint": "0 makes the course free. Otherwise at least $1.",
       "createAndAddLectures": "Create and add lectures",
       "waitForUploads": "Wait until the uploads finish.",
+      "waitForVideo": "You can create the course when the video is uploaded. Until then there is no course to add it to.",
+      "saveNewVideo": "Unsaved changes. Save to add the video.",
       "leaveBody": "What you entered for the new course will be lost."
     },
     "upload": {
@@ -938,7 +940,7 @@
       "status": {
         "waiting": "Getting ready…",
         "paused": "Paused. An upload that stays paused for 4 hours is discarded.",
-        "offline": "You are offline. The upload goes on by itself when the connection is back.",
+        "offline": "No connection. The upload goes on by itself when the connection is back.",
         "finishing": "Checking the video…"
       },
       "announce": "Uploading the video, {percent}",
@@ -1008,15 +1010,19 @@
       "saved": "Saved",
       "unsaved": "Unsaved changes",
       "waitForUploads": "Uploading…",
+      "waitForVideo": "You can save a new lecture when its video is uploaded. Until then there is no lecture to add it to.",
+      "saveNewVideo": "Save to add the video.",
       "delete": "Delete lecture",
       "deleteTitle": "Delete \"{title}\"?",
       "deleteBody": "Its images and its video are deleted too. This cannot be undone.",
       "leaveBody": "Your changes to \"{title}\" will be lost.",
+      "leaveVideoBody": "The video is still uploading. If you leave, the upload stops, and you can continue it here within 4 hours.",
       "needsBody": "This course is published, so the lecture needs text or a video."
     },
     "leave": {
       "title": "Leave without saving?",
       "body": "Your changes to \"{title}\" will be lost.",
+      "videoBody": "The video is still uploading. If you leave, the upload stops, and you can continue it here within 4 hours.",
       "stay": "Stay",
       "leave": "Leave"
     },

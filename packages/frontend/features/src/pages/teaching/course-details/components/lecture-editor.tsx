@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Controller, useFormState } from "react-hook-form";
+import { useId, useState } from "react";
+import { Controller, useFormState, useWatch } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import { Button } from "@repo/frontend/ui";
@@ -40,17 +40,26 @@ export function LectureEditor({
     lecture,
     needsBody,
   });
-  const { isSubmitting, isDirty } = useFormState({ control: form.control });
+  const { control } = form;
+  const { isSubmitting, isDirty, defaultValues } = useFormState({ control });
+  const video = useWatch({ control, name: "video" });
   const uploads = useBusyUploads();
   const uploadImage = useUploadContentImage();
   const { mutateAsync: getVideo } = useGetLectureVideo(lecture?.id ?? "");
   const title = lecture?.title ?? t("newTitle");
-  const hasChanges = isDirty || uploads.isUploading;
-  const status = uploads.isUploading
+  const hintId = useId();
+  // A new lecture does not exist yet, so its video has nothing to come back to.
+  const waitsForVideo = !lecture && uploads.isVideoUploading;
+  const mustWait = waitsForVideo || uploads.isImageUploading;
+  const hasNewVideo = !!video && video.id !== defaultValues?.video?.id;
+  const status = mustWait
     ? t("waitForUploads")
-    : hasChanges
+    : isDirty
       ? t("unsaved")
       : lecture && t("saved");
+  const hint = waitsForVideo
+    ? t("waitForVideo")
+    : !mustWait && hasNewVideo && t("saveNewVideo");
 
   return (
     <Form
@@ -59,22 +68,32 @@ export function LectureEditor({
       className="flex min-w-0 flex-col gap-4"
     >
       <UnsavedChanges
-        isDirty={hasChanges}
-        description={t("leaveBody", { title })}
+        isDirty={isDirty || uploads.isUploading}
+        description={
+          isDirty || uploads.isImageUploading
+            ? t("leaveBody", { title })
+            : t("leaveVideoBody")
+        }
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="min-w-0 text-xl font-bold wrap-anywhere">{title}</h2>
         <div className="ms-auto flex items-center gap-2">
-          <span className="text-muted text-sm" role="status">
+          <div className="text-muted text-sm" role="status">
             {status}
-          </span>
+            {hint && (
+              <p id={hintId} className="text-xs">
+                {hint}
+              </p>
+            )}
+          </div>
           {lecture && (
             <DeleteLectureButton courseId={courseId} lecture={lecture} />
           )}
           <Button
             type="submit"
             isPending={isSubmitting}
-            isDisabled={uploads.isUploading}
+            isDisabled={mustWait}
+            aria-describedby={hint ? hintId : undefined}
           >
             {t("save")}
           </Button>
@@ -94,7 +113,7 @@ export function LectureEditor({
         helperText={t("freeDemoHint")}
       />
       <Controller
-        control={form.control}
+        control={control}
         name="video"
         render={({ field }) => (
           <VideoField

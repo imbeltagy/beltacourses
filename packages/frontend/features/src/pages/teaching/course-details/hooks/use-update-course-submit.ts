@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
@@ -13,15 +14,23 @@ import { useEditCourseForm } from "./use-edit-course-form";
 
 export function useUpdateCourseSubmit({
   course,
+  isVideoUploading,
   onSaved,
 }: {
   course: CourseDetails;
+  /** The form stays open for it, also after a save. */
+  isVideoUploading: boolean;
   onSaved: () => void;
 }) {
   const tErrors = useTranslations("errors");
   const tActions = useTranslations("actions");
   const { mutateAsync: updateCourse } = useUpdateCourse(course.id);
   const form = useEditCourseForm(course);
+  const isVideoUploadingRef = useRef(isVideoUploading);
+
+  useEffect(() => {
+    isVideoUploadingRef.current = isVideoUploading;
+  }, [isVideoUploading]);
 
   function showError(error: string) {
     form.setError("root", {
@@ -30,13 +39,9 @@ export function useUpdateCourseSubmit({
     window.scrollTo({ top: 0 });
   }
 
-  const submit: SubmitHandler<EditCourseInputs> = async ({
-    title,
-    description,
-    thumbnail,
-    introduction,
-    intro_video,
-  }) => {
+  const submit: SubmitHandler<EditCourseInputs> = async (values) => {
+    const typed = JSON.stringify(form.getValues());
+    const { title, description, thumbnail, introduction, intro_video } = values;
     // The schema requires it.
     if (!thumbnail) return;
 
@@ -50,6 +55,11 @@ export function useUpdateCourseSubmit({
     if (!updated.success) return showError(updated.error);
 
     toast.success(tActions("courseSaved"));
+    const hasNewChanges = JSON.stringify(form.getValues()) !== typed;
+    if (hasNewChanges || isVideoUploadingRef.current) {
+      form.reset(values, { keepValues: hasNewChanges });
+      return;
+    }
     releaseGuardEntry(onSaved);
   };
 

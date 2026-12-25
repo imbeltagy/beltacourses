@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormState } from "react-hook-form";
+import { useFormState, useWatch } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Button } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
@@ -21,12 +21,19 @@ export function EditCourseForm({
 }) {
   const t = useTranslations("courses");
   const tCommon = useTranslations("common");
+  const uploads = useBusyUploads();
   const { form, onSubmit } = useUpdateCourseSubmit({
     course,
+    isVideoUploading: uploads.isVideoUploading,
     onSaved: onClose,
   });
-  const { isSubmitting, isDirty } = useFormState({ control: form.control });
-  const uploads = useBusyUploads();
+  const { control } = form;
+  const { isSubmitting, isDirty, defaultValues } = useFormState({ control });
+  const video = useWatch({ control, name: "intro_video" });
+  const hasNewVideo = !!video && video.id !== defaultValues?.intro_video?.id;
+  const status = uploads.isImageUploading
+    ? t("form.waitForUploads")
+    : hasNewVideo && t("form.saveNewVideo");
   const { mutateAsync: getIntroVideo } = useGetIntroVideo(course.id);
 
   return (
@@ -37,23 +44,27 @@ export function EditCourseForm({
     >
       <UnsavedChanges
         isDirty={isDirty || uploads.isUploading}
-        description={t("leave.body", { title: course.title })}
+        description={
+          isDirty || uploads.isImageUploading
+            ? t("leave.body", { title: course.title })
+            : t("leave.videoBody")
+        }
       />
       <CourseFields
         videoForm={`course:${course.id}`}
         uploads={uploads}
         getSavedIntroVideo={course.intro_video_id ? getIntroVideo : undefined}
       />
-      {uploads.isUploading && (
+      {status && (
         <p className="text-muted text-sm" role="status">
-          {t("form.waitForUploads")}
+          {status}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         <Button
           type="submit"
           isPending={isSubmitting}
-          isDisabled={!isDirty || uploads.isUploading}
+          isDisabled={!isDirty || uploads.isImageUploading}
         >
           {tCommon("saveChanges")}
         </Button>
