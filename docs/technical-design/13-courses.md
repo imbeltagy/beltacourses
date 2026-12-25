@@ -129,7 +129,7 @@ draft), `courses:close`, `courses:delete`.
 | `/courses/[id]/lectures/[lecture]` | A lecture. Owners learn, writers look through, everyone else gets the demos |
 
 - The lecture page is public, because a demo is. It asks `viewer` to know who is looking.
-- A locked lecture opened by its address says why and links to the next one.
+- A locked lecture opened by its address says why and links to the one to complete first.
 - A video that ends suggests marking the lecture complete and never does it.
 - `/courses/[id]` shows an owner the progress instead of the price.
 
