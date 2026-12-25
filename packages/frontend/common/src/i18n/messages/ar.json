@@ -9,19 +9,19 @@
       "description": "لوحة تحكم الموظفين لمنصة بيلتا كورسز."
     },
     "search": {
-      "title": "البحث · BeltaCourses",
+      "title": "البحث",
       "description": "ابحث عن دورات ومعلمين وأكاديميات."
     },
     "publicCourse": {
-      "title": "دورة · BeltaCourses",
+      "title": "دورة",
       "description": "محتوى الدورة ومحاضراتها وسعرها."
     },
     "publicTeacher": {
-      "title": "معلم · BeltaCourses",
+      "title": "معلم",
       "description": "المعلم ودوراته المنشورة."
     },
     "publicAcademy": {
-      "title": "أكاديمية · BeltaCourses",
+      "title": "أكاديمية",
       "description": "الأكاديمية ودوراتها ومعلموها."
     },
     "lecture": {

@@ -9,19 +9,19 @@
       "description": "Staff control panel for BeltaCourses."
     },
     "search": {
-      "title": "Search · BeltaCourses",
+      "title": "Search",
       "description": "Find courses, teachers and academies."
     },
     "publicCourse": {
-      "title": "Course · BeltaCourses",
+      "title": "Course",
       "description": "What the course covers, its lectures and price."
     },
     "publicTeacher": {
-      "title": "Teacher · BeltaCourses",
+      "title": "Teacher",
       "description": "A teacher and their published courses."
     },
     "publicAcademy": {
-      "title": "Academy · BeltaCourses",
+      "title": "Academy",
       "description": "An academy, its courses and teachers."
     },
     "lecture": {

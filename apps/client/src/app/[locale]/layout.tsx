@@ -16,8 +16,12 @@ export async function generateMetadata({
   if (!isLocale(locale)) notFound();
 
   const t = await getTranslations({ locale, namespace: "metadata.client" });
+  const title = t("title");
 
-  return { title: t("title"), description: t("description") };
+  return {
+    title: { default: title, template: `%s · ${title}` },
+    description: t("description"),
+  };
 }
 
 export default async function RootLayout({

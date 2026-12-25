@@ -1,1 +1,1 @@
-export { default, generateMetadata } from "@repo/frontend-features/pages/home";
+export { default } from "@repo/frontend-features/pages/home";
