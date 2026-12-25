@@ -1227,7 +1227,7 @@
     "video": "Video",
     "text": "Text",
     "introVideo": "Intro video",
-    "lectureFacts": "{lectures, plural, one {# lecture} other {# lectures}}, {videos} with video",
+    "lectureFacts": "{lectures, plural, one {# lecture} other {# lectures}}{videos, plural, =0 {} other {, # with video}}",
     "hasDemo": "Free demo lecture to try first",
     "viewProfile": "View profile",
     "viewProfileNamed": "View the profile of {name}",

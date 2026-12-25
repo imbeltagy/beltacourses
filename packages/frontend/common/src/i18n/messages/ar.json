@@ -1227,7 +1227,7 @@
     "video": "فيديو",
     "text": "نص",
     "introVideo": "الفيديو التعريفي",
-    "lectureFacts": "{lectures, plural, one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} other {# محاضرة}}، منها {videos} بالفيديو",
+    "lectureFacts": "{lectures, plural, one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} other {# محاضرة}}{videos, plural, =0 {} other {، منها # بالفيديو}}",
     "hasDemo": "محاضرة مجانية للتجربة أولًا",
     "viewProfile": "عرض الملف",
     "viewProfileNamed": "عرض ملف {name}",
