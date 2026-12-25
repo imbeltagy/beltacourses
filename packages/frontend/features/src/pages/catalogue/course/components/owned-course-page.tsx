@@ -36,6 +36,7 @@ export function OwnedCoursePage({
     enabled: !!viewer?.owned,
   });
   const code = errorCode(error);
+  const isProgressLoading = viewer?.owned && !progress && !code;
 
   return (
     <>
@@ -51,11 +52,15 @@ export function OwnedCoursePage({
           {code && (
             <ErrorAlert message={localizeError(tErrors, code, "getCourse")} />
           )}
-          <CourseOutline
-            courseId={course.id}
-            modules={course.modules}
-            progress={progress}
-          />
+          {isProgressLoading ? (
+            <Skeleton className="h-64 w-full" />
+          ) : (
+            <CourseOutline
+              courseId={course.id}
+              modules={course.modules}
+              progress={progress}
+            />
+          )}
           <CourseOwner course={course} />
         </div>
         <aside className="order-first flex flex-col gap-3 rounded-2xl border p-4 lg:order-none">
@@ -68,7 +73,7 @@ export function OwnedCoursePage({
               purchase={viewer.purchase}
             />
           ) : (
-            !code && <Skeleton className="h-32 w-full" />
+            isProgressLoading && <Skeleton className="h-32 w-full" />
           )}
         </aside>
       </div>
