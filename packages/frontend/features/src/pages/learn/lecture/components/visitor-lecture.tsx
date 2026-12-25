@@ -34,7 +34,7 @@ export function VisitorLecture({
       {lecture.is_demo && (
         <div className="bg-accent-soft flex flex-wrap items-center gap-3 px-4 py-2 text-sm sm:px-6">
           <Play aria-hidden className="text-accent size-4 rtl:-scale-x-100" />
-          <p className="min-w-0 flex-1 wrap-anywhere">
+          <p className="min-w-56 flex-1 wrap-anywhere">
             {t("watchingDemo", { title: course.title })}
           </p>
           <Link href={href} className="hover:text-accent font-medium">
