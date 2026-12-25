@@ -114,7 +114,7 @@ function Refunds({ purchase }: { purchase: PurchaseDetails }) {
             <Alert.Title>
               {t("requested", { date: label.date(latest.created_at) })}
             </Alert.Title>
-            <Alert.Description className="wrap-anywhere">
+            <Alert.Description className="wrap-anywhere whitespace-pre-line">
               {latest.reason}
             </Alert.Description>
           </Alert.Content>
@@ -126,7 +126,7 @@ function Refunds({ purchase }: { purchase: PurchaseDetails }) {
               <Alert.Indicator />
               <Alert.Content>
                 <Alert.Title>{t("rejected")}</Alert.Title>
-                <Alert.Description className="wrap-anywhere">
+                <Alert.Description className="wrap-anywhere whitespace-pre-line">
                   {latest.decision_reason}
                 </Alert.Description>
               </Alert.Content>
