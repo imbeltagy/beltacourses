@@ -3,8 +3,9 @@ model Academy {
   name        String
   description String?
 
-  logo_id String?
-  logo    FileMetadata? @relation(fields: [logo_id], references: [id], onDelete: SetNull)
+  // A file of the upload service, with a copy of its public URL.
+  logo_id  String?
+  logo_url String?
 
   members     AcademyMember[]
   invitations AcademyInvitation[]

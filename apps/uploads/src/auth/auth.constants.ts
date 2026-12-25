@@ -1,0 +1,1 @@
+export const UPLOADS_APP_TOKEN_SECRET = process.env.UPLOADS_APP_TOKEN_SECRET;

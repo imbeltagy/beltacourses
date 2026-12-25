@@ -27,6 +27,16 @@ export class OutboxRepository {
     });
   }
 
+  countWaiting(namePrefix: string, savedBefore: Date): Promise<number> {
+    return this.prisma.client.outboxEvent.count({
+      where: {
+        processed_at: null,
+        name: { startsWith: namePrefix },
+        created_at: { lt: savedBefore },
+      },
+    });
+  }
+
   async markProcessed(id: string): Promise<void> {
     await this.prisma.client.outboxEvent.updateMany({
       where: { id, processed_at: null },

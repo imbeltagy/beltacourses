@@ -1,3 +1,5 @@
+import { ErrorCode } from '@repo/backend/errors';
+import { errorWith } from '../../../helpers/error-with';
 import type { PrismaService } from '@repo/backend/prisma';
 import { AcademiesRepository } from '../../../../src/academies/modules/academy/academies.repository';
 import { academyRow } from '../../../helpers/rows';
@@ -15,7 +17,12 @@ describe('AcademiesRepository', () => {
         academy,
         $transaction: jest.fn((work: unknown) =>
           typeof work === 'function'
-            ? (work as (tx: unknown) => unknown)({ academy, $queryRaw })
+            ? (work as (tx: unknown) => unknown)({
+                academy,
+                $queryRaw,
+                $executeRaw: jest.fn(),
+                outboxEvent: { createMany: jest.fn() },
+              })
             : Promise.resolve([[academyRow()], 1]),
         ),
       },
@@ -23,22 +30,30 @@ describe('AcademiesRepository', () => {
   });
 
   it('creates the academy with its owner in one write', async () => {
-    await repository.create('user-1', { name: 'A' });
+    await repository.create('user-1', { name: 'A' }, []);
 
     expect(academy.create).toHaveBeenCalledWith({
       data: {
         name: 'A',
         members: { create: { user_id: 'user-1', role: 'owner' } },
       },
-      include: { logo: true },
     });
+  });
+
+  it('refuses a logo another academy holds', async () => {
+    academy.count.mockResolvedValue(2);
+
+    await expect(
+      repository.create('user-1', { name: 'A', logo_id: 'f' }, []),
+    ).rejects.toThrow(errorWith(ErrorCode.FILE_ALREADY_USED));
+    expect(academy.count).toHaveBeenCalledWith({ where: { logo_id: 'f' } });
   });
 
   it('creates nothing for a deleted owner', async () => {
     $queryRaw.mockResolvedValue([]);
 
     await expect(
-      repository.create('user-1', { name: 'A' }),
+      repository.create('user-1', { name: 'A' }, []),
     ).resolves.toBeNull();
     expect(academy.create).not.toHaveBeenCalled();
   });

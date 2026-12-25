@@ -1,5 +1,5 @@
 import { AcademyInvitationMapper } from '../../../src/academies/mappers/academy-invitation.mapper';
-import { academyRow, fileRow, invitationRow } from '../../helpers/rows';
+import { academyRow, invitationRow } from '../../helpers/rows';
 
 describe('AcademyInvitationMapper', () => {
   it('exposes no token, hash or inviter', () => {
@@ -18,7 +18,11 @@ describe('AcademyInvitationMapper', () => {
 
   it('shows only the id, name and logo of the academy to the invited person', () => {
     const lookup = AcademyInvitationMapper.toLookupDto({
-      academy: academyRow({ description: 'About', logo: fileRow() }),
+      academy: academyRow({
+        description: 'About',
+        logo_id: 'file-1',
+        logo_url: 'https://cdn/x.png',
+      }),
       email: 'new@beltacourses.com',
       role: 'teacher',
       profit_share: 40,

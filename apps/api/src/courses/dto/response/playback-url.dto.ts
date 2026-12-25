@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import type { PlaybackUrl } from '../../../storage/storage.types';
+import type { PlaybackUrl } from '@repo/backend/uploads-contract';
 
 export class PlaybackUrlResponseDto implements PlaybackUrl {
   @ApiProperty({

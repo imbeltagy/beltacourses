@@ -35,7 +35,6 @@ describe('AcademyAccessResolver', () => {
     expect(findUnique).toHaveBeenCalledWith({
       where: { id: 'academy-1' },
       include: {
-        logo: true,
         members: {
           where: { user_id: 'user-1', deleted_at: null },
           select: { role: true },

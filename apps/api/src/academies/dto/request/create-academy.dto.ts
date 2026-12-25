@@ -1,7 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { blankToUndefined, toCleanText } from '@repo/backend/transforms';
 import { Transform } from 'class-transformer';
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import {
   ACADEMY_DESCRIPTION_MAX_LENGTH,
   ACADEMY_NAME_MAX_LENGTH,
@@ -29,11 +35,11 @@ export class CreateAcademyDto {
   description?: string;
 
   @ApiPropertyOptional({
-    type: 'string',
-    format: 'binary',
-    description: 'Optional logo image file.',
+    format: 'uuid',
+    description:
+      'A new logo: an image you uploaded to the upload service, not used yet.',
   })
   @IsOptional()
-  @IsString()
-  logo?: Express.Multer.File;
+  @IsUUID()
+  logo_id?: string;
 }

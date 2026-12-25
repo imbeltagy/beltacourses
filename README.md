@@ -23,16 +23,16 @@
 pnpm install
 ```
 
-This will automatically trigger this command after finish:
+Then generate the two database clients:
 
-```
+```sh
 pnpm dlx turbo run db:generate
 ```
 
 `@repo/db` (like `@repo/backend` and the `@repo/frontend*` packages) is consumed as raw TypeScript
 source, not a compiled package — apps bundle it themselves. `db:generate`
 still has to run first though: it's Prisma codegen (into the gitignored
-`packages/database/generated/`), not a package build, and both `@repo/db`'s
+`packages/database/generated/` and `apps/uploads/generated/`), not a package build, and both `@repo/db`'s
 source and anything importing it need that generated client to exist.
 
 ## Run for development
@@ -43,11 +43,25 @@ Start the database:
 docker compose up -d
 ```
 
-Apply the migrations. Repeat this after every pull or branch change that adds one, or the API answers with
-"The table does not exist in the current database":
+Copy every `.env.example` to `.env`, also those of `packages/database` and `packages/frontend/emails`, and fill in
+the empty values. `ACCESS_TOKEN_SECRET` and `UPLOADS_APP_TOKEN_SECRET` must be the same in `apps/api` and
+`apps/uploads`, and the `PASSWORD_SALT*` values the same in `packages/database` and `apps/api`.
+
+Apply the migrations of both databases. Repeat this after every pull or branch change that adds one, or an app
+answers with "The table does not exist in the current database":
 
 ```sh
+pnpm --filter uploads run db:deploy
 pnpm --filter @repo/db run db:deploy
+```
+
+A database that already holds uploaded files needs one more step between the two, once:
+[moving the files](./docs/technical-design/05-file-upload.md#moving-the-files-out-of-the-apis-database).
+
+Add the first admin and the demo users, once:
+
+```sh
+pnpm --filter @repo/db run db:seed
 ```
 
 Start the apps:
@@ -66,9 +80,11 @@ pnpm dlx turbo run dev
 | **3001** | `apps/client` — the public Next.js frontend. |
 | **3002** | `apps/admin` — the staff control panel.      |
 | **3003** | Prisma Studio (`@repo/db`'s `dev` script).   |
+| **3004** | `apps/files` — the static images.            |
+| **3005** | `apps/uploads` — the upload service.         |
 
-Both frontends read the API's location from `NEXT_PUBLIC_API_BASE_URL`; each has
-a `.env.example` to copy. `NEXT_PUBLIC_COOKIES_PREFIX` must differ between them: it starts the name of every
+Both frontends read the API's location from `NEXT_PUBLIC_API_BASE_URL` and the upload service's from
+`NEXT_PUBLIC_UPLOADS_API_URL`; each has a `.env.example` to copy. `NEXT_PUBLIC_COOKIES_PREFIX` must differ between them: it starts the name of every
 session, language and menu cookie, so signing in to one app does not sign you in to the other.
 
 ### API URLs
@@ -78,6 +94,8 @@ session, language and menu cookie, so signing in to one app does not sign you in
 | http://localhost:3000/health-check | Liveness check.                                                                          |
 | http://localhost:3000/docs         | Swagger UI — every endpoint, with a request runner.                                      |
 | http://localhost:3000/queues       | BullBoard — BullMQ queue monitor: scheduled jobs, run history, logs, and manual re-runs. |
+
+The upload service has the first two under http://localhost:3005. It has no BullBoard.
 
 `/docs` and `/queues` are **unauthenticated**. Gate both before exposing the API
 outside local development — BullBoard can trigger and remove jobs.
@@ -145,7 +163,7 @@ item on the backlog.
 
 ## Adding a new NestJS app
 
-NestJS apps (like `apps/api`) run through webpack so they can import
+NestJS apps (like `apps/api` and `apps/uploads`) run through webpack so they can import
 `@repo/*` workspace packages as raw source with no build step, live-reloading
 on every edit — the same relationship `apps/client` has with `@repo/frontend`
 via Next.js's own bundler. `apps/api` is the template; a plain `nest new` app

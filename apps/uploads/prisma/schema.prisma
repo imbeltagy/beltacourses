@@ -1,0 +1,47 @@
+// The database of the upload service. Nothing joins it with the API's, and no key points to it.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+  // Without it, the `.js` imports the tsconfig asks for do not resolve in the webpack build.
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model FileMetadata {
+  id         String         @id @default(uuid())
+  key        String
+  visibility FileVisibility
+  url        String? // only a public file has one
+  name       String
+  size       Int
+  mime_type  String
+  bucket     String
+
+  // The id of a user. Empty once the file has a sole use, and for a file sent inside another
+  // request of the API, such as the avatar of a new account.
+  uploaded_by String?
+
+  // Who claimed it, and for what. A claim clears `uploaded_by`, so only the same user can claim
+  // it again, for the same purpose.
+  claimed_by  String?
+  claimed_for String?
+
+  created_at       DateTime  @default(now())
+  linked_at        DateTime? // when something saved started to use the file
+  deleted_at       DateTime?
+  // When the clean-up took the file. From then on nothing can bring it back.
+  purge_claimed_at DateTime?
+
+  @@index([url])
+  @@map("files")
+}
+
+enum FileVisibility {
+  public
+  private
+}

@@ -1,10 +1,26 @@
 import { AppException, ErrorCode } from '@repo/backend/errors';
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '@repo/backend/prisma';
 import type { CourseFile, Prisma } from '@repo/db';
 import { saveEvents } from '../../../events/save-events.util';
 import type { ContentImages } from '../../types/courses.types';
 
-// Functions, not a provider: each one runs inside the transaction of the repository that
-// saves the course, the module or the lecture.
+@Injectable()
+export class CourseFilesRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** The images the texts of a course hold already. */
+  async findUrls(courseId: string): Promise<string[]> {
+    const rows = await this.prisma.client.courseFile.findMany({
+      where: { course_id: courseId },
+      select: { url: true },
+    });
+    return rows.map(({ url }) => url);
+  }
+}
+
+// The writes are functions: each one runs inside the transaction of the repository that saves
+// the course, the module or the lecture.
 
 type Transaction = Prisma.TransactionClient;
 
@@ -21,17 +37,6 @@ export function replaceFile(
 ): FileChange {
   if (next === undefined || next === current) return { added: [], dropped: [] };
   return { added: next ? [next] : [], dropped: current ? [current] : [] };
-}
-
-/**
- * Holds the files until the transaction ends. Two courses can use the same image, and only
- * the last one to drop it may release it.
- */
-export async function lockFiles(tx: Transaction, ids: string[]): Promise<void> {
-  // The same order everywhere, so two transactions never wait for each other.
-  for (const id of [...new Set(ids)].sort()) {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`;
-  }
 }
 
 export async function assertUnused(

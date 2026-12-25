@@ -2,20 +2,16 @@ import {
   AcademyInvitationStatus,
   AcademyRole,
   CourseStatus,
-  FileVisibility,
   Role,
   type AcademyInvitation,
-  type FileMetadata,
+  type Academy,
   type Lecture,
 } from '@repo/db';
 import type {
   AcademyMemberWithUser,
   InvitationWithAcademy,
 } from '../../src/academies/types/academies.types';
-import type {
-  AcademyWithLogo,
-  CourseSummary,
-} from '../../src/iam/access/access.types';
+import type { CourseSummary } from '../../src/iam/access/access.types';
 import type {
   GroupWithRelations,
   UserWithRelations,
@@ -37,7 +33,7 @@ export const userRow = (
   gender: null,
   date_of_birth: null,
   avatar_id: null,
-  avatar: null,
+  avatar_url: null,
   group_id: null,
   group: null,
   created_at: DATE,
@@ -67,35 +63,13 @@ export const groupRow = (
   ...overrides,
 });
 
-/** A file row as the repository returns it. */
-export const fileRow = (
-  overrides: Partial<FileMetadata> = {},
-): FileMetadata => ({
-  id: 'file-1',
-  key: 'public/2026/08/x.png',
-  url: 'https://cdn/x.png',
-  name: 'x.png',
-  size: 1,
-  mime_type: 'image/png',
-  bucket: 'bucket',
-  visibility: FileVisibility.public,
-  uploaded_by: null,
-  linked_at: DATE,
-  created_at: DATE,
-  deleted_at: null,
-  purge_claimed_at: null,
-  ...overrides,
-});
-
 /** An academy row as the repository returns it. */
-export const academyRow = (
-  overrides: Partial<AcademyWithLogo> = {},
-): AcademyWithLogo => ({
+export const academyRow = (overrides: Partial<Academy> = {}): Academy => ({
   id: 'academy-1',
   name: 'Belta Academy',
   description: null,
   logo_id: null,
-  logo: null,
+  logo_url: null,
   created_at: DATE,
   updated_at: DATE,
   ...overrides,

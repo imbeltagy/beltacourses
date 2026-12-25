@@ -1,6 +1,6 @@
 import type { OutboxService } from '../../src/events/outbox.service';
 import { StorageEventsHandler } from '../../src/storage/storage-events.handler';
-import type { StorageRepository } from '../../src/storage/storage.repository';
+import type { UploadsAdapter } from '../../src/storage/uploads.adapter';
 
 type Handler = (payload: { file_ids: string[] }, at: Date) => Promise<void>;
 
@@ -9,20 +9,22 @@ describe('StorageEventsHandler', () => {
   const outbox = {
     on: (name: string, handler: Handler) => handlers.set(name, handler),
   };
-  const repository = { link: jest.fn(), release: jest.fn() };
+  const uploads = { link: jest.fn(), release: jest.fn() };
   new StorageEventsHandler(
     outbox as unknown as OutboxService,
-    repository as unknown as StorageRepository,
+    uploads as unknown as UploadsAdapter,
   );
+  const at = new Date();
 
-  it.each([
-    ['files.linked', repository.link],
-    ['files.released', repository.release],
-  ])('handles %s with the time it happened', async (name, method) => {
-    const at = new Date();
+  it('links with the time it happened', async () => {
+    await handlers.get('files.linked')?.({ file_ids: ['a'] }, at);
 
-    await handlers.get(name)?.({ file_ids: ['a'] }, at);
+    expect(uploads.link).toHaveBeenCalledWith(['a'], at);
+  });
 
-    expect(method).toHaveBeenCalledWith(['a'], at);
+  it('releases with the time it happened', async () => {
+    await handlers.get('files.released')?.({ file_ids: ['a'] }, at);
+
+    expect(uploads.release).toHaveBeenCalledWith(['a'], at);
   });
 });

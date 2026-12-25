@@ -180,7 +180,7 @@ describe('IamFacade', () => {
       expect(userService.create).toHaveBeenCalledWith(
         { email: 'a@example.com', name: 'A', role: Role.teacher },
         'hashed-value',
-        avatar,
+        { file: avatar },
       );
     });
 
@@ -237,8 +237,8 @@ describe('IamFacade', () => {
       expect(userService.createAcademyOwner).toHaveBeenCalledWith(
         { email: 'a@example.com', name: 'A' },
         'hashed-value',
-        { name: 'Belta Academy', description: 'About', logo },
-        avatar,
+        { name: 'Belta Academy', description: 'About', logo: { file: logo } },
+        { file: avatar },
       );
     });
 
@@ -269,7 +269,7 @@ describe('IamFacade', () => {
     expect(userService.createInvited).toHaveBeenCalledWith(
       invitation,
       { name: 'A', hashedPassword: 'hashed-value' },
-      avatar,
+      { file: avatar },
     );
     expect(accountEmails.sendEmailConfirmation).not.toHaveBeenCalled();
   });
@@ -838,7 +838,7 @@ describe('IamFacade', () => {
     it('creates the user with no password, then emails a 6 hour link in the given locale', async () => {
       userService.create.mockResolvedValue(user());
 
-      await facade.createUser(dto, undefined, 'ar');
+      await facade.createUser(dto, 'admin-1', 'ar');
 
       expect(userService.create).toHaveBeenCalledWith(dto, null, undefined);
       expect(passwordService.hash).not.toHaveBeenCalled();
@@ -862,7 +862,7 @@ describe('IamFacade', () => {
         new Error('ECONNREFUSED'),
       );
 
-      await expect(facade.createUser(dto, undefined, 'en')).resolves.toEqual(
+      await expect(facade.createUser(dto, 'admin-1', 'en')).resolves.toEqual(
         user(),
       );
       expect(logged).toHaveBeenCalled();
@@ -873,8 +873,19 @@ describe('IamFacade', () => {
         new AppException(ErrorCode.EMAIL_ALREADY_EXISTS),
       );
 
-      await expect(facade.createUser(dto, undefined, 'en')).rejects.toThrow();
+      await expect(facade.createUser(dto, 'admin-1', 'en')).rejects.toThrow();
       expect(accountEmails.sendAccountCreated).not.toHaveBeenCalled();
+    });
+  });
+
+  it('createUser takes the avatar as one the caller uploaded', async () => {
+    userService.create.mockResolvedValue(user());
+
+    await facade.createUser({ avatar_id: 'f' } as never, 'admin-1', 'en');
+
+    expect(userService.create).toHaveBeenCalledWith({ avatar_id: 'f' }, null, {
+      id: 'f',
+      uploaderId: 'admin-1',
     });
   });
 

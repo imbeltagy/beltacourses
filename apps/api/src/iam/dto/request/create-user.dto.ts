@@ -7,6 +7,7 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   MinLength,
   ValidateIf,
@@ -27,13 +28,13 @@ export class CreateUserDto {
   name: string;
 
   @ApiPropertyOptional({
-    type: 'string',
-    format: 'binary',
-    description: 'Optional avatar image file.',
+    format: 'uuid',
+    description:
+      'A new avatar: an image you uploaded to the upload service, not used yet.',
   })
   @IsOptional()
-  @IsString()
-  avatar?: Express.Multer.File;
+  @IsUUID()
+  avatar_id?: string;
 
   @ApiPropertyOptional({ enum: ASSIGNABLE_ROLES, default: Role.student })
   @ValidateIf((_, value) => value !== undefined)

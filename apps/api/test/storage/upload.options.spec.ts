@@ -1,37 +1,21 @@
-import { rm } from 'node:fs/promises';
 import {
   Controller,
   Post,
-  UploadedFile,
   UseInterceptors,
   type INestApplication,
 } from '@nestjs/common';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import {
-  IMAGE_LIST_UPLOAD,
-  IMAGE_UPLOAD,
-  VIDEO_UPLOAD,
-} from '../../src/storage/upload.options';
+import { IMAGE_UPLOAD } from '../../src/storage/upload.options';
 
 @Controller()
 class UploadController {
   @Post('form')
   @UseInterceptors(FileInterceptor('avatar', IMAGE_UPLOAD))
   form() {}
-
-  @Post('images')
-  @UseInterceptors(FilesInterceptor('files', 10, IMAGE_LIST_UPLOAD))
-  images() {}
-
-  @Post('video')
-  @UseInterceptors(FileInterceptor('file', VIDEO_UPLOAD))
-  video(@UploadedFile() file: Express.Multer.File) {
-    return rm(file.path);
-  }
 }
 
-describe('multipart limits', () => {
+describe('multipart limits of a sign-up form', () => {
   let app: INestApplication;
   let url: string;
 
@@ -46,41 +30,27 @@ describe('multipart limits', () => {
 
   afterAll(() => app.close());
 
-  const send = async (
-    path: string,
-    fields: string[],
-    [field, files]: [string, number],
-  ) => {
+  const send = async (fields: string[]) => {
     const form = new FormData();
     fields.forEach((value, i) => form.append(`field${i}`, value));
-    for (let i = 0; i < files; i += 1) {
-      form.append(field, new Blob(['data']), 'a.bin');
-    }
-    const response = await fetch(`${url}/${path}`, {
-      method: 'POST',
-      body: form,
-    });
+    form.append('avatar', new Blob(['data']), 'a.bin');
+    const response = await fetch(`${url}/form`, { method: 'POST', body: form });
     return response.status;
   };
 
-  it('takes a form with a file and fields up to the limits', async () => {
+  it('takes a file and fields up to the limits', async () => {
     // 1000 characters of 4 bytes, and as many line breaks as a form sends.
     const longest = ['😀'.repeat(1000), '\r\n'.repeat(1000)];
-    const fields = [...longest, ...Array<string>(18).fill('x')];
 
-    await expect(send('form', fields, ['avatar', 1])).resolves.toBe(201);
-    await expect(send('images', [], ['files', 10])).resolves.toBe(201);
-    await expect(send('video', [], ['file', 1])).resolves.toBe(201);
+    await expect(
+      send([...longest, ...Array<string>(18).fill('x')]),
+    ).resolves.toBe(201);
   });
 
   it.each([
-    ['too many fields', 'form', Array<string>(21).fill('x'), ['avatar', 1]],
-    ['a field too long', 'form', ['x'.repeat(16 * 1024 + 1)], ['avatar', 1]],
-    ['too many images', 'images', [], ['files', 11]],
-    ['a field beside images', 'images', ['x'], ['files', 1]],
-    ['a second video', 'video', [], ['file', 2]],
-    ['a field beside a video', 'video', ['x'], ['file', 1]],
-  ] as const)('refuses %s', async (_, path, fields, file) => {
-    await expect(send(path, [...fields], [...file])).resolves.toBe(400);
+    ['too many fields', Array<string>(21).fill('x')],
+    ['a field too long', ['x'.repeat(16 * 1024 + 1)]],
+  ])('refuses %s', async (_, fields) => {
+    await expect(send(fields)).resolves.toBe(400);
   });
 });

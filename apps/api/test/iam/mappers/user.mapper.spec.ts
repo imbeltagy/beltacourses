@@ -1,12 +1,7 @@
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
 import { UserMapper } from '../../../src/iam/mappers/user.mapper';
 import { AcademyRole } from '@repo/db';
-import {
-  academyMemberRow,
-  academyRow,
-  fileRow,
-  userRow,
-} from '../../helpers/rows';
+import { academyMemberRow, academyRow, userRow } from '../../helpers/rows';
 
 const toDto = (row: ReturnType<typeof userRow>) => UserMapper.toDto(row);
 
@@ -33,7 +28,8 @@ describe('UserMapper', () => {
   it('narrows avatar to id + url and group to id + name', () => {
     const dto = toDto(
       userRow({
-        avatar: fileRow(),
+        avatar_id: 'file-1',
+        avatar_url: 'https://cdn/x.png',
         group: {
           id: 'group-1',
           name: 'Support',
@@ -64,7 +60,10 @@ describe('UserMapper', () => {
         academy_memberships: [
           {
             ...academyMemberRow({ role: AcademyRole.owner }),
-            academy: academyRow({ logo_id: 'file-1', logo: fileRow() }),
+            academy: academyRow({
+              logo_id: 'file-1',
+              logo_url: 'https://cdn/x.png',
+            }),
           },
         ],
       });

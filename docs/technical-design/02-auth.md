@@ -90,7 +90,7 @@ expires_in, refresh_expires_in }`.
 
 - JWT access + refresh via `@nestjs/jwt`, signed with **separate secrets** (`ACCESS_TOKEN_SECRET`,
   `REFRESH_TOKEN_SECRET`). `TokensUtil` (`apps/api/src/iam/utils/tokens.util.ts`) is the only code
-  that signs or verifies.
+  that signs. It verifies access tokens with `AccessTokenVerifier` of `@repo/backend/auth`.
 - Header `alg` is pinned to `HS256` on sign and verify; any other algorithm is rejected. Header `typ`
   is `at+jwt` for access and `rt+jwt` for refresh, and verify rejects a mismatch, so one cannot be
   used as the other. No `kid`: there is one key per token kind.
@@ -255,8 +255,10 @@ to show in this order:
 
 ## Code layout and orchestration
 
-Auth, users and groups live together in `apps/api/src/iam/`, because tokens, guards and decorators
-are used by one app. Nothing here is shared through `@repo/backend`.
+Auth, users and groups live together in `apps/api/src/iam/`. What the upload service needs too is in
+`@repo/backend/auth`: checking an access token (`AccessTokenVerifier`) and reading a session (`SessionReader`). Only
+the API signs tokens and writes sessions. Each app has its own guard over these, so the upload service also needs
+`ACCESS_TOKEN_SECRET`, `API_DOMAIN` and the same Redis.
 
 ```
 controllers (auth, users, groups)  →  IamFacade  →  AuthService, SessionService,
@@ -268,7 +270,7 @@ AuthService     →  TokensUtil, PasswordService, SessionService
 SessionService  →  SessionRepository  →  Redis
 PasswordResetService  →  TokensUtil, PasswordResetRepository  →  Redis
 EmailConfirmationService  →  EmailConfirmationRepository  →  Redis
-UserService     →  UserRepository, StorageService
+UserService     →  UserRepository, StorageFacade
 GroupsService   →  GroupsRepository
 ```
 

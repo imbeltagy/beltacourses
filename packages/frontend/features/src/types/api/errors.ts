@@ -67,6 +67,7 @@ export const API_ERROR_CODES = [
   "FILE_NOT_FOUND",
   "UNSUPPORTED_FILE_TYPE",
   "FILE_ALREADY_USED",
+  "UPLOAD_SERVICE_UNAVAILABLE",
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

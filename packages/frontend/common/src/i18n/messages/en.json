@@ -772,7 +772,8 @@
       "REFUND_ALREADY_DECIDED": "This refund request was already decided.",
       "FILE_NOT_FOUND": "That file doesn't exist.",
       "UNSUPPORTED_FILE_TYPE": "This file type isn't supported. Use JPEG, PNG, WebP or GIF for an image, and MP4 for a video.",
-      "FILE_ALREADY_USED": "This file is already used. Please upload it again."
+      "FILE_ALREADY_USED": "This file is already used. Please upload it again.",
+      "UPLOAD_SERVICE_UNAVAILABLE": "Files cannot be handled right now. Please try again in a moment."
     },
     "client": {
       "NETWORK_ERROR": "We couldn't reach the server. Please check your internet connection and try again.",

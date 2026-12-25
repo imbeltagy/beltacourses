@@ -1,7 +1,7 @@
 import { AcademyRole } from '@repo/db';
 import { AcademyMemberMapper } from '../../../src/academies/mappers/academy-member.mapper';
 import type { AcademyMemberWithUser } from '../../../src/academies/types/academies.types';
-import { academyMemberRow, fileRow, userRow } from '../../helpers/rows';
+import { academyMemberRow, userRow } from '../../helpers/rows';
 
 const mapOne = (row: AcademyMemberWithUser, viewer: AcademyRole | null) => {
   const { data } = AcademyMemberMapper.toListDto(
@@ -13,7 +13,11 @@ const mapOne = (row: AcademyMemberWithUser, viewer: AcademyRole | null) => {
 
 describe('AcademyMemberMapper', () => {
   const row = academyMemberRow({
-    user: { ...userRow(), avatar: fileRow() },
+    user: {
+      ...userRow(),
+      avatar_id: 'file-1',
+      avatar_url: 'https://cdn/x.png',
+    },
     deleted_at: new Date('2026-09-01T00:00:00.000Z'),
   });
   const visibleToAll = {

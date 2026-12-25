@@ -7,7 +7,7 @@ import type {
   UserWithRelations,
 } from '../../../iam/types/auth.types';
 import { normalizeEmail } from '../../../iam/utils/email.util';
-import type { FileToUpload } from '../../../storage/storage.types';
+import type { FileToUpload } from '@repo/backend/multipart';
 import {
   InvitationStatus,
   type InvitationLookup,

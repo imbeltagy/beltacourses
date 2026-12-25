@@ -1,6 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { randomUUID } from 'node:crypto';
+import {
+  ACCESS_TOKEN_TYP,
+  AccessTokenVerifier,
+  authKindOf,
+  TOKEN_ALGORITHM,
+  verifyToken,
+} from '@repo/backend/auth';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import {
   ACCESS_TOKEN_SECRET,
@@ -12,7 +19,6 @@ import {
   refreshTokenTtl,
   RESET_PASSWORD_TOKEN_SECRET,
 } from '../constants/token.constants';
-import { isModerator } from '../constants/auth.constants';
 import type {
   AccessClaims,
   PasswordResetClaims,
@@ -22,8 +28,7 @@ import type {
 } from '../types/token.types';
 import type { AuthKind } from '../types/auth.types';
 
-const ALGORITHM = 'HS256';
-const ACCESS_TYP = 'at+jwt';
+const ALGORITHM = TOKEN_ALGORITHM;
 const REFRESH_TYP = 'rt+jwt';
 const PASSWORD_RESET_TYP = 'rpt+jwt';
 
@@ -39,6 +44,7 @@ export class TokensUtil {
   private readonly passwordResetJwt: JwtService;
   private readonly audience: string;
   private readonly issuers: Record<AuthKind, string>;
+  private readonly accessVerifier: AccessTokenVerifier;
 
   constructor() {
     const missing: string[] = [];
@@ -54,6 +60,7 @@ export class TokensUtil {
       );
     }
 
+    this.accessVerifier = new AccessTokenVerifier();
     this.accessJwt = new JwtService({ secret: ACCESS_TOKEN_SECRET });
     this.refreshJwt = new JwtService({ secret: REFRESH_TOKEN_SECRET });
     this.passwordResetJwt = new JwtService({
@@ -67,7 +74,7 @@ export class TokensUtil {
   }
 
   kindOf(user: { role: TokenSubject['role'] }): AuthKind {
-    return isModerator(user.role) ? 'moderator' : 'client';
+    return authKindOf(user.role);
   }
 
   signPair(user: TokenSubject, sid: string): TokenPair {
@@ -86,7 +93,7 @@ export class TokensUtil {
       },
       {
         algorithm: ALGORITHM,
-        header: { alg: ALGORITHM, typ: ACCESS_TYP },
+        header: { alg: ALGORITHM, typ: ACCESS_TOKEN_TYP },
         issuer: this.issuers[kind],
         audience: this.audience,
         expiresIn: accessTtl,
@@ -114,26 +121,8 @@ export class TokensUtil {
     };
   }
 
-  /**
-   * Checks signature, alg, typ, aud and iss, and that the role belongs to the
-   * flow named by the issuer (a moderator role only under the moderators issuer).
-   */
   verifyAccess(token: string): AccessClaims {
-    const error = ErrorCode.UNAUTHORIZED;
-    const claims = this.verify<AccessClaims>(
-      this.accessJwt,
-      token,
-      ACCESS_TYP,
-      error,
-    );
-    if (
-      typeof claims.sub !== 'string' ||
-      typeof claims.sid !== 'string' ||
-      this.issuers[this.kindOf(claims)] !== claims.iss
-    ) {
-      throw new AppException(error);
-    }
-    return claims;
+    return this.accessVerifier.verify(token);
   }
 
   /** Same checks as `verifyAccess`, minus the role (refresh claims carry none). */
@@ -193,30 +182,17 @@ export class TokensUtil {
     return undefined;
   }
 
-  /**
-   * Every failure — forged, expired, wrong alg/typ/aud/iss — collapses to the
-   * same `error` so a caller cannot tell which check a token failed.
-   */
   private verify<T extends object>(
     jwt: JwtService,
     token: string,
-    expectedTyp: string,
+    typ: string,
     error: ErrorCode,
   ): T {
-    try {
-      const decoded = jwt.decode<{ header?: { typ?: string } } | null>(token, {
-        complete: true,
-      });
-      if (decoded?.header?.typ !== expectedTyp) {
-        throw new AppException(error);
-      }
-      return jwt.verify<T>(token, {
-        algorithms: [ALGORITHM],
-        audience: this.audience,
-        issuer: [this.issuers.client, this.issuers.moderator],
-      });
-    } catch {
-      throw new AppException(error);
-    }
+    return verifyToken<T>(jwt, token, {
+      typ,
+      audience: this.audience,
+      issuer: [this.issuers.client, this.issuers.moderator],
+      error,
+    });
   }
 }

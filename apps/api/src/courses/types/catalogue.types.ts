@@ -1,5 +1,5 @@
 import type { Paginated } from '@repo/backend/pagination';
-import type { AcademyWithLogo } from '../../iam/access/access.types';
+import type { Academy } from '@repo/db';
 import type { PublicProfile } from '../../iam/types/user.types';
 import type { CourseDetails, CourseWithNames } from './courses.types';
 
@@ -11,7 +11,7 @@ type WithCount<T> = T & { courses_count: number };
 
 export type PublicTeacher = WithCount<PublicProfile>;
 
-export type PublicAcademy = WithCount<AcademyWithLogo>;
+export type PublicAcademy = WithCount<Academy>;
 
 export type PublicAcademyDetails = PublicAcademy & {
   /** Those with a published course there. */

@@ -1,16 +1,5 @@
+import { Body, Controller, Get, Patch, Post, Query } from '@nestjs/common';
 import {
-  Body,
-  Controller,
-  Get,
-  Patch,
-  Post,
-  Query,
-  UploadedFile,
-  UseInterceptors,
-} from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
-import {
-  ApiConsumes,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -37,7 +26,6 @@ import { UpdateAcademyDto } from '../dto/request/update-academy.dto';
 import { AcademyDetailsResponseDto } from '../dto/response/academy-details.dto';
 import { AcademyResponseDto } from '../dto/response/academy.dto';
 import { ListAcademiesResponseDto } from '../dto/response/list-academies.dto';
-import { IMAGE_UPLOAD } from '../../storage/upload.options';
 
 @ApiTags('academies')
 @Controller('academies')
@@ -46,8 +34,6 @@ export class AcademiesController {
 
   @Post()
   @Auth({ roles: CLIENT_ROLES })
-  @UseInterceptors(FileInterceptor('logo', IMAGE_UPLOAD))
-  @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Create an academy',
     description: 'The caller becomes its owner.',
@@ -60,9 +46,8 @@ export class AcademiesController {
   async create(
     @CurrentUser() user: RequestUser,
     @Body() dto: CreateAcademyDto,
-    @UploadedFile() logo?: Express.Multer.File,
   ): Promise<AcademyResponseDto> {
-    const academy = await this.academies.create(user.id, dto, logo);
+    const academy = await this.academies.create(user.id, dto);
     return AcademyMapper.toDto(academy);
   }
 
@@ -100,8 +85,6 @@ export class AcademiesController {
     permissions: PERMISSIONS.ACADEMIES_UPDATE,
     access: { academies: { param: 'academyId' } },
   })
-  @UseInterceptors(FileInterceptor('logo', IMAGE_UPLOAD))
-  @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary: 'Update an academy',
     description: 'For its owner, and for admins with `academies:update`.',
@@ -110,11 +93,11 @@ export class AcademiesController {
   @ApiOkResponse({ type: AcademyResponseDto })
   @ApiNotFoundResponse({ type: ErrorResponseDto, description: 'Unknown id.' })
   async update(
+    @CurrentUser() user: RequestUser,
     @AccessResource('academies') { academy }: AcademyAccess,
     @Body() dto: UpdateAcademyDto,
-    @UploadedFile() logo?: Express.Multer.File,
   ): Promise<AcademyResponseDto> {
-    const updated = await this.academies.update(academy, dto, logo);
+    const updated = await this.academies.update(academy, dto, user.id);
     return AcademyMapper.toDto(updated);
   }
 }

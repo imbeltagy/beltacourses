@@ -1,6 +1,6 @@
 import type { Course, Lecture, Prisma } from '@repo/db';
 import type { CourseSummary } from '../../iam/access/access.types';
-import type { FileLink } from '../../storage/storage.types';
+import type { FileLink } from '@repo/backend/uploads-contract';
 import type { Permission } from '../../iam/constants/permissions.constants';
 import type { PublishRequirement } from '../utils/publish-requirements.util';
 

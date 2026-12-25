@@ -1,16 +1,8 @@
-import type { AcademyRole, Prisma, Role } from '@repo/db';
-
-export const ACADEMY_INCLUDE = {
-  logo: true,
-} as const satisfies Prisma.AcademyInclude;
-
-export type AcademyWithLogo = Prisma.AcademyGetPayload<{
-  include: typeof ACADEMY_INCLUDE;
-}>;
+import type { Academy, AcademyRole, Prisma, Role } from '@repo/db';
 
 /** What `@AccessResource('academies')` returns. */
 export type AcademyAccess = {
-  academy: AcademyWithLogo;
+  academy: Academy;
   /** The caller's own role; `null` when they are not an active member. */
   role: AcademyRole | null;
 };

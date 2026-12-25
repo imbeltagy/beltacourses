@@ -4,6 +4,7 @@ import { Transform } from 'class-transformer';
 import {
   IsOptional,
   IsString,
+  IsUUID,
   MaxLength,
   MinLength,
   ValidateIf,
@@ -42,11 +43,11 @@ export class UpdateAcademyDto {
   description?: string | null;
 
   @ApiPropertyOptional({
-    type: 'string',
-    format: 'binary',
-    description: 'Replaces the logo.',
+    format: 'uuid',
+    description:
+      'A new logo: an image you uploaded to the upload service, not used yet.',
   })
   @IsOptional()
-  @IsString()
-  logo?: Express.Multer.File;
+  @IsUUID()
+  logo_id?: string;
 }

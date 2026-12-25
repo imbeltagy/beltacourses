@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Expose, Type } from 'class-transformer';
-import { FileLinkResponseDto } from '../../../storage/dto/response/file-link.dto';
+import { Expose } from 'class-transformer';
+import {
+  ExposeFileLink,
+  FileLinkResponseDto,
+} from '../../../storage/dto/response/file-link.dto';
 
 export class AcademyResponseDto {
   @ApiProperty({ format: 'uuid' })
@@ -16,8 +19,7 @@ export class AcademyResponseDto {
   description: string | null;
 
   @ApiProperty({ nullable: true, type: () => FileLinkResponseDto })
-  @Expose()
-  @Type(() => FileLinkResponseDto)
+  @ExposeFileLink('logo')
   logo: FileLinkResponseDto | null;
 
   @ApiProperty({ format: 'date-time' })

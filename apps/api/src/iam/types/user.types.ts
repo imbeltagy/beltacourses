@@ -1,12 +1,12 @@
 import type { Prisma, User } from '@repo/db';
 import { USER_INCLUDE, type UserWithRelations } from './auth.types';
-import type { FileToUpload } from '../../storage/storage.types';
+import type { FileToUpload } from '@repo/backend/multipart';
 
 export const USER_DETAILS_INCLUDE = {
   ...USER_INCLUDE,
   academy_memberships: {
     where: { deleted_at: null },
-    include: { academy: { include: { logo: true } } },
+    include: { academy: true },
     orderBy: { joined_at: 'desc' },
   },
 } as const satisfies Prisma.UserInclude;
@@ -30,11 +30,16 @@ export type NewUser = Prisma.UserUncheckedUpdateInput & {
   name: string;
 };
 
+/** A file that arrived in the request, or the id of one `uploaderId` uploaded. */
+export type NewImage =
+  | { file: FileToUpload }
+  | { id: string; uploaderId: string };
+
 /** An academy created together with its owner's account. */
 export type NewAcademy = {
   name: string;
   description?: string;
-  logo?: FileToUpload;
+  logo?: NewImage;
 };
 
 /** What anyone may know about a teacher. Never the email. */
@@ -42,7 +47,8 @@ export const PUBLIC_PROFILE_SELECT = {
   id: true,
   name: true,
   bio: true,
-  avatar: { select: { id: true, url: true } },
+  avatar_id: true,
+  avatar_url: true,
 } as const satisfies Prisma.UserSelect;
 
 export type PublicProfile = Prisma.UserGetPayload<{

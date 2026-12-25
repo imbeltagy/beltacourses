@@ -1,12 +1,14 @@
 import type { Role } from '@repo/db';
 import { isModerator } from './auth.constants';
 
-export const CLIENT_LOGIN_PATH = '/auth/login';
-export const MODERATOR_LOGIN_PATH = '/auth/moderators/login';
-export const API_DOMAIN = process.env.API_DOMAIN;
+export {
+  ACCESS_TOKEN_SECRET,
+  API_DOMAIN,
+  CLIENT_LOGIN_PATH,
+  MODERATOR_LOGIN_PATH,
+} from '@repo/backend/auth';
 
 // Secrets
-export const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET;
 export const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET;
 export const REFRESH_TOKEN_HASH_SECRET = process.env.REFRESH_TOKEN_HASH_SECRET;
 export const RESET_PASSWORD_TOKEN_SECRET =

@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { RedisService } from '@repo/backend/redis';
-import {
-  SESSION_KEY_PREFIX,
-  USER_SESSIONS_KEY_PREFIX,
-} from '../../constants/session.constants';
+import { SessionReader } from '@repo/backend/auth';
+import { USER_SESSIONS_KEY_PREFIX } from '../../constants/session.constants';
 import type { Session } from '../../types/session.types';
 
 /**
@@ -25,13 +22,7 @@ return 1
 
 /** Talks to Redis and nothing else. Policy (TTLs, hashing) lives in `SessionService`. */
 @Injectable()
-export class SessionRepository {
-  constructor(private readonly redis: RedisService) {}
-
-  static sessionKey(sid: string): string {
-    return `${SESSION_KEY_PREFIX}${sid}`;
-  }
-
+export class SessionRepository extends SessionReader {
   static userSessionsKey(userId: string): string {
     return `${USER_SESSIONS_KEY_PREFIX}${userId}`;
   }
@@ -58,16 +49,6 @@ export class SessionRepository {
     const failed = results?.find(([error]) => error);
     if (!results || failed) {
       throw failed?.[0] ?? new Error('Redis MULTI aborted');
-    }
-  }
-
-  async get(sid: string): Promise<Session | null> {
-    const raw = await this.redis.client.get(SessionRepository.sessionKey(sid));
-    if (!raw) return null;
-    try {
-      return JSON.parse(raw) as Session;
-    } catch {
-      return null;
     }
   }
 

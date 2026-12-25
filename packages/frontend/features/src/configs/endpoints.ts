@@ -8,6 +8,14 @@ if (!apiBaseUrl) {
   );
 }
 
+const uploadsBaseUrl = process.env.NEXT_PUBLIC_UPLOADS_API_URL;
+
+if (!uploadsBaseUrl) {
+  throw new Error(
+    "NEXT_PUBLIC_UPLOADS_API_URL is not set — add it to the app's .env.",
+  );
+}
+
 // Same-origin route handlers
 export const postSessionLoginEndpoint = () => "/api/auth/login";
 export const postSessionModeratorLoginEndpoint = () =>
@@ -109,9 +117,11 @@ export const patchGroupByIdEndpoint = (groupId: string) =>
 export const deleteGroupByIdEndpoint = (groupId: string) =>
   `${apiBaseUrl}/groups/${groupId}`;
 
-// Storage
-export const postUploadImagesEndpoint = () => `${apiBaseUrl}/storage`;
-export const postUploadVideoEndpoint = () => `${apiBaseUrl}/storage/videos`;
+// Storage, in the upload service
+export const postUploadImagesEndpoint = () => `${uploadsBaseUrl}/storage`;
+export const postUploadAvatarEndpoint = () =>
+  `${uploadsBaseUrl}/storage/avatar`;
+export const postUploadVideoEndpoint = () => `${uploadsBaseUrl}/storage/videos`;
 
 // Courses
 export const postCreateCourseEndpoint = () => `${apiBaseUrl}/courses`;

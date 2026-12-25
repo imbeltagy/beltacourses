@@ -2,10 +2,10 @@ import { AcademyRole } from '@repo/db';
 import { AcademyMapper } from '../../../src/academies/mappers/academy.mapper';
 import { AcademyDetailsResponseDto } from '../../../src/academies/dto/response/academy-details.dto';
 import { AcademyResponseDto } from '../../../src/academies/dto/response/academy.dto';
-import { academyRow, fileRow } from '../../helpers/rows';
+import { academyRow } from '../../helpers/rows';
 
 describe('AcademyMapper', () => {
-  const row = academyRow({ logo_id: 'file-1', logo: fileRow() });
+  const row = academyRow({ logo_id: 'file-1', logo_url: 'https://cdn/x.png' });
 
   it('toDto narrows the logo to id + url and drops its foreign key', () => {
     const dto = AcademyMapper.toDto(row);

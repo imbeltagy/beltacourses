@@ -3,20 +3,21 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
-import { FileVisibility } from '@repo/db';
 import { AppModule } from '../../src/app.module';
 import { CourseModulesRepository } from '../../src/courses/modules/course-modules/course-modules.repository';
 import { CoursesRepository } from '../../src/courses/modules/course/courses.repository';
 import { LecturesRepository } from '../../src/courses/modules/lectures/lectures.repository';
 import { OutboxService } from '../../src/events/outbox.service';
-import { S3Adapter } from '../../src/storage/s3.adapter';
+import { UploadsAdapter } from '../../src/storage/uploads.adapter';
 import { errorWith } from '../helpers/error-with';
+import { FakeUploads } from './fake-uploads';
 
 const AUTHOR = randomUUID();
 
 const noSales = () => Promise.resolve(false);
 
 describe('Courses (integration)', () => {
+  const uploads = new FakeUploads();
   let app: INestApplication;
   let prisma: PrismaService['client'];
   let courses: CoursesRepository;
@@ -26,8 +27,8 @@ describe('Courses (integration)', () => {
 
   beforeAll(async () => {
     const fixture = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(S3Adapter)
-      .useValue({})
+      .overrideProvider(UploadsAdapter)
+      .useValue(uploads)
       .compile();
     app = fixture.createNestApplication();
     await app.init();
@@ -41,28 +42,10 @@ describe('Courses (integration)', () => {
 
   afterAll(async () => {
     await prisma.course.deleteMany({ where: { author_id: AUTHOR } });
-    await prisma.fileMetadata.deleteMany({ where: { uploaded_by: AUTHOR } });
     await app.close();
   });
 
-  const upload = async () => {
-    const id = randomUUID();
-    const url = `https://files.test/${id}.png`;
-    await prisma.fileMetadata.create({
-      data: {
-        id,
-        url,
-        key: id,
-        name: id,
-        size: 1,
-        mime_type: 'image/png',
-        bucket: 'bucket',
-        visibility: FileVisibility.public,
-        uploaded_by: AUTHOR,
-      },
-    });
-    return { id, url };
-  };
+  const upload = () => Promise.resolve(uploads.add({ uploaded_by: AUTHOR }));
 
   type Upload = Awaited<ReturnType<typeof upload>>;
 
@@ -82,8 +65,8 @@ describe('Courses (integration)', () => {
 
   const stateOf = async ({ id }: Upload) => {
     await outbox.processWaiting();
-    const file = await prisma.fileMetadata.findUniqueOrThrow({ where: { id } });
-    if (file.deleted_at) return 'released';
+    const file = uploads.files.get(id)!;
+    if (file.released) return 'released';
     return file.linked_at ? 'linked' : 'unused';
   };
 
