@@ -237,5 +237,3 @@ export const getCourseProgressEndpoint = (courseId: string) =>
   `${apiBaseUrl}/courses/${courseId}/progress`;
 export const putLectureCompletionEndpoint = (lectureId: string) =>
   `${apiBaseUrl}/lectures/${lectureId}/completion`;
-export const deleteLectureCompletionEndpoint = (lectureId: string) =>
-  `${apiBaseUrl}/lectures/${lectureId}/completion`;

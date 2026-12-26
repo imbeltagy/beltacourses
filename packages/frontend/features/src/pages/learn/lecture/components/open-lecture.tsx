@@ -7,7 +7,6 @@ import { Button, buttonVariants } from "@repo/frontend/ui";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { Link, useRouter } from "@repo/frontend/i18n/navigation";
 import { useCompleteLecture } from "../../../../api/hooks/learning/complete-lecture-hook";
-import { useUndoLecture } from "../../../../api/hooks/learning/undo-lecture-hook";
 import { useIsMounted } from "../../../../hooks/use-is-mounted";
 import { useSubmitOnce } from "../../../../hooks/use-submit-once";
 import type { LearnCourse } from "../../../../types/api/learn-course";
@@ -34,7 +33,6 @@ export function OpenLecture({
   const tErrors = useTranslations("errors");
   const router = useRouter();
   const complete = useCompleteLecture(course.id);
-  const undo = useUndoLecture(course.id);
   const isMounted = useIsMounted();
   const [hasEnded, setHasEnded] = useState(false);
   const lectures = placedLectures(course);
@@ -42,10 +40,8 @@ export function OpenLecture({
   const previous = lectures[index - 1];
   const next = lectures[index + 1];
   const isDone = !!progress?.completed_lecture_ids.includes(lecture.id);
-  const answer = complete.data ?? undo.data;
 
   const completeAndContinue = useSubmitOnce(async () => {
-    undo.reset();
     const result = await complete.mutateAsync(lecture.id);
     if (!result.success || !next || !isMounted()) return;
 
@@ -78,9 +74,9 @@ export function OpenLecture({
           </p>
         </div>
       </LectureBody>
-      {answer && !answer.success && (
+      {complete.data && !complete.data.success && (
         <ErrorAlert
-          message={localizeError(tErrors, answer.error, "saveProgress")}
+          message={localizeError(tErrors, complete.data.error, "saveProgress")}
         />
       )}
       {progress && !isDone && hasEnded && (
@@ -102,22 +98,10 @@ export function OpenLecture({
         )}
         <div className="flex flex-wrap items-center gap-2">
           {progress && isDone && (
-            <>
-              <span className="text-success flex items-center gap-1 text-sm">
-                <Check aria-hidden className="size-4" />
-                {t("completed")}
-              </span>
-              <Button
-                variant="tertiary"
-                isPending={undo.isPending}
-                onPress={() => {
-                  complete.reset();
-                  undo.mutate(lecture.id);
-                }}
-              >
-                {t("undo")}
-              </Button>
-            </>
+            <span className="text-success flex items-center gap-1 text-sm">
+              <Check aria-hidden className="size-4" />
+              {t("completed")}
+            </span>
           )}
           {progress && !isDone ? (
             <Button

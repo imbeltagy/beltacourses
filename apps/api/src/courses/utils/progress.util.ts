@@ -1,13 +1,9 @@
 /** A lecture in the order of the course. */
 export type Step = { id: string; title: string; is_demo: boolean };
 
-/**
- * A lecture that is open to the student. `first_completed_at` stays when the completion is
- * undone; both are `null` for one that was only opened.
- */
+/** A lecture that is open to the student. `completed_at` is `null` for one that was only opened. */
 export type CompletionRow = {
   lecture_id: string;
-  first_completed_at: Date | null;
   completed_at: Date | null;
 };
 
@@ -28,7 +24,7 @@ export function progressOf(steps: Step[], rows: CompletionRow[]): Progress {
   let previousDone = true;
   const unlocked = steps.filter(({ id, is_demo }) => {
     const open = is_demo || seen.has(id) || previousDone;
-    if (!is_demo) previousDone = Boolean(seen.get(id)?.first_completed_at);
+    if (!is_demo) previousDone = Boolean(seen.get(id)?.completed_at);
     return open;
   });
   const completed = steps.filter(({ id }) => seen.get(id)?.completed_at);

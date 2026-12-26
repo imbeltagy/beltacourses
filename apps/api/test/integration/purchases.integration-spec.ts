@@ -354,7 +354,7 @@ describe('Purchases, lists and progress (integration)', () => {
     await expect(owned.isOwned(event.user_id, course.id)).resolves.toBe(false);
   });
 
-  it('follows the progress through reorder, delete, undo and new lectures', async () => {
+  it('follows the progress through reorder, delete and new lectures', async () => {
     const student = randomUUID();
     const course = await publishedCourse(0);
     await purchases.buy(student, course.id);
@@ -376,20 +376,19 @@ describe('Purchases, lists and progress (integration)', () => {
       unlocked_lecture_ids: [three, one, two],
     });
 
-    await progress.undo(student, course.id, one);
     await lectures.delete(course.id, two);
     await lectures.create(course.id, course.module, {
       title: '4',
       content: 'text',
     });
     await expect(progress.findOne(student, course.id)).resolves.toMatchObject({
-      percent: 0,
+      percent: 33,
       unlocked_lecture_ids: [three, one, expect.any(String)],
       next_lecture: { id: three },
     });
 
     const list = await owned.list(student, PAGE);
-    expect(list.data).toMatchObject([{ id: course.id, progress_percent: 0 }]);
+    expect(list.data).toMatchObject([{ id: course.id, progress_percent: 33 }]);
   });
 
   it('shows a saved course only while it is published', async () => {
@@ -432,8 +431,7 @@ describe('Purchases, lists and progress (integration)', () => {
     await progress.complete(student, course.id, one);
     await expect(unlocked()).resolves.toEqual([one, two, three]);
 
-    // Undone, moved behind a new lecture, and still open.
-    await progress.undo(student, course.id, one);
+    // Moved behind a new lecture, and still open.
     const added = await lectures.create(course.id, course.module, {
       title: 'New',
       content: 'text',

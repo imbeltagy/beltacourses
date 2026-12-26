@@ -125,16 +125,15 @@ model OwnedCourse {
   @@map("owned_courses")
 }
 
-// A row means the lecture is open to the student for good. `first_completed_at` is set once
-// it was completed and stays; undoing empties only `completed_at`.
+// A row means the lecture is open to the student for good. `completed_at` is set once
+// it was completed, and is never emptied.
 model LectureCompletion {
   user_id    String
   lecture_id String
   lecture    Lecture @relation(fields: [lecture_id], references: [id], onDelete: Cascade)
   course_id  String
 
-  first_completed_at DateTime?
-  completed_at       DateTime?
+  completed_at DateTime?
 
   @@id([user_id, lecture_id])
   @@index([user_id, course_id])

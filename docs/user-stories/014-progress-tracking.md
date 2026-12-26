@@ -13,4 +13,5 @@ They sit in the same sequence. The student marks one complete to continue, **pas
 
 Percentage per course = completed items / total items, tracked per student and per item. An owned course listing returns it.
 
-Undoing a completion lowers the percentage, but an item already unlocked stays reachable.
+A completion is final: the student cannot undo it. The reviewer of a refund sees the percentage, so a student must not
+be able to lower it before asking for the money back.

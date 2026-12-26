@@ -193,21 +193,4 @@ export class LearningController {
     );
     return LearningMapper.toProgressDto(progress);
   }
-
-  @Delete('lectures/:lectureId/completion')
-  @Auth(OF_LECTURE)
-  @ApiOperation({
-    summary: 'Undo a completion',
-    description: 'Lectures already opened stay open.',
-  })
-  @ApiParam({ name: 'lectureId', format: 'uuid' })
-  @ApiOkResponse({ type: CourseProgressResponseDto })
-  async undo(
-    @CurrentUser() user: RequestUser,
-    @AccessResource('courses') { course }: CourseAccess,
-    @Param('lectureId') lectureId: string,
-  ): Promise<CourseProgressResponseDto> {
-    const progress = await this.progress.undo(user.id, course.id, lectureId);
-    return LearningMapper.toProgressDto(progress);
-  }
 }
