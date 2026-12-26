@@ -101,6 +101,20 @@ describe('OutboxService', () => {
     expect(other.markProcessed).toHaveBeenLastCalledWith('e3');
   });
 
+  it('delivers the events of the other modules when one database is down', async () => {
+    const other = outbox();
+    service.addSource(other as unknown as OutboxRepository);
+    repository.findWaiting.mockRejectedValue(new Error('down'));
+    repository.findWaitingByIds.mockRejectedValue(new Error('down'));
+    other.findWaiting.mockResolvedValueOnce([event('e1')]);
+    other.findWaitingByIds.mockResolvedValueOnce([event('e2')]);
+
+    await expect(service.processWaiting()).resolves.toBe(1);
+    await service.deliverNow(['e2']);
+    expect(other.markProcessed.mock.calls).toEqual([['e1'], ['e2']]);
+    expect(queue.add).toHaveBeenCalledTimes(1);
+  });
+
   it('marks an event nobody listens to', async () => {
     repository.findWaiting.mockResolvedValueOnce([event('e1')]);
 

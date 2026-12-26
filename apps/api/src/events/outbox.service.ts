@@ -55,25 +55,33 @@ export class OutboxService {
    * these events only. Never throws, what fails here is retried by the queue.
    */
   async deliverNow(ids: string[]): Promise<void> {
-    try {
-      let failed = false;
-      for (const outbox of this.outboxes) {
-        for (const event of await outbox.findWaitingByIds(ids)) {
-          if (!(await this.process(outbox, event))) failed = true;
-        }
+    const failed = await this.sumOutboxes(async (outbox) => {
+      let failures = 0;
+      for (const event of await outbox.findWaitingByIds(ids)) {
+        if (!(await this.process(outbox, event))) failures += 1;
       }
-      if (!failed) return;
-    } catch (error) {
-      this.logger.error(`Could not deliver at once: ${String(error)}`);
-    }
-    this.deliver();
+      return failures;
+    });
+    if (failed > 0) this.deliver();
   }
 
   /** Hands every waiting event to its handlers. A failed one keeps waiting and is counted. */
-  async processWaiting(): Promise<number> {
+  processWaiting(): Promise<number> {
+    return this.sumOutboxes((outbox) => this.processOutbox(outbox));
+  }
+
+  /** An outbox that cannot be read counts as one failure, and does not stop the others. */
+  private async sumOutboxes(
+    countFailures: (outbox: OutboxRepository) => Promise<number>,
+  ): Promise<number> {
     let failed = 0;
     for (const outbox of this.outboxes) {
-      failed += await this.processOutbox(outbox);
+      try {
+        failed += await countFailures(outbox);
+      } catch (error) {
+        this.logger.error(`Could not read an outbox: ${String(error)}`);
+        failed += 1;
+      }
     }
     return failed;
   }
