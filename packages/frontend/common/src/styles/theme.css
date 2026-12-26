@@ -144,6 +144,9 @@
   --danger: var(--destructive);
   --danger-foreground: var(--destructive-foreground);
   --separator: var(--border);
+  /* The selected tab, on the `--default` track. */
+  --segment: var(--card);
+  --segment-foreground: var(--foreground);
   --focus: var(--ring);
   --field-foreground: var(--foreground);
   --field-border: var(--input);
@@ -160,6 +163,14 @@
 }
 
 @layer base {
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  a:focus-visible {
+    @apply outline-focus outline-2 outline-offset-2;
+  }
+
   :is(h1, h2, h3) {
     @apply font-heading;
   }
