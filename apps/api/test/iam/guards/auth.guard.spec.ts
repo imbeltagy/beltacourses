@@ -6,12 +6,12 @@ import type { SessionService } from '../../../src/iam/modules/auth/session.servi
 import type { TokensUtil } from '../../../src/iam/utils/tokens.util';
 import { AUTH_OPTIONS_KEY } from '../../../src/iam/constants/auth.constants';
 import type { AcademyAccessResolver } from '../../../src/iam/access/academy-access.resolver';
-import type { CourseAccessResolver } from '../../../src/iam/access/course-access.resolver';
 import { ResourceAccessService } from '../../../src/iam/access/resource-access.service';
 import { AuthGuard } from '../../../src/iam/guards/auth.guard';
 import type { AccessClaims } from '../../../src/iam/types/token.types';
 import type { AuthOptions } from '../../../src/iam/types/auth.types';
 import type { Session } from '../../../src/iam/types/session.types';
+import { courseDefinition } from '../../helpers/course-access';
 import { errorWith } from '../../helpers/error-with';
 
 class Controller {
@@ -85,14 +85,15 @@ describe('AuthGuard', () => {
         key === AUTH_OPTIONS_KEY ? options : undefined,
       ),
     } as unknown as Reflector;
+    const resourceAccess = new ResourceAccessService(
+      resolver as unknown as AcademyAccessResolver,
+    );
+    resourceAccess.register('courses', courseDefinition(resolver.resolve));
     guard = new AuthGuard(
       reflector,
       tokens as unknown as TokensUtil,
       sessions as unknown as SessionService,
-      new ResourceAccessService(
-        resolver as unknown as AcademyAccessResolver,
-        resolver as unknown as CourseAccessResolver,
-      ),
+      resourceAccess,
     );
   });
 

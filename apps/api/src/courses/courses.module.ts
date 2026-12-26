@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AcademiesModule } from '../iam/academies.module';
 import { SalesModule } from '../purchases/modules/sales/sales.module';
+import { IamModule } from '../iam/iam.module';
+import { CourseAccessResolver } from './access/course-access.resolver';
 import { CoursesFacade } from './courses.facade';
 import { AcademyCoursesController } from './controllers/academy-courses.controller';
 import { CatalogueController } from './controllers/catalogue.controller';
@@ -27,6 +29,7 @@ import { LearningController } from './controllers/learning.controller';
     SavedCoursesModule,
     OwnedCoursesModule,
     ProgressModule,
+    IamModule,
     AcademiesModule,
     SalesModule,
   ],
@@ -38,7 +41,7 @@ import { LearningController } from './controllers/learning.controller';
     CatalogueController,
     LearningController,
   ],
-  providers: [CoursesFacade],
+  providers: [CoursesFacade, CourseAccessResolver],
   exports: [CoursesFacade],
 })
 export class CoursesModule {}

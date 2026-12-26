@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@repo/backend/prisma';
 import type { Prisma } from '@repo/db';
-import { COURSE_OMIT } from '../../../iam/access/access.types';
+import { COURSE_OMIT } from '../../access/course-access.types';
 import { escapeLike } from '../../../utils/escape-like.util';
 import { isCourseOwned } from '../../utils/owned.queries';
 import type { ListLearnerCoursesQueryDto } from '../../dto/request/list-learner-courses.dto';

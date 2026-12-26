@@ -1,11 +1,18 @@
 import type { PrismaService } from '@repo/backend/prisma';
+import { ErrorCode } from '@repo/backend/errors';
 import { AcademyRole, CourseStatus } from '@repo/db';
-import { CourseAccessResolver } from '../../../src/iam/access/course-access.resolver';
+import type { AcademiesFacade } from '../../../src/iam/academies.facade';
+import type {
+  ResourceAccessService,
+  ResourceDefinition,
+} from '../../../src/iam/access/resource-access.service';
+import { CourseAccessResolver } from '../../../src/courses/access/course-access.resolver';
 import { courseRow } from '../../helpers/rows';
 
 describe('CourseAccessResolver', () => {
   let course: { findFirst: jest.Mock };
-  let academyMember: { findFirst: jest.Mock };
+  let academies: { findRoles: jest.Mock };
+  let register: jest.Mock;
   let lecture: { findFirst: jest.Mock; findMany: jest.Mock };
   let ownedCourse: { findFirst: jest.Mock };
   let lectureCompletion: { findMany: jest.Mock; createMany: jest.Mock };
@@ -13,7 +20,8 @@ describe('CourseAccessResolver', () => {
 
   beforeEach(() => {
     course = { findFirst: jest.fn().mockResolvedValue(courseRow()) };
-    academyMember = { findFirst: jest.fn().mockResolvedValue(null) };
+    academies = { findRoles: jest.fn().mockResolvedValue([]) };
+    register = jest.fn();
     lecture = {
       findFirst: jest.fn().mockResolvedValue(null),
       findMany: jest.fn().mockResolvedValue([
@@ -26,15 +34,18 @@ describe('CourseAccessResolver', () => {
       findMany: jest.fn().mockResolvedValue([]),
       createMany: jest.fn(),
     };
-    resolver = new CourseAccessResolver({
-      client: {
-        course,
-        academyMember,
-        lecture,
-        ownedCourse,
-        lectureCompletion,
-      },
-    } as unknown as PrismaService);
+    resolver = new CourseAccessResolver(
+      {
+        client: {
+          course,
+          lecture,
+          ownedCourse,
+          lectureCompletion,
+        },
+      } as unknown as PrismaService,
+      academies as unknown as AcademiesFacade,
+      { register } as unknown as ResourceAccessService,
+    );
   });
 
   it.each([
@@ -50,6 +61,22 @@ describe('CourseAccessResolver', () => {
     });
   });
 
+  it.each([
+    [undefined, ErrorCode.COURSE_NOT_FOUND],
+    ['module', ErrorCode.COURSE_MODULE_NOT_FOUND],
+    ['lecture', ErrorCode.LECTURE_NOT_FOUND],
+  ])('registers courses, and answers for an id of: %s', async (of, code) => {
+    const [[name, definition]] = register.mock.calls as [
+      ['courses', ResourceDefinition<'courses'>],
+    ];
+
+    expect(name).toBe('courses');
+    expect(definition.notFound({ param: 'id', of } as never)).toBe(code);
+    await expect(
+      definition.resolve('course-1', 'user-1', { param: 'id' }),
+    ).resolves.toMatchObject({ is_author: true });
+  });
+
   it('knows the author, and asks for no membership without an academy', async () => {
     await expect(
       resolver.resolve('course-1', 'user-1', undefined),
@@ -61,20 +88,19 @@ describe('CourseAccessResolver', () => {
       is_owned: false,
       is_locked: false,
     });
-    expect(academyMember.findFirst).not.toHaveBeenCalled();
+    expect(academies.findRoles).not.toHaveBeenCalled();
   });
 
   it('reads the active membership of the caller', async () => {
     course.findFirst.mockResolvedValue(courseRow({ academy_id: 'academy-1' }));
-    academyMember.findFirst.mockResolvedValue({ role: AcademyRole.owner });
+    academies.findRoles.mockResolvedValue([
+      { academy_id: 'academy-1', role: AcademyRole.owner },
+    ]);
 
     await expect(
       resolver.resolve('course-1', 'user-2', undefined),
     ).resolves.toMatchObject({ is_author: false, role: AcademyRole.owner });
-    expect(academyMember.findFirst).toHaveBeenCalledWith({
-      where: { academy_id: 'academy-1', user_id: 'user-2', deleted_at: null },
-      select: { role: true },
-    });
+    expect(academies.findRoles).toHaveBeenCalledWith('user-2', ['academy-1']);
   });
 
   it('returns null for an unknown course', async () => {
@@ -101,7 +127,7 @@ describe('CourseAccessResolver', () => {
       role: null,
       is_preview: true,
     });
-    expect(academyMember.findFirst).not.toHaveBeenCalled();
+    expect(academies.findRoles).not.toHaveBeenCalled();
   });
 
   it.each([

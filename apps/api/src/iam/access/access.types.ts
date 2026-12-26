@@ -1,33 +1,11 @@
-import type { Academy, AcademyRole, Prisma, Role } from '@repo/db';
+import type { Academy, AcademyRole, Role } from '@repo/db';
+import type { CourseAccess } from '../../courses/access/course-access.types';
 
 /** What `@AccessResource('academies')` returns. */
 export type AcademyAccess = {
   academy: Academy;
   /** The caller's own role; `null` when they are not an active member. */
   role: AcademyRole | null;
-};
-
-/** The introduction can be long, and no access check needs it. */
-export const COURSE_OMIT = {
-  introduction: true,
-} as const satisfies Prisma.CourseOmit;
-
-export type CourseSummary = Prisma.CourseGetPayload<{
-  omit: typeof COURSE_OMIT;
-}>;
-
-/** What `@AccessResource('courses')` returns. */
-export type CourseAccess = {
-  course: CourseSummary;
-  is_author: boolean;
-  /** The caller's own role in the course's academy; `null` when they are not an active member. */
-  role: AcademyRole | null;
-  /** The route asks for something of a published course that anyone may watch. */
-  is_preview: boolean;
-  /** The caller bought it and was not refunded. */
-  is_owned: boolean;
-  /** The route names a lecture the owner has not unlocked yet. */
-  is_locked: boolean;
 };
 
 /** The loaded shape of every resource `access` in `@Auth()` can name. */

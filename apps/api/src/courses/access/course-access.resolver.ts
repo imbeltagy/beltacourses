@@ -1,19 +1,36 @@
 import { Injectable } from '@nestjs/common';
+import { ErrorCode } from '@repo/backend/errors';
 import { PrismaService } from '@repo/backend/prisma';
 import { CourseStatus, type AcademyRole, type Prisma } from '@repo/db';
-import { isCourseOwned } from '../../courses/utils/owned.queries';
-import { openReached } from '../../courses/utils/progress.queries';
-import { progressOf } from '../../courses/utils/progress.util';
-import {
-  COURSE_OMIT,
-  type AccessSources,
-  type CourseAccess,
-} from './access.types';
+import { AcademiesFacade } from '../../iam/academies.facade';
+import { ResourceAccessService } from '../../iam/access/resource-access.service';
+import { coursePolicy } from './course.policy';
+import { isCourseOwned } from '../utils/owned.queries';
+import { openReached } from '../utils/progress.queries';
+import { progressOf } from '../utils/progress.util';
+import { type AccessSources } from '../../iam/access/access.types';
+import { COURSE_OMIT, type CourseAccess } from './course-access.types';
 
-/** Talks to Prisma and nothing else. */
+const NOT_FOUND = {
+  course: ErrorCode.COURSE_NOT_FOUND,
+  module: ErrorCode.COURSE_MODULE_NOT_FOUND,
+  lecture: ErrorCode.LECTURE_NOT_FOUND,
+};
+
+/** Tells `@Auth()` how to load a course and what the caller may do with it. */
 @Injectable()
 export class CourseAccessResolver {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly academies: AcademiesFacade,
+    resourceAccess: ResourceAccessService,
+  ) {
+    resourceAccess.register('courses', {
+      resolve: (id, userId, { of }) => this.resolve(id, userId, of),
+      policy: coursePolicy,
+      notFound: ({ of }) => NOT_FOUND[of ?? 'course'],
+    });
+  }
 
   async resolve(
     id: string,
@@ -77,10 +94,7 @@ export class CourseAccessResolver {
   ): Promise<AcademyRole | null> {
     if (!academyId) return null;
 
-    const member = await this.prisma.client.academyMember.findFirst({
-      where: { academy_id: academyId, user_id: userId, deleted_at: null },
-      select: { role: true },
-    });
+    const [member] = await this.academies.findRoles(userId, [academyId]);
     return member?.role ?? null;
   }
 }

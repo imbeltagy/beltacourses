@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CourseStatus } from '@repo/db';
 import { AcademiesFacade } from '../../../iam/academies.facade';
-import type { CourseSummary } from '../../../iam/access/access.types';
+import type { CourseSummary } from '../../access/course-access.types';
 import { PurchasesFacade } from '../../../purchases/purchases.facade';
 import type { PublishState } from '../../types/courses.types';
 import { missingRequirements } from '../../utils/publish-requirements.util';

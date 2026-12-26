@@ -1,9 +1,9 @@
 import { AcademyRole, Role } from '@repo/db';
-import type { CourseAccess } from '../../../src/iam/access/access.types';
+import type { CourseAccess } from '../../../src/courses/access/course-access.types';
 import {
   coursePolicy,
   heldCoursePermissions,
-} from '../../../src/iam/access/course.policy';
+} from '../../../src/courses/access/course.policy';
 import type { RequestUser } from '../../../src/iam/types/auth.types';
 import { courseRow } from '../../helpers/rows';
 

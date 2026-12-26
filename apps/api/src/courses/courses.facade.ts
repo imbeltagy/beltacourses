@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { AcademiesFacade } from '../iam/academies.facade';
-import type { CourseSummary } from '../iam/access/access.types';
-import { coursePolicy } from '../iam/access/course.policy';
+import type { CourseSummary } from './access/course-access.types';
+import { coursePolicy } from './access/course.policy';
 import { PERMISSIONS } from '../iam/constants/permissions.constants';
 import { PurchasesFacade } from '../purchases/purchases.facade';
 import { CourseNamesService } from './modules/course/course-names.service';

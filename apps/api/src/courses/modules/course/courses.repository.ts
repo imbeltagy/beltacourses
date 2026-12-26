@@ -6,7 +6,7 @@ import { CourseStatus, type Prisma } from '@repo/db';
 import {
   COURSE_OMIT,
   type CourseSummary,
-} from '../../../iam/access/access.types';
+} from '../../access/course-access.types';
 import type { ListCoursesQueryDto } from '../../dto/request/list-courses.dto';
 import {
   LOCK_ATTEMPTS,

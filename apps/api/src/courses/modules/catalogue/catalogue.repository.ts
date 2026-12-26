@@ -4,7 +4,7 @@ import { CourseStatus, type Prisma } from '@repo/db';
 import {
   COURSE_OMIT,
   type CourseSummary,
-} from '../../../iam/access/access.types';
+} from '../../access/course-access.types';
 import { toDayRange } from '../../../utils/day-range.util';
 import { escapeLike } from '../../../utils/escape-like.util';
 import type { ListCatalogueCoursesQueryDto } from '../../dto/request/list-catalogue-courses.dto';

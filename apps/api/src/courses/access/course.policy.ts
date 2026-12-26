@@ -2,10 +2,10 @@ import { AcademyRole } from '@repo/db';
 import {
   PERMISSIONS,
   type Permission,
-} from '../constants/permissions.constants';
-import type { RequestUser } from '../types/auth.types';
-import { hasGlobalPermission } from '../utils/permissions.util';
-import type { CourseAccess } from './access.types';
+} from '../../iam/constants/permissions.constants';
+import type { RequestUser } from '../../iam/types/auth.types';
+import { hasGlobalPermission } from '../../iam/utils/permissions.util';
+import type { CourseAccess } from './course-access.types';
 
 const WATCH = [PERMISSIONS.COURSES_READ, PERMISSIONS.COURSES_READ_CONTENT];
 

@@ -1,10 +1,10 @@
 import { ErrorCode } from '@repo/backend/errors';
 import { AcademyRole, Role } from '@repo/db';
 import type { AcademyAccessResolver } from '../../../src/iam/access/academy-access.resolver';
-import type { CourseAccessResolver } from '../../../src/iam/access/course-access.resolver';
 import { ResourceAccessService } from '../../../src/iam/access/resource-access.service';
 import type { RoutePermission } from '../../../src/iam/constants/permissions.constants';
 import type { RequestUser } from '../../../src/iam/types/auth.types';
+import { courseDefinition } from '../../helpers/course-access';
 import { errorWith } from '../../helpers/error-with';
 
 const ACADEMY_ID = '7f0d8a52-6a0e-4b8f-9d0e-0a4b8f3c2d11';
@@ -36,12 +36,10 @@ describe('ResourceAccessService', () => {
       role: null,
     });
     resolveCourse = jest.fn();
-    service = new ResourceAccessService(
-      {
-        resolve,
-      } as unknown as AcademyAccessResolver,
-      { resolve: resolveCourse } as unknown as CourseAccessResolver,
-    );
+    service = new ResourceAccessService({
+      resolve,
+    } as unknown as AcademyAccessResolver);
+    service.register('courses', courseDefinition(resolveCourse));
   });
 
   it('loads nothing for a route without `access`', async () => {

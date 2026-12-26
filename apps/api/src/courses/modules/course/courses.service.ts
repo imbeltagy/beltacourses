@@ -3,14 +3,12 @@ import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
 import { AcademyRole } from '@repo/db';
 import { OutboxService } from '../../../events/outbox.service';
-import type {
-  AcademyAccess,
-  CourseSummary,
-} from '../../../iam/access/access.types';
+import type { AcademyAccess } from '../../../iam/access/access.types';
+import type { CourseSummary } from '../../access/course-access.types';
 import { StorageFacade } from '../../../storage/storage.facade';
 import type { PlaybackUrl } from '@repo/backend/uploads-contract';
 import { AcademiesFacade } from '../../../iam/academies.facade';
-import { heldCoursePermissions } from '../../../iam/access/course.policy';
+import { heldCoursePermissions } from '../../access/course.policy';
 import { PurchasesFacade } from '../../../purchases/purchases.facade';
 import type { RequestUser } from '../../../iam/types/auth.types';
 import type { CreateCourseDto } from '../../dto/request/create-course.dto';

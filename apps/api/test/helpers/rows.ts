@@ -11,7 +11,7 @@ import type {
   AcademyMemberWithUser,
   InvitationWithAcademy,
 } from '../../src/iam/types/academies.types';
-import type { CourseSummary } from '../../src/iam/access/access.types';
+import type { CourseSummary } from '../../src/courses/access/course-access.types';
 import type {
   GroupWithRelations,
   UserWithRelations,
