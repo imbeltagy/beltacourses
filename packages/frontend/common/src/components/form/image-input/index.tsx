@@ -35,19 +35,21 @@ export function ImageInput({
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [isOver, setIsOver] = useState(false);
-  const [isRefused, setIsRefused] = useState(false);
+  /** The image shown when a file was refused: the message ends when the image changes. */
+  const [refusal, setRefusal] = useState<{ image: typeof image }>();
+  const isRefused = !!refusal && refusal.image === image;
   const message = isRefused ? t("rules") : errorMessage;
 
   function select(file: File | undefined) {
     if (!file) return;
 
     const isAccepted = isAcceptedImage(file);
-    setIsRefused(!isAccepted);
+    setRefusal(isAccepted ? undefined : { image });
     if (isAccepted) onSelect(file);
   }
 
   function clear() {
-    setIsRefused(false);
+    setRefusal(undefined);
     onClear();
     input.current?.focus();
   }
@@ -58,7 +60,19 @@ export function ImageInput({
         {label}
       </Label>
 
-      <div className="relative">
+      <div
+        className="relative"
+        onDragOver={(event) => {
+          event.preventDefault();
+          setIsOver(true);
+        }}
+        onDragLeave={() => setIsOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setIsOver(false);
+          select(event.dataTransfer.files[0]);
+        }}
+      >
         <label
           className={cn(
             "bg-secondary border-muted-foreground has-focus-visible:ring-focus relative flex size-40 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed p-3 text-center text-xs has-focus-visible:ring-2",
@@ -66,16 +80,6 @@ export function ImageInput({
             isOver && "border-accent bg-primary-tint",
             message && "border-danger",
           )}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setIsOver(true);
-          }}
-          onDragLeave={() => setIsOver(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setIsOver(false);
-            select(event.dataTransfer.files[0]);
-          }}
         >
           <input
             ref={(node) => {
