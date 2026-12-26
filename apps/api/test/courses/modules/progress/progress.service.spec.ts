@@ -8,7 +8,6 @@ describe('ProgressService', () => {
     isOwned: jest.fn(),
     openReached: jest.fn(),
     complete: jest.fn(),
-    undo: jest.fn(),
   };
   const service = new ProgressService(
     repository as unknown as ProgressRepository,
@@ -17,7 +16,6 @@ describe('ProgressService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     repository.isOwned.mockResolvedValue(true);
-    const completed_at = new Date();
     repository.openReached.mockResolvedValue({
       steps: [
         { id: 'a', course_id: 'course-1', title: 'A', is_demo: false },
@@ -27,8 +25,7 @@ describe('ProgressService', () => {
         {
           lecture_id: 'a',
           course_id: 'course-1',
-          first_completed_at: completed_at,
-          completed_at,
+          completed_at: new Date(),
         },
       ],
     });
@@ -44,29 +41,25 @@ describe('ProgressService', () => {
     expect(progressIn('course-2').percent).toBe(0);
   });
 
-  it('completes and undoes, answering with the new progress', async () => {
+  it('completes, answering with the new progress', async () => {
     await expect(
       service.complete('user-1', 'course-1', 'a'),
     ).resolves.toMatchObject({ percent: 100 });
-    await service.undo('user-1', 'course-1', 'a');
 
     expect(repository.complete).toHaveBeenCalledWith({
       user_id: 'user-1',
       course_id: 'course-1',
       lecture_id: 'a',
     });
-    expect(repository.undo).toHaveBeenCalledWith('user-1', 'a');
   });
 
   it.each([
     ['reading', () => service.findForOwner('user-1', 'course-1')],
     ['completing', () => service.complete('user-1', 'course-1', 'a')],
-    ['undoing', () => service.undo('user-1', 'course-1', 'a')],
   ])('refuses %s without owning the course', async (_, act) => {
     repository.isOwned.mockResolvedValue(false);
 
     await expect(act()).rejects.toThrow(errorWith(ErrorCode.FORBIDDEN));
     expect(repository.complete).not.toHaveBeenCalled();
-    expect(repository.undo).not.toHaveBeenCalled();
   });
 });

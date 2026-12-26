@@ -27,16 +27,6 @@ export class ProgressService {
     return this.findOne(userId, courseId);
   }
 
-  async undo(
-    userId: string,
-    courseId: string,
-    lectureId: string,
-  ): Promise<Progress> {
-    await this.assertOwned(userId, courseId);
-    await this.progressRepository.undo(userId, lectureId);
-    return this.findOne(userId, courseId);
-  }
-
   async findOne(userId: string, courseId: string): Promise<Progress> {
     const progressIn = await this.findMany(userId, [courseId]);
     return progressIn(courseId);

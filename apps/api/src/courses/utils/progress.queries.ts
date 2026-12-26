@@ -27,7 +27,6 @@ export async function openReached(
       select: {
         lecture_id: true,
         course_id: true,
-        first_completed_at: true,
         completed_at: true,
       },
     }),

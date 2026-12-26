@@ -1,14 +1,12 @@
 import { progressOf } from '../../../src/courses/utils/progress.util';
 
 const step = (id: string, is_demo = false) => ({ id, title: id, is_demo });
-const row = (
-  lecture_id: string,
-  first_completed_at: Date | null,
-  completed_at: Date | null,
-) => ({ lecture_id, first_completed_at, completed_at });
-const done = (id: string) => row(id, new Date(), new Date());
-const undone = (id: string) => row(id, new Date(), null);
-const opened = (id: string) => row(id, null, null);
+const row = (lecture_id: string, completed_at: Date | null) => ({
+  lecture_id,
+  completed_at,
+});
+const done = (id: string) => row(id, new Date());
+const opened = (id: string) => row(id, null);
 
 const STEPS = [step('a'), step('b'), step('c'), step('d', true)];
 
@@ -27,14 +25,6 @@ describe('progressOf', () => {
       percent: 25,
       unlocked_lecture_ids: ['a', 'b', 'd'],
       next_lecture: { id: 'b' },
-    });
-  });
-
-  it('keeps the next one open after an undo, and lowers the percent', () => {
-    expect(progressOf(STEPS, [undone('a')])).toMatchObject({
-      percent: 0,
-      unlocked_lecture_ids: ['a', 'b', 'd'],
-      next_lecture: { id: 'a' },
     });
   });
 

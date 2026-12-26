@@ -21,28 +21,15 @@ export class ProgressRepository {
   async complete(completion: Completion): Promise<void> {
     const now = new Date();
     const { user_id, lecture_id } = completion;
-    const row = { user_id, lecture_id };
     await this.prisma.client.$transaction([
       this.prisma.client.lectureCompletion.createMany({
-        data: [{ ...completion, first_completed_at: now, completed_at: now }],
+        data: [{ ...completion, completed_at: now }],
         skipDuplicates: true,
       }),
       this.prisma.client.lectureCompletion.updateMany({
-        where: { ...row, first_completed_at: null },
-        data: { first_completed_at: now },
-      }),
-      this.prisma.client.lectureCompletion.updateMany({
-        where: { ...row, completed_at: null },
+        where: { user_id, lecture_id, completed_at: null },
         data: { completed_at: now },
       }),
     ]);
-  }
-
-  /** Keeps the row, so the next lecture stays open. */
-  async undo(user_id: string, lecture_id: string): Promise<void> {
-    await this.prisma.client.lectureCompletion.updateMany({
-      where: { user_id, lecture_id },
-      data: { completed_at: null },
-    });
   }
 }

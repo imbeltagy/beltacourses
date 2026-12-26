@@ -21,7 +21,7 @@ Ids of users, academies and files are plain columns.
 | `course_files`        | `file_id`, `url`, `course_id`, `lecture_id?`: which text uses which image                                                                                                                                                                               |
 | `saved_courses`       | `user_id`, `course_id`                                                                                                                                                                                                                                  |
 | `owned_courses`       | `purchase_id` (key), `user_id`, `course_id`, `revoked_at?`                                                                                                                                                                                              |
-| `lecture_completions` | `user_id`, `lecture_id`, `course_id`, `first_completed_at?`, `completed_at?`                                                                                                                                                                            |
+| `lecture_completions` | `user_id`, `lecture_id`, `course_id`, `completed_at?`                                                                                                                                                                                                   |
 
 - Money is integer cents, as in [09](./09-finance-service.md).
 - A course has an `author_id`, an `academy_id`, or both. A teacher of an academy is the author of what they create
@@ -159,8 +159,8 @@ A server component cannot fetch, so these pages have a generic title and descrip
 
 ## Progress
 
-- A row in `lecture_completions` means the lecture is open to the student for good. `first_completed_at` is set once
-  it was completed and never emptied; `completed_at` is emptied by an undo. A row with neither was only opened.
+- A row in `lecture_completions` means the lecture is open to the student for good. `completed_at` is set once
+  it was completed and never emptied: there is no undo. A row without it was only opened.
 - A lecture is open when it is a demo, has a row, is the first that is not a demo, or follows a lecture that was
   completed once. "Follows" is read over the lectures that are not demos: a demo opens nothing.
 - What the sequence opens is stored as a row on first need: when the progress is read or completed, and when the
@@ -180,7 +180,7 @@ A server component cannot fetch, so these pages have a generic title and descrip
 | `GET /saved-courses/ids`                          | client roles: all ids at once, for the hearts             |
 | `GET /my-courses`                                 | client roles, confirmed email                             |
 | `GET /courses/:courseId/progress`                 | the owner                                                 |
-| `PUT`, `DELETE /lectures/:lectureId/completion`   | the owner, on an open lecture                             |
+| `PUT /lectures/:lectureId/completion`             | the owner, on an open lecture                             |
 
 - The owned list is filled by `purchase.completed` and emptied by `purchase.refunded`. It keeps one row per purchase,
   and a refund marks the row (also before it exists), so a late or repeated event cannot give the course back.
