@@ -13,7 +13,6 @@ import { SEARCH_TYPES, type SearchState } from "../../../utils/search-query";
 import { useSearchFiltersSubmit } from "../hooks/use-search-filters-submit";
 
 const LEGEND = "text-muted mb-2 text-xs font-medium";
-const HIDDEN_LABEL = { label: { className: "sr-only" } };
 
 export function SearchFilters({
   state,
@@ -59,8 +58,6 @@ export function SearchFilters({
                 <RHFInput
                   name={name}
                   label={t(name === "price_from" ? "from" : "to")}
-                  slotProps={HIDDEN_LABEL}
-                  placeholder={t(name === "price_from" ? "from" : "to")}
                   inputMode="decimal"
                   className="h-9 rtl:text-end"
                   dir="ltr"
@@ -72,7 +69,7 @@ export function SearchFilters({
 
         <fieldset className="max-md:w-full">
           <legend className={LEGEND}>{t("published")}</legend>
-          <div className="flex items-start gap-2 max-sm:flex-col [&_[data-slot=label]]:sr-only">
+          <div className="flex items-start gap-2 max-sm:flex-col">
             {(["from", "to"] as const).map((name) => (
               <div key={name} className="w-full md:w-40">
                 <RHFDatePicker name={name} label={t(name)} maxDate={today} />
@@ -81,7 +78,7 @@ export function SearchFilters({
           </div>
         </fieldset>
 
-        <div className="ms-auto flex flex-wrap gap-1 max-md:w-full md:pt-6">
+        <div className="ms-auto flex flex-wrap gap-1 max-md:w-full md:pt-12">
           <Button type="submit">{t("apply")}</Button>
           <Button variant="ghost" onPress={reset}>
             {t("reset")}
