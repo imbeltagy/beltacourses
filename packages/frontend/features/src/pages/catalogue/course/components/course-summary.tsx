@@ -68,7 +68,7 @@ export function CourseSummary({
           </li>
           {lectures.some((lecture) => lecture.is_demo) && (
             <li className="flex items-center gap-2">
-              <Play aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+              <Play aria-hidden className="size-4 shrink-0" />
               {t("hasDemo")}
             </li>
           )}

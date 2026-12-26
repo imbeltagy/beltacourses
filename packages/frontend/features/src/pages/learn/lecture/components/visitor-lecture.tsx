@@ -37,7 +37,7 @@ export function VisitorLecture({
           <div
             className={`mx-auto flex w-full flex-wrap items-center gap-x-5 gap-y-3 px-4 py-2.5 text-sm sm:px-6 ${NARROW_PAGE_WIDTH}`}
           >
-            <Play aria-hidden className="text-accent size-4 rtl:-scale-x-100" />
+            <Play aria-hidden className="text-accent size-4" />
             <p className="min-w-56 flex-1 wrap-anywhere">
               {t("watchingDemo", { title: course.title })}
             </p>

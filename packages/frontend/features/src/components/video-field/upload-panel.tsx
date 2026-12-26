@@ -93,7 +93,7 @@ export function UploadPanel({
             onPress={isPaused ? onResume : onPause}
           >
             {isPaused ? (
-              <Play aria-hidden className="rtl:-scale-x-100" />
+              <Play aria-hidden />
             ) : (
               <Pause aria-hidden />
             )}
