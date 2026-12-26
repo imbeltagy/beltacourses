@@ -1,58 +1,39 @@
 import { cn } from "@repo/frontend/utils";
+import { CLIENT_PAGE } from "../../configs/page-width";
+import {
+  CenteredHeading,
+  StartHeading,
+  type PageHeadingProps,
+} from "./page-heading";
 
-/**
- * The page shell the dashboard layout expects inside it. Title, icon and the
- * primary action live here rather than in the header — same split as the
- * project this layout came from.
- */
+const LAYOUTS = {
+  /** For the dashboard. */
+  start: {
+    Heading: StartHeading,
+    main: "mx-auto w-full max-w-[1536px] px-4 py-6 sm:px-6",
+    body: "mt-6",
+  },
+  /** For the client app. */
+  center: { Heading: CenteredHeading, main: CLIENT_PAGE, body: "mt-8" },
+};
+
+/** The page shell that a layout expects inside it, with the title and the main action. */
 export function PageWrapper({
-  title,
-  badge,
-  description,
-  image,
-  action,
+  align = "start",
   children,
   className,
-}: {
-  title: string;
-  /** Shown after the title, such as a role. */
-  badge?: React.ReactNode;
-  description?: string;
-  /** Shown beside the title, such as a logo. */
-  image?: React.ReactNode;
-  /** Usually a primary button, right-aligned against the title. */
-  action?: React.ReactNode;
+  ...heading
+}: PageHeadingProps & {
+  align?: keyof typeof LAYOUTS;
   children: React.ReactNode;
   className?: string;
 }) {
-  return (
-    <main
-      className={cn(
-        "mx-auto w-full max-w-[1536px] px-4 py-6 sm:px-6",
-        className,
-      )}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          {image}
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="text-2xl font-bold wrap-anywhere md:text-3xl">
-                {title}
-              </h1>
-              {badge}
-            </div>
-            {description && (
-              <p className="text-muted mt-1 text-sm wrap-anywhere">
-                {description}
-              </p>
-            )}
-          </div>
-        </div>
-        {action}
-      </div>
+  const { Heading, main, body } = LAYOUTS[align];
 
-      <div className="mt-6">{children}</div>
+  return (
+    <main className={cn(main, className)}>
+      <Heading {...heading} />
+      <div className={body}>{children}</div>
     </main>
   );
 }

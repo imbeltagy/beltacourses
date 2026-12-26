@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Mail, TriangleAlert } from "lucide-react";
 import { Alert, Button, CloseButton } from "@repo/frontend/ui";
+import { NARROW_PAGE_WIDTH } from "../../configs/page-width";
 import { useSendConfirmationEmail } from "../../hooks/use-send-confirmation-email";
 import type { User } from "../../types/api/users";
 import { useAlertDismissal } from "./use-alert-dismissal";
@@ -20,7 +21,7 @@ export function ConfirmEmailAlert({ user }: { user: User }) {
   if (isDismissed) return null;
 
   return (
-    <div className="mx-auto w-full max-w-[1536px] px-4 pt-6 sm:px-6">
+    <div className={`mx-auto w-full px-4 pt-6 sm:px-6 ${NARROW_PAGE_WIDTH}`}>
       <Alert
         role="status"
         status={isSent ? "success" : "warning"}

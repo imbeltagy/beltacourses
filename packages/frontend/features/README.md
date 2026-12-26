@@ -34,7 +34,7 @@ src/
 │   ├── index.tsx        the page — a server component, re-exported by the app
 │   ├── components/      markup used by this page only
 │   └── hooks/           this page's state and submit handlers
-├── layout/<name>/       page shells (auth-layout, main-layout, app-header, dashboard-layout, ...) plus
+├── layout/<name>/       page shells (auth-layout, main-layout, app-header, app-footer, dashboard-layout, ...) plus
 │                        auth-provider, auth-guard and email-confirmation-gate
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
 ├── api/actions/utils/   steps that several actions share (register-and-login)
@@ -59,6 +59,10 @@ src/
                          use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email
 ```
+
+`components/page-wrapper` is the `main` of a page. Client pages use `align="center"`; the default keeps the title at the
+start, for the dashboard. A client page with its own `main` takes `CLIENT_PAGE` from `configs/page-width`, or at least
+`flex-1`, so the footer stays at the bottom.
 
 ### The page triad
 
