@@ -3,11 +3,11 @@
  * values. Keep them in step with `:root` in `@repo/frontend/styles/theme.css`.
  */
 export const theme = {
-  primary: "#653899",
-  primaryForeground: "#fafafa",
-  foreground: "#1c162c",
-  muted: "#737373",
-  background: "#f4f1f8",
+  primary: "#0a6b5e",
+  primaryForeground: "#ffffff",
+  foreground: "#0e2a26",
+  muted: "#526964",
+  background: "#f2f7f5",
   card: "#ffffff",
-  border: "#e5e5e5",
+  border: "#dce6e2",
 } as const;
