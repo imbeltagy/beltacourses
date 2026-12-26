@@ -54,7 +54,7 @@ src/
 │                        parts with Uppy, without React), `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
-└── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label,
+└── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-byline, use-guest-paths, use-owner-label,
                          use-author-label, use-student-label, use-status-actions,
                          use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email

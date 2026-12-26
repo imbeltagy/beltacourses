@@ -27,7 +27,7 @@ export function AppFooter() {
   ];
 
   return (
-    <footer className="bg-brand text-brand-foreground mt-auto px-4 py-12 [--focus:var(--highlight)]">
+    <footer className="bg-brand text-brand-foreground mt-auto px-4 py-12">
       <div className="flex flex-col items-center gap-5 text-center text-sm">
         <Logo tone="brand" />
         <p className="text-brand-muted">{t("tagline")}</p>

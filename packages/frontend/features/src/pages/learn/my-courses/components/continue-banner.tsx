@@ -14,7 +14,7 @@ export function ContinueBanner({ course }: { course: OwnedCourse }) {
   if (!next) return null;
 
   return (
-    <section className="bg-brand text-brand-foreground mb-8 flex flex-wrap items-center gap-x-9 gap-y-5 rounded-2xl p-5 [--focus:var(--highlight)] sm:p-7">
+    <section className="bg-brand text-brand-foreground mb-8 flex flex-wrap items-center gap-x-9 gap-y-5 rounded-2xl p-5 sm:p-7">
       <Image
         unoptimized
         width={320}

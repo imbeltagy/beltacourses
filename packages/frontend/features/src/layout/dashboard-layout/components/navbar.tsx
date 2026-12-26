@@ -39,7 +39,7 @@ export function Navbar({
     <nav
       aria-label={t("main")}
       className={cn(
-        "bg-brand text-brand-foreground grid h-full grid-rows-[auto_1fr] overflow-hidden [--focus:var(--highlight)]",
+        "bg-brand text-brand-foreground grid h-full grid-rows-[auto_1fr] overflow-hidden",
         className,
       )}
     >

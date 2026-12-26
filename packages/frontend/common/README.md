@@ -58,11 +58,14 @@ To change the look, edit one place:
   `text-brand-muted`, `bg-highlight`, `bg-highlight-soft`, `bg-primary-tint` and `bg-secondary`. Emails cannot
   read them: copy a change to `packages/frontend/emails/src/theme.ts`.
 - **Shape:** `--control-radius` (buttons, inputs), `--chip-radius` and `--card-radius`. The classes are
-  `rounded-control`, `rounded-chip`, and `rounded-2xl` for a card.
+  `rounded-control`, and `rounded-2xl` for a card.
+- **Icons:** `--icon-stroke` sets the line width of every icon. They are all from `lucide-react`.
 - **Fonts:** `src/fonts`. `h1` to `h3` use the heading font on their own; use `font-heading` for a price.
 - **Logo colours:** the `--logo-*` variables. Its shape is in `src/components/logo`: `Logo`, and `LogoMark`
   without the name. Use `tone="brand"` on `bg-brand`, and set the size with a font size class. The favicons and
   `apps/files/assets/logo` are images of the same logo, so make them again after a change.
+
+`bg-brand` also makes the focus ring honey; reset it with `[--focus:var(--ring)]` on a white card inside one.
 
 A honey button is `<Button className="button--highlight">`.
 
