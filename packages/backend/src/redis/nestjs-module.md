@@ -15,7 +15,7 @@ import { RedisModule } from '@repo/backend/redis';
 export class AppModule {}
 ```
 
-`RedisModule` is `@Global()`, exactly like `PrismaModule`, so any provider anywhere in the app can
+`RedisModule` is `@Global()`, so any provider anywhere in the app can
 inject `RedisService` without its own module importing `RedisModule` again — this is what lets
 `SessionService` in `core` reach Redis with no module edge to wire.
 

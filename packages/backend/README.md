@@ -12,7 +12,7 @@ halves of the repo read symmetrically. It was `@repo/service` until the rename.
 
 | Subpath                | What                                                                       |
 | ---------------------- | -------------------------------------------------------------------------- |
-| `@repo/backend/prisma` | `PrismaService` — the one Prisma handle, exposed as `this.prisma.client`.  |
+| `@repo/backend/prisma` | `createPgAdapter`, for the Prisma client that each module owns.            |
 | `@repo/backend/redis`  | `RedisService` — the one Redis connection, exposed as `this.redis.client`. |
 
 ## The export pattern
@@ -28,11 +28,10 @@ A service here ships providers only. Modules declare `imports`/`providers`/
 controllers mount, whether this app runs the worker — so each app declares its
 own.
 
-**Two deliberate exceptions**, `prisma` and `redis`: a single connection has to
-be shared process-wide, so both ship a `@Global()` module that `AppModule`
-imports once. That is what lets the API's `SessionRepository` reach Redis with no
-module edge to wire. Each has a `nestjs-module.md` next to it explaining the
-call.
+**One deliberate exception**, `redis`: a single connection has to be shared
+process-wide, so it ships a `@Global()` module that `AppModule` imports once.
+That is what lets the API's `SessionRepository` reach Redis with no module edge
+to wire. The `nestjs-module.md` next to it explains the call.
 
 `index.ts` exports repositories and adapters too, for wiring and tests — but a
 module's `exports` array should list only the service. Other features inject the

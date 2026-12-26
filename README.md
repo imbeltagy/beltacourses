@@ -23,17 +23,14 @@
 pnpm install
 ```
 
-Then generate the two database clients:
+Then generate the database clients:
 
 ```sh
 pnpm dlx turbo run db:generate
 ```
 
-`@repo/db` (like `@repo/backend` and the `@repo/frontend*` packages) is consumed as raw TypeScript
-source, not a compiled package — apps bundle it themselves. `db:generate`
-still has to run first though: it's Prisma codegen (into the gitignored
-`packages/database/generated/` and `apps/uploads/generated/`), not a package build, and both `@repo/db`'s
-source and anything importing it need that generated client to exist.
+Each module of the API that has tables (`iam`, `courses`, `purchases`) and the upload service has its own Prisma
+schema and client. The clients are git-ignored, and nothing compiles without them.
 
 ## Run for development
 
@@ -43,25 +40,22 @@ Start the database:
 docker compose up -d
 ```
 
-Copy every `.env.example` to `.env`, also those of `packages/database` and `packages/frontend/emails`, and fill in
+Copy every `.env.example` to `.env`, also those of `seed` and `packages/frontend/emails`, and fill in
 the empty values. `ACCESS_TOKEN_SECRET` and `UPLOADS_APP_TOKEN_SECRET` must be the same in `apps/api` and
-`apps/uploads`, and the `PASSWORD_SALT*` values the same in `packages/database` and `apps/api`.
+`apps/uploads`.
 
-Apply the migrations of both databases. Repeat this after every pull or branch change that adds one, or an app
+Apply the migrations of every database. Repeat this after every pull or branch change that adds one, or an app
 answers with "The table does not exist in the current database":
 
 ```sh
-pnpm --filter uploads run db:deploy
-pnpm --filter @repo/db run db:deploy
+pnpm dlx turbo run db:deploy
 ```
 
-A database that already holds uploaded files needs one more step between the two, once:
-[moving the files](./docs/technical-design/05-file-upload.md#moving-the-files-out-of-the-apis-database).
-
-Add the first admin and the demo users, once:
+Add the first admin and the demo data, once. It fills the databases of all the apps, and running it again changes
+nothing. With `NODE_ENV=production` it adds only the admin:
 
 ```sh
-pnpm --filter @repo/db run db:seed
+pnpm dlx turbo run db:seed
 ```
 
 Start the apps:
@@ -79,7 +73,6 @@ pnpm dlx turbo run dev
 | **3000** | `apps/api` — NestJS. `PORT` overrides it.    |
 | **3001** | `apps/client` — the public Next.js frontend. |
 | **3002** | `apps/admin` — the staff control panel.      |
-| **3003** | Prisma Studio (`@repo/db`'s `dev` script).   |
 | **3004** | `apps/files` — the static images.            |
 | **3005** | `apps/uploads` — the upload service.         |
 
@@ -126,10 +119,10 @@ Reset the database and seed data:
 pnpm dlx turbo run db:seed
 ```
 
-Live preview the database:
+Look at the tables of one module (`iam`, `courses` or `purchases`):
 
 ```sh
-pnpm dlx turbo run db:preview
+pnpm --filter api run db:preview iam
 ```
 
 ## Adding a new frontend app
@@ -178,7 +171,7 @@ doesn't have this wired up by default.
    needs editing per-package.
 3. Add `webpack-node-externals` to `devDependencies` (`webpack.config.js`
    requires it directly).
-4. If the app imports `@repo/db` transitively (e.g. via `@repo/backend`),
+4. If the app has a Prisma client,
    TypeScript's `nodenext` module resolution (the repo default) will fail on
    Prisma's generated client, which uses extensionless relative imports.
    Fix by overriding `module`/`moduleResolution` to `esnext`/`bundler` in the

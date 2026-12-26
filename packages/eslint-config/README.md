@@ -9,7 +9,7 @@ and nothing else.
 | `@repo/eslint-config/react`  | Browser React packages (`@repo/frontend`)  | `base`    |
 | `@repo/eslint-config/next`   | Next.js apps and `@repo/frontend-features` | `react`   |
 | `@repo/eslint-config/nestjs` | Nest apps and `@repo/backend` (type-aware) | `base`    |
-| `@repo/eslint-config/node`   | Plain Node code (`@repo/db`)               | `base`    |
+| `@repo/eslint-config/node`   | Plain Node code (`@repo/seed`)             | `base`    |
 
 ```js
 // eslint.config.mjs — most projects

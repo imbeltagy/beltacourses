@@ -18,7 +18,7 @@ API     ──app token───▶ internal controller ┴▶ StorageService �
 
 - It checks the same access tokens and sessions as the API, with the providers of `@repo/backend/auth`. It never
   signs one.
-- Its database URL is `UPLOADS_DATABASE_URL`. In development that is the API's database with `?schema=uploads`;
+- Its database URL is `UPLOADS_DATABASE_URL`. In development that is the database of the API's modules with `?schema=uploads`;
   in production another database. No join, key or query crosses the two.
 - It has the API's error shape, throttling, Swagger (`/docs`), health check, CORS list and
   trust-proxy setting, but no BullBoard: it has no sign-in, and it could start the clean-up.
@@ -147,18 +147,3 @@ BullMQ `StorageProcessor`, schedule registered with `upsertJobScheduler` in `onM
 | Allow-list by content              | The type is read from the first bytes. Images 5 MB, MP4 5 GB. No SVG.               |
 | Ownership checks left to consumers | The service has no notion of owners; feature modules add access rules.              |
 | The clean-up asks before removing  | A link saved in the API but not delivered must still save its file.                 |
-
-## Moving the files out of the API's database
-
-For a database that already holds files. Stop every app first.
-
-1. `pnpm --filter uploads run db:deploy`
-2. `pnpm --filter uploads run db:copy-files`
-3. `pnpm --filter @repo/db run db:deploy`
-
-The script copies every row of `files` (ids, keys, URLs, dates and links unchanged) and records when it did. The
-API's migration copies the URLs into `avatar_url` and `logo_url` and drops the table, and refuses to run while
-`files` has a row that is newer than that record. The script can be run again. A fresh database needs no script.
-
-If step 3 ran first and failed, run steps 1 and 2, then
-`pnpm --filter @repo/db exec prisma migrate resolve --rolled-back 20261226000000_move_files_to_uploads` and step 3.
