@@ -78,7 +78,7 @@ export function SearchFilters({
           </div>
         </fieldset>
 
-        <div className="ms-auto flex flex-wrap gap-1 max-md:w-full md:pt-12">
+        <div className="ms-auto flex flex-wrap gap-1 max-md:w-full xl:pt-12">
           <Button type="submit">{t("apply")}</Button>
           <Button variant="ghost" onPress={reset}>
             {t("reset")}
