@@ -11,10 +11,10 @@ export const COURSE_CARD_INCLUDE = {
   lectures: { where: { is_demo: true }, select: { id: true }, take: 1 },
 } as const satisfies Prisma.CourseInclude;
 
-export type WithCardFacts = {
-  _count: { lectures: number };
-  lectures: { id: string }[];
-};
+export type WithCardFacts = Pick<
+  Prisma.CourseGetPayload<{ include: typeof COURSE_CARD_INCLUDE }>,
+  '_count' | 'lectures'
+>;
 
 export type CourseCardRow = CourseSummary & WithCardFacts;
 
