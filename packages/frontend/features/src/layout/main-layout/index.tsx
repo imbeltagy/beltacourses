@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { SessionProvider } from "../../components/session";
 import { EmailNotConfirmedAlert } from "../../components/email-not-confirmed-alert";
 import { hasSessionCookie } from "../../utils/has-session-cookie";
+import { AppFooter } from "../app-footer";
 import { AppHeader } from "../app-header";
 import { CoursesLink } from "../app-header/components/courses-link";
 import { HeaderSearch } from "../app-header/components/header-search";
@@ -20,6 +21,7 @@ export async function MainLayout({ children }: { children: ReactNode }) {
           <GuestLinks />
         </AppHeader>
         {children}
+        <AppFooter />
       </SessionProvider>
     );
   }
@@ -41,6 +43,7 @@ export async function MainLayout({ children }: { children: ReactNode }) {
         </AppHeader>
         <EmailNotConfirmedAlert />
         {children}
+        <AppFooter />
       </SessionProvider>
     </EmailConfirmationGate>
   );

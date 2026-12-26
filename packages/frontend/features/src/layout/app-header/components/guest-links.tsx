@@ -1,33 +1,28 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@repo/frontend/ui";
-import { Link, usePathname } from "@repo/frontend/i18n/navigation";
-import { withQuery } from "../../../utils/with-query";
+import { Link } from "@repo/frontend/i18n/navigation";
+import { useGuestPaths } from "../../../hooks/use-guest-paths";
 
 export function GuestLinks() {
   const t = useTranslations("nav");
-  const pathname = usePathname();
-  const search = useSearchParams().toString();
-  const query = { redirect_to: search ? `${pathname}?${search}` : pathname };
+  const { login, register } = useGuestPaths();
 
   return (
     <>
       <Link
-        href={withQuery("/login", query)}
+        href={login}
         className={buttonVariants({
-          variant: "outline",
-          size: "sm",
+          variant: "ghost",
           className: "max-sm:px-2 max-sm:text-xs",
         })}
       >
         {t("logIn")}
       </Link>
       <Link
-        href={withQuery("/register", query)}
+        href={register}
         className={buttonVariants({
-          size: "sm",
           className: "max-sm:px-2 max-sm:text-xs",
         })}
       >

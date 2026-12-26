@@ -343,7 +343,7 @@ apps/admin/src/app/
 
 `apps/client` has the same shape: `api/auth/{login,refresh,logout,reset-password,change-password}`,
 an `(auth)` group with no guard that also holds the two password pages, `confirm-email` and `invitation`, and a `(main)` group
-whose layout is `MainLayout`: `AppHeader`, and for a signed-in user `EmailConfirmationGate` and the alert. Home sits
+whose layout is `MainLayout`: `AppHeader`, `AppFooter`, and for a signed-in user `EmailConfirmationGate` and the alert. Home sits
 directly in it and is open to guests. Pages that need a login (`profile`, `academies/new`, `academies/[id]`, `teaching`, `teaching/new`, `teaching/[id]`,
 `my-courses`, `purchases` and `purchases/[id]/checkout`) sit in `(main)/(protected)`, whose layout adds `AuthGuard`. (Paths above omit the `[locale]` segment.)
 
@@ -380,7 +380,7 @@ entry.
 ```
 packages/frontend/features/src/         @repo/frontend-features
 ├── pages/<area>/<page>/  the page triad — see below (`profile` belongs to no area: `pages/profile/`)
-├── layout/<name>/        auth-layout, main-layout, app-header, dashboard-layout, auth-provider, auth-guard, email-confirmation-gate
+├── layout/<name>/        auth-layout, main-layout, app-header, app-footer, dashboard-layout, auth-provider, auth-guard, email-confirmation-gate
 ├── components/<name>/    shared across pages (page-wrapper, auth-card, account-menu, table-search, academy-tabs, edit-dialog, ...)
 ├── api/actions/<area>/   plain browser functions over ApiClient, one file per function (login-action.ts)
 ├── api/actions/utils/    steps that several actions share (register-and-login)
