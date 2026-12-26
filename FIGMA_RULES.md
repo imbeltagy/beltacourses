@@ -67,7 +67,8 @@ When a row grows taller, resize its row title and move everything below it down.
 - Bind colors to the `color/*` variables, and spacing and radius to `space/*` and `radius/*`. No raw
   hex values.
 - Use the text styles (`sm/regular`, `4xl/bold`, ...). Only group and row titles go without one.
-- Fonts are Geist, and Noto Sans Arabic for Arabic text.
+- Headings, prices and the wordmark use Alexandria, also in Arabic. Other text is Geist, and Noto Sans Arabic
+  for Arabic text. Code is Geist Mono.
 - Use auto layout inside a screen. Only top-level frames are placed by hand.
 - `Foundations` mirrors `packages/frontend/common/src/styles/theme.css`. Change a token in both.
 - Use the same wording as `en.json`.
