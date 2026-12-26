@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import type { Prisma } from '@repo/db';
-import { COURSE_OMIT } from '../../../iam/access/access.types';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
+import type { Prisma } from '../../prisma/generated/client';
+import { COURSE_OMIT } from '../../access/course-access.types';
 import { escapeLike } from '../../../utils/escape-like.util';
 import { isCourseOwned } from '../../utils/owned.queries';
 import type { ListLearnerCoursesQueryDto } from '../../dto/request/list-learner-courses.dto';
@@ -14,7 +14,7 @@ export type PurchasedCourse = {
 
 @Injectable()
 export class OwnedCoursesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   /** A purchase that already has its row, revoked or not, is left as it is. */
   async grant(owned: PurchasedCourse): Promise<void> {

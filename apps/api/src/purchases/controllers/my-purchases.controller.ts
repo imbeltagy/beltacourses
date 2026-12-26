@@ -18,7 +18,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ErrorResponseDto } from '@repo/backend/errors';
-import { Role } from '@repo/db';
+import { Role } from '../../iam/prisma/generated/enums';
 import { CLIENT_ROLES } from '../../iam/constants/auth.constants';
 import { Auth } from '../../iam/decorators/auth.decorator';
 import { CurrentUser } from '../../iam/decorators/current-user.decorator';

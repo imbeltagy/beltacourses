@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import type { Prisma } from '@repo/db';
+import { IamPrismaService } from '../../prisma/iam-prisma.service';
+import type { Prisma } from '../../prisma/generated/client';
 import type { ListGroupsQueryDto } from '../../dto/request/list-groups.dto';
 import { GROUP_INCLUDE, type GroupWithRelations } from '../../types/auth.types';
 
 @Injectable()
 export class GroupsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: IamPrismaService) {}
 
   create(data: {
     name: string;

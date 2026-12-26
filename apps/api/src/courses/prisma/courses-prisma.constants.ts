@@ -1,0 +1,1 @@
+export const COURSES_DATABASE_URL = process.env.COURSES_DATABASE_URL;

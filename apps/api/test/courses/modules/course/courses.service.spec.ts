@@ -1,7 +1,7 @@
 import type { PurchasesFacade } from '../../../../src/purchases/purchases.facade';
 import { ErrorCode } from '@repo/backend/errors';
-import { AcademyRole, Role } from '@repo/db';
-import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
+import { AcademyRole, Role } from '../../../../src/iam/prisma/generated/enums';
+import type { AcademiesFacade } from '../../../../src/iam/academies.facade';
 import type { RequestUser } from '../../../../src/iam/types/auth.types';
 import type { CourseNamesService } from '../../../../src/courses/modules/course/course-names.service';
 import type { CoursesRepository } from '../../../../src/courses/modules/course/courses.repository';

@@ -1,10 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import type { OutboxEvent } from '@repo/db';
+import type { OutboxEvent, OutboxTable } from './outbox.types';
 
-@Injectable()
+/** Reads the outbox of one module. */
 export class OutboxRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly table: OutboxTable) {}
 
   findWaiting({
     take,
@@ -12,8 +10,8 @@ export class OutboxRepository {
   }: {
     take: number;
     skip: number;
-  }): Promise<OutboxEvent[]> {
-    return this.prisma.client.outboxEvent.findMany({
+  }): PromiseLike<OutboxEvent[]> {
+    return this.table.findMany({
       where: { processed_at: null },
       orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
       take,
@@ -21,14 +19,14 @@ export class OutboxRepository {
     });
   }
 
-  findWaitingByIds(ids: string[]): Promise<OutboxEvent[]> {
-    return this.prisma.client.outboxEvent.findMany({
+  findWaitingByIds(ids: string[]): PromiseLike<OutboxEvent[]> {
+    return this.table.findMany({
       where: { id: { in: ids }, processed_at: null },
     });
   }
 
-  countWaiting(namePrefix: string, savedBefore: Date): Promise<number> {
-    return this.prisma.client.outboxEvent.count({
+  countWaiting(namePrefix: string, savedBefore: Date): PromiseLike<number> {
+    return this.table.count({
       where: {
         processed_at: null,
         name: { startsWith: namePrefix },
@@ -38,7 +36,7 @@ export class OutboxRepository {
   }
 
   async markProcessed(id: string): Promise<void> {
-    await this.prisma.client.outboxEvent.updateMany({
+    await this.table.updateMany({
       where: { id, processed_at: null },
       data: { processed_at: new Date() },
     });

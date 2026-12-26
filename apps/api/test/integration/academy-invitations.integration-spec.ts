@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { EmailService } from '@repo/backend/email';
-import { PrismaService } from '@repo/backend/prisma';
 import { RedisService } from '@repo/backend/redis';
-import { AcademyRole, Role, type User } from '@repo/db';
+import { AcademyRole, Role } from '../../src/iam/prisma/generated/enums';
+import { type User } from '../../src/iam/prisma/generated/client';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+import { IamPrismaService } from '../../src/iam/prisma/iam-prisma.service';
 import { AppModule } from '../../src/app.module';
 import { AuthService } from '../../src/iam/modules/auth/auth.service';
 import { SessionService } from '../../src/iam/modules/auth/session.service';
@@ -30,7 +31,7 @@ type ErrorBody = { error: string };
 
 describe('Academy invitations (integration)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: IamPrismaService;
   let auth: AuthService;
   let sessions: SessionService;
   const sendEmail = jest.fn<
@@ -57,7 +58,7 @@ describe('Academy invitations (integration)', () => {
     );
     await app.init();
 
-    prisma = moduleFixture.get(PrismaService);
+    prisma = moduleFixture.get(IamPrismaService);
     auth = moduleFixture.get(AuthService);
     sessions = moduleFixture.get(SessionService);
     await moduleFixture.get(RedisService).client.select(TEST_REDIS_DB);

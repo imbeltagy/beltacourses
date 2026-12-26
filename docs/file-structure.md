@@ -8,32 +8,32 @@ If you are adding a feature and only want the one-line answer, skip to
 
 ## The workspace
 
-pnpm + Turborepo. Three workspace globs: `apps/*`, `packages/*`, `packages/frontend/*` — the third
+pnpm + Turborepo. Workspaces: `apps/*`, `packages/*`, `packages/frontend/*` and `seed`. The third
 exists so the frontend packages can sit together one level down.
 
 ```
 apps/
-├── api/                  NestJS 11 HTTP app          :3000
+├── api/                  NestJS 11 HTTP app          :3000  (one Prisma schema per module)
 ├── client/               Next.js 16 public frontend  :3001
 ├── admin/                Next.js 16 staff panel      :3002
 ├── uploads/              NestJS 11 upload service    :3005  (own Prisma schema and database)
 └── files/                Express static file server  :3004  (standalone, no @repo/* deps)
 packages/
 ├── backend/              @repo/backend               shared NestJS providers
-├── database/             @repo/db                    Prisma schema + client
 ├── frontend/
 │   ├── common/           @repo/frontend              design system + non-React utils
 │   ├── features/         @repo/frontend-features     pages, actions, API types
 │   └── emails/           @repo/frontend-emails       localized HTML emails (built to dist/)
 ├── eslint-config/
 └── typescript-config/
+seed/                     @repo/seed                  seeds the databases of every app
 ```
 
 Every `@repo/*` package is consumed as **raw TypeScript source**. None of them has a build step,
 except `@repo/frontend-emails`, which generates HTML into a git-ignored `dist/`. The
 API bundles its packages with webpack; the Next apps bundle theirs via `transpilePackages`. The one
-thing that must run before anything compiles is `db:generate` (Prisma codegen), which `pnpm install`
-triggers for you.
+thing that must run before anything compiles is `db:generate` (Prisma codegen), which runs once per
+module: `pnpm dlx turbo run db:generate`.
 
 ### Export patterns
 
@@ -46,7 +46,6 @@ barrel file is missing, not the map.
 | `@repo/backend`           | `"./*": "./src/*/index.ts"`  | `@repo/backend/prisma` → `src/prisma/index.ts`                                |
 | `@repo/frontend`          | `"./*": "./src/*/index.tsx"` | `@repo/frontend/components/logo` → `src/components/logo/index.tsx`            |
 | `@repo/frontend-features` | `"./*": "./src/*/index.tsx"` | `@repo/frontend-features/pages/auth/login` → `src/pages/auth/login/index.tsx` |
-| `@repo/db`                | `".": "./src/index.ts"`      | one entry point, no subpaths                                                  |
 
 Exact keys beat the wildcard, and exist only where a barrel is `.ts` rather than `.tsx`, or is not a
 module at all:
@@ -89,51 +88,49 @@ apps/uploads/src/storage/
 ```
 
 Around it: `auth/` (the guard and `@Auth()`), `database/` (its Prisma client), `api/` (its calls to the API) and
-`health-check/`. Its schema and migrations are in `apps/uploads/prisma/`, and `scripts/copy-files.ts` moved the
-files out of the API's database.
+`health-check/`. Its schema and migrations are in `apps/uploads/prisma/`.
 
 `apps/api/src/storage/` is the API's side of it: `StorageFacade` (the only class other modules use),
 `uploads.adapter.ts` (the calls), `storage-events.handler.ts` (links and releases) and the controller the upload
 service asks to deliver events. An app can have an event handler like it, a `<feature>.facade.ts` and an
 `<feature>.adapter.ts` as needed.
 
-### Features with several resources: `iam/` and `academies/`
+### Features with several resources: `iam/`, `courses/` and `purchases/`
 
 A feature that holds several resources groups its files by kind and keeps each resource's services and
-repositories in `modules/<resource>/`. `iam/` holds auth, users and groups; `academies/` holds
-academies, their members and their invitations:
+repositories in `modules/<resource>/`. `iam/` holds auth, users, groups and
+academies with their members and invitations:
 
 ```
 apps/api/src/
 ├── iam/
-│   ├── iam.module.ts  iam.facade.ts      wiring; the only class controllers inject
-│   ├── controllers/                      auth, users, groups
+│   ├── iam.module.ts  iam.facade.ts      wiring; the only class its controllers inject
+│   ├── academies.module.ts  academies.facade.ts
+│   │                                     the same for academies; its controllers inject the services
+│   ├── controllers/                      auth, users, groups, academies, members, invitations, and the
+│   │                                     invited person's /invitations and /auth/register/invitation
 │   ├── decorators/                       @Auth, @CurrentUser, @AccessResource
-│   ├── guards/                           auth.guard (the one global APP_GUARD) and
-│   │
-│   ├── access/                           ResourceAccessService, one resolver + policy per resource
+│   ├── guards/                           auth.guard (the one global APP_GUARD),
+│   │                                     SendInvitationThrottlerGuard
+│   ├── access/                           ResourceAccessService, and the academies resolver + policy
 │   ├── constants/                        env reads, TTLs, issuer paths, permission catalog
 │   ├── types/  utils/  mappers/  dto/
+│   ├── prisma/                           schema, migrations and client, see "Databases"
 │   └── modules/
 │       ├── auth/                         AuthService, SessionService + repository,
 │       │                                 PasswordService, PasswordResetService + repository,
 │       │                                 EmailConfirmationService + repository
 │       ├── user/                         UserService + repository
-│       └── groups/                       GroupsService + repository
-├── academies/
-│   ├── academies.module.ts               wiring
-│   ├── academies.facade.ts               the only class other modules use
-│   ├── controllers/                      academies, members, invitations, and the invited person's
-│   │                                     /invitations and /auth/register/invitation
-│   ├── guards/                           SendInvitationThrottlerGuard
-│   ├── constants/  types/  utils/  mappers/  dto/
-│   └── modules/
+│       ├── groups/                       GroupsService + repository
 │       ├── academy/                      AcademiesService + repository
 │       ├── members/                      AcademyMembersService + repository
 │       └── invitations/                  AcademyInvitationsService + repository,
 │                                         InvitationAnswersService
 ├── courses/
-│   ├── courses.module.ts                 wiring; no facade, controllers inject the services
+│   ├── courses.module.ts                 wiring; controllers inject the services
+│   ├── courses.facade.ts                 the only class other modules use
+│   ├── access/                           the courses resolver + policy, registered with iam
+│   ├── prisma/
 │   ├── controllers/                      courses, academy courses, modules, lectures, catalogue
 │   ├── constants/  types/  utils/  mappers/  dto/
 │   └── modules/
@@ -145,6 +142,7 @@ apps/api/src/
 │       └── catalogue/                    CatalogueService + repository: the public search and pages
 ├── purchases/
 │   ├── purchases.module.ts               wiring
+│   ├── prisma/
 │   ├── controllers/  constants/  mappers/  dto/
 │   └── modules/platform-fees/            PlatformFeesService + repository
 ├── utils/                                helpers of several features
@@ -154,8 +152,8 @@ apps/api/src/
 
 In `iam/`: `controllers → IamFacade → sub-services`. Sub-services never inject each other; the
 facade owns every rule that crosses them (loading permissions, revoking sessions, sending the
-account emails). Other features import `@Auth`, `@AccessResource` and `IamFacade`
-from `../iam`, never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
+account emails). Other features import `@Auth`, `@AccessResource`, `IamFacade`, `AcademiesFacade`
+and `ResourceAccessService` from `../iam`, never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
 
 ### Layering
 
@@ -218,7 +216,7 @@ packages/backend/src/
 ├── errors/      ErrorCode, AppException, AppExceptionFilter.  @repo/backend/errors
 ├── pagination/  PaginationQueryDto, PaginationMetadataDto, ListResponseDto,
 │                Paginated<T>.  @repo/backend/pagination
-├── prisma/      PrismaService — the one Prisma handle.  @repo/backend/prisma
+├── prisma/      createPgAdapter, for the Prisma client of a module.  @repo/backend/prisma
 ├── multipart/   shared upload limits.  @repo/backend/multipart
 ├── redis/       RedisService — the one Redis connection. @repo/backend/redis
 ├── throttling/  CallerThrottlerGuard, the base of per-caller limits.  @repo/backend/throttling
@@ -231,10 +229,9 @@ packages/backend/src/
 which are app-level wiring decisions (which queues run, which controllers mount, whether this app
 runs the worker), so each app declares its own.
 
-`prisma` and `redis` are the two deliberate exceptions: a single connection must be shared
-process-wide, so both ship a `@Global()` module that `AppModule` imports once. That is what lets
-the API's `SessionRepository` reach Redis with no module edge to wire. Each has a `nestjs-module.md`
-beside it recording the call.
+`redis` is the one deliberate exception: a single connection must be shared process-wide, so it ships a
+`@Global()` module that `AppModule` imports once. That is what lets the API's `SessionRepository` reach Redis with
+no module edge to wire. A `nestjs-module.md` beside it records the call.
 
 `index.ts` exports repositories and adapters too, for wiring and tests — but a module's `exports`
 array should list only the service. Other features inject the service, not its internals.
@@ -250,27 +247,38 @@ app, e.g. `apps/api/src/iam/`.
 When unsure, start app-local. Promoting later is a file move; demoting is a dependency cleanup across
 every consumer.
 
-## `packages/database` (`@repo/db`)
+## Databases
+
+Every module that has tables owns its schema, its migrations and its client. Nothing joins two of them.
 
 ```
-packages/database/prisma/
-├── schema/          *.prisma, one file per domain — the active schema
+apps/api/src/<module>/prisma/          iam, courses, purchases
+├── schema/                            *.prisma, one file per domain, and the outbox of the module
 ├── migrations/
-├── seed/            index.ts + one <name>.seed.ts per concern
-└── drafts/          NOT active, not imported by anything
+├── generated/                         the client; git-ignored
+├── prisma.config.ts                   for the Prisma CLI
+├── <module>-prisma.constants.ts       reads <MODULE>_DATABASE_URL
+├── <module>-prisma.service.ts         the client, for the repositories of this module only
+└── <module>-prisma.module.ts          @Global(); registers the outbox with the events module
+apps/uploads/prisma/                   the same for the upload service, with src/database/
+seed/                                  index.ts, clients.ts, and a folder per module or app that owns the tables
 ```
+
+In development the URLs point to one database with a Postgres schema each (`?schema=iam`). Older drafts of tables
+nobody built are in [`technical-design/schema-drafts/`](./technical-design/schema-drafts); nothing imports them.
 
 Field names are **snake_case in the generated client too** (`mime_type`, `created_at`); only tables
 are remapped, via `@@map`.
 
-Reach Prisma through `PrismaService` from `@repo/backend/prisma` — the handle is `this.prisma.client`
-— rather than importing the `prisma` singleton directly.
+A repository injects the service of its own module, such as `IamPrismaService`, and uses `this.prisma.client`. ESLint
+fails an import of another module's `prisma/`, except `generated/enums`.
 
 Soft delete is a nullable `deleted_at`. Read paths filter `deleted_at: null`, and a soft-deleted row
 reads as **not found**. Guard re-deletes with `deleted_at: null` in the `where`, so the original
 timestamp is never overwritten.
 
-After a schema change: `pnpm --filter @repo/db run db:migrate -- --name <name>`, then `db:generate`.
+After a schema change: `pnpm --filter api run db:migrate <module> --name <name>`, then
+`pnpm dlx turbo run db:generate`.
 
 ## Tests
 
@@ -532,8 +540,9 @@ for the custom components and the HeroUI API differences (`onPress`, compound pa
 | A validated request body         | `apps/api/src/<feature>/dto/request/<endpoint>.dto.ts`                                                                                                    |
 | A documented response            | `apps/api/src/<feature>/dto/response/<endpoint>.dto.ts`                                                                                                   |
 | A compile-time-only shape        | `<feature>.types.ts`                                                                                                                                      |
-| Access to a new resource         | `apps/api/src/iam/access/`: a type, a resolver, a policy, and an entry in `resource-access.service.ts`                                                    |
-| A database model                 | `packages/database/prisma/schema/<domain>.prisma`                                                                                                         |
+| Access to a new resource         | `<module>/access/`: a type, a policy, and a resolver that registers with `ResourceAccessService`                                                          |
+| A database model                 | `apps/api/src/<module>/prisma/schema/<domain>.prisma`                                                                                                     |
+| Demo data                        | `seed/<module>/<name>.seed.ts`, called in `seed/index.ts`                                                                                                 |
 | A scheduled job                  | `<feature>.processor.ts`, scheduled in `onModuleInit`                                                                                                     |
 | A page                           | `packages/frontend/features/src/pages/<area>/<page>/`                                                                                                     |
 | A route for that page            | `apps/<app>/src/app/.../page.tsx`, one re-export line                                                                                                     |

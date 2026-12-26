@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   INVITATION_TTL_DAYS,
   type InvitableRole,
-} from '../academies/constants/academies.constants';
+} from '../iam/constants/academies.constants';
 import { isModerator } from '../iam/constants/auth.constants';
 import {
   FIRST_PASSWORD_TOKEN_TTL_SECONDS,
@@ -15,7 +15,7 @@ import {
   type EmailTemplateName,
   type SendEmailInput,
 } from '@repo/backend/email';
-import type { User } from '@repo/db';
+import type { User } from '../iam/types/user.types';
 import {
   ADMIN_FRONTEND_URL,
   CLIENT_FRONTEND_URL,

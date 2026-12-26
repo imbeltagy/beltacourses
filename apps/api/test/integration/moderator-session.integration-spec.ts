@@ -3,11 +3,11 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { Role } from '@repo/db';
+import { Role } from '../../src/iam/prisma/generated/enums';
 import { PasswordService } from '../../src/iam/modules/auth/password.service';
 import { SessionService } from '../../src/iam/modules/auth/session.service';
-import { PrismaService } from '@repo/backend/prisma';
 import { RedisService } from '@repo/backend/redis';
+import { IamPrismaService } from '../../src/iam/prisma/iam-prisma.service';
 import { AppModule } from '../../src/app.module';
 
 /** A dedicated Redis DB index — never the default one BullMQ/dev use. */
@@ -20,7 +20,7 @@ function decodeClaims<T>(jwt: string): T {
 
 describe('Moderator session lifecycle (integration)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: IamPrismaService;
   let redis: RedisService;
   let passwordService: PasswordService;
   let sessionService: SessionService;
@@ -40,7 +40,7 @@ describe('Moderator session lifecycle (integration)', () => {
     );
     await app.init();
 
-    prisma = moduleFixture.get(PrismaService);
+    prisma = moduleFixture.get(IamPrismaService);
     redis = moduleFixture.get(RedisService);
     passwordService = moduleFixture.get(PasswordService);
     sessionService = moduleFixture.get(SessionService);

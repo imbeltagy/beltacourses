@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { EmailService } from '@repo/backend/email';
-import { PrismaService } from '@repo/backend/prisma';
 import { RedisService } from '@repo/backend/redis';
-import { Role } from '@repo/db';
+import { Role } from '../../src/iam/prisma/generated/enums';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+import { IamPrismaService } from '../../src/iam/prisma/iam-prisma.service';
 import { AppModule } from '../../src/app.module';
 import { PasswordService } from '../../src/iam/modules/auth/password.service';
 import { SessionService } from '../../src/iam/modules/auth/session.service';
@@ -22,7 +22,7 @@ type SentEmail = {
 
 describe('Password reset (integration)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: IamPrismaService;
   let redis: RedisService;
   let sessionService: SessionService;
   const sendEmail = jest.fn<Promise<void>, [string, SentEmail]>();
@@ -49,7 +49,7 @@ describe('Password reset (integration)', () => {
     );
     await app.init();
 
-    prisma = moduleFixture.get(PrismaService);
+    prisma = moduleFixture.get(IamPrismaService);
     redis = moduleFixture.get(RedisService);
     sessionService = moduleFixture.get(SessionService);
     await redis.client.select(TEST_REDIS_DB);

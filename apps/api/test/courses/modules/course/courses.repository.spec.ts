@@ -1,6 +1,6 @@
-import type { PrismaService } from '@repo/backend/prisma';
+import type { CoursesPrismaService } from '../../../../src/courses/prisma/courses-prisma.service';
 import { ErrorCode } from '@repo/backend/errors';
-import { CourseStatus } from '@repo/db';
+import { CourseStatus } from '../../../../src/courses/prisma/generated/client';
 import { CoursesRepository } from '../../../../src/courses/modules/course/courses.repository';
 import { errorWith } from '../../../helpers/error-with';
 
@@ -8,7 +8,7 @@ describe('CoursesRepository.isPublished', () => {
   const $queryRaw = jest.fn();
   const repository = new CoursesRepository({
     client: { $queryRaw },
-  } as unknown as PrismaService);
+  } as unknown as CoursesPrismaService);
   const locked = new Error('could not obtain lock on row. Code: 55P03');
 
   beforeEach(() => $queryRaw.mockReset());

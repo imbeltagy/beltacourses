@@ -1,5 +1,8 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { CourseStatus, type Prisma } from '@repo/db';
+import {
+  CourseStatus,
+  type Prisma,
+} from '../../../../src/courses/prisma/generated/client';
 import {
   assertStillPublishable,
   findLectureState,

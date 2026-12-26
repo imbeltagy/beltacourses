@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../prisma/generated/client';
 import {
   MEMBER_PERMISSIONS,
   PERMISSIONS,

@@ -19,7 +19,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ErrorResponseDto } from '@repo/backend/errors';
-import type { CourseAccess } from '../../iam/access/access.types';
+import type { CourseAccess } from '../access/course-access.types';
 import { PERMISSIONS } from '../../iam/constants/permissions.constants';
 import { AccessResource } from '../../iam/decorators/access-resource.decorator';
 import { Auth } from '../../iam/decorators/auth.decorator';

@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import { PurchaseStatus } from '@repo/db';
+import { PurchasesPrismaService } from '../../prisma/purchases-prisma.service';
+import { PurchaseStatus } from '../../prisma/generated/client';
 import type { PaidPurchase } from '../../types/purchases.types';
 
 const PAID = [PurchaseStatus.completed, PurchaseStatus.refunded];
 
 @Injectable()
 export class SalesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PurchasesPrismaService) {}
 
   /** Bought once, also if refunded later, or being bought now. */
   async hasSales(course_id: string): Promise<boolean> {

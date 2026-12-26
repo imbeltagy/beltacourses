@@ -1,6 +1,6 @@
 import { ErrorCode } from '@repo/backend/errors';
-import type { PrismaService } from '@repo/backend/prisma';
-import { Role } from '@repo/db';
+import type { IamPrismaService } from '../../../../src/iam/prisma/iam-prisma.service';
+import { Role } from '../../../../src/iam/prisma/generated/client';
 import { UserRepository } from '../../../../src/iam/modules/user/user.repository';
 import { errorWith } from '../../../helpers/error-with';
 import { invitationRow } from '../../../helpers/rows';
@@ -40,7 +40,7 @@ describe('UserRepository', () => {
     );
     repository = new UserRepository({
       client: { user, academyMember, $transaction },
-    } as unknown as PrismaService);
+    } as unknown as IamPrismaService);
   });
 
   it('filters by an active membership of an academy', async () => {

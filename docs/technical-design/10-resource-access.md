@@ -13,7 +13,7 @@ already allowed. Built in-house, no authorization library.
 
 ## Implementation
 
-In `apps/api/src/iam/access/`:
+In `apps/api/src/iam/access/`, and `apps/api/src/courses/access/` for courses:
 
 - `access.types.ts`: `AccessResources`, the loaded shape of every resource `access` can name.
 - `resource-access.service.ts`: reads the ids, resolves, asks the policy, and adds the global grants. The guard
@@ -22,8 +22,11 @@ In `apps/api/src/iam/access/`:
   `{ academy, role }`, where `role` is the caller's `AcademyRole`, or `null` for someone who is not an active
   member.
 
-The guard depends on these files, never on the academies module, so there is no circular import. To add a
-resource, add its type, resolver and policy, and register them in the service with its not-found error code.
+- `course-access.resolver.ts` and `course.policy.ts`: the courses pair, owned by the courses module.
+
+The guard depends only on the service. The module that owns a resource registers its resolver, policy and not-found
+error code with `ResourceAccessService.register`, from a constructor, so `iam` reads no other module's tables. To add
+a resource, add its type to `AccessResources` and register it.
 
 ## The annotation
 

@@ -1,4 +1,4 @@
-import type { Prisma } from '@repo/db';
+import type { Prisma } from '../prisma/generated/client';
 import { progressOf, type CompletionRow, type Step } from './progress.util';
 
 // Functions, not a provider: the access resolver needs them too.

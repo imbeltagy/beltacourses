@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
+import { CoursesPrismaService } from '../../src/courses/prisma/courses-prisma.service';
 import { AppModule } from '../../src/app.module';
 import { CourseModulesRepository } from '../../src/courses/modules/course-modules/course-modules.repository';
 import { CoursesRepository } from '../../src/courses/modules/course/courses.repository';
@@ -19,7 +19,7 @@ const noSales = () => Promise.resolve(false);
 describe('Courses (integration)', () => {
   const uploads = new FakeUploads();
   let app: INestApplication;
-  let prisma: PrismaService['client'];
+  let prisma: CoursesPrismaService['client'];
   let courses: CoursesRepository;
   let modules: CourseModulesRepository;
   let lectures: LecturesRepository;
@@ -33,7 +33,7 @@ describe('Courses (integration)', () => {
     app = fixture.createNestApplication();
     await app.init();
 
-    prisma = fixture.get(PrismaService).client;
+    prisma = fixture.get(CoursesPrismaService).client;
     courses = fixture.get(CoursesRepository, { strict: false });
     modules = fixture.get(CourseModulesRepository, { strict: false });
     lectures = fixture.get(LecturesRepository, { strict: false });

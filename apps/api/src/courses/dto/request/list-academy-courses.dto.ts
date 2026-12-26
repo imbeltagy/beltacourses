@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@repo/backend/pagination';
 import { blankToUndefined, toCleanText, trim } from '@repo/backend/transforms';
-import { CourseStatus } from '@repo/db';
+import { CourseStatus } from '../../prisma/generated/client';
 import { Transform } from 'class-transformer';
 import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
 

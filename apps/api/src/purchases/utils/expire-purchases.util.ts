@@ -1,4 +1,4 @@
-import { PurchaseStatus, type Prisma } from '@repo/db';
+import { PurchaseStatus, type Prisma } from '../prisma/generated/client';
 
 /** An expired pending purchase is marked when it is met: on "Buy", or when it is read. */
 export async function expireDuePurchases(

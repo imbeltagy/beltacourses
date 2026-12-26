@@ -1,6 +1,6 @@
 import { JwtService } from '@nestjs/jwt';
 import { ErrorCode } from '@repo/backend/errors';
-import { Role } from '@repo/db';
+import { Role } from '../../../src/iam/prisma/generated/client';
 import { errorWith } from '../../helpers/error-with';
 
 type TokensUtilCtor =

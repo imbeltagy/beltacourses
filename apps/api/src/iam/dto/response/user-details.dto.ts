@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../prisma/generated/client';
 import { Expose, Type } from 'class-transformer';
 import {
   ExposeFileLink,

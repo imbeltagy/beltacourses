@@ -1,4 +1,4 @@
-import type { Prisma } from '@repo/db';
+import type { Prisma } from '../prisma/generated/client';
 
 // A function, not a provider: the access resolver needs it too.
 

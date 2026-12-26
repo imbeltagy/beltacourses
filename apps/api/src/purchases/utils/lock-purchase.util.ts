@@ -1,4 +1,4 @@
-import type { Prisma } from '@repo/db';
+import type { Prisma } from '../prisma/generated/client';
 
 /**
  * Makes everything that changes what a student has bought of one course wait for each

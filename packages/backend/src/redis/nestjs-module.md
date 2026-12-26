@@ -1,7 +1,6 @@
 # redis
 
-`@repo/backend/redis` ships the one shared Redis handle for the app, modelled on
-`@repo/backend/prisma` — a single connection must be shared app-wide, so this is the one package
+`@repo/backend/redis` ships the one shared Redis handle for the app. A single connection must be shared app-wide, so this is the one package
 here that does ship a module.
 
 ## Wiring
@@ -15,7 +14,7 @@ import { RedisModule } from '@repo/backend/redis';
 export class AppModule {}
 ```
 
-`RedisModule` is `@Global()`, exactly like `PrismaModule`, so any provider anywhere in the app can
+`RedisModule` is `@Global()`, so any provider anywhere in the app can
 inject `RedisService` without its own module importing `RedisModule` again — this is what lets
 `SessionService` in `core` reach Redis with no module edge to wire.
 

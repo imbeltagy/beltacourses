@@ -1,5 +1,5 @@
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { CourseStatus, type Prisma } from '@repo/db';
+import { CourseStatus, type Prisma } from '../../prisma/generated/client';
 import {
   isEmptyLecture,
   missingLectureRequirements,

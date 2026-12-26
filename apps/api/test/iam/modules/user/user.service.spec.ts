@@ -2,7 +2,7 @@ import type { OutboxService } from '../../../../src/events/outbox.service';
 import { errorWith } from '../../../helpers/error-with';
 import { invitationRow, userRow } from '../../../helpers/rows';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { Role } from '@repo/db';
+import { Role } from '../../../../src/iam/prisma/generated/client';
 import { UserRepository } from '../../../../src/iam/modules/user/user.repository';
 import { UserService } from '../../../../src/iam/modules/user/user.service';
 import { StorageFacade } from '../../../../src/storage/storage.facade';

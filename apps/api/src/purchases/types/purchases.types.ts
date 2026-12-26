@@ -1,4 +1,4 @@
-import type { Prisma, Purchase } from '@repo/db';
+import type { Prisma, Purchase } from '../prisma/generated/client';
 import type { NamedRef } from '../../courses/types/courses.types';
 import type { SoldCourse } from '../../courses/types/learning.types';
 

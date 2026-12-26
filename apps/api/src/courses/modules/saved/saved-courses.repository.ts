@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import { CourseStatus, type Prisma } from '@repo/db';
-import { COURSE_OMIT } from '../../../iam/access/access.types';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
+import { CourseStatus, type Prisma } from '../../prisma/generated/client';
+import { COURSE_OMIT } from '../../access/course-access.types';
 import { escapeLike } from '../../../utils/escape-like.util';
 import type { ListLearnerCoursesQueryDto } from '../../dto/request/list-learner-courses.dto';
 
@@ -9,7 +9,7 @@ const LISTED = { status: CourseStatus.published, deleted_at: null };
 
 @Injectable()
 export class SavedCoursesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   async isPublished(id: string): Promise<boolean> {
     const course = await this.prisma.client.course.findFirst({

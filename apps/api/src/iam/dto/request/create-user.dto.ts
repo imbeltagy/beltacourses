@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Gender, Role } from '@repo/db';
+import { Gender, Role } from '../../prisma/generated/client';
 import { Transform } from 'class-transformer';
 import {
   IsDateString,

@@ -68,7 +68,7 @@ resolved from the app's directory (`apps/client` or `apps/admin`). Heed deprecat
 
 ## Repo shape
 
-pnpm + Turborepo. Workspaces are `apps/*`, `packages/*` and `packages/frontend/*`.
+pnpm + Turborepo. Workspaces are `apps/*`, `packages/*`, `packages/frontend/*` and `seed`.
 
 | Path                                                   | Package                   | Role                                                      |
 | ------------------------------------------------------ | ------------------------- | --------------------------------------------------------- |
@@ -77,11 +77,11 @@ pnpm + Turborepo. Workspaces are `apps/*`, `packages/*` and `packages/frontend/*
 | `apps/admin`                                           | `admin`                   | Next.js 16 staff control panel. **Routing only.**         |
 | `apps/files`                                           | `files`                   | Express server, `GET /assets/**` only. Standalone.        |
 | `packages/backend`                                     | `@repo/backend`           | NestJS **providers** shared across apps.                  |
-| `packages/database`                                    | `@repo/db`                | Prisma 7 schema, generated client, `prisma` singleton.    |
 | `packages/frontend/common`                             | `@repo/frontend`          | Design system + non-React utils (api-client, cookies).    |
 | `packages/frontend/features`                           | `@repo/frontend-features` | Pages, actions, API types, page layouts.                  |
 | `packages/frontend/emails`                             | `@repo/frontend-emails`   | Localized HTML emails, generated at build time.           |
 | `packages/eslint-config`, `packages/typescript-config` | —                         | Shared tooling.                                           |
+| `seed`                                                 | `@repo/seed`              | Seeds the databases of every app.                         |
 
 Packages are consumed as **raw TypeScript source**, not compiled output. There is no build step
 inside `packages/backend` — apps bundle it. Frontend packages are listed in the consuming app's
@@ -139,7 +139,8 @@ Rules and reasons: [`docs/technical-design/12-services-and-modules.md`](./docs/t
 - A module never reads or joins another module's tables. It stores plain ids, without a Prisma relation.
 - To ask another module, inject its facade. To react to it, handle an event from the outbox.
 - A handler must accept the same event twice.
-- `academies` and `iam` still share relations. Do not add new ones.
+- A module saves its events in its own outbox, with `saveEvents(tx, events)`.
+- A module that owns a resource registers how to load it with `ResourceAccessService.register`.
 
 ## Rules for services in `packages/backend`
 
@@ -203,7 +204,7 @@ apps/<app>/src/<feature>/
 ```
 
 A feature with one resource stays flat, as above. A feature that holds several resources, such as
-`iam/` or `academies/`, groups its files by kind instead:
+`iam/` or `courses/`, groups its files by kind instead:
 
 ```
 apps/<app>/src/<feature>/
@@ -211,10 +212,12 @@ apps/<app>/src/<feature>/
 ├── controllers/  dto/  mappers/
 ├── constants/  types/  utils/
 ├── guards/  decorators/  # only when the feature has them
+├── prisma/               # only when the feature has tables, see Database
 └── modules/<resource>/   # <resource>.module.ts, services and repositories
 ```
 
 - Only `<feature>.module.ts` sits at the feature root, plus a `<feature>.facade.ts` if there is one.
+  `iam/` has a second pair for academies.
 - A nested module provides its services and repositories, and exports only the services.
 - Add a facade only when a rule spans several services, as `IamFacade` does. Otherwise controllers
   inject the services.
@@ -290,17 +293,23 @@ of the `ErrorCode` enum (`@repo/backend/errors`), `message` optional English for
 
 ## Database
 
-- Schema files live in `packages/database/prisma/schema/*.prisma`, one per domain. Files under
-  `prisma/drafts/` are not active.
+- Each module of the API that has tables owns `apps/api/src/<module>/prisma/`: `schema/` (one file per
+  domain), `migrations/`, `prisma.config.ts` and its Prisma service. The upload service has
+  `apps/uploads/prisma/`. There is no shared database package.
+- Each has its own URL (`IAM_DATABASE_URL`). In development they are schemas of one database, set with
+  `?schema=`.
 - Field names are **snake_case in the Prisma client too** (`mime_type`, `created_at`) — only tables
   are remapped via `@@map`.
-- Access Prisma through `PrismaService` from `@repo/backend/prisma`, not by importing `prisma`
-  directly. `PrismaModule` is `@Global()`; the handle is `this.prisma.client`.
+- Inject the module's own service, such as `IamPrismaService`; the handle is `this.prisma.client`. Never
+  import another module's `prisma/`, except `generated/enums`. ESLint fails it. Only the health check
+  may, to ping each database.
+- A raw query names no schema: `createPgAdapter` (`@repo/backend/prisma`) sets the search path.
 - Soft delete convention: a nullable `deleted_at`. Read paths filter `deleted_at: null`, and a
   soft-deleted row reads as **not found**. Guard re-deletes with `deleted_at: null` in the `where` so
   the original timestamp is never overwritten.
-- After changing a schema: `pnpm --filter @repo/db run db:migrate -- --name <name>` then
-  `db:generate`.
+- After changing a schema: `pnpm --filter api run db:migrate <module> --name <name>` (upload service:
+  `pnpm --filter uploads run db:migrate --name <name>`). Then `pnpm dlx turbo run db:generate`.
+- Demo rows go in the root `seed/`, in the folder of the module that owns the table.
 
 ## Testing
 

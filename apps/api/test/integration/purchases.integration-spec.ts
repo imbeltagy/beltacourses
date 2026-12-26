@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
+import { CoursesPrismaService } from '../../src/courses/prisma/courses-prisma.service';
+import { PurchasesPrismaService } from '../../src/purchases/prisma/purchases-prisma.service';
 import { AppModule } from '../../src/app.module';
 import { CoursesFacade } from '../../src/courses/courses.facade';
 import { CourseModulesRepository } from '../../src/courses/modules/course-modules/course-modules.repository';
@@ -27,7 +28,8 @@ const PAGE = { page: 1, limit: 20 };
 
 describe('Purchases, lists and progress (integration)', () => {
   let app: INestApplication;
-  let prisma: PrismaService['client'];
+  let prisma: PurchasesPrismaService['client'];
+  let courseDb: CoursesPrismaService['client'];
   let courses: CoursesRepository;
   let modules: CourseModulesRepository;
   let lectures: LecturesRepository;
@@ -52,7 +54,8 @@ describe('Purchases, lists and progress (integration)', () => {
 
     const get = <T>(type: new (...args: never[]) => T) =>
       fixture.get(type, { strict: false });
-    prisma = fixture.get(PrismaService).client;
+    prisma = fixture.get(PurchasesPrismaService).client;
+    courseDb = fixture.get(CoursesPrismaService).client;
     courses = get(CoursesRepository);
     modules = get(CourseModulesRepository);
     lectures = get(LecturesRepository);
@@ -71,7 +74,7 @@ describe('Purchases, lists and progress (integration)', () => {
   afterAll(async () => {
     const where = { author_id: AUTHOR };
     await prisma.purchase.deleteMany({ where });
-    await prisma.course.deleteMany({ where });
+    await courseDb.course.deleteMany({ where });
     await app.close();
   });
 

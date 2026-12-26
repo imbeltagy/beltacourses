@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { PrismaService } from '@repo/backend/prisma';
+import { IamPrismaService } from '../../../../src/iam/prisma/iam-prisma.service';
 import { GroupsRepository } from '../../../../src/iam/modules/groups/groups.repository';
 
 const row = (overrides: Partial<Record<string, unknown>> = {}) => ({
@@ -51,7 +51,7 @@ describe('GroupsRepository', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GroupsRepository,
-        { provide: PrismaService, useValue: prisma },
+        { provide: IamPrismaService, useValue: prisma },
       ],
     }).compile();
 

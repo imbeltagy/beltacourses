@@ -1,4 +1,4 @@
-import type { Prisma } from '@repo/db';
+import type { Prisma } from '../../../src/iam/prisma/generated/client';
 import { joinInvitedMember } from '../../../src/iam/utils/invitation.util';
 import { invitationRow } from '../../helpers/rows';
 

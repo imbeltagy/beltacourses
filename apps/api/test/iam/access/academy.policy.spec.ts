@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../src/iam/prisma/generated/client';
 import { academyPolicy } from '../../../src/iam/access/academy.policy';
 
 describe('academyPolicy', () => {

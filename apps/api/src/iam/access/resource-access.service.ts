@@ -16,10 +16,9 @@ import type {
   LoadedResources,
   ResourceName,
 } from './access.types';
-import { CourseAccessResolver } from './course-access.resolver';
-import { coursePolicy } from './course.policy';
 
-type ResourceDefinition<R extends ResourceName> = {
+/** How to load a resource, and what the caller may do with it. */
+export type ResourceDefinition<R extends ResourceName> = {
   resolve: (
     id: string,
     /** `null` for a guest. */
@@ -38,30 +37,27 @@ type AccessRequest = {
   user: RequestUser;
 };
 
-const COURSE_NOT_FOUND = {
-  course: ErrorCode.COURSE_NOT_FOUND,
-  module: ErrorCode.COURSE_MODULE_NOT_FOUND,
-  lecture: ErrorCode.LECTURE_NOT_FOUND,
-};
-
 @Injectable()
 export class ResourceAccessService {
-  private readonly definitions: { [R in ResourceName]: ResourceDefinition<R> };
+  private readonly definitions: {
+    [R in ResourceName]?: ResourceDefinition<R>;
+  } = {};
 
-  constructor(academies: AcademyAccessResolver, courses: CourseAccessResolver) {
-    this.definitions = {
-      academies: {
-        // Never asked for a guest: `authorizeGuest` opens only courses.
-        resolve: (id, userId) => academies.resolve(id, userId as string),
-        policy: academyPolicy,
-        notFound: () => ErrorCode.ACADEMY_NOT_FOUND,
-      },
-      courses: {
-        resolve: (id, userId, { of }) => courses.resolve(id, userId, of),
-        policy: coursePolicy,
-        notFound: ({ of }) => COURSE_NOT_FOUND[of ?? 'course'],
-      },
-    };
+  constructor(academies: AcademyAccessResolver) {
+    this.register('academies', {
+      // Never asked for a guest: `authorizeGuest` opens only courses.
+      resolve: (id, userId) => academies.resolve(id, userId as string),
+      policy: academyPolicy,
+      notFound: () => ErrorCode.ACADEMY_NOT_FOUND,
+    });
+  }
+
+  /** For the module that owns the resource. Call it from a constructor, before any request. */
+  register<R extends ResourceName>(
+    name: R,
+    definition: ResourceDefinition<R>,
+  ): void {
+    Object.assign(this.definitions, { [name]: definition });
   }
 
   /** Loads every resource in `access`, or throws when one is missing or refused. */
@@ -80,7 +76,7 @@ export class ResourceAccessService {
     params: Record<string, unknown>,
   ): Promise<LoadedResources | null> {
     const id = this.readParam(source.param, params);
-    const { resolve, policy, notFound } = this.definitions.courses;
+    const { resolve, policy, notFound } = this.definitionOf('courses');
     const course = isUUID(id) ? await resolve(id, null, source) : null;
     if (!course) throw new AppException(notFound(source));
 
@@ -108,7 +104,7 @@ export class ResourceAccessService {
       return;
     }
 
-    const { resolve, policy, notFound } = this.definitions[name];
+    const { resolve, policy, notFound } = this.definitionOf(name);
     const resource =
       typeof id === 'string' && isUUID(id)
         ? await resolve(id, user.id, source)
@@ -124,6 +120,12 @@ export class ResourceAccessService {
     if (!allowed) throw new AppException(ErrorCode.FORBIDDEN);
 
     resources[name] = resource;
+  }
+
+  private definitionOf<R extends ResourceName>(name: R): ResourceDefinition<R> {
+    const definition = this.definitions[name];
+    if (!definition) throw new Error(`Nothing registered \`${name}\``);
+    return definition;
   }
 
   /** Not validated yet. `null` when an optional id was not sent and is not needed. */

@@ -1,4 +1,4 @@
-import { Role } from '@repo/db';
+import { Role } from '../../../src/iam/prisma/generated/client';
 import {
   hasAllPermissions,
   hasGlobalPermission,

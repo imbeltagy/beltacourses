@@ -1,6 +1,8 @@
-import type { Prisma, User } from '@repo/db';
+import type { Prisma, User } from '../prisma/generated/client';
 import { USER_INCLUDE, type UserWithRelations } from './auth.types';
 import type { FileToUpload } from '@repo/backend/multipart';
+
+export type { User };
 
 export const USER_DETAILS_INCLUDE = {
   ...USER_INCLUDE,

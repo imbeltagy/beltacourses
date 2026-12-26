@@ -1,4 +1,4 @@
-import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
+import type { AcademiesFacade } from '../../../../src/iam/academies.facade';
 import { CourseNamesService } from '../../../../src/courses/modules/course/course-names.service';
 import type { IamFacade } from '../../../../src/iam/iam.facade';
 

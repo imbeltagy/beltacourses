@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import type { CourseModule } from '@repo/db';
+import type { CourseModule } from '../../prisma/generated/client';
 import { OutboxService } from '../../../events/outbox.service';
 import type { CreateCourseModuleDto } from '../../dto/request/create-course-module.dto';
 import type { UpdateCourseModuleDto } from '../../dto/request/update-course-module.dto';

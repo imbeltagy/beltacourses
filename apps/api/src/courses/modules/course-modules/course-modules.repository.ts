@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import type { CourseModule, Prisma } from '@repo/db';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
+import type { CourseModule, Prisma } from '../../prisma/generated/client';
 import type { OutlineOrder } from '../../types/courses.types';
 import { saveFileEvents } from '../files/course-files.repository';
 import { lockFiles } from '../../../utils/lock-files.util';
@@ -9,7 +9,7 @@ import { assertStillPublishable } from '../publishing/lecture-state.queries';
 
 @Injectable()
 export class CourseModulesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   /** Adds it after the last module. */
   create(

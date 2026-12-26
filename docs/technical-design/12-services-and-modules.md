@@ -18,21 +18,22 @@ load or isolation. Two are split: uploads (heavy traffic) and finance ([09](./09
 The cost: the database does not guard links between modules, and a list that filters on another module's data takes
 two steps.
 
-One exception reads another module's tables: the access resolvers in `apps/api/src/iam/access`, such as the one for
-courses. It stays until central access control ([10](./10-resource-access.md)) is decided.
+Another module may import only the enums of a schema (`<module>/prisma/generated/enums`). ESLint fails the rest,
+except in the health check, which only pings each database.
 
-`academies` still shares relations with users. It becomes part of `iam`, so both use one datasource.
+`iam` holds users, groups and academies: an academy is its members, and they share relations.
 
 ## Events
 
 An event is saved in the same transaction as the change it reports, so a crash cannot lose it.
 
-- `outbox_events`: `name`, `payload`, `created_at`, `processed_at?`.
+- Each module has its own `outbox_events`, because one transaction cannot span two databases: `name`, `payload`, `created_at`, `processed_at?`.
 - After the commit, a BullMQ job delivers it to its handlers. A repeatable job picks up what was missed.
 - A failed handler is retried. **A handler must accept the same event twice, and events in any order.**
 - An event is a fact in the past, `purchase.completed`, and carries ids, not whole rows.
 
-Built in `apps/api/src/events`: a module saves with `saveEvents(tx, events)` inside its transaction, calls
+Built in `apps/api/src/events`: the Prisma module of each module registers its outbox with
+`OutboxService.addSource()`, and one job delivers all of them. A module saves with `saveEvents(tx, events)` inside its transaction, calls
 `OutboxService.deliver()` after the commit, and subscribes with `OutboxService.on(name, handler)` in a constructor.
 The job retries 4 times, and the sweep runs every minute. Processed rows are kept. The events are `files.linked`
 and `files.released`, both `{ file_ids }`, sent by courses and handled by storage; `user.deleted` (`{ user_id }`), sent by
@@ -41,15 +42,19 @@ handles the last three. A sender whose caller must see the effect at once awaits
 
 ## Datasources
 
-A step is taken only when it is needed:
+Each module of the API with tables is a datasource: `iam`, `courses` and `purchases` have their own Prisma schema,
+migrations, client and URL (`IAM_DATABASE_URL`, `COURSES_DATABASE_URL`, `PURCHASES_DATABASE_URL`). The files are in
+`apps/api/src/<module>/prisma/`, so a module that becomes its own app takes them along. The upload service is already
+its own app ([05](./05-file-upload.md)), and the browser sends videos past it, straight to S3
+([06](./06-video-upload-and-fetching.md)).
 
-1. One database, and the rules above.
-2. One datasource per module, each with its own Prisma schema and migrations.
-3. Its own app and database.
+In development all four URLs point to one database with a Postgres schema each, so a query across two of them fails
+there too. In production they may be separate databases: no lock, key or transaction spans two of them.
 
-The upload service is at step 3 ([05](./05-file-upload.md)), and the browser sends videos past it, straight to S3
-([06](./06-video-upload-and-fetching.md)). In development `UPLOADS_DATABASE_URL` points to the
-same database with another Postgres schema, so a query across the two fails there too.
+Each module has one first migration, made when the shared schema was split. It moves no rows from the old `public`
+schema.
+
+The root `seed/` is the one place that opens every database. It is a tool, not a part of any app.
 
 ## Calls between services
 

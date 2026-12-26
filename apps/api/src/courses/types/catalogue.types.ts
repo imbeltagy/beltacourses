@@ -1,5 +1,5 @@
 import type { Paginated } from '@repo/backend/pagination';
-import type { Academy } from '@repo/db';
+import type { Academy } from '../../iam/types/academies.types';
 import type { PublicProfile } from '../../iam/types/user.types';
 import type { CourseDetails, CourseWithNames } from './courses.types';
 

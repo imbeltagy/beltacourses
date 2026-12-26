@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
-import { AcademiesFacade } from '../../../academies/academies.facade';
+import { AcademiesFacade } from '../../../iam/academies.facade';
 import { IamFacade } from '../../../iam/iam.facade';
 import type { ListCatalogueCoursesQueryDto } from '../../dto/request/list-catalogue-courses.dto';
 import type { ListCatalogueQueryDto } from '../../dto/request/list-catalogue.dto';

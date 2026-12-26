@@ -1,4 +1,4 @@
-import type { Prisma } from '@repo/db';
+import type { Prisma } from '../../src/iam/prisma/generated/client';
 import { saveEvents } from '../../src/events/save-events.util';
 
 describe('saveEvents', () => {

@@ -17,8 +17,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ErrorResponseDto } from '@repo/backend/errors';
-import { Role } from '@repo/db';
-import type { CourseAccess } from '../../iam/access/access.types';
+import { Role } from '../../iam/prisma/generated/enums';
+import type { CourseAccess } from '../access/course-access.types';
 import { CLIENT_ROLES } from '../../iam/constants/auth.constants';
 import { PERMISSIONS } from '../../iam/constants/permissions.constants';
 import { AccessResource } from '../../iam/decorators/access-resource.decorator';

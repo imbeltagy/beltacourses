@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { EmailLocale } from '@repo/backend/email';
 import type { Paginated } from '@repo/backend/pagination';
-import { Role } from '@repo/db';
+import { Role } from './prisma/generated/client';
 import {
   FIRST_PASSWORD_TOKEN_TTL_SECONDS,
   FORGOT_PASSWORD_TOKEN_TTL_SECONDS,
@@ -407,12 +407,12 @@ export class IamFacade {
       : { ...user, academy_memberships: null };
   }
 
-  /** For lists of another module. Unknown and deleted users are left out. */
   /** For an email from another module. `null` when the account was deleted. */
   findContact(id: string): Promise<UserContact | null> {
     return this.userService.findContact(id);
   }
 
+  /** For lists of another module. Unknown and deleted users are left out. */
   findUserNames(ids: string[]): Promise<UserName[]> {
     return this.userService.findNames(ids);
   }

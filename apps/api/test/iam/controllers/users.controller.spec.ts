@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { Role } from '@repo/db';
+import { Role } from '../../../src/iam/prisma/generated/client';
 import { AUTH_OPTIONS_KEY } from '../../../src/iam/constants/auth.constants';
 import type {
   AuthOptions,

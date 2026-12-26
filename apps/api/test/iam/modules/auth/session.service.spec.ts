@@ -1,4 +1,4 @@
-import { Role } from '@repo/db';
+import { Role } from '../../../../src/iam/prisma/generated/client';
 import type { SessionRepository } from '../../../../src/iam/modules/auth/session.repository';
 import type { Session } from '../../../../src/iam/types/session.types';
 

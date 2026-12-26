@@ -1,0 +1,1 @@
+export const PURCHASES_DATABASE_URL = process.env.PURCHASES_DATABASE_URL;

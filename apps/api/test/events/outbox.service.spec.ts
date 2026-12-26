@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
-import type { OutboxEvent } from '@repo/db';
-import type { Queue } from 'bullmq';
 import type { OutboxRepository } from '../../src/events/outbox.repository';
+import type { OutboxEvent } from '../../src/events/outbox.types';
+import type { Queue } from 'bullmq';
 import { OutboxService } from '../../src/events/outbox.service';
 
 const CREATED_AT = new Date('2026-08-01T00:00:00.000Z');
@@ -14,29 +14,24 @@ const event = (id: string, name = 'files.linked'): OutboxEvent => ({
   processed_at: null,
 });
 
+const outbox = () => ({
+  findWaiting: jest.fn().mockResolvedValue([]),
+  findWaitingByIds: jest.fn().mockResolvedValue([]),
+  markProcessed: jest.fn().mockResolvedValue(undefined),
+  countWaiting: jest.fn().mockResolvedValue(0),
+});
+
 describe('OutboxService', () => {
   let queue: { add: jest.Mock };
-  let repository: {
-    findWaiting: jest.Mock;
-    findWaitingByIds: jest.Mock;
-    markProcessed: jest.Mock;
-    countWaiting: jest.Mock;
-  };
+  let repository: ReturnType<typeof outbox>;
   let service: OutboxService;
 
   beforeEach(() => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     queue = { add: jest.fn().mockResolvedValue({}) };
-    repository = {
-      findWaiting: jest.fn().mockResolvedValue([]),
-      findWaitingByIds: jest.fn().mockResolvedValue([]),
-      markProcessed: jest.fn().mockResolvedValue(undefined),
-      countWaiting: jest.fn().mockResolvedValue(0),
-    };
-    service = new OutboxService(
-      queue as unknown as Queue,
-      repository as unknown as OutboxRepository,
-    );
+    repository = outbox();
+    service = new OutboxService(queue as unknown as Queue);
+    service.addSource(repository as unknown as OutboxRepository);
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -87,6 +82,37 @@ describe('OutboxService', () => {
     expect(second).toHaveBeenCalledTimes(1);
     expect(other).not.toHaveBeenCalled();
     expect(repository.markProcessed).toHaveBeenCalledWith('e1');
+  });
+
+  it('reads the outbox of every module, and marks each event in its own', async () => {
+    const other = outbox();
+    service.addSource(other as unknown as OutboxRepository);
+    repository.findWaiting.mockResolvedValueOnce([event('e1')]);
+    other.findWaiting.mockResolvedValueOnce([event('e2')]);
+    repository.countWaiting.mockResolvedValue(1);
+    other.countWaiting.mockResolvedValue(2);
+
+    await expect(service.processAndCount('files.')).resolves.toBe(3);
+    expect(repository.markProcessed.mock.calls).toEqual([['e1']]);
+    expect(other.markProcessed.mock.calls).toEqual([['e2']]);
+
+    other.findWaitingByIds.mockResolvedValueOnce([event('e3')]);
+    await service.deliverNow(['e3']);
+    expect(other.markProcessed).toHaveBeenLastCalledWith('e3');
+  });
+
+  it('delivers the events of the other modules when one database is down', async () => {
+    const other = outbox();
+    service.addSource(other as unknown as OutboxRepository);
+    repository.findWaiting.mockRejectedValue(new Error('down'));
+    repository.findWaitingByIds.mockRejectedValue(new Error('down'));
+    other.findWaiting.mockResolvedValueOnce([event('e1')]);
+    other.findWaitingByIds.mockResolvedValueOnce([event('e2')]);
+
+    await expect(service.processWaiting()).resolves.toBe(1);
+    await service.deliverNow(['e2']);
+    expect(other.markProcessed.mock.calls).toEqual([['e1'], ['e2']]);
+    expect(queue.add).toHaveBeenCalledTimes(1);
   });
 
   it('marks an event nobody listens to', async () => {

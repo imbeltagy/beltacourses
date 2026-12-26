@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AcademiesModule } from '../../../academies/academies.module';
+import { AcademiesModule } from '../../../iam/academies.module';
 import { IamModule } from '../../../iam/iam.module';
 import { CourseResourceModule } from '../course/course.module';
 import { CatalogueRepository } from './catalogue.repository';

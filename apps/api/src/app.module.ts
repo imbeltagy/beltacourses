@@ -4,21 +4,19 @@ import { BullModule } from '@nestjs/bullmq';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { ThrottlerGuard, ThrottlerModule, seconds } from '@nestjs/throttler';
-import { PrismaModule } from '@repo/backend/prisma';
 import { AppExceptionFilter } from '@repo/backend/errors';
 import { RedisModule } from '@repo/backend/redis';
 import { HealthCheckModule } from './health-check/health-check.module';
 import { EventsModule } from './events/events.module';
 import { StorageModule } from './storage/storage.module';
 import { IamModule } from './iam/iam.module';
-import { AcademiesModule } from './academies/academies.module';
+import { AcademiesModule } from './iam/academies.module';
 import { CoursesModule } from './courses/courses.module';
 import { PurchasesModule } from './purchases/purchases.module';
 import { EmailModule } from './email/email.module';
 
 @Module({
   imports: [
-    PrismaModule,
     RedisModule,
     ThrottlerModule.forRoot([{ ttl: seconds(60), limit: 100 }]),
     BullModule.forRoot({

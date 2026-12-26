@@ -2,7 +2,9 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "globalEnv": [
-    "DATABASE_URL",
+    "IAM_DATABASE_URL",
+    "COURSES_DATABASE_URL",
+    "PURCHASES_DATABASE_URL",
     "UPLOADS_DATABASE_URL",
     "UPLOADS_API_URL",
     "UPLOADS_APP_TOKEN_SECRET",
@@ -46,16 +48,19 @@
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint", "db:generate"]
     },
     "check-types": {
-      "dependsOn": ["^check-types"]
+      "dependsOn": ["^check-types", "db:generate"]
+    },
+    "@repo/seed#check-types": {
+      "dependsOn": ["^check-types", "api#db:generate", "uploads#db:generate"]
     },
     "test": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "db:generate"]
     },
     "dev": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "db:generate"],
       "cache": false,
       "persistent": true
     },
@@ -66,17 +71,12 @@
     "db:generate": {
       "cache": false
     },
-    "db:migrate": {
-      "cache": false
-    },
     "db:deploy": {
       "cache": false
     },
     "db:seed": {
-      "cache": false
-    },
-    "db:preview": {
-      "cache": false
+      "cache": false,
+      "dependsOn": ["api#db:generate", "uploads#db:generate"]
     }
   }
 }

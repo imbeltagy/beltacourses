@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
+import { IamPrismaService } from '../prisma/iam-prisma.service';
 import type { AcademyAccess } from './access.types';
 
 /** Talks to Prisma and nothing else. */
 @Injectable()
 export class AcademyAccessResolver {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: IamPrismaService) {}
 
   async resolve(id: string, userId: string): Promise<AcademyAccess | null> {
     const row = await this.prisma.client.academy.findUnique({

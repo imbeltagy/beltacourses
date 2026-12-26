@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import type { Prisma } from '@repo/db';
 import type { AppEvent } from './events.types';
+import type { OutboxWriter } from './outbox.types';
 
 /**
  * Saves events with the change they report, and gives their ids. Call `OutboxService.deliver()`
  * or `deliverNow(ids)` after the commit.
  */
 export async function saveEvents(
-  tx: Prisma.TransactionClient,
+  tx: OutboxWriter,
   events: AppEvent[],
 ): Promise<string[]> {
   // The database default is the start of the transaction, before any lock was waited for.

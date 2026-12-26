@@ -1,5 +1,5 @@
 import type { AuthKind } from '@repo/backend/auth';
-import type { Prisma, Role } from '@repo/db';
+import type { Prisma, Role } from '../prisma/generated/client';
 import type { Request } from 'express';
 import type { AccessOptions, LoadedResources } from '../access/access.types';
 import type { RoutePermission } from '../constants/permissions.constants';

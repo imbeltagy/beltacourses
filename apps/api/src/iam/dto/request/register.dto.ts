@@ -1,7 +1,7 @@
 import { Transform } from 'class-transformer';
 import { toCleanText } from '@repo/backend/transforms';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Role } from '@repo/db';
+import { Role } from '../../prisma/generated/client';
 import {
   IsEmail,
   IsIn,

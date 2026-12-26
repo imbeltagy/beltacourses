@@ -1,5 +1,5 @@
-import type { PrismaService } from '@repo/backend/prisma';
-import { AcademyRole } from '@repo/db';
+import type { IamPrismaService } from '../../../src/iam/prisma/iam-prisma.service';
+import { AcademyRole } from '../../../src/iam/prisma/generated/client';
 import { AcademyAccessResolver } from '../../../src/iam/access/academy-access.resolver';
 
 describe('AcademyAccessResolver', () => {
@@ -10,7 +10,7 @@ describe('AcademyAccessResolver', () => {
     findUnique = jest.fn();
     resolver = new AcademyAccessResolver({
       client: { academy: { findUnique } },
-    } as unknown as PrismaService);
+    } as unknown as IamPrismaService);
   });
 
   it('returns the academy apart from the role of the caller', async () => {

@@ -1,4 +1,4 @@
-import { Role } from '@repo/db';
+import { Role } from '../prisma/generated/client';
 
 export const AUTH_THROTTLE_LIMIT = 5;
 export const AUTH_THROTTLE_TTL = 60_000; // In milliseconds

@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { PurchaseStatus } from '@repo/db';
+import { PurchaseStatus } from '../../../../src/purchases/prisma/generated/client';
 import type { CoursesFacade } from '../../../../src/courses/courses.facade';
 import type { AccountEmailsService } from '../../../../src/email/account-emails.service';
 import type { OutboxService } from '../../../../src/events/outbox.service';

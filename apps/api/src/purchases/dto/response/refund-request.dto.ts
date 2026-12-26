@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { RefundRequestStatus } from '@repo/db';
+import { RefundRequestStatus } from '../../prisma/generated/client';
 import { Expose } from 'class-transformer';
 
 export class RefundRequestResponseDto {

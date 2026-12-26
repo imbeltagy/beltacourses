@@ -1,4 +1,4 @@
-import { Role } from '@repo/db';
+import { Role } from '../prisma/generated/client';
 import type { Permission } from '../constants/permissions.constants';
 import type { RequestUser } from '../types/auth.types';
 

@@ -1,6 +1,6 @@
 import { UserResponseDto } from '../../../src/iam/dto/response/user.dto';
 import { UserMapper } from '../../../src/iam/mappers/user.mapper';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../src/iam/prisma/generated/client';
 import { academyMemberRow, academyRow, userRow } from '../../helpers/rows';
 
 const toDto = (row: ReturnType<typeof userRow>) => UserMapper.toDto(row);

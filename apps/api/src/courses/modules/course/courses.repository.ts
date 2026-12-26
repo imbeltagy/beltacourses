@@ -1,12 +1,12 @@
 import { setTimeout } from 'node:timers/promises';
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
-import { CourseStatus, type Prisma } from '@repo/db';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
+import { CourseStatus, type Prisma } from '../../prisma/generated/client';
 import {
   COURSE_OMIT,
   type CourseSummary,
-} from '../../../iam/access/access.types';
+} from '../../access/course-access.types';
 import type { ListCoursesQueryDto } from '../../dto/request/list-courses.dto';
 import {
   LOCK_ATTEMPTS,
@@ -32,7 +32,7 @@ import { lockCourse } from '../../utils/lock-course.util';
 
 @Injectable()
 export class CoursesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   create({
     thumbnail,

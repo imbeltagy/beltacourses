@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { Role } from '@repo/db';
+import { Role } from '../../../../src/iam/prisma/generated/client';
 import { errorWith } from '../../../helpers/error-with';
 import type { PasswordResetRepository } from '../../../../src/iam/modules/auth/password-reset.repository';
 import { PasswordResetService } from '../../../../src/iam/modules/auth/password-reset.service';

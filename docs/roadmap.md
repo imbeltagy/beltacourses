@@ -85,7 +85,7 @@ Rules:
 | T-045 | Outbox events between modules                                                     | [12](./technical-design/12-services-and-modules.md) | Done    | —          |
 | T-047 | App tokens between services; internal and external API per module (discuss first) | [12](./technical-design/12-services-and-modules.md) | Pending | —          |
 | T-048 | Central access control (discuss first)                                            | [10](./technical-design/10-resource-access.md)      | Pending | —          |
-| T-049 | One datasource per module; academies move into iam                                | [12](./technical-design/12-services-and-modules.md) | Pending | T-045      |
+| T-049 | One datasource per module; academies move into iam                                | [12](./technical-design/12-services-and-modules.md) | Done    | T-045      |
 
 ## Phase 4 — Live Courses & Assignments
 
@@ -151,7 +151,7 @@ whenever a status changes to `Blocked`, and remove it once the task moves on.
 
 ### Current state of the repo
 
-`apps/api` (NestJS), `apps/client` and `apps/admin` (Next.js), `apps/files` (static files), `packages/database`
-(Prisma), `packages/backend` (shared NestJS providers) and `packages/frontend/*`. File upload, users, sign-in,
-permissions, password reset, email confirmation and academies are built. `packages/database/prisma/drafts/` holds
-an older draft schema that nothing imports.
+`apps/api` (NestJS), `apps/client` and `apps/admin` (Next.js), `apps/uploads` (upload service), `apps/files` (static
+files), `packages/backend` (shared NestJS providers) and `packages/frontend/*`. File upload, users, sign-in,
+permissions, password reset, email confirmation and academies are built. `docs/technical-design/schema-drafts/`
+holds an older draft schema that nothing imports.

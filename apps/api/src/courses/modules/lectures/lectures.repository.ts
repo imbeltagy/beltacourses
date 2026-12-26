@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
-import type { Lecture } from '@repo/db';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
+import type { Lecture } from '../../prisma/generated/client';
 import type { LectureChanges, NewLecture } from '../../types/courses.types';
 import {
   assertUnused,
@@ -16,7 +16,7 @@ import { assertStillPublishable } from '../publishing/lecture-state.queries';
 
 @Injectable()
 export class LecturesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   /** Adds it after the last lecture of the module. */
   create(

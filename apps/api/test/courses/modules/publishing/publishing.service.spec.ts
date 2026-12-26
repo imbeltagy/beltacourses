@@ -1,5 +1,5 @@
 import type { PurchasesFacade } from '../../../../src/purchases/purchases.facade';
-import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
+import type { AcademiesFacade } from '../../../../src/iam/academies.facade';
 import type { PublishingRepository } from '../../../../src/courses/modules/publishing/publishing.repository';
 import { PublishingService } from '../../../../src/courses/modules/publishing/publishing.service';
 import { courseRow } from '../../../helpers/rows';

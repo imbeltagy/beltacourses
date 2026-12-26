@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { EmailService } from '@repo/backend/email';
-import { PrismaService } from '@repo/backend/prisma';
 import { RedisService } from '@repo/backend/redis';
-import { AcademyRole, Role } from '@repo/db';
+import { AcademyRole, Role } from '../../src/iam/prisma/generated/enums';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+import { IamPrismaService } from '../../src/iam/prisma/iam-prisma.service';
 import { AppModule } from '../../src/app.module';
 import { AuthService } from '../../src/iam/modules/auth/auth.service';
 import { SessionService } from '../../src/iam/modules/auth/session.service';
@@ -31,7 +31,7 @@ type UserBody = {
 
 describe('Academies (integration)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: IamPrismaService;
   let redis: RedisService;
   let auth: AuthService;
   let sessions: SessionService;
@@ -60,7 +60,7 @@ describe('Academies (integration)', () => {
     );
     await app.init();
 
-    prisma = moduleFixture.get(PrismaService);
+    prisma = moduleFixture.get(IamPrismaService);
     redis = moduleFixture.get(RedisService);
     auth = moduleFixture.get(AuthService);
     sessions = moduleFixture.get(SessionService);

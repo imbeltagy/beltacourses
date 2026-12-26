@@ -10,7 +10,7 @@ import type { PublishingService } from '../../../src/courses/modules/publishing/
 import { CoursesController } from '../../../src/courses/controllers/courses.controller';
 import { LecturesController } from '../../../src/courses/controllers/lectures.controller';
 import type { CoursesService } from '../../../src/courses/modules/course/courses.service';
-import { AcademyRole, Role } from '@repo/db';
+import { AcademyRole, Role } from '../../../src/iam/prisma/generated/enums';
 import { courseRow } from '../../helpers/rows';
 
 type Controller = { prototype: object };

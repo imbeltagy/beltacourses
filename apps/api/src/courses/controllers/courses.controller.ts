@@ -23,12 +23,10 @@ import {
   ApiUnsupportedMediaTypeResponse,
 } from '@nestjs/swagger';
 import { ErrorResponseDto } from '@repo/backend/errors';
-import { Role } from '@repo/db';
-import type {
-  AcademyAccess,
-  CourseAccess,
-} from '../../iam/access/access.types';
-import { heldCoursePermissions } from '../../iam/access/course.policy';
+import { Role } from '../../iam/prisma/generated/enums';
+import type { AcademyAccess } from '../../iam/access/access.types';
+import type { CourseAccess } from '../access/course-access.types';
+import { heldCoursePermissions } from '../access/course.policy';
 import {
   CLIENT_ROLES,
   MODERATOR_ROLES,
