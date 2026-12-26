@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { List, Lock } from "lucide-react";
+import { ArrowLeft, List, Lock } from "lucide-react";
 import { Button, buttonVariants, Drawer } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
+import { CourseProgressBar } from "../../../../components/course-progress-bar";
+import { NARROW_PAGE_WIDTH } from "../../../../configs/page-width";
 import type { LearnCourse } from "../../../../types/api/learn-course";
 import type { CourseProgress } from "../../../../types/api/learning";
 import {
@@ -32,33 +34,38 @@ export function LearnLayout({
   const nav = { course, activeId: lecture.id, progress };
 
   return (
-    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="hidden border-e p-4 lg:block">
-        <LectureNav {...nav} />
-      </aside>
-      <main className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-5 px-4 py-6 sm:px-6">
-        <Button
-          variant="outline"
-          className="self-start lg:hidden"
-          onPress={() => setIsOutlineOpen(true)}
-        >
-          <List aria-hidden className="size-4" />
-          {t("outline")}
-        </Button>
-        {isLocked ? (
-          <Locked
-            courseId={course.id}
-            blocker={lectureToUnlock(course, lecture, progress)}
-          />
-        ) : (
-          <OpenLecture
-            key={lecture.id}
-            course={course}
-            lecture={lecture}
-            progress={progress}
-          />
-        )}
-      </main>
+    <>
+      <CourseBar course={course} progress={progress} />
+      <div
+        className={`mx-auto w-full flex-1 gap-8 px-4 pt-6 pb-16 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:pt-8 xl:grid-cols-[minmax(0,1fr)_22rem] ${NARROW_PAGE_WIDTH}`}
+      >
+        <main className="flex min-w-0 flex-col gap-6">
+          <Button
+            variant="outline"
+            className="self-start lg:hidden"
+            onPress={() => setIsOutlineOpen(true)}
+          >
+            <List aria-hidden className="size-4" />
+            {t("outline")}
+          </Button>
+          {isLocked ? (
+            <Locked
+              courseId={course.id}
+              blocker={lectureToUnlock(course, lecture, progress)}
+            />
+          ) : (
+            <OpenLecture
+              key={lecture.id}
+              course={course}
+              lecture={lecture}
+              progress={progress}
+            />
+          )}
+        </main>
+        <aside className="sticky top-6 max-h-[calc(100svh-3rem)] self-start overflow-y-auto rounded-2xl max-lg:hidden">
+          <LectureNav {...nav} />
+        </aside>
+      </div>
       <Drawer.Backdrop isOpen={isOutlineOpen} onOpenChange={setIsOutlineOpen}>
         <Drawer.Content placement="bottom">
           <Drawer.Dialog aria-label={t("outline")}>
@@ -69,6 +76,45 @@ export function LearnLayout({
           </Drawer.Dialog>
         </Drawer.Content>
       </Drawer.Backdrop>
+    </>
+  );
+}
+
+function CourseBar({
+  course,
+  progress,
+}: {
+  course: LearnCourse;
+  progress: CourseProgress | undefined;
+}) {
+  const t = useTranslations("learning");
+
+  return (
+    <div className="bg-secondary border-b">
+      <div
+        className={`mx-auto flex min-h-14 flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3 text-sm sm:px-6 ${NARROW_PAGE_WIDTH}`}
+      >
+        <Link
+          href={`/courses/${course.id}`}
+          className="hover:text-accent flex min-w-0 items-center gap-3 font-semibold"
+        >
+          <ArrowLeft aria-hidden className="size-4 shrink-0 rtl:rotate-180" />
+          <span className="wrap-anywhere">{course.title}</span>
+        </Link>
+        {progress && (
+          <div className="flex items-center gap-4 max-sm:w-full">
+            <p className="text-muted whitespace-nowrap">
+              {t("percent", { percent: progress.percent })}
+            </p>
+            <div className="sm:w-60 max-sm:flex-1">
+              <CourseProgressBar
+                percent={progress.percent}
+                label={t("progress")}
+              />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

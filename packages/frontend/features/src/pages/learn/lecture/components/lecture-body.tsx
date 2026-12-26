@@ -19,6 +19,8 @@ import { localizeError } from "../../../../utils/localize-error";
 
 type Props = {
   lectureId: string;
+  /** Image URL shown until the video plays. */
+  poster: string;
   onEnded?: () => void;
   children: React.ReactNode;
 };
@@ -53,6 +55,7 @@ function Public(props: Props) {
 function Shown({
   query: { data, error },
   getVideo,
+  poster,
   onEnded,
   children,
 }: Props & {
@@ -74,12 +77,14 @@ function Shown({
   return (
     <>
       {!data ? (
-        <Skeleton className="aspect-video w-full" />
+        <Skeleton className="aspect-video w-full rounded-2xl" />
       ) : (
         data.video_id && (
           <VideoPlayer
             getSource={getVideo}
             title={data.title}
+            poster={poster}
+            className="rounded-2xl"
             onEnded={onEnded}
           />
         )

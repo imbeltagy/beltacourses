@@ -56,7 +56,11 @@ function Access({
   const lecture = placedLectures(course).find(({ id }) => id === lectureId);
 
   if (!lecture) {
-    return <p className="text-muted p-10 text-center">{t("noLecture")}</p>;
+    return (
+      <main className="text-muted flex-1 p-10 text-center">
+        {t("noLecture")}
+      </main>
+    );
   }
   if (!isSignedIn) {
     return (

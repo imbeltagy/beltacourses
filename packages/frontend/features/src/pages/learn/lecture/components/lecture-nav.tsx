@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { CircleCheck, Lock, Play } from "lucide-react";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { cn } from "@repo/frontend/utils";
-import { CourseProgressBar } from "../../../../components/course-progress-bar";
 import type { LearnCourse } from "../../../../types/api/learn-course";
 import type { CourseProgress } from "../../../../types/api/learning";
 import {
@@ -26,39 +25,22 @@ export function LectureNav({
   /** A lecture was chosen, so a drawer can close. */
   onPick?: () => void;
 }) {
-  const t = useTranslations("learning");
   const tCatalogue = useTranslations("catalogue");
 
   return (
-    <nav aria-label={tCatalogue("content")} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Link
-          href={`/courses/${course.id}`}
-          className="hover:text-accent font-semibold wrap-anywhere"
-        >
-          {course.title}
-        </Link>
-        {progress && (
-          <>
-            <CourseProgressBar
-              percent={progress.percent}
-              label={t("progress")}
-            />
-            <p className="text-muted text-xs">
-              {t("percent", { percent: progress.percent })}
-            </p>
-          </>
-        )}
-      </div>
+    <nav
+      aria-label={tCatalogue("content")}
+      className="bg-card overflow-hidden rounded-2xl border"
+    >
       {course.modules.map((module, index) => (
-        <div key={module.id}>
-          <p className="text-muted mb-1 text-xs wrap-anywhere">
+        <div key={module.id} className="not-first:border-t">
+          <h2 className="bg-secondary border-b px-4 py-3 font-semibold wrap-anywhere">
             {tCatalogue("moduleTitle", {
               number: index + 1,
               title: module.title,
             })}
-          </p>
-          <ul className="flex flex-col gap-1">
+          </h2>
+          <ul className="divide-y">
             {module.lectures.map((lecture) => (
               <NavItem
                 key={lecture.id}
@@ -101,9 +83,10 @@ function NavItem({
         aria-current={isActive ? "page" : undefined}
         onClick={onPick}
         className={cn(
-          "hover:bg-default flex items-center gap-2 rounded-lg p-2 text-sm",
+          "hover:bg-secondary outline-focus flex items-center gap-3 px-4 py-3 text-sm -outline-offset-2",
           state === "locked" && "text-muted",
-          isActive && "bg-accent-soft font-semibold",
+          isActive &&
+            "bg-accent-soft text-accent-soft-foreground hover:bg-accent-soft font-semibold",
         )}
       >
         <Icon
