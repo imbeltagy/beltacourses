@@ -70,7 +70,7 @@ export function CourseOutline({
               <Accordion.Body className="p-0">
                 {module.description && (
                   <p className="text-muted border-t px-5 py-3 text-sm wrap-anywhere">
-                    {module.description}
+                    <bdi>{module.description}</bdi>
                   </p>
                 )}
                 <ul className="divide-y border-t">

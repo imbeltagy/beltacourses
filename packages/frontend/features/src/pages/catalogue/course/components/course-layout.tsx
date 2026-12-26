@@ -22,7 +22,9 @@ export function CourseLayout({
           <h1 className="text-4xl leading-tight font-bold wrap-anywhere md:text-[3.375rem] md:leading-tight">
             {course.title}
           </h1>
-          <p className="text-brand-muted wrap-anywhere">{course.description}</p>
+          <p className="text-brand-muted wrap-anywhere">
+            <bdi>{course.description}</bdi>
+          </p>
           <CourseOwner course={course} />
         </div>
       </header>

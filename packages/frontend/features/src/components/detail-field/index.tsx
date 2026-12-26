@@ -12,7 +12,7 @@ export function DetailField({
     <div className={className}>
       <dt className="text-muted">{label}</dt>
       <dd className="mt-1 font-medium wrap-anywhere whitespace-pre-line">
-        {value || "—"}
+        <bdi>{value || "—"}</bdi>
       </dd>
     </div>
   );

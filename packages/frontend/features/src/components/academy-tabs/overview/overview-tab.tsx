@@ -16,7 +16,9 @@ export function OverviewTab({
 
   return (
     <DetailsCard title={t("about")}>
-      <p className="wrap-anywhere whitespace-pre-line">{description || "—"}</p>
+      <p className="wrap-anywhere whitespace-pre-line">
+        <bdi>{description || "—"}</bdi>
+      </p>
       {createdAt && (
         <p className="text-muted mt-3 text-xs">
           {t("created", {

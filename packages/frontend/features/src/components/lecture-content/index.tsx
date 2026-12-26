@@ -12,7 +12,9 @@ export function LectureContent({ lecture }: { lecture: Lecture }) {
   return (
     <>
       {lecture.description && (
-        <p className="text-muted wrap-anywhere">{lecture.description}</p>
+        <p className="text-muted wrap-anywhere">
+          <bdi>{lecture.description}</bdi>
+        </p>
       )}
       {lecture.video_id && (
         <VideoPlayer
