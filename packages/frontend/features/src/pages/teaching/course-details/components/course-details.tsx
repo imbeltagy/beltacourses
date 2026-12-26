@@ -80,7 +80,8 @@ export function CourseDetails({
         {t("teaching.title")}
       </Link>
       <PageWrapper
-        className="p-0 pt-2 sm:p-0 sm:pt-2"
+        align="center"
+        className="p-0 sm:p-0 md:p-0"
         title={course.title}
         badge={<CourseStatusBadge status={course.status} />}
         action={
@@ -109,7 +110,7 @@ export function CourseDetails({
           selectedKey={query.tab}
           onSelectionChange={selectTab}
         >
-          <Tabs.ListContainer className="w-fit max-w-full">
+          <Tabs.ListContainer className="mx-auto w-fit max-w-full">
             <Tabs.List aria-label={t("details.sections")} className="w-fit">
               {COURSE_TABS.map((tab) => (
                 <Tabs.Tab key={tab} id={tab} className="whitespace-nowrap">

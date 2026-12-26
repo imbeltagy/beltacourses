@@ -15,7 +15,12 @@ export function CourseDetailsContent({
   query: CourseQuery;
 }) {
   return (
-    <div className={cn("mx-auto w-full px-4 py-6 sm:px-6", NARROW_PAGE_WIDTH)}>
+    <div
+      className={cn(
+        "mx-auto w-full flex-1 px-4 pt-8 pb-16 sm:px-6",
+        NARROW_PAGE_WIDTH,
+      )}
+    >
       <RequireConfirmedEmail area="teaching">
         {id ? (
           <CourseDetails id={id} query={query} />

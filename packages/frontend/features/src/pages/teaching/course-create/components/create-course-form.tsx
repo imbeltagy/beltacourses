@@ -8,6 +8,7 @@ import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { CourseFields } from "../../../../components/course-form/course-fields";
+import { FORM_CARD } from "../../../../configs/page-width";
 import { UnsavedChanges } from "../../../../components/unsaved-changes";
 import { useBusyUploads } from "../../../../hooks/use-busy-uploads";
 import type { UserDetails } from "../../../../types/api/users";
@@ -44,7 +45,7 @@ export function CreateCourseForm({
     <Form
       methods={form}
       onSubmit={onSubmit}
-      className="flex max-w-2xl flex-col gap-4"
+      className={`flex flex-col gap-6 ${FORM_CARD}`}
     >
       <UnsavedChanges
         isDirty={isDirty || uploads.isUploading}
@@ -62,7 +63,10 @@ export function CreateCourseForm({
           {uploads.isVideoUploading ? t("waitForVideo") : t("waitForUploads")}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link href="/teaching" className={buttonVariants({ variant: "ghost" })}>
+          {tCommon("cancel")}
+        </Link>
         <Button
           type="submit"
           isPending={isSubmitting}
@@ -71,12 +75,6 @@ export function CreateCourseForm({
         >
           {t("createAndAddLectures")}
         </Button>
-        <Link
-          href="/teaching"
-          className={buttonVariants({ variant: "tertiary" })}
-        >
-          {tCommon("cancel")}
-        </Link>
       </div>
     </Form>
   );

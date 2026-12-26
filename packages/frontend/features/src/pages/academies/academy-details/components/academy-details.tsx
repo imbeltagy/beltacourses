@@ -61,17 +61,18 @@ export function AcademyDetails({
 
   return (
     <PageWrapper
-      className="p-0 sm:p-0"
+      align="center"
+      className="p-0 sm:p-0 md:p-0"
       title={academy.name}
       description={t("yourRole", { role: t(`roles.${academy.role}`) })}
       image={
         <UserAvatar
           user={{ name: academy.name, avatar: academy.logo }}
-          className="size-16"
+          className="size-24"
         />
       }
       action={
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {academy.role !== "owner" && <LeaveAcademyButton academy={academy} />}
           {access.canEdit && <EditAcademyButton academy={academy} />}
         </div>

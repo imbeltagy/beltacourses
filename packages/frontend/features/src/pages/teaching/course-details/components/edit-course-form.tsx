@@ -7,6 +7,7 @@ import { Form } from "@repo/frontend/components/form/form-provider";
 import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import { useGetIntroVideo } from "../../../../api/hooks/courses/get-intro-video-hook";
 import { CourseFields } from "../../../../components/course-form/course-fields";
+import { FORM_CARD } from "../../../../configs/page-width";
 import { UnsavedChanges } from "../../../../components/unsaved-changes";
 import { useBusyUploads } from "../../../../hooks/use-busy-uploads";
 import type { CourseDetails } from "../../../../types/api/courses";
@@ -40,7 +41,7 @@ export function EditCourseForm({
     <Form
       methods={form}
       onSubmit={onSubmit}
-      className="flex max-w-2xl flex-col gap-4"
+      className={`flex flex-col gap-6 ${FORM_CARD}`}
     >
       <UnsavedChanges
         isDirty={isDirty || uploads.isUploading}
@@ -60,20 +61,20 @@ export function EditCourseForm({
           {status}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          variant="ghost"
+          isDisabled={isSubmitting}
+          onPress={() => guardLeave(onClose)}
+        >
+          {tCommon("cancel")}
+        </Button>
         <Button
           type="submit"
           isPending={isSubmitting}
           isDisabled={!isDirty || uploads.isImageUploading}
         >
           {tCommon("saveChanges")}
-        </Button>
-        <Button
-          variant="tertiary"
-          isDisabled={isSubmitting}
-          onPress={() => guardLeave(onClose)}
-        >
-          {tCommon("cancel")}
         </Button>
       </div>
     </Form>

@@ -29,7 +29,7 @@ export function DetailsTab({ course }: { course: CourseDetails }) {
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
       {can("courses:update") && (
         <div className="flex justify-end">
           <Button variant="outline" onPress={() => setIsEditing(true)}>

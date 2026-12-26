@@ -7,10 +7,16 @@ export default async function AcademyCreatePage() {
   const t = await getTranslations("academies.create");
 
   return (
-    <PageWrapper title={t("title")} description={t("description")}>
-      <RequireConfirmedEmail>
-        <AcademyCreateForm />
-      </RequireConfirmedEmail>
-    </PageWrapper>
+    <div className="bg-secondary flex flex-1 flex-col">
+      <PageWrapper
+        align="center"
+        title={t("title")}
+        description={t("description")}
+      >
+        <RequireConfirmedEmail>
+          <AcademyCreateForm />
+        </RequireConfirmedEmail>
+      </PageWrapper>
+    </div>
   );
 }
