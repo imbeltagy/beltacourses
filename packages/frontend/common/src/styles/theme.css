@@ -211,6 +211,49 @@
     border-radius: 0.25rem;
   }
 
+  /* HeroUI frames a table in grey. Here it is a plain bordered card, or a part of `TableCard`. */
+  .table-root--primary {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    padding: 0;
+  }
+
+  .table-card .table-root--primary {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .table__column::after {
+    content: none;
+  }
+
+  .table__cell {
+    border-bottom-color: var(--border);
+  }
+
+  .table-root--primary .table__body tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .table-root--primary .table__body :is(tr:first-child, tr:last-child) td {
+    border-radius: 0;
+  }
+
+  @media (hover: hover) {
+    .table__row:hover .table__cell {
+      background-color: var(--secondary);
+    }
+  }
+
+  .avatar {
+    --avatar-radius: 9999px;
+  }
+
+  .avatar__fallback {
+    background-color: var(--primary-tint);
+    color: var(--primary-tint-foreground);
+  }
+
   /* HeroUI stretches a picture that is not square. */
   .avatar__image {
     object-fit: cover;

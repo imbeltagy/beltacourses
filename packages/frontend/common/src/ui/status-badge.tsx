@@ -20,7 +20,7 @@ const VARIANTS: Record<
   secondary: {
     color: "default",
     variant: "secondary",
-    className: "bg-secondary text-muted-foreground",
+    className: "bg-default text-muted-foreground",
   },
   destructive: { color: "danger", variant: "primary" },
   "soft-warning": { color: "warning", variant: "soft" },
