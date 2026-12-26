@@ -65,8 +65,7 @@
     "tryAgain": "Try again",
     "back": "Back",
     "continue": "Continue",
-    "saveChanges": "Save changes",
-    "authImageAlt": "Auth Background"
+    "saveChanges": "Save changes"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -1252,10 +1251,7 @@
     "done": "Completed",
     "locked": "Locked",
     "upNext": "Up next",
-    "cardFacts": "{count, plural, one {# lecture} other {# lectures}}{demo, select, true {, free demo} other {}}",
-    "view": "View",
-    "viewNamed": "View {title}",
-    "viewProfile": "View profile"
+    "cardFacts": "{count, plural, one {# lecture} other {# lectures}}{demo, select, true {, free demo} other {}}"
   },
   "home": {
     "title": "Learn from independent teachers and academies",
@@ -1272,8 +1268,7 @@
     "keepBody": "Your lectures stay after the course closes.",
     "teachTitle": "Teach what you know",
     "teachBody": "Build your course, set a price and publish it yourself. Or write for an academy.",
-    "startTeaching": "Start teaching",
-    "browse": "Browse courses"
+    "startTeaching": "Start teaching"
   },
   "search": {
     "open": "Search",
@@ -1349,8 +1344,7 @@
     "watchingDemo": "You are watching a free lecture from {title}.",
     "noAccessTitle": "This lecture is part of the course",
     "noAccessBody": "Get the course to open it.",
-    "logIn": "Log in",
-    "continueNamed": "Continue: {title}"
+    "logIn": "Log in"
   },
   "checkout": {
     "title": "Review your order",

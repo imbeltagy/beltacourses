@@ -65,8 +65,7 @@
     "tryAgain": "إعادة المحاولة",
     "back": "رجوع",
     "continue": "متابعة",
-    "saveChanges": "حفظ التغييرات",
-    "authImageAlt": "خلفية تسجيل الدخول"
+    "saveChanges": "حفظ التغييرات"
   },
   "validation": {
     "invalidEmail": "البريد الإلكتروني غير صالح",
@@ -1252,10 +1251,7 @@
     "done": "مكتملة",
     "locked": "مقفلة",
     "upNext": "التالية",
-    "cardFacts": "{count, plural, zero {لا محاضرات} one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} many {# محاضرة} other {# محاضرة}}{demo, select, true {، معاينة مجانية} other {}}",
-    "view": "عرض",
-    "viewNamed": "عرض {title}",
-    "viewProfile": "عرض الملف"
+    "cardFacts": "{count, plural, zero {لا محاضرات} one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} many {# محاضرة} other {# محاضرة}}{demo, select, true {، معاينة مجانية} other {}}"
   },
   "home": {
     "title": "تعلّم من معلمين مستقلين وأكاديميات",
@@ -1272,8 +1268,7 @@
     "keepBody": "تبقى محاضراتك متاحة لك بعد إغلاق الدورة.",
     "teachTitle": "علّم ما تتقنه",
     "teachBody": "أنشئ دورتك وحدّد سعرها وانشرها بنفسك، أو اكتب لأكاديمية.",
-    "startTeaching": "ابدأ التدريس",
-    "browse": "تصفّح الدورات"
+    "startTeaching": "ابدأ التدريس"
   },
   "search": {
     "open": "بحث",
@@ -1349,8 +1344,7 @@
     "watchingDemo": "تشاهد محاضرة مجانية من {title}.",
     "noAccessTitle": "هذه المحاضرة ضمن الدورة",
     "noAccessBody": "احصل على الدورة لفتحها.",
-    "logIn": "تسجيل الدخول",
-    "continueNamed": "تابع: {title}"
+    "logIn": "تسجيل الدخول"
   },
   "checkout": {
     "title": "راجع طلبك",
