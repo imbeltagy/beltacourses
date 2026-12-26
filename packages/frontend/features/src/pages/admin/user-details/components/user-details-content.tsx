@@ -69,7 +69,7 @@ export function UserDetailsContent({ id }: { id: string }) {
         <UserAvatar user={user} className="size-16" />
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge variant="secondary">{tRoles(user.role)}</StatusBadge>
-          <StatusBadge variant={user.confirmed ? "default" : "outline"}>
+          <StatusBadge variant={user.confirmed ? "default" : "soft-warning"}>
             {user.confirmed ? t("confirmed") : t("pending")}
           </StatusBadge>
         </div>

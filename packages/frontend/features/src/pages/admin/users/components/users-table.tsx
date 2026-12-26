@@ -49,16 +49,14 @@ export function UsersTable({ users }: { users: User[] }) {
                     </div>
                   </div>
                 </Table.Cell>
-                <Table.Cell>
-                  <StatusBadge variant="secondary">
-                    {tRoles(user.role)}
-                  </StatusBadge>
-                </Table.Cell>
+                <Table.Cell>{tRoles(user.role)}</Table.Cell>
                 <Table.Cell className="text-muted">
                   {user.group?.name ?? "—"}
                 </Table.Cell>
                 <Table.Cell>
-                  <StatusBadge variant={user.confirmed ? "default" : "outline"}>
+                  <StatusBadge
+                    variant={user.confirmed ? "default" : "soft-warning"}
+                  >
                     {user.confirmed ? t("confirmed") : t("pending")}
                   </StatusBadge>
                 </Table.Cell>
