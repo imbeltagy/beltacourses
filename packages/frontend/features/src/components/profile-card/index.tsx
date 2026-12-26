@@ -5,9 +5,6 @@ import { Avatar } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { initials } from "../../utils/initials";
 
-export const PROFILE_GRID =
-  "grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
-
 /** A teacher or an academy in a list. */
 export function ProfileCard({
   href,

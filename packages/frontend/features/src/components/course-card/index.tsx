@@ -7,9 +7,6 @@ import { SaveButton } from "../save-button";
 import { CourseCardFrame } from "./course-card-frame";
 import type { CatalogueCourse } from "../../types/api/catalogue";
 
-export const COURSE_GRID =
-  "grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
-
 export function CourseCard({ course }: { course: CatalogueCourse }) {
   const t = useTranslations("catalogue");
   const priceLabel = usePriceLabel();
@@ -31,7 +28,10 @@ export function CourseCard({ course }: { course: CatalogueCourse }) {
         <span className="font-heading text-xl font-bold">
           {priceLabel(course.price_cents)}
         </span>
-        <SaveButton course={course} iconOnly />
+        {/* Above the link that covers the card, also while the button is disabled. */}
+        <div className="relative">
+          <SaveButton course={course} iconOnly />
+        </div>
       </div>
     </CourseCardFrame>
   );

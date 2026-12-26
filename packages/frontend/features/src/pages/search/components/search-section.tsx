@@ -8,8 +8,7 @@ import { useListCatalogueAcademies } from "../../../api/hooks/catalogue/list-cat
 import { useListCatalogueCourses } from "../../../api/hooks/catalogue/list-catalogue-courses-hook";
 import { useListCatalogueTeachers } from "../../../api/hooks/catalogue/list-catalogue-teachers-hook";
 import { academyCard, teacherCard } from "../../../components/catalogue-lists";
-import { COURSE_GRID, CourseCard } from "../../../components/course-card";
-import { PROFILE_GRID } from "../../../components/profile-card";
+import { CourseCard } from "../../../components/course-card";
 import { TableEmpty } from "../../../components/table-empty";
 import { errorCode } from "../../../utils/action-error";
 import { SECTION_SIZE } from "../../../configs/search";
@@ -19,6 +18,7 @@ import {
   type SearchState,
   type SearchType,
 } from "../../../utils/search-query";
+import { CARD_GRID } from "../../../configs/card-grid";
 
 /** The first results of one type, with a link to all of them. */
 export function SearchSection({
@@ -52,7 +52,7 @@ function Courses({ q, href }: SectionProps) {
       rows={data?.data}
       empty={t("noCourses")}
     >
-      <ul className={COURSE_GRID}>
+      <ul className={CARD_GRID}>
         {data?.data.map((course) => (
           <li key={course.id}>
             <CourseCard course={course} />
@@ -75,7 +75,7 @@ function Teachers({ q, href }: SectionProps) {
       rows={data?.data}
       empty={t("noTeachers")}
     >
-      <ul className={PROFILE_GRID}>
+      <ul className={CARD_GRID}>
         {data?.data.map((teacher) => (
           <li key={teacher.id}>{teacherCard(teacher)}</li>
         ))}
@@ -96,7 +96,7 @@ function Academies({ q, href }: SectionProps) {
       rows={data?.data}
       empty={t("noAcademies")}
     >
-      <ul className={PROFILE_GRID}>
+      <ul className={CARD_GRID}>
         {data?.data.map((academy) => (
           <li key={academy.id}>{academyCard(academy)}</li>
         ))}

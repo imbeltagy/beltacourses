@@ -71,6 +71,11 @@ export function SearchBox({
     guardLeave(() => router.push(href));
   }
 
+  function submit() {
+    const href = query ? moreHref : emptyHref;
+    if (href) open(href);
+  }
+
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
 
@@ -87,8 +92,8 @@ export function SearchBox({
     } else if (event.key === "Enter") {
       event.preventDefault();
       const picked = isPanelOpen ? hrefs[active] : undefined;
-      const href = picked ?? (query ? moreHref : emptyHref);
-      if (href) open(href);
+      if (picked) open(picked);
+      else submit();
     } else if (event.key === "Escape") {
       event.preventDefault();
       if (isPanelOpen) close();
@@ -139,7 +144,7 @@ export function SearchBox({
           {submitLabel && (
             <Button
               className="absolute end-2 top-1/2 h-10 -translate-y-1/2 md:h-10"
-              onPress={() => open(query ? moreHref : (emptyHref ?? moreHref))}
+              onPress={submit}
             >
               {submitLabel}
             </Button>

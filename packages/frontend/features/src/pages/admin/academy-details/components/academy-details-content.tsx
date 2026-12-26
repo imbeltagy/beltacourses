@@ -76,7 +76,6 @@ export function AcademyDetailsContent({
               </CourseFilters>
             }
           >
-            {" "}
             <AdminCourseTable
               query={{ ...coursesQuery, academy_id: id }}
               hiddenColumn="academy"
