@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Tabs } from "@repo/frontend/ui";
+import { cn } from "@repo/frontend/utils";
 import { useQueryState } from "../../hooks/use-query-state";
 import type { Academy } from "../../types/api/academies";
 import {
@@ -21,6 +22,7 @@ export function AcademyTabs({
   query,
   renderCourses,
   createdAt,
+  listClassName,
 }: {
   academy: Academy;
   access: AcademyAccess;
@@ -29,6 +31,8 @@ export function AcademyTabs({
   renderCourses: (query: ListCoursesQuery) => React.ReactNode;
   /** Shown in the overview. Leave it out when the page header has it. */
   createdAt?: string;
+  /** Places the row of tabs: the client app centers it. */
+  listClassName?: string;
 }) {
   const t = useTranslations("academies.tabs");
   const { setQuery } = useQueryState();
@@ -56,7 +60,7 @@ export function AcademyTabs({
 
   return (
     <Tabs selectedKey={selectedTab} onSelectionChange={selectTab}>
-      <Tabs.ListContainer className="w-fit max-w-full">
+      <Tabs.ListContainer className={cn("w-fit max-w-full", listClassName)}>
         <Tabs.List aria-label={t("label")}>
           {tabs.map((tab) => (
             <Tabs.Tab key={tab} id={tab} className="whitespace-nowrap">

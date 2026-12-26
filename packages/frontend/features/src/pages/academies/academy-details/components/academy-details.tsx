@@ -85,6 +85,7 @@ export function AcademyDetails({
           access={access}
           query={query}
           createdAt={academy.created_at}
+          listClassName="mx-auto"
           renderCourses={(coursesQuery) => (
             <CoursesTab
               academy={academy}
