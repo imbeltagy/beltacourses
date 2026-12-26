@@ -14,10 +14,10 @@ export function CreateGroupForm() {
     <Form
       onSubmit={onSubmit}
       methods={form}
-      className="flex max-w-3xl flex-col gap-4"
+      className="bg-card flex max-w-3xl flex-col gap-4 rounded-2xl border p-4 sm:p-6"
     >
       <GroupFields />
-      <div>
+      <div className="flex justify-end">
         <Button type="submit" isPending={isPending}>
           {t("create")}
         </Button>

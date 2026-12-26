@@ -23,7 +23,7 @@ export function CreateUserForm() {
     <Form
       onSubmit={onSubmit}
       methods={form}
-      className="flex max-w-2xl flex-col gap-4"
+      className="bg-card flex max-w-2xl flex-col gap-4 rounded-2xl border p-4 sm:p-6"
     >
       <RHFInput name="name" label={tCommon("fullName")} type="text" />
       <RHFInput name="email" label={tCommon("email")} type="email" />
@@ -52,7 +52,7 @@ export function CreateUserForm() {
       <RHFInput name="bio" label={tCommon("bio")} multiline rows={4} />
       <RHFFileInput name="avatar" label={tProfile("avatar")} accept="image/*" />
 
-      <div>
+      <div className="flex justify-end">
         <Button type="submit" isPending={isPending}>
           {t("create")}
         </Button>

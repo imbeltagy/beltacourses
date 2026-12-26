@@ -27,7 +27,7 @@ export function ContentTab({ course }: { course: CourseDetails }) {
       {course.modules.map((module, moduleIndex) => (
         <section
           key={module.id}
-          className="overflow-hidden rounded-2xl border text-sm"
+          className="bg-card overflow-hidden rounded-2xl border text-sm"
         >
           <div className="bg-surface-secondary px-4 py-3">
             <h2 className="font-semibold wrap-anywhere">
