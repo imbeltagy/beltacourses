@@ -632,6 +632,21 @@ describe('UserService', () => {
       },
     );
 
+    it('removes the avatar and releases its file', async () => {
+      repository.findById.mockResolvedValue(user({ avatar_id: 'old-file' }));
+      repository.update.mockResolvedValue(user());
+
+      await service.update('user-1', { avatar_id: null }, 'user-1');
+
+      expect(claims.image).not.toHaveBeenCalled();
+      expect(repository.update).toHaveBeenCalledWith(
+        'user-1',
+        { avatar_id: null, avatar_url: null },
+        [released('old-file')],
+      );
+      expect(outbox.deliver).toHaveBeenCalled();
+    });
+
     it.each([{ name: 'New Name' }, { avatar_id: 'old-file' }])(
       'leaves the avatar alone for %j',
       async (input) => {

@@ -62,6 +62,7 @@ The API keeps the file id, and for a public image a copy of its URL (`users.avat
 
 - **Signed in:** the browser uploads first and sends the id (`avatar_id`, `logo_id`, `thumbnail_id`, …). The API
   **claims** the file before it saves (below).
+- **Removing** an avatar or a logo: the update sends `null` as its id. The API clears the row and releases the file.
 - **Sign-up** (register, register an academy, register from an invitation) is the one case where the API takes the
   image and forwards it, because the person has no token yet. The file is stored unlinked and without an uploader,
   and the `files.linked` event is saved in the same transaction as the account.
