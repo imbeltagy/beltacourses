@@ -1,5 +1,0 @@
-{
-  "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "@repo/typescript-config/node-library.json",
-  "include": ["src/**/*.ts", "generated/**/*.ts", "!prisma/drafts/**/*.ts"]
-}
