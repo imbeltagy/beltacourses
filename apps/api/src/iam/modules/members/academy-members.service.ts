@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { EmailLocale } from '@repo/backend/email';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../prisma/generated/client';
 import { AccountEmailsService } from '../../../email/account-emails.service';
 import type { AcademyAccess } from '../../access/access.types';
 import {

@@ -1,5 +1,5 @@
 import type { Paginated } from '@repo/backend/pagination';
-import type { AcademyInvitation } from '@repo/db';
+import type { AcademyInvitation } from '../prisma/generated/client';
 import { plainToInstance } from 'class-transformer';
 import type { InvitationLookup } from '../types/academies.types';
 import { AcademyInvitationResponseDto } from '../dto/response/academy-invitation.dto';

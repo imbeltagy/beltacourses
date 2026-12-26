@@ -1,4 +1,4 @@
-import type { PrismaService } from '@repo/backend/prisma';
+import type { PurchasesPrismaService } from '../../../../src/purchases/prisma/purchases-prisma.service';
 import { PlatformFeesRepository } from '../../../../src/purchases/modules/platform-fees/platform-fees.repository';
 
 describe('PlatformFeesRepository', () => {
@@ -7,7 +7,7 @@ describe('PlatformFeesRepository', () => {
     const $transaction = jest.fn();
     const repository = new PlatformFeesRepository({
       client: { platformFee, $transaction },
-    } as unknown as PrismaService);
+    } as unknown as PurchasesPrismaService);
 
     await repository.update([{ seller_type: 'academy', percent: 5 }]);
 

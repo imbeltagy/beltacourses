@@ -1,4 +1,4 @@
-import { PurchaseStatus } from '@repo/db';
+import { PurchaseStatus } from '../../../src/purchases/prisma/generated/enums';
 import { LearningMapper } from '../../../src/courses/mappers/learning.mapper';
 import type { OwnedCourseRow } from '../../../src/courses/types/learning.types';
 import { courseRow } from '../../helpers/rows';

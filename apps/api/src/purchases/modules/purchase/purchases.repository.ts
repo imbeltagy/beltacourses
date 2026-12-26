@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
-import { PurchaseStatus, type Prisma, type Purchase } from '@repo/db';
+import { PurchasesPrismaService } from '../../prisma/purchases-prisma.service';
+import {
+  PurchaseStatus,
+  type Prisma,
+  type Purchase,
+} from '../../prisma/generated/client';
 import { saveEvents } from '../../../events/save-events.util';
 import { toDayRange } from '../../../utils/day-range.util';
 import { escapeLike } from '../../../utils/escape-like.util';
@@ -19,7 +23,7 @@ const HELD = [PurchaseStatus.pending, PurchaseStatus.completed];
 
 @Injectable()
 export class PurchasesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PurchasesPrismaService) {}
 
   /** The open or completed purchase of the course, if there is one. */
   async findHeld(

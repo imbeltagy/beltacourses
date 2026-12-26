@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import type { Prisma } from '@repo/db';
+import type { Prisma } from '../../../src/courses/prisma/generated/client';
 import { lockCourse } from '../../../src/courses/utils/lock-course.util';
 import { errorWith } from '../../helpers/error-with';
 

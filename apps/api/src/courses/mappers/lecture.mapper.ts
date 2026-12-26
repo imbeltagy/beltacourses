@@ -1,4 +1,4 @@
-import type { Lecture } from '@repo/db';
+import type { Lecture } from '../prisma/generated/client';
 import { plainToInstance } from 'class-transformer';
 import { LectureResponseDto } from '../dto/response/lecture.dto';
 

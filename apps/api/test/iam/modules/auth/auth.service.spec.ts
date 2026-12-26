@@ -1,6 +1,6 @@
 import { errorWith } from '../../../helpers/error-with';
 import { ErrorCode } from '@repo/backend/errors';
-import { Role } from '@repo/db';
+import { Role } from '../../../../src/iam/prisma/generated/client';
 import { AuthService } from '../../../../src/iam/modules/auth/auth.service';
 import type { PasswordService } from '../../../../src/iam/modules/auth/password.service';
 import type { SessionService } from '../../../../src/iam/modules/auth/session.service';

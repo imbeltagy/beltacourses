@@ -1,4 +1,4 @@
-import type { PrismaService } from '@repo/backend/prisma';
+import type { IamPrismaService } from '../../../../src/iam/prisma/iam-prisma.service';
 import { AcademyMembersRepository } from '../../../../src/iam/modules/members/academy-members.repository';
 
 describe('AcademyMembersRepository', () => {
@@ -20,7 +20,7 @@ describe('AcademyMembersRepository', () => {
         academyMember,
         $transaction: jest.fn(() => Promise.resolve([[], 0])),
       },
-    } as unknown as PrismaService);
+    } as unknown as IamPrismaService);
   });
 
   it.each([

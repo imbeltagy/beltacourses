@@ -1,4 +1,4 @@
-import type { Role } from '@repo/db';
+import type { Role } from '../prisma/generated/client';
 import { isModerator } from './auth.constants';
 
 export {

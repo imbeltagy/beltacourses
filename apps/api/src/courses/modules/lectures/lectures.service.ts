@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import type { Lecture } from '@repo/db';
+import type { Lecture } from '../../prisma/generated/client';
 import { OutboxService } from '../../../events/outbox.service';
 import { StorageFacade } from '../../../storage/storage.facade';
 import type { PlaybackUrl } from '@repo/backend/uploads-contract';

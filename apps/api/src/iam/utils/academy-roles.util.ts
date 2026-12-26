@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../prisma/generated/client';
 
 /** `null` is an admin acting through their permissions. */
 export function canManageRole(

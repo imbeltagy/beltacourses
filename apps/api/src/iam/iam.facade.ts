@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { EmailLocale } from '@repo/backend/email';
 import type { Paginated } from '@repo/backend/pagination';
-import { Role } from '@repo/db';
+import { Role } from './prisma/generated/client';
 import {
   FIRST_PASSWORD_TOKEN_TTL_SECONDS,
   FORGOT_PASSWORD_TOKEN_TTL_SECONDS,

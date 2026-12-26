@@ -1,12 +1,14 @@
 import {
   AcademyInvitationStatus,
   AcademyRole,
-  CourseStatus,
   Role,
+} from '../../src/iam/prisma/generated/enums';
+import { CourseStatus } from '../../src/courses/prisma/generated/enums';
+import {
   type AcademyInvitation,
   type Academy,
-  type Lecture,
-} from '@repo/db';
+} from '../../src/iam/prisma/generated/client';
+import { type Lecture } from '../../src/courses/prisma/generated/client';
 import type {
   AcademyMemberWithUser,
   InvitationWithAcademy,

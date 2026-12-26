@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
 import { isCourseOwned } from '../../utils/owned.queries';
 import { openReached } from '../../utils/progress.queries';
 
@@ -7,7 +7,7 @@ type Completion = { user_id: string; lecture_id: string; course_id: string };
 
 @Injectable()
 export class ProgressRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   openReached(userId: string, courseIds: string[]) {
     return openReached(this.prisma.client, userId, courseIds);

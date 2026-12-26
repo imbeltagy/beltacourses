@@ -1,4 +1,4 @@
-import type { Academy, AcademyRole, Role } from '@repo/db';
+import type { Academy, AcademyRole, Role } from '../prisma/generated/client';
 import type { CourseAccess } from '../../courses/access/course-access.types';
 
 /** What `@AccessResource('academies')` returns. */

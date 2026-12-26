@@ -1,5 +1,5 @@
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import type { CourseStatus, Prisma } from '@repo/db';
+import type { CourseStatus, Prisma } from '../prisma/generated/client';
 
 type LockedCourse = { status: CourseStatus; price_cents: number | null };
 

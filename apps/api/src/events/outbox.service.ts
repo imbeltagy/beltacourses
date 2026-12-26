@@ -1,6 +1,5 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
-import type { OutboxEvent } from '@repo/db';
 import { Queue } from 'bullmq';
 import {
   OUTBOX_DELIVERY_ATTEMPTS,
@@ -9,7 +8,8 @@ import {
   OUTBOX_RETRY_DELAY,
 } from './events.constants';
 import type { EventHandler, EventName } from './events.types';
-import { OutboxRepository } from './outbox.repository';
+import type { OutboxRepository } from './outbox.repository';
+import type { OutboxEvent } from './outbox.types';
 
 type AnyHandler = (payload: unknown, occurredAt: Date) => Promise<void>;
 
@@ -18,10 +18,14 @@ export class OutboxService {
   private readonly logger = new Logger(OutboxService.name);
   private readonly handlers = new Map<string, AnyHandler[]>();
 
-  constructor(
-    @InjectQueue(OUTBOX_QUEUE) private readonly queue: Queue,
-    private readonly repository: OutboxRepository,
-  ) {}
+  private readonly outboxes: OutboxRepository[] = [];
+
+  constructor(@InjectQueue(OUTBOX_QUEUE) private readonly queue: Queue) {}
+
+  /** For a module that saves events. Call it from a constructor, as `on`. */
+  addSource(outbox: OutboxRepository): void {
+    this.outboxes.push(outbox);
+  }
 
   /**
    * Call it from a constructor: the worker starts after every constructor has run, and an
@@ -53,8 +57,10 @@ export class OutboxService {
   async deliverNow(ids: string[]): Promise<void> {
     try {
       let failed = false;
-      for (const event of await this.repository.findWaitingByIds(ids)) {
-        if (!(await this.process(event))) failed = true;
+      for (const outbox of this.outboxes) {
+        for (const event of await outbox.findWaitingByIds(ids)) {
+          if (!(await this.process(outbox, event))) failed = true;
+        }
       }
       if (!failed) return;
     } catch (error) {
@@ -66,16 +72,24 @@ export class OutboxService {
   /** Hands every waiting event to its handlers. A failed one keeps waiting and is counted. */
   async processWaiting(): Promise<number> {
     let failed = 0;
+    for (const outbox of this.outboxes) {
+      failed += await this.processOutbox(outbox);
+    }
+    return failed;
+  }
+
+  private async processOutbox(outbox: OutboxRepository): Promise<number> {
+    let failed = 0;
 
     for (;;) {
-      const page = await this.repository.findWaiting({
+      const page = await outbox.findWaiting({
         take: OUTBOX_PAGE_SIZE,
         skip: failed,
       });
       if (page.length === 0) return failed;
 
       for (const event of page) {
-        if (!(await this.process(event))) failed += 1;
+        if (!(await this.process(outbox, event))) failed += 1;
       }
     }
   }
@@ -87,15 +101,21 @@ export class OutboxService {
   async processAndCount(namePrefix: string): Promise<number> {
     const startedAt = new Date();
     await this.processWaiting();
-    return this.repository.countWaiting(namePrefix, startedAt);
+    const counts = await Promise.all(
+      this.outboxes.map((outbox) => outbox.countWaiting(namePrefix, startedAt)),
+    );
+    return counts.reduce((total, count) => total + count, 0);
   }
 
-  private async process(event: OutboxEvent): Promise<boolean> {
+  private async process(
+    outbox: OutboxRepository,
+    event: OutboxEvent,
+  ): Promise<boolean> {
     try {
       for (const handler of this.handlers.get(event.name) ?? []) {
         await handler(event.payload, event.created_at);
       }
-      await this.repository.markProcessed(event.id);
+      await outbox.markProcessed(event.id);
       return true;
     } catch (error) {
       this.logger.error(`Event ${event.name} ${event.id} failed`, error);

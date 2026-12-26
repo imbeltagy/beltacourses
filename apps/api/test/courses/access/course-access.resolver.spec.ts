@@ -1,6 +1,7 @@
-import type { PrismaService } from '@repo/backend/prisma';
+import type { CoursesPrismaService } from '../../../src/courses/prisma/courses-prisma.service';
 import { ErrorCode } from '@repo/backend/errors';
-import { AcademyRole, CourseStatus } from '@repo/db';
+import { AcademyRole } from '../../../src/iam/prisma/generated/enums';
+import { CourseStatus } from '../../../src/courses/prisma/generated/client';
 import type { AcademiesFacade } from '../../../src/iam/academies.facade';
 import type {
   ResourceAccessService,
@@ -42,7 +43,7 @@ describe('CourseAccessResolver', () => {
           ownedCourse,
           lectureCompletion,
         },
-      } as unknown as PrismaService,
+      } as unknown as CoursesPrismaService,
       academies as unknown as AcademiesFacade,
       { register } as unknown as ResourceAccessService,
     );

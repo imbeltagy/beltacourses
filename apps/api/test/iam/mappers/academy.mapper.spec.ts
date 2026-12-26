@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../src/iam/prisma/generated/client';
 import { AcademyMapper } from '../../../src/iam/mappers/academy.mapper';
 import { AcademyDetailsResponseDto } from '../../../src/iam/dto/response/academy-details.dto';
 import { AcademyResponseDto } from '../../../src/iam/dto/response/academy.dto';

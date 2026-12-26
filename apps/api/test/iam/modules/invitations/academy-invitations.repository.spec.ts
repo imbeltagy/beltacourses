@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import type { PrismaService } from '@repo/backend/prisma';
+import type { IamPrismaService } from '../../../../src/iam/prisma/iam-prisma.service';
 import { AcademyInvitationsRepository } from '../../../../src/iam/modules/invitations/academy-invitations.repository';
 import { errorWith } from '../../../helpers/error-with';
 import { invitationRow } from '../../../helpers/rows';
@@ -59,7 +59,7 @@ describe('AcademyInvitationsRepository', () => {
     );
     repository = new AcademyInvitationsRepository({
       client: { academyInvitation, academyMember, $transaction },
-    } as unknown as PrismaService);
+    } as unknown as IamPrismaService);
   });
 
   it('filters within one academy', async () => {

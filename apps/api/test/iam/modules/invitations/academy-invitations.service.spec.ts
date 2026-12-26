@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { AcademyRole, Role } from '@repo/db';
+import { AcademyRole, Role } from '../../../../src/iam/prisma/generated/client';
 import type { AcademyInvitationsRepository } from '../../../../src/iam/modules/invitations/academy-invitations.repository';
 import { AcademyInvitationsService } from '../../../../src/iam/modules/invitations/academy-invitations.service';
 import { hashInvitationToken } from '../../../../src/iam/utils/invitation-token.util';

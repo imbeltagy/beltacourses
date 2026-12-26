@@ -1,4 +1,4 @@
-import { AcademyRole, Role } from '@repo/db';
+import { AcademyRole, Role } from '../../../src/iam/prisma/generated/enums';
 import type { CourseAccess } from '../../../src/courses/access/course-access.types';
 import {
   coursePolicy,

@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
-import { AcademyRole, Role, type Prisma, type User } from '@repo/db';
+import { IamPrismaService } from '../../prisma/iam-prisma.service';
+import {
+  AcademyRole,
+  Role,
+  type Prisma,
+  type User,
+} from '../../prisma/generated/client';
 import { saveEvents } from '../../../events/save-events.util';
 import { assertSoleImage } from '../../../utils/assert-sole-image.util';
 import type { AppEvent } from '../../../events/events.types';
@@ -28,7 +33,7 @@ import {
 
 @Injectable()
 export class UserRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: IamPrismaService) {}
 
   /** `null` when another request took the email first. */
   create(data: NewUser, events: AppEvent[]): Promise<UserWithRelations | null> {

@@ -1,5 +1,5 @@
 import type { Paginated } from '@repo/backend/pagination';
-import type { RefundRequest } from '@repo/db';
+import type { RefundRequest } from '../prisma/generated/client';
 import { plainToInstance } from 'class-transformer';
 import { ListRefundRequestsResponseDto } from '../dto/response/list-refund-requests.dto';
 import { RefundRequestDetailsResponseDto } from '../dto/response/refund-request-details.dto';

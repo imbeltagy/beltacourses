@@ -1,4 +1,4 @@
-import type { CourseStatus } from '@repo/db';
+import type { CourseStatus } from '../prisma/generated/client';
 import type { PaidPurchase } from '../../purchases/types/purchases.types';
 import type { Progress } from '../utils/progress.util';
 import type { PublicCourse } from './catalogue.types';

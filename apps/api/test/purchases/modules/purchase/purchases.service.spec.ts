@@ -1,5 +1,9 @@
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { CourseStatus, PurchaseStatus, SellerType } from '@repo/db';
+import { CourseStatus } from '../../../../src/courses/prisma/generated/enums';
+import {
+  PurchaseStatus,
+  SellerType,
+} from '../../../../src/purchases/prisma/generated/client';
 import type { AcademiesFacade } from '../../../../src/iam/academies.facade';
 import type { CoursesFacade } from '../../../../src/courses/courses.facade';
 import type { OutboxService } from '../../../../src/events/outbox.service';

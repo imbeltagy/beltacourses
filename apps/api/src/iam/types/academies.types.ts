@@ -3,8 +3,10 @@ import {
   type Academy,
   type AcademyInvitation,
   type Prisma,
-} from '@repo/db';
+} from '../prisma/generated/client';
 import type { InvitableRole } from '../constants/academies.constants';
+
+export type { Academy };
 
 export type AcademyName = Pick<Academy, 'id' | 'name'>;
 

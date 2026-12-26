@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { PurchaseStatus } from '@repo/db';
+import { PurchaseStatus } from '../../../purchases/prisma/generated/enums';
 import { Expose, Type } from 'class-transformer';
 import type { PaidPurchase } from '../../../purchases/types/purchases.types';
 import type { CourseViewer } from '../../types/learning.types';

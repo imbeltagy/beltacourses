@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
+import { PurchasesPrismaService } from '../../prisma/purchases-prisma.service';
 import {
   PurchaseStatus,
   RefundRequestStatus,
   type Prisma,
   type Purchase,
   type RefundRequest,
-} from '@repo/db';
+} from '../../prisma/generated/client';
 import { saveEvents } from '../../../events/save-events.util';
 import type { ListRefundRequestsQueryDto } from '../../dto/request/list-refund-requests.dto';
 import {
@@ -18,7 +18,7 @@ import { lockPurchases } from '../../utils/lock-purchase.util';
 
 @Injectable()
 export class RefundsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PurchasesPrismaService) {}
 
   /** One open request per purchase, and only while it is completed. */
   create(purchase: Purchase, reason: string): Promise<RefundRequest> {

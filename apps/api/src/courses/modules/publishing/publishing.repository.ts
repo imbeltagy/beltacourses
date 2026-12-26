@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
-import { CourseStatus } from '@repo/db';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
+import { CourseStatus } from '../../prisma/generated/client';
 import { lockCourse } from '../../utils/lock-course.util';
 import {
   missingRequirements,
@@ -11,7 +11,7 @@ import { findLectureState } from './lecture-state.queries';
 
 @Injectable()
 export class PublishingRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   findLectureState(courseId: string): Promise<LectureState> {
     return this.prisma.client.$transaction((tx) =>

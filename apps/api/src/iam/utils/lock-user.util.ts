@@ -1,4 +1,4 @@
-import type { Prisma } from '@repo/db';
+import type { Prisma } from '../prisma/generated/client';
 
 /**
  * Locks the user's row until the transaction ends, so it cannot be deleted

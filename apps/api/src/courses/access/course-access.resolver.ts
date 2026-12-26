@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
-import { CourseStatus, type AcademyRole, type Prisma } from '@repo/db';
+import { CoursesPrismaService } from '../prisma/courses-prisma.service';
+import { CourseStatus, type Prisma } from '../prisma/generated/client';
+import { type AcademyRole } from '../../iam/prisma/generated/enums';
 import { AcademiesFacade } from '../../iam/academies.facade';
 import { ResourceAccessService } from '../../iam/access/resource-access.service';
 import { coursePolicy } from './course.policy';
@@ -21,7 +22,7 @@ const NOT_FOUND = {
 @Injectable()
 export class CourseAccessResolver {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly prisma: CoursesPrismaService,
     private readonly academies: AcademiesFacade,
     resourceAccess: ResourceAccessService,
   ) {

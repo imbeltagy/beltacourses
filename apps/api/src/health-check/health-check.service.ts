@@ -1,12 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
 import { RedisService } from '@repo/backend/redis';
+import { CoursesPrismaService } from '../courses/prisma/courses-prisma.service';
+import { IamPrismaService } from '../iam/prisma/iam-prisma.service';
+import { PurchasesPrismaService } from '../purchases/prisma/purchases-prisma.service';
 import { HealthStatus, ServiceStatus } from './health-check.types';
 
 @Injectable()
 export class HealthCheckService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly iam: IamPrismaService,
+    private readonly courses: CoursesPrismaService,
+    private readonly purchases: PurchasesPrismaService,
     private readonly redis: RedisService,
   ) {}
 
@@ -18,9 +22,14 @@ export class HealthCheckService {
     return { postgres, redis };
   }
 
+  /** `down` when the database of any module is. */
   private async checkPostgres(): Promise<ServiceStatus> {
     try {
-      await this.prisma.client.$queryRaw`SELECT 1`;
+      await Promise.all(
+        [this.iam, this.courses, this.purchases].map(
+          ({ client }) => client.$queryRaw`SELECT 1`,
+        ),
+      );
       return 'running';
     } catch {
       return 'down';

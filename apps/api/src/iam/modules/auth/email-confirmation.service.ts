@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import type { User } from '@repo/db';
+import type { User } from '../../prisma/generated/client';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   EMAIL_CONFIRMATION_COOLDOWN_SECONDS,

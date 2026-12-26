@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { AcademyRole, Role, type User } from '@repo/db';
+import { AcademyRole, Role, type User } from '../../prisma/generated/client';
 import { OutboxService } from '../../../events/outbox.service';
 import {
   StorageFacade,

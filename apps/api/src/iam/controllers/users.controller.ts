@@ -27,7 +27,7 @@ import {
 import { MODERATOR_ROLES } from '../constants/auth.constants';
 import { PERMISSIONS } from '../constants/permissions.constants';
 import { CurrentUser } from '../decorators/current-user.decorator';
-import { Role } from '@repo/db';
+import { Role } from '../prisma/generated/client';
 import type { RequestUser } from '../types/auth.types';
 import { EmailLocaleParam, type EmailLocale } from '@repo/backend/email';
 import { Auth } from '../decorators/auth.decorator';

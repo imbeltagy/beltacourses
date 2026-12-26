@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { AcademyRole, Role } from '@repo/db';
+import { AcademyRole, Role } from '../../../src/iam/prisma/generated/client';
 import type { AcademyAccessResolver } from '../../../src/iam/access/academy-access.resolver';
 import { ResourceAccessService } from '../../../src/iam/access/resource-access.service';
 import type { RoutePermission } from '../../../src/iam/constants/permissions.constants';

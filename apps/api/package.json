@@ -17,7 +17,11 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "test:integration": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --config ./test/integration/jest-integration.json --runInBand",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "db:generate": "for m in iam courses purchases; do prisma generate --config src/$m/prisma/prisma.config.ts || exit 1; done",
+    "db:deploy": "for m in iam courses purchases; do prisma migrate deploy --config src/$m/prisma/prisma.config.ts || exit 1; done",
+    "db:migrate": "sh -c 'm=$1; shift; prisma migrate dev --config src/$m/prisma/prisma.config.ts \"$@\"' --",
+    "db:preview": "sh -c 'm=$1; shift; prisma studio --config src/$m/prisma/prisma.config.ts \"$@\"' --"
   },
   "dependencies": {
     "@bull-board/api": "^8.6.1",
@@ -30,8 +34,9 @@
     "@nestjs/platform-express": "^11.0.1",
     "@nestjs/swagger": "^11.4.6",
     "@nestjs/throttler": "^6.4.0",
+    "@prisma/adapter-pg": "^7.9.1",
+    "@prisma/client": "^7.9.1",
     "@repo/backend": "workspace:*",
-    "@repo/db": "workspace:*",
     "@repo/frontend-emails": "workspace:*",
     "bcrypt": "^6.0.0",
     "bullmq": "^6.1.1",
@@ -58,6 +63,7 @@
     "@types/supertest": "^7.0.0",
     "eslint": "^9.18.0",
     "jest": "^30.0.0",
+    "prisma": "^7.9.1",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
     "ts-jest": "^29.2.5",

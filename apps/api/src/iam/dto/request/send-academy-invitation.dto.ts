@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../prisma/generated/client';
 import { Transform, type TransformFnParams } from 'class-transformer';
 import {
   IsEmail,

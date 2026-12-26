@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import type { PlatformFee, SellerType } from '@repo/db';
+import { PurchasesPrismaService } from '../../prisma/purchases-prisma.service';
+import type { PlatformFee, SellerType } from '../../prisma/generated/client';
 
 @Injectable()
 export class PlatformFeesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PurchasesPrismaService) {}
 
   findAll(): Promise<PlatformFee[]> {
     return this.prisma.client.platformFee.findMany();

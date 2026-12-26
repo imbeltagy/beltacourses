@@ -1,13 +1,13 @@
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import type { CourseFile, Prisma } from '@repo/db';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
+import type { CourseFile, Prisma } from '../../prisma/generated/client';
 import { saveEvents } from '../../../events/save-events.util';
 import type { ContentImages } from '../../types/courses.types';
 
 @Injectable()
 export class CourseFilesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   /** The images the texts of a course hold already. */
   async findUrls(courseId: string): Promise<string[]> {

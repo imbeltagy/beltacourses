@@ -3,7 +3,7 @@ import {
   ListResponseDto,
   PaginationMetadataDto,
 } from '@repo/backend/pagination';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../prisma/generated/client';
 import { Expose, Transform, Type } from 'class-transformer';
 import {
   ExposeFileLink,

@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../iam/prisma/generated/enums';
 import {
   PERMISSIONS,
   type Permission,

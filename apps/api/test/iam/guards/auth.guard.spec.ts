@@ -1,6 +1,6 @@
 import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AcademyRole, Role } from '@repo/db';
+import { AcademyRole, Role } from '../../../src/iam/prisma/generated/client';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { SessionService } from '../../../src/iam/modules/auth/session.service';
 import type { TokensUtil } from '../../../src/iam/utils/tokens.util';

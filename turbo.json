@@ -2,7 +2,9 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "globalEnv": [
-    "DATABASE_URL",
+    "IAM_DATABASE_URL",
+    "COURSES_DATABASE_URL",
+    "PURCHASES_DATABASE_URL",
     "UPLOADS_DATABASE_URL",
     "UPLOADS_API_URL",
     "UPLOADS_APP_TOKEN_SECRET",

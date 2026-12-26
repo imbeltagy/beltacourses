@@ -1,5 +1,5 @@
 import type { Paginated } from '@repo/backend/pagination';
-import type { CourseModule } from '@repo/db';
+import type { CourseModule } from '../prisma/generated/client';
 import { plainToInstance } from 'class-transformer';
 import type { Permission } from '../../iam/constants/permissions.constants';
 import type { PlaybackUrl } from '@repo/backend/uploads-contract';

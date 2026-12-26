@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { Role } from '@repo/db';
+import { Role } from '../../src/iam/prisma/generated/enums';
 
 process.env.CLIENT_FRONTEND_URL = 'https://app.example.com/';
 process.env.ADMIN_FRONTEND_URL = 'https://admin.example.com';

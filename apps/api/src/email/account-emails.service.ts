@@ -15,7 +15,7 @@ import {
   type EmailTemplateName,
   type SendEmailInput,
 } from '@repo/backend/email';
-import type { User } from '@repo/db';
+import type { User } from '../iam/types/user.types';
 import {
   ADMIN_FRONTEND_URL,
   CLIENT_FRONTEND_URL,

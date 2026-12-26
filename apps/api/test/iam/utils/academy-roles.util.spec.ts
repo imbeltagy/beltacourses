@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../src/iam/prisma/generated/client';
 import { canManageRole } from '../../../src/iam/utils/academy-roles.util';
 
 describe('canManageRole', () => {

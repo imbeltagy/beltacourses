@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { CourseStatus } from '@repo/db';
+import { CourseStatus } from '../../prisma/generated/client';
 import { Expose, Transform, Type } from 'class-transformer';
 import { FileLinkResponseDto } from '../../../storage/dto/response/file-link.dto';
 import type { CourseWithNames } from '../../types/courses.types';

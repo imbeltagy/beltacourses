@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../prisma/generated/client';
 
 export const ACADEMY_NAME_MIN_LENGTH = 2;
 export const ACADEMY_NAME_MAX_LENGTH = 100;

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../iam/prisma/generated/enums';
 import { OutboxService } from '../../../events/outbox.service';
 import type { AcademyAccess } from '../../../iam/access/access.types';
 import type { CourseSummary } from '../../access/course-access.types';

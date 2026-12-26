@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { assertSessionOf, bearerToken } from '@repo/backend/auth';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { Role } from '@repo/db';
+import { Role } from '../prisma/generated/client';
 import { AUTH_OPTIONS_KEY, isModerator } from '../constants/auth.constants';
 import { TokensUtil } from '../utils/tokens.util';
 import { SessionService } from '../modules/auth/session.service';

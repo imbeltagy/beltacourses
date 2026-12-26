@@ -2,7 +2,7 @@ import {
   AcademyInvitationStatus,
   type AcademyInvitation,
   type Prisma,
-} from '@repo/db';
+} from '../prisma/generated/client';
 
 export type InvitationToAnswer = Pick<
   AcademyInvitation,

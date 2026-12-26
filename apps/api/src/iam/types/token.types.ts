@@ -1,4 +1,4 @@
-import type { Role } from '@repo/db';
+import type { Role } from '../prisma/generated/client';
 
 export type { AccessClaims } from '@repo/backend/auth';
 

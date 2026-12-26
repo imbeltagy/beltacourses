@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import type { AcademyMember, Prisma } from '@repo/db';
+import { IamPrismaService } from '../../prisma/iam-prisma.service';
+import type { AcademyMember, Prisma } from '../../prisma/generated/client';
 import {
   ACADEMY_MEMBER_INCLUDE,
   MemberStatus,
@@ -15,7 +15,7 @@ const DELETED_AT_BY_STATUS = {
 
 @Injectable()
 export class AcademyMembersRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: IamPrismaService) {}
 
   async findMany(
     academyId: string,

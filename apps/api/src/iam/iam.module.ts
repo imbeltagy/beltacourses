@@ -10,10 +10,11 @@ import { AcademyAccessResolver } from './access/academy-access.resolver';
 import { ResourceAccessService } from './access/resource-access.service';
 import { AuthGuard } from './guards/auth.guard';
 import { IamFacade } from './iam.facade';
+import { IamPrismaModule } from './prisma/iam-prisma.module';
 import { UserModule } from './modules/user/user.module';
 
 @Module({
-  imports: [AuthModule, UserModule, GroupsModule, EmailModule],
+  imports: [IamPrismaModule, AuthModule, UserModule, GroupsModule, EmailModule],
   controllers: [AuthController, UsersController, GroupsController],
   providers: [
     IamFacade,

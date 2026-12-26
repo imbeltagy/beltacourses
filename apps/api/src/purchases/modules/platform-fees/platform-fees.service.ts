@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SellerType } from '@repo/db';
+import { SellerType } from '../../prisma/generated/client';
 import { PlatformFeesRepository } from './platform-fees.repository';
 
 /** The percent the platform takes, by who sells. */

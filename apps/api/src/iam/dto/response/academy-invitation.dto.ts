@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { AcademyInvitation } from '@repo/db';
+import type { AcademyInvitation } from '../../prisma/generated/client';
 import { Expose, Transform } from 'class-transformer';
 import {
   INVITABLE_ROLES,

@@ -22,7 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { MODERATOR_ROLES } from '../constants/auth.constants';
 import { PERMISSIONS } from '../constants/permissions.constants';
-import { Role } from '@repo/db';
+import { Role } from '../prisma/generated/client';
 import { Auth } from '../decorators/auth.decorator';
 import { CreateGroupDto } from '../dto/request/create-group.dto';
 import { ListGroupsQueryDto } from '../dto/request/list-groups.dto';

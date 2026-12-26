@@ -1,8 +1,14 @@
-import type { Prisma } from '@repo/db';
+/** A transaction of any module's Prisma client. */
+export type RawTransaction = {
+  $executeRaw(
+    query: TemplateStringsArray,
+    ...values: unknown[]
+  ): PromiseLike<number>;
+};
 
 /** Holds the files until the transaction ends, so that "is it used" stays true. */
 export async function lockFiles(
-  tx: Prisma.TransactionClient,
+  tx: RawTransaction,
   ids: string[],
 ): Promise<void> {
   // The same order everywhere, so two transactions never wait for each other.

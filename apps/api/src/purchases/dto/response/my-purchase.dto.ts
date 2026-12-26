@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { RefundRequestStatus } from '@repo/db';
+import { RefundRequestStatus } from '../../prisma/generated/client';
 import { Expose, Transform, Type } from 'class-transformer';
 import { NamedRefDto } from '../../../courses/dto/response/course.dto';
 import { FileLinkResponseDto } from '../../../storage/dto/response/file-link.dto';

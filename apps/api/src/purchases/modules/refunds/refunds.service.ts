@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import type { EmailLocale } from '@repo/backend/email';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
-import { PurchaseStatus, type RefundRequest } from '@repo/db';
+import {
+  PurchaseStatus,
+  type RefundRequest,
+} from '../../prisma/generated/client';
 import { CoursesFacade } from '../../../courses/courses.facade';
 import { AccountEmailsService } from '../../../email/account-emails.service';
 import { OutboxService } from '../../../events/outbox.service';

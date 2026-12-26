@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
-import { CourseStatus, PurchaseStatus, type Purchase } from '@repo/db';
+import { CourseStatus } from '../../../courses/prisma/generated/enums';
+import { PurchaseStatus, type Purchase } from '../../prisma/generated/client';
 import { AcademiesFacade } from '../../../iam/academies.facade';
 import { CoursesFacade } from '../../../courses/courses.facade';
 import type { SaleFacts } from '../../../courses/types/learning.types';

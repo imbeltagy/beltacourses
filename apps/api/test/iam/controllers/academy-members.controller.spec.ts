@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../src/iam/prisma/generated/client';
 import { AcademyMembersController } from '../../../src/iam/controllers/academy-members.controller';
 import type { AcademyMembersService } from '../../../src/iam/modules/members/academy-members.service';
 import { AUTH_OPTIONS_KEY } from '../../../src/iam/constants/auth.constants';

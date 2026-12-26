@@ -1,5 +1,5 @@
 import type { Paginated } from '@repo/backend/pagination';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../prisma/generated/client';
 import { plainToInstance } from 'class-transformer';
 import type { AcademyMemberWithUser } from '../types/academies.types';
 import {

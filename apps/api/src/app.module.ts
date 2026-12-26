@@ -4,7 +4,6 @@ import { BullModule } from '@nestjs/bullmq';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { ThrottlerGuard, ThrottlerModule, seconds } from '@nestjs/throttler';
-import { PrismaModule } from '@repo/backend/prisma';
 import { AppExceptionFilter } from '@repo/backend/errors';
 import { RedisModule } from '@repo/backend/redis';
 import { HealthCheckModule } from './health-check/health-check.module';
@@ -18,7 +17,6 @@ import { EmailModule } from './email/email.module';
 
 @Module({
   imports: [
-    PrismaModule,
     RedisModule,
     ThrottlerModule.forRoot([{ ttl: seconds(60), limit: 100 }]),
     BullModule.forRoot({

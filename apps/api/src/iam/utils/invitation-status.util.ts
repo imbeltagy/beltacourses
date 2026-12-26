@@ -2,7 +2,7 @@ import {
   AcademyInvitationStatus,
   type AcademyInvitation,
   type Prisma,
-} from '@repo/db';
+} from '../prisma/generated/client';
 import { InvitationStatus } from '../types/academies.types';
 
 export function invitationStatusOf({

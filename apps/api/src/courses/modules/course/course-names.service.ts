@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Course } from '@repo/db';
+import type { Course } from '../../prisma/generated/client';
 import { AcademiesFacade } from '../../../iam/academies.facade';
 import { IamFacade } from '../../../iam/iam.facade';
 import type { CourseNames, NamedRef } from '../../types/courses.types';

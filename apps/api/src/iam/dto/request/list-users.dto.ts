@@ -2,7 +2,7 @@ import { Transform } from 'class-transformer';
 import { toCleanText } from '@repo/backend/transforms';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@repo/backend/pagination';
-import { Role } from '@repo/db';
+import { Role } from '../../prisma/generated/client';
 import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class ListUsersQueryDto extends PaginationQueryDto {

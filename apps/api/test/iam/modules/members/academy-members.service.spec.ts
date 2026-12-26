@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../../src/iam/prisma/generated/client';
 import type { AcademyMembersRepository } from '../../../../src/iam/modules/members/academy-members.repository';
 import { AcademyMembersService } from '../../../../src/iam/modules/members/academy-members.service';
 import type { AccountEmailsService } from '../../../../src/email/account-emails.service';

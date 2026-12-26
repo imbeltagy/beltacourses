@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Paginated } from '@repo/backend/pagination';
-import type { AcademyMember } from '@repo/db';
-import type { Academy } from '@repo/db';
+import type { AcademyMember } from './prisma/generated/client';
+import type { Academy } from './prisma/generated/client';
 import { AcademiesService } from './modules/academy/academies.service';
 import { AcademyMembersService } from './modules/members/academy-members.service';
 import type {

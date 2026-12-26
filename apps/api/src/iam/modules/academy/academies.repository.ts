@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import { AcademyRole, type Academy, type Prisma } from '@repo/db';
+import { IamPrismaService } from '../../prisma/iam-prisma.service';
+import {
+  AcademyRole,
+  type Academy,
+  type Prisma,
+} from '../../prisma/generated/client';
 import { saveEvents } from '../../../events/save-events.util';
 import { assertSoleImage } from '../../../utils/assert-sole-image.util';
 import type { AppEvent } from '../../../events/events.types';
@@ -25,7 +29,7 @@ async function saveLogoChange(
 
 @Injectable()
 export class AcademiesRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: IamPrismaService) {}
 
   /** The academy and its owner's membership. `null` when the owner was deleted. */
   create(

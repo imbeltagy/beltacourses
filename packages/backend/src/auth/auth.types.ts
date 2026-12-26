@@ -1,5 +1,10 @@
-// Types only: an app without the main database must not load its client.
-import type { Role } from '@repo/db';
+/** The main roles. `iam` owns them, and every app reads them from the token. */
+export type Role =
+  | 'student'
+  | 'teacher'
+  | 'academy_moderator'
+  | 'admin'
+  | 'super_admin';
 
 /** Which login flow issued a token pair. Decides the issuer and the TTLs. */
 export type AuthKind = 'client' | 'moderator';

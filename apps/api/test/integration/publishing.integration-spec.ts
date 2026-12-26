@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
+import { CoursesPrismaService } from '../../src/courses/prisma/courses-prisma.service';
+import { IamPrismaService } from '../../src/iam/prisma/iam-prisma.service';
 import { AppModule } from '../../src/app.module';
 import { OutboxService } from '../../src/events/outbox.service';
 import { UserService } from '../../src/iam/modules/user/user.service';
@@ -22,7 +23,8 @@ const noSales = () => Promise.resolve(false);
 
 describe('Publishing and fees (integration)', () => {
   let app: INestApplication;
-  let prisma: PrismaService['client'];
+  let prisma: CoursesPrismaService['client'];
+  let iam: IamPrismaService['client'];
   let courses: CoursesRepository;
   let modules: CourseModulesRepository;
   let lectures: LecturesRepository;
@@ -40,7 +42,8 @@ describe('Publishing and fees (integration)', () => {
 
     const get = <T>(type: new (...args: never[]) => T) =>
       fixture.get(type, { strict: false });
-    prisma = fixture.get(PrismaService).client;
+    prisma = fixture.get(CoursesPrismaService).client;
+    iam = fixture.get(IamPrismaService).client;
     courses = get(CoursesRepository);
     modules = get(CourseModulesRepository);
     lectures = get(LecturesRepository);
@@ -205,7 +208,7 @@ describe('Publishing and fees (integration)', () => {
   });
 
   it('closes the own published courses of a deleted account, not the drafts', async () => {
-    const user = await prisma.user.create({
+    const user = await iam.user.create({
       data: { email: `${randomUUID()}@courses.test`, name: 'Leaving' },
     });
     const published = await readyCourse();
@@ -222,6 +225,6 @@ describe('Publishing and fees (integration)', () => {
     await expect(statusOf(published.course.id)).resolves.toBe('closed');
     await expect(statusOf(draft.course.id)).resolves.toBe('draft');
     await prisma.course.deleteMany({ where: { author_id: user.id } });
-    await prisma.user.delete({ where: { id: user.id } });
+    await iam.user.delete({ where: { id: user.id } });
   });
 });

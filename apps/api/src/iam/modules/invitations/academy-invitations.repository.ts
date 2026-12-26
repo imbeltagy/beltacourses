@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
+import { IamPrismaService } from '../../prisma/iam-prisma.service';
 import {
   AcademyInvitationStatus,
   type AcademyInvitation,
   type Prisma,
   type User,
-} from '@repo/db';
+} from '../../prisma/generated/client';
 import { lockLiveUser } from '../../utils/lock-user.util';
 import {
   claimInvitation,
@@ -24,7 +24,7 @@ import { whereInvitationStatus } from '../../utils/invitation-status.util';
 
 @Injectable()
 export class AcademyInvitationsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: IamPrismaService) {}
 
   async findMany(
     academyId: string,

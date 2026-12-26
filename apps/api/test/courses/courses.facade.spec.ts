@@ -1,5 +1,6 @@
 import { ErrorCode } from '@repo/backend/errors';
-import { AcademyRole, PurchaseStatus } from '@repo/db';
+import { AcademyRole } from '../../src/iam/prisma/generated/enums';
+import { PurchaseStatus } from '../../src/purchases/prisma/generated/enums';
 import type { AcademiesFacade } from '../../src/iam/academies.facade';
 import { CoursesFacade } from '../../src/courses/courses.facade';
 import type { CoursesRepository } from '../../src/courses/modules/course/courses.repository';

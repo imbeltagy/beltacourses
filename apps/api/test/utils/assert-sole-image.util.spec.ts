@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import type { Prisma } from '@repo/db';
+import type { Prisma } from '../../src/iam/prisma/generated/client';
 import { assertSoleImage } from '../../src/utils/assert-sole-image.util';
 import { errorWith } from '../helpers/error-with';
 

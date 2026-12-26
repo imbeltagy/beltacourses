@@ -1,6 +1,6 @@
 import { ErrorCode } from '@repo/backend/errors';
 import { errorWith } from '../../../helpers/error-with';
-import type { PrismaService } from '@repo/backend/prisma';
+import type { IamPrismaService } from '../../../../src/iam/prisma/iam-prisma.service';
 import { AcademiesRepository } from '../../../../src/iam/modules/academy/academies.repository';
 import { academyRow } from '../../../helpers/rows';
 
@@ -26,7 +26,7 @@ describe('AcademiesRepository', () => {
             : Promise.resolve([[academyRow()], 1]),
         ),
       },
-    } as unknown as PrismaService);
+    } as unknown as IamPrismaService);
   });
 
   it('creates the academy with its owner in one write', async () => {

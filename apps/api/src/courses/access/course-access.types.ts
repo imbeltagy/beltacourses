@@ -1,4 +1,5 @@
-import type { AcademyRole, Prisma } from '@repo/db';
+import type { AcademyRole } from '../../iam/prisma/generated/enums';
+import type { Prisma } from '../prisma/generated/client';
 
 /** The introduction can be long, and no access check needs it. */
 export const COURSE_OMIT = {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@repo/backend/prisma';
-import { CourseStatus, type Prisma } from '@repo/db';
+import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
+import { CourseStatus, type Prisma } from '../../prisma/generated/client';
 import {
   COURSE_OMIT,
   type CourseSummary,
@@ -21,7 +21,7 @@ const PUBLISHED = {
 
 @Injectable()
 export class CatalogueRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: CoursesPrismaService) {}
 
   async findCourses(
     query: ListCatalogueCoursesQueryDto,

@@ -1,4 +1,4 @@
-import type { Academy } from '@repo/db';
+import type { Academy } from '../prisma/generated/client';
 import type { Paginated } from '@repo/backend/pagination';
 import { plainToInstance } from 'class-transformer';
 import type { AcademyAccess } from '../access/access.types';

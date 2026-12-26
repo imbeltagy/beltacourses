@@ -1,4 +1,4 @@
-import type { PrismaService } from '@repo/backend/prisma';
+import type { CoursesPrismaService } from '../../../../src/courses/prisma/courses-prisma.service';
 import { CatalogueRepository } from '../../../../src/courses/modules/catalogue/catalogue.repository';
 
 describe('CatalogueRepository', () => {
@@ -8,7 +8,7 @@ describe('CatalogueRepository', () => {
       course,
       $transaction: (all: Promise<unknown>[]) => Promise.all(all),
     },
-  } as unknown as PrismaService);
+  } as unknown as CoursesPrismaService);
 
   beforeEach(() => jest.resetAllMocks());
 

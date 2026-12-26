@@ -1,5 +1,5 @@
 import type { Paginated } from '@repo/backend/pagination';
-import type { Purchase } from '@repo/db';
+import type { Purchase } from '../prisma/generated/client';
 import { plainToInstance } from 'class-transformer';
 import { ListMyPurchasesResponseDto } from '../dto/response/list-my-purchases.dto';
 import { ListPurchasesResponseDto } from '../dto/response/list-purchases.dto';

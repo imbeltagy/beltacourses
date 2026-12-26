@@ -1,4 +1,4 @@
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../src/iam/prisma/generated/client';
 import { AcademyMemberMapper } from '../../../src/iam/mappers/academy-member.mapper';
 import type { AcademyMemberWithUser } from '../../../src/iam/types/academies.types';
 import { academyMemberRow, userRow } from '../../helpers/rows';

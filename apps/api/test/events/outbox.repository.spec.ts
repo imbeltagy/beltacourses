@@ -1,4 +1,3 @@
-import type { PrismaService } from '@repo/backend/prisma';
 import { OutboxRepository } from '../../src/events/outbox.repository';
 
 describe('OutboxRepository', () => {
@@ -7,9 +6,7 @@ describe('OutboxRepository', () => {
     updateMany: jest.fn(),
     count: jest.fn(),
   };
-  const repository = new OutboxRepository({
-    client: { outboxEvent },
-  } as unknown as PrismaService);
+  const repository = new OutboxRepository(outboxEvent);
 
   it('reads the waiting events, oldest first', async () => {
     await repository.findWaiting({ take: 100, skip: 2 });

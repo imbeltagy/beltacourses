@@ -2,7 +2,7 @@ import { Transform } from 'class-transformer';
 import { toCleanText } from '@repo/backend/transforms';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationQueryDto } from '@repo/backend/pagination';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../prisma/generated/client';
 import { IsIn, IsOptional, IsString } from 'class-validator';
 import { MemberStatus } from '../../types/academies.types';
 

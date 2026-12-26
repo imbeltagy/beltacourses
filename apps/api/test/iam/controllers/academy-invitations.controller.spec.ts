@@ -1,5 +1,5 @@
 import { GUARDS_METADATA } from '@nestjs/common/constants';
-import { AcademyRole } from '@repo/db';
+import { AcademyRole } from '../../../src/iam/prisma/generated/client';
 import { AcademyInvitationsController } from '../../../src/iam/controllers/academy-invitations.controller';
 import type { AcademyInvitationsService } from '../../../src/iam/modules/invitations/academy-invitations.service';
 import { SendInvitationThrottlerGuard } from '../../../src/iam/guards/send-invitation-throttler.guard';

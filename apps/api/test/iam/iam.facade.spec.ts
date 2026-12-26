@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import { errorWith } from '../helpers/error-with';
 import { invitationWithAcademyRow, userRow } from '../helpers/rows';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { Role } from '@repo/db';
+import { Role } from '../../src/iam/prisma/generated/client';
 import { IamFacade } from '../../src/iam/iam.facade';
 import type { SessionService } from '../../src/iam/modules/auth/session.service';
 import type { EmailConfirmationService } from '../../src/iam/modules/auth/email-confirmation.service';
