@@ -8,6 +8,9 @@ export type CatalogueCourse = {
   thumbnail: FileLink;
   price_cents: number;
   published_at: string;
+  lecture_count: number;
+  /** At least one lecture is a demo. */
+  has_free_demo: boolean;
   author: NamedRef | null;
   academy: NamedRef | null;
 };

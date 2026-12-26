@@ -205,6 +205,9 @@ that have a published course, then their names from the iam and academies facade
 
 - Courses filter by `search`, `price_min`, `price_max`, `published_from`, `published_to` (UTC days), `author_id` and
   `academy_id`. A teacher or academy page lists its courses through these filters.
+- Each course in the catalogue, the saved list and the owned list has `lecture_count` and `has_free_demo`. The count
+  takes every lecture, as the outline of the public page does. `has_free_demo` means that one of them is a demo. Both
+  are read together with the courses, not once per course.
 - Draft, closed and deleted courses are `404`. An email is never returned or searched.
 - An academy's page lists only its current members.
 - The search scans the published courses. A trigram index (`pg_trgm`) is for when that gets slow.

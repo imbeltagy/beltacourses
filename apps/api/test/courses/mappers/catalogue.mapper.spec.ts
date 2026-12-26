@@ -6,6 +6,8 @@ const names = { author: { id: 'user-1', name: 'Jane' }, academy: null };
 const course = {
   ...courseRow({ price_cents: 100, published_at: DATE, status: 'published' }),
   ...names,
+  lecture_count: 3,
+  has_free_demo: true,
 };
 const meta = { total: 1, page: 1, limit: 20 };
 const plain = (value: object) => JSON.parse(JSON.stringify(value)) as unknown;
@@ -16,6 +18,8 @@ const card = {
   thumbnail: { id: 'thumbnail-1', url: 'https://cdn/thumbnail.png' },
   price_cents: 100,
   published_at: DATE.toISOString(),
+  lecture_count: 3,
+  has_free_demo: true,
   ...names,
 };
 const profile = {

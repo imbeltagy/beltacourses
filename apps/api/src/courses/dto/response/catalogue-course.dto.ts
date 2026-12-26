@@ -33,6 +33,14 @@ export class CatalogueCourseResponseDto {
   @Expose()
   published_at: Date;
 
+  @ApiProperty({ type: 'integer', example: 21 })
+  @Expose()
+  lecture_count: number;
+
+  @ApiProperty({ description: 'At least one lecture is a demo.' })
+  @Expose()
+  has_free_demo: boolean;
+
   @ApiProperty({ nullable: true, type: () => NamedRefDto })
   @Expose()
   @Type(() => NamedRefDto)

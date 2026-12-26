@@ -13,6 +13,7 @@ import type {
   AcademyMemberWithUser,
   InvitationWithAcademy,
 } from '../../src/iam/types/academies.types';
+import type { CourseCardRow } from '../../src/courses/types/catalogue.types';
 import type { CourseSummary } from '../../src/courses/access/course-access.types';
 import type {
   GroupWithRelations,
@@ -138,6 +139,16 @@ export const courseRow = (
   created_at: DATE,
   updated_at: DATE,
   deleted_at: null,
+  ...overrides,
+});
+
+/** A course as the lists of cards load it: three lectures, with a demo. */
+export const courseCardRow = (
+  overrides: Partial<CourseCardRow> = {},
+): CourseCardRow => ({
+  ...courseRow(),
+  _count: { lectures: 3 },
+  lectures: [{ id: 'lecture-1' }],
   ...overrides,
 });
 

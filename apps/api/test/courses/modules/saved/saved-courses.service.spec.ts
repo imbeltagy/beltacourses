@@ -3,7 +3,7 @@ import type { CourseNamesService } from '../../../../src/courses/modules/course/
 import type { SavedCoursesRepository } from '../../../../src/courses/modules/saved/saved-courses.repository';
 import { SavedCoursesService } from '../../../../src/courses/modules/saved/saved-courses.service';
 import { errorWith } from '../../../helpers/error-with';
-import { courseRow } from '../../../helpers/rows';
+import { courseCardRow, courseRow } from '../../../helpers/rows';
 
 describe('SavedCoursesService', () => {
   const repository = {
@@ -56,12 +56,17 @@ describe('SavedCoursesService', () => {
   });
 
   it('lists a page with the names', async () => {
-    repository.findMany.mockResolvedValue({ items: [courseRow()], total: 1 });
+    repository.findMany.mockResolvedValue({
+      items: [courseCardRow()],
+      total: 1,
+    });
 
     await expect(
       service.list('user-1', { page: 1, limit: 20 }),
     ).resolves.toEqual({
-      data: [{ ...courseRow(), ...names }],
+      data: [
+        { ...courseRow(), ...names, lecture_count: 3, has_free_demo: true },
+      ],
       meta: { total: 1, page: 1, limit: 20 },
     });
   });

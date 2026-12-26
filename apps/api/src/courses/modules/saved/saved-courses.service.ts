@@ -3,6 +3,7 @@ import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
 import type { ListLearnerCoursesQueryDto } from '../../dto/request/list-learner-courses.dto';
 import type { PublicCourse } from '../../types/catalogue.types';
+import { toCourseCard } from '../../utils/course-card.util';
 import { CourseNamesService } from '../course/course-names.service';
 import { SavedCoursesRepository } from './saved-courses.repository';
 
@@ -40,7 +41,10 @@ export class SavedCoursesService {
     const { items, total } = await this.savedRepository.findMany(userId, query);
     const namesOf = await this.names.loadFor(items);
     return {
-      data: items.map((course) => ({ ...course, ...namesOf(course) })),
+      data: items.map((course) => ({
+        ...toCourseCard(course),
+        ...namesOf(course),
+      })),
       meta: { total, page: query.page, limit: query.limit },
     };
   }

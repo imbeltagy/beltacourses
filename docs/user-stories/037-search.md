@@ -17,6 +17,7 @@ results. Enter, or "Show more results", opens the search page.
 ## What is found
 
 - Courses: only published ones, by title and description.
+- A course card shows the number of lectures, and says when one of them is a free demo.
 - Teachers and academies: only those with at least one published course, by name. An email is never searched
   or shown.
 

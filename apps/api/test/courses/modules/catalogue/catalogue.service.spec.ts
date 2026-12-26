@@ -5,10 +5,11 @@ import { CatalogueService } from '../../../../src/courses/modules/catalogue/cata
 import type { CourseNamesService } from '../../../../src/courses/modules/course/course-names.service';
 import type { IamFacade } from '../../../../src/iam/iam.facade';
 import { errorWith } from '../../../helpers/error-with';
-import { academyRow, courseRow } from '../../../helpers/rows';
+import { academyRow, courseCardRow, courseRow } from '../../../helpers/rows';
 
 const names = { author: { id: 'user-1', name: 'Jane' }, academy: null };
 const profile = { id: 'user-1', name: 'Jane', bio: null, avatar: null };
+const facts = { lecture_count: 3, has_free_demo: true };
 const query = { page: 1, limit: 20 };
 const meta = { total: 1, page: 1, limit: 20 };
 
@@ -38,10 +39,13 @@ describe('CatalogueService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     repository.findCourses.mockResolvedValue({
-      items: [courseRow()],
+      items: [courseCardRow()],
       total: 1,
     });
-    repository.findCourse.mockResolvedValue({ ...courseRow(), modules: [] });
+    repository.findCourse.mockResolvedValue({
+      ...courseCardRow(),
+      modules: [],
+    });
     repository.countByAuthor.mockResolvedValue(new Map([['user-1', 2]]));
     repository.countByAcademy.mockResolvedValue(new Map([['academy-1', 3]]));
     repository.findAuthorIds.mockResolvedValue(['user-1', 'user-2']);
@@ -52,12 +56,17 @@ describe('CatalogueService', () => {
     academies.findActiveMemberIds.mockResolvedValue(['user-1']);
   });
 
-  it('adds the names to a page of courses and to one course', async () => {
+  it('adds the names and lecture facts to a page of courses and to one course', async () => {
     await expect(service.listCourses(query)).resolves.toEqual({
-      data: [{ ...courseRow(), ...names }],
+      data: [{ ...courseRow(), ...names, ...facts }],
       meta,
     });
-    await expect(service.findCourse('course-1')).resolves.toMatchObject(names);
+    await expect(service.findCourse('course-1')).resolves.toEqual({
+      ...courseRow(),
+      ...names,
+      ...facts,
+      modules: [],
+    });
   });
 
   it('404s a course the public may not see', async () => {
