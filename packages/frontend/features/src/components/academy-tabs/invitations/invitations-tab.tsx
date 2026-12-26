@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { INVITATION_STATUSES } from "../../../types/api/academies";
 import { toOneOf } from "../../../utils/list-query";
+import { TableCard } from "../../table-card";
 import { TableFilter } from "../../table-filter";
 import { TableSearch } from "../../table-search";
 import type { AcademyAccess, AcademyTabsQuery } from "../types";
@@ -23,43 +24,45 @@ export function InvitationsTab({
   const { manageableRoles, canSendInvitations, canSetShare } = access;
 
   return (
-    <>
-      <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:flex-wrap sm:items-center">
-        <TableSearch
-          placeholder={t("searchPlaceholder")}
-          label={t("searchLabel")}
-        />
-        {manageableRoles.length > 1 && (
+    <TableCard
+      filters={
+        <>
+          <TableSearch
+            placeholder={t("searchPlaceholder")}
+            label={t("searchLabel")}
+          />
+          {manageableRoles.length > 1 && (
+            <TableFilter
+              name="role"
+              label={tAcademies("filterByRole")}
+              allLabel={tAcademies("allRoles")}
+              options={manageableRoles.map((id) => ({
+                id,
+                label: tAcademies(`roles.${id}`),
+              }))}
+            />
+          )}
           <TableFilter
-            name="role"
-            label={tAcademies("filterByRole")}
-            allLabel={tAcademies("allRoles")}
-            options={manageableRoles.map((id) => ({
+            name="status"
+            label={tAcademies("filterByStatus")}
+            allLabel={tAcademies("allStatuses")}
+            options={INVITATION_STATUSES.map((id) => ({
               id,
-              label: tAcademies(`roles.${id}`),
+              label: t(`status.${id}`),
             }))}
           />
-        )}
-        <TableFilter
-          name="status"
-          label={tAcademies("filterByStatus")}
-          allLabel={tAcademies("allStatuses")}
-          options={INVITATION_STATUSES.map((id) => ({
-            id,
-            label: t(`status.${id}`),
-          }))}
-        />
-        {canSendInvitations && (
-          <div className="sm:ms-auto">
-            <SendInvitationButton
-              academyId={academyId}
-              invitableRoles={manageableRoles}
-              canSetShare={canSetShare}
-            />
-          </div>
-        )}
-      </div>
-
+          {canSendInvitations && (
+            <div className="sm:ms-auto">
+              <SendInvitationButton
+                academyId={academyId}
+                invitableRoles={manageableRoles}
+                canSetShare={canSetShare}
+              />
+            </div>
+          )}
+        </>
+      }
+    >
       <InvitationsList
         academyId={academyId}
         access={access}
@@ -71,6 +74,6 @@ export function InvitationsTab({
           status: toOneOf(INVITATION_STATUSES, status),
         }}
       />
-    </>
+    </TableCard>
   );
 }

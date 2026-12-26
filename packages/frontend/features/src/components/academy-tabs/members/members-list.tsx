@@ -46,7 +46,7 @@ export function MembersList({
   return (
     <>
       {access.canSetShare && lacksShare && (
-        <Alert status="warning" className="mb-4">
+        <Alert status="warning">
           <Alert.Indicator />
           <Alert.Content>
             <Alert.Description>{t("shareMissing")}</Alert.Description>

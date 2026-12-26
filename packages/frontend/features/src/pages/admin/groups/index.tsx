@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { PageWrapper } from "../../../components/page-wrapper";
+import { TableCard } from "../../../components/table-card";
 import { TableSearch } from "../../../components/table-search";
 import { parseListState, type SearchParams } from "../../../utils/list-query";
 import { GroupsList } from "./components/groups-list";
@@ -31,14 +32,16 @@ export default async function GroupsPage({
         </Link>
       }
     >
-      <div className="pb-4">
-        <TableSearch
-          placeholder={t("searchPlaceholder")}
-          label={t("searchLabel")}
-        />
-      </div>
-
-      <GroupsList {...parseListState(params)} />
+      <TableCard
+        filters={
+          <TableSearch
+            placeholder={t("searchPlaceholder")}
+            label={t("searchLabel")}
+          />
+        }
+      >
+        <GroupsList {...parseListState(params)} />
+      </TableCard>
     </PageWrapper>
   );
 }

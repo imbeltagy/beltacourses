@@ -9,7 +9,7 @@ export function CourseFilters({ children }: { children?: React.ReactNode }) {
   const t = useTranslations("courses");
 
   return (
-    <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center">
+    <div className="flex w-full flex-col gap-3 pb-4 in-[.table-card]:pb-0 sm:flex-row sm:flex-wrap sm:items-center">
       <TableSearch
         placeholder={t("list.searchPlaceholder")}
         label={t("list.searchLabel")}

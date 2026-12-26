@@ -13,6 +13,7 @@ import { CourseFilters } from "../../../../components/course-list/course-filters
 import { EditAcademyButton } from "../../../../components/edit-academy-button";
 import { ErrorAlert } from "@repo/frontend/components/error-alert";
 import { PageWrapper } from "../../../../components/page-wrapper";
+import { TableCard } from "../../../../components/table-card";
 import { UserAvatar } from "../../../../components/user-avatar";
 import { DATE_FORMAT } from "../../../../configs/formats";
 import { errorCode } from "../../../../utils/action-error";
@@ -68,15 +69,19 @@ export function AcademyDetailsContent({
         access={access}
         query={query}
         renderCourses={(coursesQuery) => (
-          <>
-            <CourseFilters>
-              {access.canReadMembers && <TeacherFilter academyId={id} />}
-            </CourseFilters>
+          <TableCard
+            filters={
+              <CourseFilters>
+                {access.canReadMembers && <TeacherFilter academyId={id} />}
+              </CourseFilters>
+            }
+          >
+            {" "}
             <AdminCourseTable
               query={{ ...coursesQuery, academy_id: id }}
               hiddenColumn="academy"
             />
-          </>
+          </TableCard>
         )}
       />
     </PageWrapper>

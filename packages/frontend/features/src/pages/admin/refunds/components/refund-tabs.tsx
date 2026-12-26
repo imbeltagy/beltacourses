@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Tabs } from "@repo/frontend/ui";
 import { useListRefundRequests } from "../../../../api/hooks/refunds/list-refund-requests-hook";
+import { TableCard } from "../../../../components/table-card";
 import { useQueryState } from "../../../../hooks/use-query-state";
 import { REFUND_STATUSES } from "../../../../types/api/purchases";
 import type { RefundTabQuery } from "../types";
@@ -44,7 +45,9 @@ export function RefundTabs({ query }: { query: RefundTabQuery }) {
       </Tabs.ListContainer>
       {REFUND_STATUSES.map((status) => (
         <Tabs.Panel key={status} id={status} className="px-0 pt-4">
-          <RefundsList query={query} />
+          <TableCard>
+            <RefundsList query={query} />
+          </TableCard>
         </Tabs.Panel>
       ))}
     </Tabs>
