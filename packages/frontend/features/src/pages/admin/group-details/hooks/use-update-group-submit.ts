@@ -1,6 +1,6 @@
 "use client";
 
-import type { SubmitHandler } from "react-hook-form";
+import { useFormState, type SubmitHandler } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
 import { useUpdateGroup } from "../../../../api/hooks/groups/update-group-hook";
@@ -20,6 +20,7 @@ export function useUpdateGroupSubmit({
   const tActions = useTranslations("actions");
   const { mutateAsync: updateGroup } = useUpdateGroup();
   const form = useGroupForm(group);
+  const { isSubmitting, isDirty } = useFormState({ control: form.control });
 
   const submit: SubmitHandler<GroupFormInputs> = async (data) => {
     const result = await updateGroup({
@@ -38,5 +39,10 @@ export function useUpdateGroupSubmit({
     onSaved();
   };
 
-  return { form, onSubmit: form.handleSubmit(submit) };
+  return {
+    form,
+    onSubmit: form.handleSubmit(submit),
+    isPending: isSubmitting,
+    isSubmitDisabled: !isDirty,
+  };
 }

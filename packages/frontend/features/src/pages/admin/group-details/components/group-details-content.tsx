@@ -14,7 +14,7 @@ import { useIsSuperAdmin } from "../../../../hooks/use-is-super-admin";
 import { errorCode } from "../../../../utils/action-error";
 import { localizeError } from "../../../../utils/localize-error";
 import { DeleteGroupButton } from "./delete-group-button";
-import { EditGroupDialog } from "./edit-group-dialog";
+import { EditGroupDrawer } from "./edit-group-drawer";
 import { GroupPermissionsCard } from "./group-permissions-card";
 
 export function GroupDetailsContent({ id }: { id: string }) {
@@ -55,7 +55,7 @@ export function GroupDetailsContent({ id }: { id: string }) {
             <EditButton
               label={t("edit")}
               renderDialog={(close) => (
-                <EditGroupDialog group={group} onClose={close} />
+                <EditGroupDrawer group={group} onClose={close} />
               )}
             />
           </div>

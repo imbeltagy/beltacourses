@@ -34,8 +34,11 @@ A permission can depend on another one: updating users makes no sense without se
 edited, choosing a permission also chooses what it depends on, and removing one also removes what depends on
 it. This only helps the person editing the group. It does not change what the API allows.
 
-- Full access to a resource (`academies:*`) already includes its other permissions. It stands alone: choosing or
-  removing it changes no other choice, and changing another one does not remove it.
+- Full access to a resource (`academies:*`) already includes its other permissions, so the two replace each other:
+  choosing full access removes the other permissions of that resource, and choosing one of them removes full access.
+- Each resource has its own checkbox. It is empty when nothing is chosen, shows a dash when some permissions or
+  full access are chosen, and is checked when every permission except full access is chosen. Pressing it goes from
+  empty to full access, then to every single permission, then back to empty.
 - Opening a group never changes it. If a permission misses something it depends on, it stays that way until
   someone changes a related choice.
 

@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { EditDialog } from "../../../../components/edit-dialog";
+import { FormDrawer } from "../../../../components/form-drawer";
 import { GroupFields } from "../../../../components/group-form/group-fields";
 import type { Group } from "../../../../types/api/groups";
 import { useUpdateGroupSubmit } from "../hooks/use-update-group-submit";
 
-export function EditGroupDialog({
+export function EditGroupDrawer({
   group,
   onClose,
 }: {
@@ -14,17 +14,17 @@ export function EditGroupDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("admin.groups");
-  const { form, onSubmit } = useUpdateGroupSubmit({ group, onSaved: onClose });
+  const tCommon = useTranslations("common");
+  const submission = useUpdateGroupSubmit({ group, onSaved: onClose });
 
   return (
-    <EditDialog
+    <FormDrawer
+      {...submission}
       title={t("edit")}
-      size="xl"
-      form={form}
-      onSubmit={onSubmit}
+      submitLabel={tCommon("saveChanges")}
       onClose={onClose}
     >
       <GroupFields />
-    </EditDialog>
+    </FormDrawer>
   );
 }
