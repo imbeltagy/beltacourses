@@ -1,4 +1,9 @@
-import { Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
+import {
+  Alexandria,
+  Geist,
+  Geist_Mono,
+  Noto_Sans_Arabic,
+} from "next/font/google";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,4 +22,10 @@ const arabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
 });
 
-export const fontVariables = `${geistSans.variable} ${geistMono.variable} ${arabic.variable}`;
+// Headings, prices and the wordmark. It has its own Arabic glyphs.
+const alexandria = Alexandria({
+  variable: "--font-alexandria",
+  subsets: ["latin", "arabic"],
+});
+
+export const fontVariables = `${geistSans.variable} ${geistMono.variable} ${arabic.variable} ${alexandria.variable}`;

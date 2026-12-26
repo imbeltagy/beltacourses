@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
 import { CourseStatus, type Prisma } from '../../prisma/generated/client';
 import { COURSE_OMIT } from '../../access/course-access.types';
+import { COURSE_CARD_INCLUDE } from '../../types/catalogue.types';
 import { escapeLike } from '../../../utils/escape-like.util';
 import type { ListLearnerCoursesQueryDto } from '../../dto/request/list-learner-courses.dto';
 
@@ -65,7 +66,9 @@ export class SavedCoursesRepository {
     const [rows, total] = await this.prisma.client.$transaction([
       this.prisma.client.savedCourse.findMany({
         where,
-        include: { course: { omit: COURSE_OMIT } },
+        include: {
+          course: { omit: COURSE_OMIT, include: COURSE_CARD_INCLUDE },
+        },
         skip: (page - 1) * limit,
         take: limit,
         orderBy: [{ created_at: 'desc' }, { course_id: 'asc' }],

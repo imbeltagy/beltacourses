@@ -14,7 +14,7 @@ export function LectureView({ lecture }: { lecture: Lecture }) {
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-xl font-bold wrap-anywhere">{lecture.title}</h2>
         {lecture.is_demo && (
-          <StatusBadge variant="secondary">{t("freeDemo")}</StatusBadge>
+          <StatusBadge variant="soft-warning">{t("freeDemo")}</StatusBadge>
         )}
       </div>
       <LectureContent lecture={lecture} />

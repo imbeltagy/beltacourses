@@ -6,6 +6,7 @@ import { buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { useIsSignedIn } from "../../../../components/session";
 import { usePriceLabel } from "../../../../hooks/use-price-label";
+import { NARROW_PAGE_WIDTH } from "../../../../configs/page-width";
 import type { LearnCourse } from "../../../../types/api/learn-course";
 import {
   lecturePath,
@@ -32,27 +33,37 @@ export function VisitorLecture({
   return (
     <>
       {lecture.is_demo && (
-        <div className="bg-accent-soft flex flex-wrap items-center gap-3 px-4 py-2 text-sm sm:px-6">
-          <Play aria-hidden className="text-accent size-4 rtl:-scale-x-100" />
-          <p className="min-w-56 flex-1 wrap-anywhere">
-            {t("watchingDemo", { title: course.title })}
-          </p>
-          <Link href={href} className="hover:text-accent font-medium">
-            {t("viewCourse")}
-          </Link>
-          {price !== null && (
-            <Link href={href} className={buttonVariants({ size: "sm" })}>
-              {price === 0
-                ? t("get")
-                : t("buyFor", { price: priceLabel(price) })}
+        <div className="bg-accent-soft text-accent-soft-foreground">
+          <div
+            className={`mx-auto flex w-full flex-wrap items-center gap-x-5 gap-y-3 px-4 py-2.5 text-sm sm:px-6 ${NARROW_PAGE_WIDTH}`}
+          >
+            <Play aria-hidden className="text-accent size-4" />
+            <p className="min-w-56 flex-1 wrap-anywhere">
+              {t("watchingDemo", { title: course.title })}
+            </p>
+            <Link href={href} className="hover:text-accent font-medium">
+              {t("viewCourse")}
             </Link>
-          )}
+            {price !== null && (
+              <Link
+                href={href}
+                className={buttonVariants({
+                  size: "sm",
+                  className: "button--highlight",
+                })}
+              >
+                {price === 0
+                  ? t("get")
+                  : t("buyFor", { price: priceLabel(price) })}
+              </Link>
+            )}
+          </div>
         </div>
       )}
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6 sm:px-6">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 pt-8 pb-16 sm:px-6">
         {lecture.is_demo ? (
-          <LectureBody lectureId={lecture.id}>
-            <h1 className="text-2xl font-bold wrap-anywhere">
+          <LectureBody lectureId={lecture.id} poster={course.thumbnail.url}>
+            <h1 className="text-2xl font-bold md:text-4xl wrap-anywhere">
               {lecture.title}
             </h1>
           </LectureBody>

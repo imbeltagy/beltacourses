@@ -6,7 +6,6 @@
  */
 export * from "@heroui/react";
 
-export * from "./file-input.tsx";
 export * from "./status-badge.tsx";
 export * from "./toaster.tsx";
 export * from "./tree.ts";

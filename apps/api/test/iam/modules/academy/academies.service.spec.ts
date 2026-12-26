@@ -130,6 +130,18 @@ describe('AcademiesService', () => {
       );
       expect(outbox.deliver).toHaveBeenCalled();
     });
+
+    it('removes the logo and releases its file', async () => {
+      await service.update(academy, { logo_id: null }, 'user-1');
+
+      expect(claims.image).not.toHaveBeenCalled();
+      expect(repository.update).toHaveBeenCalledWith(
+        'academy-1',
+        { logo_id: null, logo_url: null },
+        [{ name: 'files.released', payload: { file_ids: ['old-logo'] } }],
+      );
+      expect(outbox.deliver).toHaveBeenCalled();
+    });
   });
 
   it('pages the public academies and finds one', async () => {

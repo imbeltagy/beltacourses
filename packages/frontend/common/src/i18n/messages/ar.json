@@ -55,7 +55,6 @@
     "name": "الاسم",
     "fullName": "الاسم الكامل",
     "bio": "نبذة تعريفية",
-    "authImageAlt": "خلفية تسجيل الدخول",
     "cancel": "إلغاء",
     "confirmDelete": "نعم، احذف",
     "loading": "جارٍ التحميل…",
@@ -66,7 +65,8 @@
     "tryAgain": "إعادة المحاولة",
     "back": "رجوع",
     "continue": "متابعة",
-    "saveChanges": "حفظ التغييرات"
+    "saveChanges": "حفظ التغييرات",
+    "avatarOptional": "الصورة الشخصية (اختياري)"
   },
   "validation": {
     "invalidEmail": "البريد الإلكتروني غير صالح",
@@ -333,7 +333,6 @@
       "name": "اسم الأكاديمية",
       "description": "الوصف (اختياري)",
       "logo": "الشعار (اختياري)",
-      "logoReplaceHint": "اختيار ملف يستبدل الشعار الحالي.",
       "create": "إنشاء الأكاديمية"
     },
     "roles": {
@@ -574,8 +573,9 @@
       "form": {
         "description": "الوصف",
         "permissions": "الصلاحيات",
-        "permissionsHint": "اختيار صلاحية يختار أيضًا ما تعتمد عليه، وإزالتها تزيل أيضًا ما يعتمد عليها.",
-        "create": "إنشاء المجموعة"
+        "permissionsHint": "اختيار صلاحية يختار أيضًا ما تعتمد عليه. الوصول الكامل (*) يحل محل باقي صلاحيات المورد.",
+        "create": "إنشاء المجموعة",
+        "toggleResource": "إظهار أو إخفاء صلاحيات {resource}"
       },
       "edit": "تعديل المجموعة"
     },
@@ -862,7 +862,6 @@
     "gender": "الجنس",
     "dateOfBirth": "تاريخ الميلاد",
     "avatar": "الصورة الشخصية",
-    "avatarReplaceHint": "اختيار ملف يستبدل الصورة الحالية.",
     "title": "الملف الشخصي",
     "description": "{email} · انضم في {joined}",
     "edit": "تعديل الملف الشخصي",
@@ -1039,10 +1038,7 @@
       "leaveBody": "ستفقد ما أدخلته للدورة الجديدة."
     },
     "upload": {
-      "dropImage": "أفلت صورة هنا أو اختر ملفًا",
-      "imageHint": "PNG أو JPG أو WebP أو GIF حتى 5 ميجابايت",
       "dropVideo": "أفلت فيديو هنا أو اختر ملفًا",
-      "imageRules": "اختر صورة PNG أو JPG أو WebP أو GIF حتى 5 ميجابايت",
       "videoRules": "اختر ملف MP4 حتى 5 جيجابايت",
       "uploading": "جارٍ الرفع…",
       "uploaded": "{size}، تم الرفع",
@@ -1053,7 +1049,6 @@
       "progress": "{loaded} من {total}، {percent}",
       "keepWriting": "يمكنك متابعة الكتابة أثناء رفع الفيديو.",
       "notUploaded": "لم يتم رفع {name}",
-      "currentImage": "الصورة الحالية",
       "currentVideo": "الفيديو الحالي",
       "startAgain": "ابدأ من جديد",
       "pause": "إيقاف مؤقت",
@@ -1202,8 +1197,6 @@
     }
   },
   "catalogue": {
-    "view": "عرض",
-    "viewNamed": "عرض {title}",
     "teacherAt": "{teacher} في {academy}",
     "coursesCount": "{count, plural, zero {لا دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}",
     "publishedCount": "{count, plural, zero {لا دورات منشورة} one {دورة منشورة واحدة} two {دورتان منشورتان} few {# دورات منشورة} many {# دورة منشورة} other {# دورة منشورة}}",
@@ -1229,7 +1222,6 @@
     "introVideo": "الفيديو التعريفي",
     "lectureFacts": "{lectures, plural, one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} other {# محاضرة}}{videos, plural, =0 {} other {، منها # بالفيديو}}",
     "hasDemo": "محاضرة مجانية للتجربة أولًا",
-    "viewProfile": "عرض الملف",
     "viewProfileNamed": "عرض ملف {name}",
     "failed": {
       "title": "تعذّر تحميل الصفحة",
@@ -1254,15 +1246,25 @@
     "completedOf": "{done, number} من {total, number}",
     "done": "مكتملة",
     "locked": "مقفلة",
-    "upNext": "التالية"
+    "upNext": "التالية",
+    "cardFacts": "{count, plural, zero {لا محاضرات} one {محاضرة واحدة} two {محاضرتان} few {# محاضرات} many {# محاضرة} other {# محاضرة}}{demo, select, true {، معاينة مجانية} other {}}"
   },
   "home": {
     "title": "تعلّم من معلمين مستقلين وأكاديميات",
     "intro": "اشترِ الدورة مرة واحدة وتابع محاضراتها بالسرعة التي تناسبك.",
-    "browse": "تصفّح الدورات",
     "newest": "أحدث الدورات",
     "seeMore": "عرض المزيد",
-    "empty": "لا توجد دورات بعد."
+    "empty": "لا توجد دورات بعد.",
+    "orBrowse": "أو تصفّح",
+    "payOnceTitle": "ادفع مرة واحدة",
+    "payOnceBody": "تشتري الدورة نفسها، بلا اشتراك.",
+    "tryTitle": "جرّب قبل أن تشتري",
+    "tryBody": "في كثير من الدورات محاضرة مجانية للتجربة.",
+    "keepTitle": "يبقى وصولك",
+    "keepBody": "تبقى محاضراتك متاحة لك بعد إغلاق الدورة.",
+    "teachTitle": "علّم ما تتقنه",
+    "teachBody": "أنشئ دورتك وحدّد سعرها وانشرها بنفسك، أو اكتب لأكاديمية.",
+    "startTeaching": "ابدأ التدريس"
   },
   "search": {
     "open": "بحث",
@@ -1289,7 +1291,8 @@
     "apply": "تطبيق",
     "reset": "استعادة",
     "clear": "مسح",
-    "coursesOnly": "تصفية السعر والتاريخ للدورات فقط، لذا المعلمون والأكاديميات غير متاحين."
+    "coursesOnly": "تصفية السعر والتاريخ للدورات فقط، لذا المعلمون والأكاديميات غير متاحين.",
+    "description": "تعلّم من معلمين مستقلين وأكاديميات."
   },
   "learning": {
     "buy": "اشترِ هذه الدورة",
@@ -1313,7 +1316,6 @@
     "continue": "تابع",
     "review": "مراجعة",
     "continueLearning": "تابع التعلّم",
-    "continueNamed": "تابع: {title}",
     "actionNamed": "{action}: {title}",
     "boughtOn": "اشتُريت في {date}",
     "viewPurchase": "عرض عملية الشراء",
@@ -1430,5 +1432,16 @@
     "noPurchasedBody": "ستظهر هنا الدورات التي تشتريها أو تحصل عليها مجاناً.",
     "noSavedTitle": "لا توجد دورات محفوظة",
     "noSavedBody": "اضغط على القلب في أي دورة لتبقى هنا."
+  },
+  "footer": {
+    "navigation": "روابط أسفل الصفحة",
+    "tagline": "تعلّم من معلمين مستقلين وأكاديميات"
+  },
+  "imageInput": {
+    "placeholder": "أفلت صورة هنا أو اضغط للاختيار",
+    "hint": "PNG أو JPG أو WebP أو GIF حتى 5 ميجابايت",
+    "rules": "اختر صورة PNG أو JPG أو WebP أو GIF حتى 5 ميجابايت",
+    "uploading": "جارٍ الرفع…",
+    "clear": "إزالة الصورة: {label}"
   }
 }

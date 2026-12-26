@@ -34,7 +34,7 @@ src/
 │   ├── index.tsx        the page — a server component, re-exported by the app
 │   ├── components/      markup used by this page only
 │   └── hooks/           this page's state and submit handlers
-├── layout/<name>/       page shells (auth-layout, main-layout, app-header, dashboard-layout, ...) plus
+├── layout/<name>/       page shells (auth-layout, main-layout, app-header, app-footer, dashboard-layout, ...) plus
 │                        auth-provider, auth-guard and email-confirmation-gate
 ├── api/actions/<area>/  plain browser functions over ApiClient, one file per function
 ├── api/actions/utils/   steps that several actions share (register-and-login)
@@ -45,19 +45,24 @@ src/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps,
-│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page,
+│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page, `form-drawer` holds a long one,
 │                        `data-table` is a table whose header stays for errors and empty lists,
+│                        `table-card` puts the filters, the table and the pagination in one card,
 │                        `details-drawer` shows one row beside its list, `more-menu` holds the actions without a button,
 │                        `table-date-range` keeps two days in the URL,
 │                        `image-field` and `video-field` upload on pick (`video-field/upload/` sends a video in
 │                        parts with Uppy, without React), `unsaved-changes` asks before leaving
 ├── utils/               localize-error, action-error, has-permission, decode-reset-token,
 │                        safe-redirect-path, with-query, ...
-└── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-owner-label,
+└── hooks/               use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-byline, use-guest-paths, use-owner-label,
                          use-author-label, use-student-label, use-status-actions,
                          use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated,
                          use-send-reset-link, use-send-confirmation-email
 ```
+
+`components/page-wrapper` is the `main` of a page. Client pages use `align="center"`; the default keeps the title at the
+start, for the dashboard. A client page with its own `main` takes `CLIENT_PAGE` from `configs/page-width`, or at least
+`flex-1`, so the footer stays at the bottom.
 
 ### The page triad
 

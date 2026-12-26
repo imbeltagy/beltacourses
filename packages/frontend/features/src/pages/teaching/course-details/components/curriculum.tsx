@@ -107,7 +107,7 @@ export function Curriculum({
         </div>
       ) : (
         <div className="grid items-start gap-6 md:grid-cols-[18rem_minmax(0,1fr)]">
-          <div className="rounded-2xl border p-3">
+          <div className="bg-card rounded-2xl border p-3">
             <Outline
               modules={modules}
               selected={selected}

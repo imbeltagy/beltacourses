@@ -240,7 +240,8 @@ to show in this order:
   `hasAllPermissions`.
 - `GET /groups/permissions` returns each catalog entry as `{ permission, depends_on }`. `depends_on` only
   helps the group form; `POST` and `PATCH /groups` do not enforce it. The form follows it through all levels
-  (`components/group-form/permission-dependencies.ts`). `resource:*` has no dependencies, so it stands alone.
+  (`components/group-form/permission-selection.ts`). `resource:*` and the single permissions of a resource replace
+  each other, and `resource:*` satisfies every dependency on that resource.
 - The admin's user page saves the group and the profile from one dialog, with two requests. The group goes first,
   because only a super admin may change it: when it is refused, nothing is saved. A part that did not change is not sent.
   Everyone else sees the group on the page, but not in the dialog.

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Paginated } from '@repo/backend/pagination';
 import type { ListLearnerCoursesQueryDto } from '../../dto/request/list-learner-courses.dto';
 import type { OwnedCourseRow } from '../../types/learning.types';
+import { toCourseCard } from '../../utils/course-card.util';
 import { CourseNamesService } from '../course/course-names.service';
 import { ProgressService } from '../progress/progress.service';
 import { OwnedCoursesRepository } from './owned-courses.repository';
@@ -33,7 +34,7 @@ export class OwnedCoursesService {
       data: items.map((course) => {
         const { percent, next_lecture } = progressIn(course.id);
         return {
-          ...course,
+          ...toCourseCard(course),
           ...namesOf(course),
           progress_percent: percent,
           next_lecture,

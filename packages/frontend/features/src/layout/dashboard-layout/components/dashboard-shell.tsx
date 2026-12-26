@@ -55,7 +55,7 @@ export function DashboardShell({
     <>
       {/* Hides the `calc(100% - rail)` arithmetic when a page holds a wide table. */}
       <div
-        className="overflow-x-hidden"
+        className="bg-secondary overflow-x-hidden"
         style={
           {
             "--rail-w": `${railWidth}px`,
@@ -65,14 +65,14 @@ export function DashboardShell({
       >
         <header
           className={cn(
-            "bg-background/70 fixed top-0 end-0 z-20 flex h-(--header-h) items-center gap-2 px-4 backdrop-blur-[10px] sm:px-6",
+            "bg-secondary/70 fixed top-0 end-0 z-20 flex h-(--header-h) items-center gap-2 px-4 backdrop-blur-[10px] sm:px-6",
             "w-full min-[900px]:w-[calc(100%-var(--rail-w))]",
           )}
         >
           <Button
             variant="outline"
             isIconOnly
-            className="rounded-full min-[900px]:hidden"
+            className="min-[900px]:hidden"
             aria-label={t("open")}
             aria-expanded={drawerOpen}
             onPress={() => setDrawerOpen(true)}
@@ -101,7 +101,7 @@ export function DashboardShell({
           onPress={toggleNavbar}
           aria-label={navbarType === "full" ? t("collapse") : t("expand")}
           aria-expanded={navbarType === "full"}
-          className="bg-background fixed top-[60px] start-(--rail-w) z-40 hidden size-7 min-h-0 min-w-0 -translate-x-1/2 -translate-y-1/2 rounded-full rtl:translate-x-1/2 min-[900px]:flex"
+          className="fixed top-[60px] start-(--rail-w) z-40 hidden size-7 min-h-0 min-w-0 -translate-x-1/2 -translate-y-1/2 rounded-full rtl:translate-x-1/2 min-[900px]:flex"
         >
           <ChevronRight
             className={cn(
@@ -121,10 +121,13 @@ export function DashboardShell({
             >
               <Drawer.Dialog aria-label={t("navigation")} className="p-0">
                 {/* pt-10 clears the close button, which sits over the top corner. */}
-                <Drawer.CloseTrigger aria-label={tCommon("close")} />
+                <Drawer.CloseTrigger
+                  aria-label={tCommon("close")}
+                  className="text-brand-foreground hover:bg-brand-foreground/10 bg-transparent [--focus:var(--highlight)]"
+                />
                 <Navbar
                   variant="full"
-                  className="pt-10 shadow-none"
+                  className="pt-10"
                   onNavigate={() => setDrawerOpen(false)}
                 />
               </Drawer.Dialog>

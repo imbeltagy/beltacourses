@@ -55,7 +55,6 @@
     "name": "Name",
     "fullName": "Full Name",
     "bio": "Bio",
-    "authImageAlt": "Auth Background",
     "cancel": "Cancel",
     "confirmDelete": "Yes, delete",
     "loading": "Loading…",
@@ -66,7 +65,8 @@
     "tryAgain": "Try again",
     "back": "Back",
     "continue": "Continue",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "avatarOptional": "Avatar (optional)"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -333,7 +333,6 @@
       "name": "Academy name",
       "description": "Description (optional)",
       "logo": "Logo (optional)",
-      "logoReplaceHint": "Choosing a file replaces the current logo.",
       "create": "Create academy"
     },
     "roles": {
@@ -574,8 +573,9 @@
       "form": {
         "description": "Description",
         "permissions": "Permissions",
-        "permissionsHint": "Choosing a permission also chooses what it depends on. Removing one also removes what depends on it.",
-        "create": "Create group"
+        "permissionsHint": "Choosing a permission also chooses what it depends on. Full access (*) replaces the other permissions of a resource.",
+        "create": "Create group",
+        "toggleResource": "Show or hide the permissions of {resource}"
       },
       "edit": "Edit group"
     },
@@ -862,7 +862,6 @@
     "gender": "Gender",
     "dateOfBirth": "Date of birth",
     "avatar": "Avatar",
-    "avatarReplaceHint": "Choosing a file replaces the current avatar.",
     "title": "Profile",
     "description": "{email} · Joined {joined}",
     "edit": "Edit profile",
@@ -1039,10 +1038,7 @@
       "leaveBody": "What you entered for the new course will be lost."
     },
     "upload": {
-      "dropImage": "Drop an image here or choose a file",
-      "imageHint": "PNG, JPG, WebP or GIF, up to 5 MB",
       "dropVideo": "Drop a video here or choose a file",
-      "imageRules": "Choose a PNG, JPG, WebP or GIF image, up to 5 MB",
       "videoRules": "Choose an MP4 file, up to 5 GB",
       "uploading": "Uploading…",
       "uploaded": "{size}, uploaded",
@@ -1053,7 +1049,6 @@
       "progress": "{loaded} of {total}, {percent}",
       "keepWriting": "You can keep writing while the video uploads.",
       "notUploaded": "{name} was not uploaded",
-      "currentImage": "Current image",
       "currentVideo": "Current video",
       "startAgain": "Start again",
       "pause": "Pause",
@@ -1202,8 +1197,6 @@
     }
   },
   "catalogue": {
-    "view": "View",
-    "viewNamed": "View {title}",
     "teacherAt": "{teacher} at {academy}",
     "coursesCount": "{count, plural, one {# course} other {# courses}}",
     "publishedCount": "{count, plural, one {# published course} other {# published courses}}",
@@ -1229,7 +1222,6 @@
     "introVideo": "Intro video",
     "lectureFacts": "{lectures, plural, one {# lecture} other {# lectures}}{videos, plural, =0 {} other {, # with video}}",
     "hasDemo": "Free demo lecture to try first",
-    "viewProfile": "View profile",
     "viewProfileNamed": "View the profile of {name}",
     "failed": {
       "title": "We couldn't load this page",
@@ -1254,15 +1246,25 @@
     "completedOf": "{done, number} of {total, number}",
     "done": "Completed",
     "locked": "Locked",
-    "upNext": "Up next"
+    "upNext": "Up next",
+    "cardFacts": "{count, plural, one {# lecture} other {# lectures}}{demo, select, true {, free demo} other {}}"
   },
   "home": {
     "title": "Learn from independent teachers and academies",
     "intro": "Buy a course once and follow its lectures at your own pace.",
-    "browse": "Browse courses",
     "newest": "Newest courses",
     "seeMore": "See more",
-    "empty": "No courses yet."
+    "empty": "No courses yet.",
+    "orBrowse": "Or browse",
+    "payOnceTitle": "Pay once",
+    "payOnceBody": "Buy the course, not a subscription.",
+    "tryTitle": "Try before you buy",
+    "tryBody": "Many courses open with a free demo lecture.",
+    "keepTitle": "Keep your access",
+    "keepBody": "Your lectures stay after the course closes.",
+    "teachTitle": "Teach what you know",
+    "teachBody": "Build your course, set a price and publish it yourself. Or write for an academy.",
+    "startTeaching": "Start teaching"
   },
   "search": {
     "open": "Search",
@@ -1289,7 +1291,8 @@
     "apply": "Apply",
     "reset": "Reset",
     "clear": "Clear",
-    "coursesOnly": "Price and date filters apply only to courses, so teachers and academies are off."
+    "coursesOnly": "Price and date filters apply only to courses, so teachers and academies are off.",
+    "description": "Learn from independent teachers and academies."
   },
   "learning": {
     "buy": "Buy this course",
@@ -1313,7 +1316,6 @@
     "continue": "Continue",
     "review": "Review",
     "continueLearning": "Continue learning",
-    "continueNamed": "Continue: {title}",
     "actionNamed": "{action}: {title}",
     "boughtOn": "Bought on {date}",
     "viewPurchase": "View purchase",
@@ -1430,5 +1432,16 @@
     "noPurchasedBody": "The courses you buy or get for free will show here.",
     "noSavedTitle": "No saved courses",
     "noSavedBody": "Press the heart on a course to keep it here."
+  },
+  "footer": {
+    "navigation": "Footer",
+    "tagline": "Learn from independent teachers and academies"
+  },
+  "imageInput": {
+    "placeholder": "Drop an image here or click to browse",
+    "hint": "PNG, JPG, WebP or GIF, up to 5 MB",
+    "rules": "Choose a PNG, JPG, WebP or GIF image, up to 5 MB",
+    "uploading": "Uploading…",
+    "clear": "Remove the image: {label}"
   }
 }

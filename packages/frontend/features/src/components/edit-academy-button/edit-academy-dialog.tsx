@@ -26,7 +26,7 @@ export function EditAcademyDialog({
       onSubmit={onSubmit}
       onClose={onClose}
     >
-      <AcademyFields logoHint={t("form.logoReplaceHint")} />
+      <AcademyFields />
     </EditDialog>
   );
 }

@@ -1,5 +1,6 @@
 import type { useTranslations } from "next-intl";
 import * as yup from "yup";
+import type { SavedImage } from "@repo/frontend/components/form/image-input";
 import { BIO_LENGTH } from "../configs/bio";
 import { NAME_LENGTH } from "../configs/name";
 import type { Gender, UpdateUserInput, User } from "../types/api/users";
@@ -19,7 +20,7 @@ export const buildProfileFields = (t: T) => ({
   bio: yup.string().max(BIO_LENGTH.max, t("bioMax", BIO_LENGTH)).default(""),
   gender: yup.string().default(NO_GENDER),
   date_of_birth: yup.string().default(""),
-  avatar: yup.mixed<File>().optional(),
+  avatar: yup.mixed<File | SavedImage>().nullable().default(null),
 });
 
 type ProfileInputs = {
@@ -27,7 +28,7 @@ type ProfileInputs = {
   bio: string;
   gender: string;
   date_of_birth: string;
-  avatar?: File;
+  avatar: File | SavedImage | null;
 };
 
 export const toProfileInputs = (user?: User): ProfileInputs => ({
@@ -36,7 +37,7 @@ export const toProfileInputs = (user?: User): ProfileInputs => ({
   gender: user?.gender ?? NO_GENDER,
   // The API sends an ISO timestamp; the date picker wants `YYYY-MM-DD`.
   date_of_birth: user?.date_of_birth?.slice(0, 10) ?? "",
-  avatar: undefined,
+  avatar: user?.avatar ?? null,
 });
 
 export const toProfileUpdate = ({

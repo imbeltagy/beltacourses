@@ -3,19 +3,18 @@
 import { useId, useMemo } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import { Checkbox, Label } from "@repo/frontend/ui";
+import { cn } from "@repo/frontend/utils";
 import type { PermissionCatalog } from "../../types/api/groups";
+import { PermissionResource } from "./permission-resource";
 import {
+  cycleResource,
   deselectPermission,
+  resourceState,
   selectPermission,
   toPermissionDependencies,
-} from "./permission-dependencies";
+} from "./permission-selection";
 
-/**
- * One section per catalog resource, one checkbox per permission. The form
- * value is the flat list of selected permission strings, which is what the API
- * takes.
- */
+/** The form value is the flat list of selected permissions, which is what the API takes. */
 export function PermissionPicker({
   name,
   catalog,
@@ -36,62 +35,52 @@ export function PermissionPicker({
       control={control}
       name={name}
       render={({ field: { value, onChange }, fieldState: { error } }) => {
-        const selected: string[] = value ?? [];
-        const toggle = (permission: string, checked: boolean) =>
-          onChange(
-            checked
-              ? selectPermission(selected, permission, dependencies)
-              : deselectPermission(selected, permission, dependencies),
-          );
+        const selected: string[] = value;
 
         return (
-          <fieldset className="flex flex-col gap-3" aria-describedby={hintId}>
+          <fieldset aria-describedby={hintId}>
             <legend
-              className={
-                error
-                  ? "mb-1 text-sm font-medium text-danger"
-                  : "mb-1 text-sm font-medium text-muted"
-              }
+              className={cn("text-sm font-medium", error && "text-danger")}
             >
               {t("permissions")}
             </legend>
-            <p id={hintId} className="text-muted text-sm">
+            <p id={hintId} className="text-muted mt-1 text-sm">
               {t("permissionsHint")}
             </p>
             {error?.message && (
-              <p className="text-sm text-danger">{error.message}</p>
+              <p className="text-danger mt-1 text-sm">{error.message}</p>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              {Object.entries(catalog).map(([resource, actions]) => (
-                <div key={resource} className="rounded-md border p-3">
-                  <div className="mb-2 text-sm font-semibold capitalize">
-                    {resource.toLowerCase()}
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    {Object.entries(actions).map(([action, { permission }]) => (
-                      <Checkbox
-                        key={permission}
-                        isSelected={selected.includes(permission)}
-                        onChange={(checked) => toggle(permission, checked)}
-                      >
-                        <Checkbox.Content>
-                          <Checkbox.Control>
-                            <Checkbox.Indicator />
-                          </Checkbox.Control>
-                          <Label
-                            dir="ltr"
-                            className="cursor-pointer font-mono text-xs font-normal"
-                            title={action}
-                          >
-                            {permission}
-                          </Label>
-                        </Checkbox.Content>
-                      </Checkbox>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            <div className="mt-2 divide-y border-y">
+              {Object.entries(catalog).map(([resource, actions]) => {
+                const permissions = Object.values(actions).map(
+                  ({ permission }) => permission,
+                );
+
+                return (
+                  <PermissionResource
+                    key={resource}
+                    name={resource.toLowerCase()}
+                    permissions={permissions}
+                    selected={selected}
+                    state={resourceState(selected, permissions)}
+                    onCycle={() =>
+                      onChange(
+                        cycleResource(selected, permissions, dependencies),
+                      )
+                    }
+                    onToggle={(permission, isSelected) =>
+                      onChange(
+                        (isSelected ? selectPermission : deselectPermission)(
+                          selected,
+                          permission,
+                          dependencies,
+                        ),
+                      )
+                    }
+                  />
+                );
+              })}
             </div>
           </fieldset>
         );

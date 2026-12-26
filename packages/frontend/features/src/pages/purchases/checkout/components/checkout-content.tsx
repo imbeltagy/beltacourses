@@ -12,10 +12,12 @@ import { CheckoutResult } from "./checkout-result";
 
 export function CheckoutContent({ id }: { id: string | undefined }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-8">
-      <RequireConfirmedEmail area="learning">
-        {id ? <Found id={id} /> : <Missing />}
-      </RequireConfirmedEmail>
+    <main className="bg-secondary flex-1 px-4 py-10 md:py-16">
+      <div className="mx-auto flex max-w-md flex-col gap-6">
+        <RequireConfirmedEmail area="learning">
+          {id ? <Found id={id} /> : <Missing />}
+        </RequireConfirmedEmail>
+      </div>
     </main>
   );
 }

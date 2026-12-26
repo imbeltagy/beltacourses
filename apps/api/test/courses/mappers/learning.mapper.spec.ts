@@ -26,6 +26,8 @@ describe('LearningMapper', () => {
       ...courseRow(),
       author: null,
       academy: null,
+      lecture_count: 3,
+      has_free_demo: false,
       progress_percent: 50,
       next_lecture: { id: 'lecture-2', title: 'Two' },
     } as unknown as OwnedCourseRow;
@@ -37,6 +39,8 @@ describe('LearningMapper', () => {
 
     expect(data[0]).toMatchObject({
       thumbnail: { id: 'thumbnail-1' },
+      lecture_count: 3,
+      has_free_demo: false,
       progress_percent: 50,
       next_lecture: { id: 'lecture-2', title: 'Two' },
     });

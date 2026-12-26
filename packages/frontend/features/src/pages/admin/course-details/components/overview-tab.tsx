@@ -45,7 +45,7 @@ export function OverviewTab({ course }: { course: CourseDetails }) {
             className="aspect-video w-48 shrink-0 self-start rounded-xl object-cover"
           />
           <p className="min-w-0 wrap-anywhere whitespace-pre-line">
-            {course.description}
+            <bdi>{course.description}</bdi>
           </p>
         </div>
         <dl className="border-separator mt-4 flex flex-wrap gap-x-12 gap-y-4 border-t pt-4">

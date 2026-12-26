@@ -60,10 +60,16 @@ export function OpenLecture({
   return (
     <>
       {progress?.percent === 100 && <Finished />}
-      <LectureBody lectureId={lecture.id} onEnded={() => setHasEnded(true)}>
+      <LectureBody
+        lectureId={lecture.id}
+        poster={course.thumbnail.url}
+        onEnded={() => setHasEnded(true)}
+      >
         <div>
-          <h1 className="text-2xl font-bold wrap-anywhere">{lecture.title}</h1>
-          <p className="text-muted text-sm">
+          <h1 className="text-2xl font-bold md:text-4xl wrap-anywhere">
+            {lecture.title}
+          </h1>
+          <p className="text-muted mt-2 text-sm">
             {t("place", {
               module: lecture.moduleNumber,
               number: lecture.number,
@@ -142,7 +148,7 @@ function Finished() {
   const t = useTranslations("learning");
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border p-4">
+    <div className="flex flex-wrap items-center gap-3 bg-highlight-soft rounded-2xl p-4">
       <PartyPopper aria-hidden className="text-accent size-6" />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t("finishedTitle")}</p>

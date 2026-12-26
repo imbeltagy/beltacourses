@@ -18,6 +18,7 @@ export const buildAccountSchema = (t: T) =>
       .required(t("passwordRequired"))
       .min(PASSWORD_LENGTH.min, t("passwordMin", PASSWORD_LENGTH))
       .max(PASSWORD_LENGTH.max, t("passwordMax", PASSWORD_LENGTH)),
+    avatar: yup.mixed<File>().nullable().default(null),
   });
 
 export type AccountInputs = yup.InferType<

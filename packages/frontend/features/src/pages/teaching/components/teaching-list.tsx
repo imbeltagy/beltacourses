@@ -9,6 +9,7 @@ import { useGetCurrentUser } from "../../../api/hooks/users/get-current-user-hoo
 import { CourseFilters } from "../../../components/course-list/course-filters";
 import { CoursesTable } from "../../../components/course-table";
 import { NewCourseLink } from "../../../components/new-course-link";
+import { TableCard } from "../../../components/table-card";
 import { TableEmpty } from "../../../components/table-empty";
 import { TableFilter } from "../../../components/table-filter";
 import { TablePagination } from "../../../components/table-pagination";
@@ -44,18 +45,20 @@ export function TeachingList({ query }: { query: ListCoursesQuery }) {
   }
 
   return (
-    <>
-      <CourseFilters>
-        {academies.length > 0 && (
-          <TableFilter
-            name="academy_id"
-            label={t("list.filterByOwner")}
-            allLabel={t("list.allOwners")}
-            options={academies.map(({ id, name }) => ({ id, label: name }))}
-          />
-        )}
-      </CourseFilters>
-
+    <TableCard
+      filters={
+        <CourseFilters>
+          {academies.length > 0 && (
+            <TableFilter
+              name="academy_id"
+              label={t("list.filterByOwner")}
+              allLabel={t("list.allOwners")}
+              options={academies.map(({ id, name }) => ({ id, label: name }))}
+            />
+          )}
+        </CourseFilters>
+      }
+    >
       {data.data.length > 0 ? (
         <CoursesTable
           courses={data.data}
@@ -73,6 +76,6 @@ export function TeachingList({ query }: { query: ListCoursesQuery }) {
         limit={data.meta.limit}
         total={data.meta.total}
       />
-    </>
+    </TableCard>
   );
 }

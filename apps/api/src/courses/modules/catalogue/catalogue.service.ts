@@ -13,6 +13,7 @@ import type {
   PublicTeacher,
   PublicTeachers,
 } from '../../types/catalogue.types';
+import { toCourseCard } from '../../utils/course-card.util';
 import { CourseNamesService } from '../course/course-names.service';
 import { CatalogueRepository } from './catalogue.repository';
 
@@ -32,7 +33,10 @@ export class CatalogueService {
     const { items, total } = await this.catalogueRepository.findCourses(query);
     const namesOf = await this.names.loadFor(items);
     return {
-      data: items.map((course) => ({ ...course, ...namesOf(course) })),
+      data: items.map((course) => ({
+        ...toCourseCard(course),
+        ...namesOf(course),
+      })),
       meta: { total, page: query.page, limit: query.limit },
     };
   }
@@ -41,7 +45,7 @@ export class CatalogueService {
     const course = await this.catalogueRepository.findCourse(id);
     if (!course) throw new AppException(ErrorCode.COURSE_NOT_FOUND);
     const namesOf = await this.names.loadFor([course]);
-    return { ...course, ...namesOf(course) };
+    return { ...toCourseCard(course), ...namesOf(course) };
   }
 
   async listTeachers(query: ListCatalogueQueryDto): Promise<PublicTeachers> {

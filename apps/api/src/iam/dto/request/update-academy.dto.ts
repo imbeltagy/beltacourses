@@ -44,10 +44,11 @@ export class UpdateAcademyDto {
 
   @ApiPropertyOptional({
     format: 'uuid',
+    nullable: true,
     description:
-      'A new logo: an image you uploaded to the upload service, not used yet.',
+      'A new logo: an image you uploaded to the upload service, not used yet. `null` removes it.',
   })
   @IsOptional()
   @IsUUID()
-  logo_id?: string;
+  logo_id?: string | null;
 }

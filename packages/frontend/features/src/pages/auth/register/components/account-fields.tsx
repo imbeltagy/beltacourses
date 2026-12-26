@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { RHFImageInput } from "@repo/frontend/components/form/rhf-image-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 
 export function AccountFields({
@@ -16,6 +17,7 @@ export function AccountFields({
 
   return (
     <>
+      <RHFImageInput name="avatar" label={t("avatarOptional")} />
       <RHFInput
         name="name"
         label={t("fullName")}

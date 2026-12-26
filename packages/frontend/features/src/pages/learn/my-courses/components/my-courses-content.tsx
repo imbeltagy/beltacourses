@@ -7,7 +7,6 @@ import { useGetSavedCourseIds } from "../../../../api/hooks/learning/get-saved-c
 import { useGetCurrentUser } from "../../../../api/hooks/users/get-current-user-hook";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { RequireConfirmedEmail } from "../../../../components/require-confirmed-email";
-import { NARROW_PAGE_WIDTH } from "../../../../configs/page-width";
 import { useQueryState } from "../../../../hooks/use-query-state";
 import { PurchasedTab } from "./purchased-tab";
 import { SavedTab } from "./saved-tab";
@@ -19,7 +18,7 @@ export function MyCoursesContent({ tab }: { tab: Tab }) {
 
   return (
     <PageWrapper
-      className={NARROW_PAGE_WIDTH}
+      align="center"
       title={t("title")}
       description={t("description")}
     >
@@ -48,17 +47,21 @@ function CourseTabs({ tab }: { tab: Tab }) {
         setQuery({ tab: key === "saved" ? "saved" : undefined })
       }
     >
-      <Tabs.ListContainer className="w-fit max-w-full">
+      <Tabs.ListContainer className="bg-secondary mx-auto w-fit max-w-full">
         <Tabs.List aria-label={t("title")} className="w-fit">
           {tabs.map(({ id, label }) => (
-            <Tabs.Tab key={id} id={id} className="whitespace-nowrap">
+            <Tabs.Tab
+              key={id}
+              id={id}
+              className="data-[selected=true]:text-primary-foreground h-10 px-5 whitespace-nowrap"
+            >
               {label}
-              <Tabs.Indicator />
+              <Tabs.Indicator className="bg-primary" />
             </Tabs.Tab>
           ))}
         </Tabs.List>
       </Tabs.ListContainer>
-      <Tabs.Panel id="purchased" className="px-0 pt-4">
+      <Tabs.Panel id="purchased" className="px-0 pt-2">
         {/* Saving needs no confirmed email, but what was bought does. */}
         {user?.confirmed === false ? (
           <RequireConfirmedEmail area="learning">{null}</RequireConfirmedEmail>
@@ -66,7 +69,7 @@ function CourseTabs({ tab }: { tab: Tab }) {
           <PurchasedTab list={owned} />
         )}
       </Tabs.Panel>
-      <Tabs.Panel id="saved" className="px-0 pt-4">
+      <Tabs.Panel id="saved" className="px-0 pt-2">
         <SavedTab savedIds={savedIds} />
       </Tabs.Panel>
     </Tabs>

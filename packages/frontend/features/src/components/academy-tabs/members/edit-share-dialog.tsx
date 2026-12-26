@@ -29,7 +29,6 @@ export function EditShareDialog({
   return (
     <EditDialog
       title={t("shareTitle", { name: member.user.name })}
-      size="lg"
       form={form}
       onSubmit={onSubmit}
       onClose={onClose}

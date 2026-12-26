@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 import { AcademyFields } from "../../../../components/academy-form/academy-fields";
+import { FORM_CARD } from "../../../../configs/page-width";
 import { useCreateAcademySubmit } from "../hooks/use-create-academy-submit";
 
 export function AcademyCreateForm() {
@@ -14,14 +15,12 @@ export function AcademyCreateForm() {
     <Form
       onSubmit={onSubmit}
       methods={form}
-      className="flex max-w-2xl flex-col gap-4"
+      className={`flex flex-col gap-6 ${FORM_CARD}`}
     >
       <AcademyFields />
-      <div>
-        <Button type="submit" isPending={isPending}>
-          {t("create")}
-        </Button>
-      </div>
+      <Button type="submit" className="self-end" isPending={isPending}>
+        {t("create")}
+      </Button>
     </Form>
   );
 }

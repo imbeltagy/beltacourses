@@ -18,8 +18,8 @@ page or app does, so a library swap stays a one-package change.
 
 Custom components, in `src/ui/`:
 
-- `FileInput` — native file input styled with HeroUI field tokens.
-- `StatusBadge` — pill label (`default | secondary | destructive | outline | soft-warning | soft-danger`) over `Chip`.
+- `StatusBadge` — small label over `Chip`: `default` (good, green tint), `soft-warning` (waiting, honey),
+  `secondary` (neutral), `soft-danger`, `destructive`, `outline`.
   Not HeroUI's `Badge`, which is an anchored dot or count.
 - `Select` — custom, generic over options: `options`, `identifier`, `onSelect`,
   `renderListItem`, `renderLabel`, `multiple`, `keepListShown`. It shadows HeroUI's own
@@ -42,25 +42,44 @@ Add a component HeroUI lacks as `src/ui/<name>.tsx`, with one line in
 A `password` field from `FormInput` or `RHFInput` always has its own show/hide button.
 `Form` shows the form's `root` error in an alert above the fields, and a new submit clears it. Every API error of
 a form goes there with `form.setError("root", { message })`; a toast is for errors outside a form.
+For an image use `RHFImageInput`: a square that takes a drop or a click, shows the image and clears it. Its value is a `File`, the
+saved image, or `null`. `ImageInput` is the same square without a form.
 For a date use `RHFDatePicker`, never `type="date"`: its form value is a `YYYY-MM-DD` string. Two days in one field, outside a form, are
 `components/date-range-picker`.
 
 ## Theme
 
 `src/styles/theme.css` maps HeroUI's tokens (`--accent`, `--danger`, `--surface`,
-`--field-*`, ...) onto the brand palette; `--primary` (`#653899`) is the source of
+`--field-*`, ...) onto the brand palette; `--primary` is the source of
 `--accent`. Each app imports `@heroui/styles` and then this file from `globals.css`.
+
+To change the look, edit one place:
+
+- **Colours:** the `:root` (light) and `.dark` blocks. Each token is also a Tailwind colour, such as `bg-brand`,
+  `text-brand-muted`, `bg-highlight`, `bg-highlight-soft`, `bg-primary-tint` and `bg-secondary`. Emails cannot
+  read them: copy a change to `packages/frontend/emails/src/theme.ts`.
+- **Shape:** `--control-radius` (buttons, inputs), `--chip-radius` and `--card-radius`. The classes are
+  `rounded-control`, and `rounded-2xl` for a card.
+- **Icons:** `--icon-stroke` sets the line width of every icon. They are all from `lucide-react`.
+- **Fonts:** `src/fonts`. `h1` to `h3` use the heading font on their own; use `font-heading` for a price.
+- **Logo colours:** the `--logo-*` variables. Its shape is in `src/components/logo`: `Logo`, and `LogoMark`
+  without the name. Use `tone="brand"` on `bg-brand`, and set the size with a font size class. The favicons and
+  `apps/files/assets/logo` are images of the same logo, so make them again after a change.
+
+`bg-brand` also makes the focus ring honey; reset it with `[--focus:var(--ring)]` on a white card inside one.
+
+A honey button is `<Button className="button--highlight">`.
 
 ## Layout
 
 - `src/ui/` — `index.ts` re-exports HeroUI and the custom components
-  (`file-input`, `status-badge`, `toaster`), imported as `@repo/frontend/ui`.
+  (`status-badge`, `toaster`), imported as `@repo/frontend/ui`.
 - Everything else is a directory `<path>/<name>/index.tsx`, reachable through one
   export pattern (`"./*": "./src/*/index.tsx"`), so `@repo/frontend/<path>/<name>`
   resolves to `src/<path>/<name>/index.tsx`:
   - `src/components/<path>` — shared composite components (form helpers under
     `form/`, `logo`, `container`), imported as `@repo/frontend/components/<path>`.
-  - `src/fonts` — shared Geist font setup, imported as `@repo/frontend/fonts`.
+  - `src/fonts` — shared font setup (Geist, Noto Sans Arabic, Alexandria), imported as `@repo/frontend/fonts`.
   - `src/theme/<name>` — `app-theme` (theme provider + toaster), imported as
     `@repo/frontend/theme/<name>`.
   - `src/utils` — the `cn()` helper, imported as `@repo/frontend/utils`.

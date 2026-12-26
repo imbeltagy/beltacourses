@@ -36,9 +36,9 @@ export function CourseRow<TCourse extends { id: string }>({
   const total = data?.meta.total ?? 0;
 
   return (
-    <section className="mt-8">
-      <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">
+    <section className="mt-12">
+      <div className="mb-4 flex min-h-9 items-center justify-between gap-3">
+        <h2 className="text-2xl font-semibold">
           {title}
           {total > 0 && (
             <span className="text-muted ms-2 text-sm font-normal">
@@ -64,7 +64,7 @@ export function CourseRow<TCourse extends { id: string }>({
         )
       ) : data.data.length > 0 ? (
         // Below `lg` the row scrolls sideways instead of wrapping.
-        <ul className="flex gap-4 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
+        <ul className="flex gap-6 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">
           {data.data.map((course) => (
             <li key={course.id} className="w-64 shrink-0 lg:w-auto">
               {renderCard(course)}

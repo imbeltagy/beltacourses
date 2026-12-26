@@ -15,8 +15,8 @@ export function HeaderNavLink({
       href={href}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "text-sm font-medium",
-        isActive ? "text-accent font-semibold" : "hover:text-accent",
+        "text-sm font-medium whitespace-nowrap max-sm:text-xs",
+        isActive ? "text-accent" : "hover:text-accent",
       )}
     >
       {children}

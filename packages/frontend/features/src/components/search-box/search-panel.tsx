@@ -5,8 +5,8 @@ import { BookOpen } from "lucide-react";
 import Image from "next/image";
 import { Avatar, Spinner } from "@repo/frontend/ui";
 import { cn } from "@repo/frontend/utils";
-import { initials } from "../../../utils/initials";
-import type { Suggestion, Suggestions } from "../hooks/use-suggestions";
+import { initials } from "../../utils/initials";
+import type { Suggestion, Suggestions } from "./use-suggestions";
 
 export function SearchPanel({
   listId,
@@ -46,7 +46,6 @@ export function SearchPanel({
       onPointerDown={(event) => event.preventDefault()}
       className={cn(
         "bg-overlay absolute inset-x-0 top-full z-40 mt-2 max-h-[70svh] overflow-y-auto rounded-2xl border p-2 shadow-lg",
-        "sm:start-auto sm:end-0 sm:w-96",
         !isOpen && "hidden",
       )}
     >
@@ -89,7 +88,7 @@ export function SearchPanel({
           id={optionId(isLoading ? 0 : count)}
           isActive={active === (isLoading ? 0 : count)}
           onPick={() => onPick(moreHref)}
-          className="mt-2 justify-center rounded-full border font-medium"
+          className="mt-2 justify-center rounded-control border font-medium"
         >
           {t("showMore")}
         </Option>

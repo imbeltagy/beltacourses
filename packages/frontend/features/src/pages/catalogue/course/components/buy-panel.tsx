@@ -29,7 +29,10 @@ export function BuyPanel({
   ) : (
     <Link
       href={withQuery("/login", { redirect_to: `/courses/${course.id}` })}
-      className={buttonVariants({ fullWidth: true })}
+      className={buttonVariants({
+        fullWidth: true,
+        className: "button--highlight",
+      })}
     >
       <BuyLabel course={course} />
     </Link>
@@ -87,7 +90,10 @@ function SignedInBuy({
         <>
           <Link
             href={`/purchases/${pending.id}/checkout`}
-            className={buttonVariants({ fullWidth: true })}
+            className={buttonVariants({
+              fullWidth: true,
+              className: "button--highlight",
+            })}
           >
             {t("continuePayment")}
           </Link>
@@ -98,6 +104,7 @@ function SignedInBuy({
       ) : (
         <Button
           fullWidth
+          className="button--highlight"
           isDisabled={pendingQuery.isPending || isUserPending}
           isPending={isPending}
           onPress={() => void press(undefined)}

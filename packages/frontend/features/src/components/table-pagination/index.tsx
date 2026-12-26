@@ -28,7 +28,7 @@ export function TablePagination({
   }, [page, pageCount, setQuery]);
 
   return (
-    <Pagination className="flex-wrap gap-3 pt-4">
+    <Pagination className="flex-wrap gap-3 border-t p-4">
       <Pagination.Summary>
         <span aria-live="polite">
           {total === 0 ? t("noResults") : t("showing", { first, last, total })}

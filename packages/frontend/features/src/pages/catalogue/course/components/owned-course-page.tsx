@@ -17,9 +17,8 @@ import { errorCode } from "../../../../utils/action-error";
 import { lecturePath, placedLectures } from "../../../../utils/course-lectures";
 import { localizeError } from "../../../../utils/localize-error";
 import { withQuery } from "../../../../utils/with-query";
-import { CourseCrumbs } from "./course-crumbs";
+import { CourseLayout } from "./course-layout";
 import { CourseOutline } from "./course-outline";
-import { CourseOwner } from "./course-owner";
 import { ManageCourse } from "./manage-course";
 
 /** The course for someone who has it: the owner with their progress, or its writer. */
@@ -39,31 +38,10 @@ export function OwnedCoursePage({
   const isProgressLoading = viewer?.owned && !progress && !code;
 
   return (
-    <>
-      <CourseCrumbs title={course.title} />
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-6">
-          <div>
-            <h1 className="text-3xl font-bold wrap-anywhere">{course.title}</h1>
-            <p className="text-muted mt-2 wrap-anywhere">
-              {course.description}
-            </p>
-          </div>
-          {code && (
-            <ErrorAlert message={localizeError(tErrors, code, "getCourse")} />
-          )}
-          {isProgressLoading ? (
-            <Skeleton className="h-64 w-full" />
-          ) : (
-            <CourseOutline
-              courseId={course.id}
-              modules={course.modules}
-              progress={progress}
-            />
-          )}
-          <CourseOwner course={course} />
-        </div>
-        <aside className="order-first flex flex-col gap-3 rounded-2xl border p-4 lg:order-none">
+    <CourseLayout
+      course={course}
+      aside={
+        <div className="flex flex-col gap-3 p-5 xl:p-6">
           {!viewer?.owned ? (
             <ManageCourse courseId={course.id} />
           ) : progress ? (
@@ -75,9 +53,22 @@ export function OwnedCoursePage({
           ) : (
             isProgressLoading && <Skeleton className="h-32 w-full" />
           )}
-        </aside>
-      </div>
-    </>
+        </div>
+      }
+    >
+      {code && (
+        <ErrorAlert message={localizeError(tErrors, code, "getCourse")} />
+      )}
+      {isProgressLoading ? (
+        <Skeleton className="h-64 w-full" />
+      ) : (
+        <CourseOutline
+          courseId={course.id}
+          modules={course.modules}
+          progress={progress}
+        />
+      )}
+    </CourseLayout>
   );
 }
 
@@ -97,7 +88,9 @@ function ProgressSummary({
 
   return (
     <>
-      <p className="text-xl font-bold">{t("percent", { percent })}</p>
+      <p className="font-heading text-xl font-bold">
+        {t("percent", { percent })}
+      </p>
       <CourseProgressBar percent={percent} label={t("progress")} />
       {next_lecture && (
         <p className="text-muted text-sm wrap-anywhere">

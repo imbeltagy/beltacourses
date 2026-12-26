@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useListCatalogueAcademies } from "../../../api/hooks/catalogue/list-catalogue-academies-hook";
-import { useListCatalogueCourses } from "../../../api/hooks/catalogue/list-catalogue-courses-hook";
-import { useListCatalogueTeachers } from "../../../api/hooks/catalogue/list-catalogue-teachers-hook";
-import { useByline } from "../../../hooks/use-byline";
-import { usePriceLabel } from "../../../hooks/use-price-label";
-import type { SearchType } from "../../../utils/search-query";
+import { useListCatalogueAcademies } from "../../api/hooks/catalogue/list-catalogue-academies-hook";
+import { useListCatalogueCourses } from "../../api/hooks/catalogue/list-catalogue-courses-hook";
+import { useListCatalogueTeachers } from "../../api/hooks/catalogue/list-catalogue-teachers-hook";
+import { useByline } from "../../hooks/use-byline";
+import { usePriceLabel } from "../../hooks/use-price-label";
+import type { SearchType } from "../../utils/search-query";
 
 const SUGGESTION_COUNT = 3;
 

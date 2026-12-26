@@ -2,7 +2,7 @@ import type { CourseNamesService } from '../../../../src/courses/modules/course/
 import type { OwnedCoursesRepository } from '../../../../src/courses/modules/owned/owned-courses.repository';
 import { OwnedCoursesService } from '../../../../src/courses/modules/owned/owned-courses.service';
 import type { ProgressService } from '../../../../src/courses/modules/progress/progress.service';
-import { courseRow } from '../../../helpers/rows';
+import { courseCardRow, courseRow } from '../../../helpers/rows';
 
 describe('OwnedCoursesService', () => {
   const repository = { findMany: jest.fn(), isOwned: jest.fn() };
@@ -22,12 +22,24 @@ describe('OwnedCoursesService', () => {
   );
 
   it('lists the courses with the progress and the next lecture', async () => {
-    repository.findMany.mockResolvedValue({ items: [courseRow()], total: 1 });
+    repository.findMany.mockResolvedValue({
+      items: [courseCardRow()],
+      total: 1,
+    });
 
     await expect(
       service.list('user-1', { page: 1, limit: 20 }),
     ).resolves.toEqual({
-      data: [{ ...courseRow(), ...names, progress_percent: 50, next_lecture }],
+      data: [
+        {
+          ...courseRow(),
+          ...names,
+          lecture_count: 3,
+          has_free_demo: true,
+          progress_percent: 50,
+          next_lecture,
+        },
+      ],
       meta: { total: 1, page: 1, limit: 20 },
     });
     expect(progress.findMany).toHaveBeenCalledWith('user-1', ['course-1']);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { NARROW_PAGE_WIDTH } from "../../../configs/page-width";
+import { PageWrapper } from "../../../components/page-wrapper";
 import type {
   CourseSearchQuery,
   SearchQuery,
@@ -24,7 +24,6 @@ export function SearchContent({
   today: string;
 }) {
   const t = useTranslations("search");
-  const isCoursesOnly = state.types.join() === "courses";
   const search: SearchQuery = { search: state.q || undefined };
   const courses: CourseSearchQuery = {
     ...search,
@@ -41,25 +40,28 @@ export function SearchContent({
   const [only, ...others] = state.types;
   const title = state.q
     ? t("resultsFor", { query: state.q })
-    : isCoursesOnly
-      ? t("courses")
+    : only && others.length === 0
+      ? t(only)
       : t("title");
 
   return (
-    <main className={`mx-auto w-full px-4 py-8 sm:px-6 ${NARROW_PAGE_WIDTH}`}>
-      <h1 className="mb-6 text-3xl font-bold wrap-anywhere">{title}</h1>
-      <div className="flex flex-col gap-8 md:flex-row md:items-start">
+    <PageWrapper
+      align="center"
+      title={title}
+      description={state.q ? undefined : t("description")}
+    >
+      <div className="flex flex-col gap-8">
         {/* A new applied state starts the form again, also on "back". */}
         <SearchFilters
           key={JSON.stringify(state)}
           state={state}
           today={today}
         />
-        <div className="min-w-0 flex-1">
+        <div>
           {only && others.length === 0 ? (
             results[only]
           ) : (
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-12">
               {state.types.map((type) => (
                 <SearchSection key={type} type={type} state={state} />
               ))}
@@ -67,6 +69,6 @@ export function SearchContent({
           )}
         </div>
       </div>
-    </main>
+    </PageWrapper>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { RHFFileInput } from "@repo/frontend/components/form/rhf-file-input";
+import { RHFImageInput } from "@repo/frontend/components/form/rhf-image-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { AuthForm } from "../../../../components/auth-form";
@@ -23,7 +23,7 @@ export function RegisterAcademy({
     useRegisterAcademySubmit({ redirectTo });
   const backToRoleChoice = useBackToRoleChoice(redirectTo);
 
-  // Both steps stay mounted: a file input cannot be given its file back.
+  // Both steps stay mounted, so a step can take the focus as soon as it shows.
   return (
     <>
       <div hidden={step !== "account"}>
@@ -58,17 +58,13 @@ export function RegisterAcademy({
           onBack={backToAccount}
         >
           <AuthForm {...academy} submitLabel={t("academy.submit")}>
+            <RHFImageInput name="academy_logo" label={tForm("logo")} />
             <RHFInput name="academy_name" label={tForm("name")} type="text" />
             <RHFInput
               name="academy_description"
               label={tForm("description")}
               multiline
               rows={4}
-            />
-            <RHFFileInput
-              name="academy_logo"
-              label={tForm("logo")}
-              accept="image/*"
             />
           </AuthForm>
         </RegisterCard>

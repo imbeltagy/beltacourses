@@ -7,15 +7,15 @@ import {
   type UseFormReturn,
 } from "react-hook-form";
 import { useTranslations } from "next-intl";
-import { Button, Modal } from "@repo/frontend/ui";
+import { Modal } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 import { Dialog } from "../dialog";
+import { FormActions } from "../form-actions";
 
 /** A dialog around an edit form. Its children are the fields. */
 export function EditDialog<TFieldValues extends FieldValues>({
   title,
   description,
-  size = "lg",
   submitLabel,
   submitVariant = "primary",
   isUploading = false,
@@ -26,7 +26,6 @@ export function EditDialog<TFieldValues extends FieldValues>({
 }: {
   title: string;
   description?: string;
-  size?: "lg" | "xl";
   /** Defaults to "Save changes". */
   submitLabel?: string;
   submitVariant?: "primary" | "danger";
@@ -45,7 +44,7 @@ export function EditDialog<TFieldValues extends FieldValues>({
     <Dialog
       title={title}
       description={description}
-      size={size}
+      size="lg"
       isOpen
       isPending={isSubmitting}
       onClose={onClose}
@@ -61,18 +60,14 @@ export function EditDialog<TFieldValues extends FieldValues>({
         </Form>
       </Modal.Body>
       <Modal.Footer className="flex-wrap">
-        <Button variant="tertiary" isDisabled={isSubmitting} onPress={onClose}>
-          {t("cancel")}
-        </Button>
-        <Button
-          type="submit"
-          form={formId}
+        <FormActions
+          formId={formId}
+          submitLabel={submitLabel ?? t("saveChanges")}
+          submitVariant={submitVariant}
           isPending={isSubmitting}
-          variant={submitVariant}
           isDisabled={!isDirty || isUploading}
-        >
-          {submitLabel ?? t("saveChanges")}
-        </Button>
+          onCancel={onClose}
+        />
       </Modal.Footer>
     </Dialog>
   );

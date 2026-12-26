@@ -22,6 +22,7 @@ At sign-up a person chooses one of three options: **student**, **teacher** or **
 - **Academy** has two steps: the account, then the academy with all its fields (022). An email that is
   already used is reported at the end of the first step, and the person is told to log in instead. Nothing
   is saved until the last step. The new account's main role is academy moderator.
+- Every sign-up form has an optional image for the person, above the name, email and password.
 - A person can also register from an academy invitation (035). The email and role are then fixed by the
   invitation.
 
@@ -40,7 +41,8 @@ Everyone logs in the same way, whatever their role.
 
 - Everyone in the client app has a profile page with their name, email, role, joining date, bio, gender and date of
   birth. It is read-only, and "Edit profile" opens the form in a dialog. The email cannot be changed.
-- Staff see a user and a permission group the same way: read-only, with an edit dialog. The dialog of an admin's
+- Staff see a user and a permission group the same way: read-only, with an edit dialog for a user and a side
+  panel for a group. The dialog of an admin's
   account also holds the permission group.
 
 ### First password

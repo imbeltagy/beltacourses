@@ -8,6 +8,7 @@ import { errorCode } from "../../utils/action-error";
 import { localizeError } from "../../utils/localize-error";
 import { AuthCard } from "../auth-card";
 import { GoHomeLink } from "../go-home-link";
+import { CLIENT_PAGE } from "../../configs/page-width";
 import { IconBox } from "../icon-box";
 import { RequestFailed } from "../request-failed";
 
@@ -23,7 +24,7 @@ const NOT_FOUND: ApiErrorCode[] = [
   "FORBIDDEN",
 ];
 
-/** The loading, missing and failed states of a public page. */
+/** The loading, missing and failed states of a public page. Each is a whole `main`, and so is what `children` returns. */
 export function PublicResult<T>({
   kind,
   query: { data, error, errorUpdateCount, isFetching, refetch },
@@ -48,10 +49,16 @@ export function PublicResult<T>({
   }
   if (data !== undefined) return children(data);
   // A retry clears the error, but not this count.
-  if (errorUpdateCount === 0) return <Skeleton className="h-64 w-full" />;
+  if (errorUpdateCount === 0) {
+    return (
+      <main className={CLIENT_PAGE}>
+        <Skeleton className="h-64 w-full" />
+      </main>
+    );
+  }
 
   return (
-    <div className="flex justify-center py-6">
+    <main className={`flex justify-center ${CLIENT_PAGE}`}>
       <RequestFailed
         title={t("title")}
         subtitle={t("subtitle")}
@@ -59,7 +66,7 @@ export function PublicResult<T>({
         retry={() => void refetch()}
         isRetrying={isFetching}
       />
-    </div>
+    </main>
   );
 }
 
@@ -67,7 +74,7 @@ export function NotPublic({ kind }: { kind: Kind }) {
   const t = useTranslations(`catalogue.notFound.${kind}`);
 
   return (
-    <div className="flex justify-center py-6">
+    <main className={`flex justify-center ${CLIENT_PAGE}`}>
       <AuthCard
         icon={
           <IconBox>
@@ -79,6 +86,6 @@ export function NotPublic({ kind }: { kind: Kind }) {
       >
         <GoHomeLink />
       </AuthCard>
-    </div>
+    </main>
   );
 }

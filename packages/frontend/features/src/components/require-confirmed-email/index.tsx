@@ -18,7 +18,7 @@ export function RequireConfirmedEmail({
 }) {
   const { data: user, isPending } = useGetCurrentUser();
 
-  if (isPending) return <Skeleton className="h-64 w-full max-w-2xl" />;
+  if (isPending) return <Skeleton className="mx-auto h-64 w-full max-w-2xl" />;
   if (user?.confirmed === false) {
     return <ConfirmEmailFirst email={user.email} area={area} />;
   }

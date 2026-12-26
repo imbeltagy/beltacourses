@@ -5,16 +5,11 @@ import { useLearnCourse } from "../../../../api/hooks/learning/use-learn-course"
 import { NotPublic, PublicResult } from "../../../../components/public-result";
 import type { CourseViewer } from "../../../../types/api/learning";
 import { useIsSignedIn } from "../../../../components/session";
-import { NARROW_PAGE_WIDTH } from "../../../../configs/page-width";
 import { CoursePage } from "./course-page";
 import { OwnedCoursePage } from "./owned-course-page";
 
 export function CourseContent({ id }: { id: string | undefined }) {
-  return (
-    <main className={`mx-auto w-full px-4 py-8 sm:px-6 ${NARROW_PAGE_WIDTH}`}>
-      {id ? <Found id={id} /> : <NotPublic kind="course" />}
-    </main>
-  );
+  return id ? <Found id={id} /> : <NotPublic kind="course" />;
 }
 
 function Found({ id }: { id: string }) {

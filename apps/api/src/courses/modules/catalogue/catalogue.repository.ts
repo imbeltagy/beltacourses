@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { CoursesPrismaService } from '../../prisma/courses-prisma.service';
 import { CourseStatus, type Prisma } from '../../prisma/generated/client';
-import {
-  COURSE_OMIT,
-  type CourseSummary,
-} from '../../access/course-access.types';
+import { COURSE_OMIT } from '../../access/course-access.types';
 import { toDayRange } from '../../../utils/day-range.util';
 import { escapeLike } from '../../../utils/escape-like.util';
 import type { ListCatalogueCoursesQueryDto } from '../../dto/request/list-catalogue-courses.dto';
+import {
+  COURSE_CARD_INCLUDE,
+  type CourseCardRow,
+  type WithCardFacts,
+} from '../../types/catalogue.types';
 import {
   OUTLINE_INCLUDE,
   type CourseWithOutline,
@@ -25,12 +27,13 @@ export class CatalogueRepository {
 
   async findCourses(
     query: ListCatalogueCoursesQueryDto,
-  ): Promise<{ items: CourseSummary[]; total: number }> {
+  ): Promise<{ items: CourseCardRow[]; total: number }> {
     const where = whereCourses(query);
     const [items, total] = await this.prisma.client.$transaction([
       this.prisma.client.course.findMany({
         where,
         omit: COURSE_OMIT,
+        include: COURSE_CARD_INCLUDE,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
         orderBy: [{ published_at: 'desc' }, { id: 'desc' }],
@@ -40,10 +43,10 @@ export class CatalogueRepository {
     return { items, total };
   }
 
-  findCourse(id: string): Promise<CourseWithOutline | null> {
+  findCourse(id: string): Promise<(CourseWithOutline & WithCardFacts) | null> {
     return this.prisma.client.course.findFirst({
       where: { id, ...PUBLISHED },
-      include: OUTLINE_INCLUDE,
+      include: { ...OUTLINE_INCLUDE, ...COURSE_CARD_INCLUDE },
     });
   }
 

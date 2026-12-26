@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { buttonVariants } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { PageWrapper } from "../../../components/page-wrapper";
+import { TableCard } from "../../../components/table-card";
 import { TableSearch } from "../../../components/table-search";
 import { ROLES } from "../../../types/api/users";
 import {
@@ -43,20 +44,24 @@ export default async function UsersPage({
         </Link>
       }
     >
-      <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center">
-        <TableSearch
-          placeholder={t("searchPlaceholder")}
-          label={t("searchLabel")}
+      <TableCard
+        filters={
+          <>
+            <TableSearch
+              placeholder={t("searchPlaceholder")}
+              label={t("searchLabel")}
+            />
+            <RoleFilter />
+            <AcademyFilter academyId={academyId} />
+          </>
+        }
+      >
+        <UsersList
+          {...parseListState(params)}
+          role={role}
+          academyId={academyId}
         />
-        <RoleFilter />
-        <AcademyFilter academyId={academyId} />
-      </div>
-
-      <UsersList
-        {...parseListState(params)}
-        role={role}
-        academyId={academyId}
-      />
+      </TableCard>
     </PageWrapper>
   );
 }

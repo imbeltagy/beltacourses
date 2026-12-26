@@ -27,13 +27,13 @@ export function CourseSummary({
   const lectures = course.modules.flatMap((module) => module.lectures);
 
   return (
-    <aside className="order-first flex flex-col gap-4 rounded-2xl border p-4 lg:order-none">
+    <>
       {course.has_intro_video ? (
         <VideoPlayer
           getSource={getIntroVideo}
           title={t("introVideo")}
           poster={course.thumbnail.url}
-          className="rounded-xl"
+          className="rounded-none"
         />
       ) : (
         <Image
@@ -42,38 +42,42 @@ export function CourseSummary({
           height={216}
           src={course.thumbnail.url}
           alt=""
-          className="aspect-video w-full rounded-xl object-cover"
+          className="aspect-video w-full object-cover"
         />
       )}
-      <p className="text-3xl font-bold">{priceLabel(course.price_cents)}</p>
-      {viewer?.can_watch ? (
-        <ManageCourse courseId={course.id} />
-      ) : (
-        <BuyPanel
-          course={course}
-          wasRefunded={viewer?.purchase?.status === "refunded"}
-        />
-      )}
-      <SaveButton course={course} />
-      <ul className="text-muted border-separator flex flex-col gap-2 border-t pt-4 text-sm">
-        <li className="flex items-center gap-2">
-          <Video aria-hidden className="size-4 shrink-0" />
-          {t("lectureFacts", {
-            lectures: lectures.length,
-            videos: lectures.filter((lecture) => lecture.has_video).length,
-          })}
-        </li>
-        {lectures.some((lecture) => lecture.is_demo) && (
-          <li className="flex items-center gap-2">
-            <Play aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
-            {t("hasDemo")}
-          </li>
+      <div className="flex flex-col gap-3 p-5 xl:p-6">
+        <p className="font-heading text-4xl font-bold">
+          {priceLabel(course.price_cents)}
+        </p>
+        {viewer?.can_watch ? (
+          <ManageCourse courseId={course.id} />
+        ) : (
+          <BuyPanel
+            course={course}
+            wasRefunded={viewer?.purchase?.status === "refunded"}
+          />
         )}
-        <li className="flex items-center gap-2">
-          <Clock aria-hidden className="size-4 shrink-0" />
-          {t("keptAfterClose")}
-        </li>
-      </ul>
-    </aside>
+        <SaveButton course={course} />
+        <ul className="mt-2 flex flex-col gap-3 text-sm [&_svg]:text-muted">
+          <li className="flex items-center gap-2">
+            <Video aria-hidden className="size-4 shrink-0" />
+            {t("lectureFacts", {
+              lectures: lectures.length,
+              videos: lectures.filter((lecture) => lecture.has_video).length,
+            })}
+          </li>
+          {lectures.some((lecture) => lecture.is_demo) && (
+            <li className="flex items-center gap-2">
+              <Play aria-hidden className="size-4 shrink-0" />
+              {t("hasDemo")}
+            </li>
+          )}
+          <li className="flex items-center gap-2">
+            <Clock aria-hidden className="size-4 shrink-0" />
+            {t("keptAfterClose")}
+          </li>
+        </ul>
+      </div>
+    </>
   );
 }

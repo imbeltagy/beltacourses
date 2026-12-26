@@ -13,7 +13,7 @@ export function useAcademyForm() {
     defaultValues: {
       academy_name: "",
       academy_description: "",
-      academy_logo: undefined,
+      academy_logo: null,
     },
   });
 }

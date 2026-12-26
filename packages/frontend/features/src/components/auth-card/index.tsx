@@ -12,11 +12,11 @@ export function AuthCard({
   children?: React.ReactNode;
 }) {
   return (
-    <Card className="w-[400px] max-w-full gap-6 border-none p-0 shadow-none">
-      {icon}
+    <Card variant="transparent" className="w-[400px] max-w-full gap-6 p-0">
+      {icon && <div className="self-center">{icon}</div>}
 
-      <Card.Header className="gap-1 p-0">
-        <h1 className="mb-0 text-2xl font-bold wrap-anywhere md:text-4xl">
+      <Card.Header className="items-center gap-1 p-0 text-center">
+        <h1 className="mb-0 text-2xl font-bold text-balance wrap-anywhere md:text-4xl">
           {title}
         </h1>
         <p className="text-muted max-w-full wrap-anywhere">{subtitle}</p>

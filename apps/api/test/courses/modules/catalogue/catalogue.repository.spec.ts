@@ -26,6 +26,10 @@ describe('CatalogueRepository', () => {
       expect.objectContaining({
         skip: 10,
         take: 10,
+        include: {
+          _count: { select: { lectures: true } },
+          lectures: { where: { is_demo: true }, select: { id: true }, take: 1 },
+        },
         orderBy: [{ published_at: 'desc' }, { id: 'desc' }],
         where: expect.objectContaining({
           status: 'published',

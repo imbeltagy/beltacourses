@@ -9,6 +9,7 @@
     "./utils/auth-store": "./src/utils/auth-store/index.ts",
     "./utils/cookies": "./src/utils/cookies/index.ts",
     "./utils/error-notifier": "./src/utils/error-notifier/index.ts",
+    "./utils/image-file": "./src/utils/image-file/index.ts",
     "./utils/img-url": "./src/utils/img-url/index.ts",
     "./utils/leave-guard": "./src/utils/leave-guard/index.ts",
     "./*": "./src/*/index.tsx",

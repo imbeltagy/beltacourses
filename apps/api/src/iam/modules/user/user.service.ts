@@ -237,7 +237,10 @@ export class UserService {
     };
   }
 
-  /** A new `avatar_id` must be an image `callerId` uploaded and nothing uses. */
+  /**
+   * A new `avatar_id` must be an image `callerId` uploaded and nothing uses. `null`
+   * removes the avatar.
+   */
   async update(
     id: string,
     input: UpdateMyProfileDto,
@@ -253,9 +256,13 @@ export class UserService {
     const avatarId =
       input.avatar_id === existing.avatar_id ? undefined : input.avatar_id;
     const { saved, events } = await this.storage.saving(async (claims) => {
-      const avatar = avatarId
-        ? await claims.image({ userId: callerId, purpose: 'avatar' }, avatarId)
-        : undefined;
+      const avatar =
+        typeof avatarId === 'string'
+          ? await claims.image(
+              { userId: callerId, purpose: 'avatar' },
+              avatarId,
+            )
+          : avatarId;
       const fields = {
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.bio !== undefined ? { bio: input.bio } : {}),
@@ -267,11 +274,17 @@ export class UserService {
                 : null,
             }
           : {}),
-        ...(avatar ? { avatar_id: avatar.id, avatar_url: avatar.url } : {}),
+        ...(avatar !== undefined
+          ? { avatar_id: avatar?.id ?? null, avatar_url: avatar?.url ?? null }
+          : {}),
       };
-      const events = avatar
-        ? imageEvents({ linked: [avatar.id], released: [existing.avatar_id] })
-        : [];
+      const events =
+        avatar !== undefined
+          ? imageEvents({
+              linked: [avatar?.id],
+              released: [existing.avatar_id],
+            })
+          : [];
       const saved = input.role
         ? await this.usersRepository.changeRole(
             id,

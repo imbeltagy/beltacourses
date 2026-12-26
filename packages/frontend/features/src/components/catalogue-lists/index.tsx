@@ -10,10 +10,11 @@ import type {
   CourseSearchQuery,
   SearchQuery,
 } from "../../types/api/catalogue";
-import { COURSE_GRID, CourseCard } from "../course-card";
+import { CourseCard } from "../course-card";
 import { InfiniteList } from "../infinite-list";
-import { PROFILE_GRID, ProfileCard } from "../profile-card";
+import { ProfileCard } from "../profile-card";
 import { TableEmpty } from "../table-empty";
+import { CARD_GRID } from "../../configs/card-grid";
 
 export const teacherCard = ({
   id,
@@ -43,20 +44,14 @@ export const academyCard = ({
   />
 );
 
-export function CourseResults({
-  query,
-  className = COURSE_GRID,
-}: {
-  query: CourseSearchQuery;
-  className?: string;
-}) {
+export function CourseResults({ query }: { query: CourseSearchQuery }) {
   const t = useTranslations("catalogue");
 
   return (
     <InfiniteList
       list={useListAllCatalogueCourses(query)}
       renderItem={(course) => <CourseCard course={course} />}
-      className={className}
+      className={CARD_GRID}
       empty={<TableEmpty message={t("noCourses")} />}
     />
   );
@@ -69,7 +64,7 @@ export function TeacherResults({ query }: { query: SearchQuery }) {
     <InfiniteList
       list={useListAllCatalogueTeachers(query)}
       renderItem={teacherCard}
-      className={PROFILE_GRID}
+      className={CARD_GRID}
       empty={<TableEmpty message={t("noTeachers")} />}
     />
   );
@@ -82,7 +77,7 @@ export function AcademyResults({ query }: { query: SearchQuery }) {
     <InfiniteList
       list={useListAllCatalogueAcademies(query)}
       renderItem={academyCard}
-      className={PROFILE_GRID}
+      className={CARD_GRID}
       empty={<TableEmpty message={t("noAcademies")} />}
     />
   );

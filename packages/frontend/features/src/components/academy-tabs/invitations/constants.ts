@@ -6,7 +6,7 @@ export const STATUS_VARIANTS: Record<
   React.ComponentProps<typeof StatusBadge>["variant"]
 > = {
   pending: "soft-warning",
-  accepted: "secondary",
+  accepted: "default",
   declined: "outline",
   cancelled: "soft-danger",
   expired: "outline",

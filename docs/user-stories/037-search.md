@@ -17,13 +17,15 @@ results. Enter, or "Show more results", opens the search page.
 ## What is found
 
 - Courses: only published ones, by title and description.
+- The whole course card opens the course. The heart on it saves the course instead.
+- A course card shows the number of lectures, and says when one of them is a free demo.
 - Teachers and academies: only those with at least one published course, by name. An email is never searched
   or shown.
 
 ## Public pages
 
-- **Home** needs no account. It has a short introduction and the newest courses. Guests see "Log in" and "Sign
-  up" in the header.
+- **Home** needs no account. It has a short introduction with the search box, and the newest courses. Guests see "Log in" and "Sign
+  up" in the header and the footer, and an invitation to teach that opens registration as a teacher.
 - **Teacher page**: image, name, bio and published courses.
 - **Academy page**: logo, name, description, published courses, and the teachers who have one there.
 - Buying, saving and watching need an account, except demo lectures.

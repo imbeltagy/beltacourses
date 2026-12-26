@@ -12,6 +12,7 @@ export type RegisterRequest = {
   password: string;
   /** 2–100 characters, enforced by the API. */
   name: string;
+  avatar: File | null;
   role: RegisterableRole;
 };
 
@@ -20,7 +21,7 @@ export type RegisterAcademyRequest = Omit<RegisterRequest, "role"> & {
   academy_name: string;
   /** At most 1000 characters, enforced by the API. */
   academy_description?: string;
-  academy_logo?: File;
+  academy_logo: File | null;
 };
 
 /** `email` is not sent: it is only for the sign-in that follows. */

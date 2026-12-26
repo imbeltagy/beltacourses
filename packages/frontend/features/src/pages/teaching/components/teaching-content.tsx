@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useGetCurrentUser } from "../../../api/hooks/users/get-current-user-hook";
 import { NewCourseLink } from "../../../components/new-course-link";
-import { NARROW_PAGE_WIDTH } from "../../../configs/page-width";
 import { PageWrapper } from "../../../components/page-wrapper";
 import { TeachingAccess } from "../../../components/teaching-access";
 import type { ListCoursesQuery } from "../../../types/api/courses";
@@ -16,7 +15,7 @@ export function TeachingContent({ query }: { query: ListCoursesQuery }) {
 
   return (
     <PageWrapper
-      className={NARROW_PAGE_WIDTH}
+      align="center"
       title={t("title")}
       description={t("description")}
       action={

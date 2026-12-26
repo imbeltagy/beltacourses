@@ -19,12 +19,17 @@ export function useRegisterInvitationSubmit({
   const finishRegistration = useFinishRegistration();
   const form = useAccountForm({ email: invitation.email });
 
-  const submit: SubmitHandler<AccountInputs> = async ({ name, password }) => {
+  const submit: SubmitHandler<AccountInputs> = async ({
+    name,
+    password,
+    avatar,
+  }) => {
     const result = await registerInvitation({
       invitation_token: token,
       email: invitation.email,
       name,
       password,
+      avatar,
     });
 
     finishRegistration(result, {

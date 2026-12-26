@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 import { Button, Input } from "@repo/frontend/ui";
 import { useRouter } from "@repo/frontend/i18n/navigation";
 import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import { cn } from "@repo/frontend/utils";
-import { SEARCH_DEBOUNCE_MS } from "../../../configs/search";
-import { useDebouncedValue } from "../../../hooks/use-debounced-value";
-import { SEARCH_MAX_LENGTH, searchPath } from "../../../utils/search-query";
-import { useSuggestions } from "../hooks/use-suggestions";
+import { SEARCH_DEBOUNCE_MS } from "../../configs/search";
+import { useDebouncedValue } from "../../hooks/use-debounced-value";
+import { SEARCH_MAX_LENGTH, searchPath } from "../../utils/search-query";
+import { useSuggestions } from "./use-suggestions";
 import { SearchPanel } from "./search-panel";
 
 /**
@@ -20,17 +20,25 @@ import { SearchPanel } from "./search-panel";
 export function SearchBox({
   initialText,
   emptyHref,
+  submitLabel,
+  onClose,
+  className,
+  inputClassName,
 }: {
   initialText: string;
   /** Where Enter on an empty box goes, on a page that shows a text search. */
   emptyHref: string | undefined;
+  /** Shows a button with this text at the end of the box. */
+  submitLabel?: string;
+  /** Called on a pick, on Escape in an empty box and on a press outside. */
+  onClose?: () => void;
+  className?: string;
+  inputClassName?: string;
 }) {
   const t = useTranslations("search");
   const router = useRouter();
   const [text, setText] = useState(initialText);
   const [isOpen, setIsOpen] = useState(false);
-  /** Small screens show only an icon until it is pressed. */
-  const [isShown, setIsShown] = useState(false);
   const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -47,20 +55,25 @@ export function SearchBox({
   // The last option is "Show more results".
   const hrefs = [...results.map((item) => item.href), moreHref];
 
-  useEffect(() => {
-    if (isShown) input.current?.focus();
-  }, [isShown]);
-
   function close() {
     setIsOpen(false);
-    setIsShown(false);
     setActive(-1);
   }
 
-  function open(href: string) {
+  function leave() {
     close();
+    onClose?.();
+  }
+
+  function open(href: string) {
+    leave();
     input.current?.blur();
     guardLeave(() => router.push(href));
+  }
+
+  function submit() {
+    const href = query ? moreHref : emptyHref;
+    if (href) open(href);
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -79,49 +92,30 @@ export function SearchBox({
     } else if (event.key === "Enter") {
       event.preventDefault();
       const picked = isPanelOpen ? hrefs[active] : undefined;
-      const href = picked ?? (query ? moreHref : emptyHref);
-      if (href) open(href);
+      if (picked) open(picked);
+      else submit();
     } else if (event.key === "Escape") {
       event.preventDefault();
-      if (isPanelOpen) {
-        setIsOpen(false);
-        setActive(-1);
-      } else if (text) setText("");
-      else close();
+      if (isPanelOpen) close();
+      else if (text) setText("");
+      else leave();
     }
   }
 
   const optionId = (index: number) => `${listId}-${index}`;
 
   return (
-    <div
-      className="sm:relative"
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close();
-      }}
-    >
-      <Button
-        isIconOnly
-        variant="ghost"
-        className="sm:hidden"
-        aria-label={t("open")}
-        aria-expanded={isShown}
-        onPress={() => (isShown ? close() : setIsShown(true))}
-      >
-        {isShown ? <X aria-hidden /> : <Search aria-hidden />}
-      </Button>
-
+    <>
       <div
-        className={cn(
-          "bg-background relative z-40 sm:w-72 lg:w-80",
-          "max-sm:absolute max-sm:inset-x-0 max-sm:top-16 max-sm:border-b max-sm:p-2",
-          !isShown && "max-sm:hidden",
-        )}
+        className={cn("relative", isPanelOpen && "z-40", className)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) close();
+        }}
       >
         <div className="relative">
           <Search
             aria-hidden
-            className="text-muted pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2"
+            className="text-muted pointer-events-none absolute start-4 top-1/2 size-4.5 -translate-y-1/2"
           />
           <Input
             ref={input}
@@ -137,7 +131,7 @@ export function SearchBox({
             enterKeyHint="search"
             maxLength={SEARCH_MAX_LENGTH}
             placeholder={t("placeholder")}
-            className="w-full ps-9"
+            className={cn("w-full ps-11", inputClassName)}
             value={text}
             onChange={(event) => {
               setText(event.target.value);
@@ -147,6 +141,14 @@ export function SearchBox({
             onFocus={() => setIsOpen(true)}
             onKeyDown={onKeyDown}
           />
+          {submitLabel && (
+            <Button
+              className="absolute end-2 top-1/2 h-10 -translate-y-1/2 md:h-10"
+              onPress={submit}
+            >
+              {submitLabel}
+            </Button>
+          )}
         </div>
 
         <SearchPanel
@@ -164,10 +166,10 @@ export function SearchBox({
       {isPanelOpen && (
         <div
           aria-hidden
-          className="fixed inset-x-0 top-16 bottom-0 z-30 bg-black/40"
-          onPointerDown={close}
+          className="fixed inset-x-0 top-19 bottom-0 z-30 bg-black/40"
+          onPointerDown={leave}
         />
       )}
-    </div>
+    </>
   );
 }

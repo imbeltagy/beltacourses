@@ -20,7 +20,7 @@ export function FileDrop({
   return (
     <label
       className={cn(
-        "has-focus-visible:ring-focus flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed p-6 text-center text-sm has-focus-visible:ring-2",
+        "has-focus-visible:ring-focus flex cursor-pointer flex-col items-center gap-2 bg-secondary border-muted-foreground rounded-2xl border border-dashed p-6 text-center text-sm has-focus-visible:ring-2",
         isInvalid && "border-danger",
         isOver && "border-accent bg-accent/5",
       )}

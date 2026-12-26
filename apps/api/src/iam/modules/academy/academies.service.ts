@@ -72,7 +72,10 @@ export class AcademiesService {
     return this.academiesRepository.findNames(ids);
   }
 
-  /** A new `logo_id` must be an image `callerId` uploaded and nothing uses. */
+  /**
+   * A new `logo_id` must be an image `callerId` uploaded and nothing uses. `null`
+   * removes the logo.
+   */
   async update(
     academy: Academy,
     { name, description, logo_id }: UpdateAcademyDto,
@@ -81,19 +84,26 @@ export class AcademiesService {
     // A form may send back the logo it did not change.
     const logoId = logo_id === academy.logo_id ? undefined : logo_id;
     const { updated, logo } = await this.storage.saving(async (claims) => {
-      const logo = logoId
-        ? await claims.image({ userId: callerId, purpose: 'logo' }, logoId)
-        : undefined;
+      const logo =
+        typeof logoId === 'string'
+          ? await claims.image({ userId: callerId, purpose: 'logo' }, logoId)
+          : logoId;
       const updated = await this.academiesRepository.update(
         academy.id,
-        { name, description, logo_id: logo?.id, logo_url: logo?.url },
-        logo
-          ? imageEvents({ linked: [logo.id], released: [academy.logo_id] })
+        {
+          name,
+          description,
+          ...(logo !== undefined
+            ? { logo_id: logo?.id ?? null, logo_url: logo?.url ?? null }
+            : {}),
+        },
+        logo !== undefined
+          ? imageEvents({ linked: [logo?.id], released: [academy.logo_id] })
           : [],
       );
       return { updated, logo };
     });
-    if (logo) this.outbox.deliver();
+    if (logo !== undefined) this.outbox.deliver();
     return updated;
   }
 }

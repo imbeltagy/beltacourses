@@ -49,7 +49,7 @@ export function GroupsTable({ groups }: { groups: Group[] }) {
                       </Link>
                       {group.description && (
                         <div className="max-w-[32ch] truncate text-xs text-muted">
-                          {group.description}
+                          <bdi>{group.description}</bdi>
                         </div>
                       )}
                     </div>

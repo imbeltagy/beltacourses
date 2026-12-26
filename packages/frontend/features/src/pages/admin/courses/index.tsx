@@ -4,6 +4,7 @@ import { AdminCourseTable } from "../../../components/admin-course-table";
 import { CourseFilters } from "../../../components/course-list/course-filters";
 import { parseCourseListQuery } from "../../../components/course-list/parse-course-list-query";
 import { PageWrapper } from "../../../components/page-wrapper";
+import { TableCard } from "../../../components/table-card";
 import type { SearchParams } from "../../../utils/list-query";
 
 export default async function AdminCoursesPage({
@@ -19,10 +20,15 @@ export default async function AdminCoursesPage({
 
   return (
     <PageWrapper title={t("title")} description={t("description")}>
-      <CourseFilters>
-        <AcademyFilter academyId={query.academy_id} />
-      </CourseFilters>
-      <AdminCourseTable query={query} />
+      <TableCard
+        filters={
+          <CourseFilters>
+            <AcademyFilter academyId={query.academy_id} />
+          </CourseFilters>
+        }
+      >
+        <AdminCourseTable query={query} />
+      </TableCard>
     </PageWrapper>
   );
 }

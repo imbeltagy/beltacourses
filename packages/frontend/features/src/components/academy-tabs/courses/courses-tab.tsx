@@ -12,6 +12,7 @@ import { localizeError } from "../../../utils/localize-error";
 import { CourseFilters } from "../../course-list/course-filters";
 import { CoursesTable } from "../../course-table";
 import { NewCourseLink } from "../../new-course-link";
+import { TableCard } from "../../table-card";
 import { TableEmpty } from "../../table-empty";
 import { TablePagination } from "../../table-pagination";
 import { TeacherFilter } from "./teacher-filter";
@@ -34,10 +35,15 @@ export function CoursesTab({
         <h2 className="text-lg font-semibold">{t("academy.title")}</h2>
         <NewCourseLink academyId={academy.id} />
       </div>
-      <CourseFilters>
-        {canFilterByTeacher && <TeacherFilter academyId={academy.id} />}
-      </CourseFilters>
-      <CourseList academy={academy} query={query} />
+      <TableCard
+        filters={
+          <CourseFilters>
+            {canFilterByTeacher && <TeacherFilter academyId={academy.id} />}
+          </CourseFilters>
+        }
+      >
+        <CourseList academy={academy} query={query} />
+      </TableCard>
     </>
   );
 }

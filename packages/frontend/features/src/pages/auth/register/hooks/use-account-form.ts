@@ -10,6 +10,6 @@ export function useAccountForm({ email = "" } = {}) {
 
   return useForm<AccountInputs>({
     resolver: yupResolver(buildAccountSchema(t)),
-    defaultValues: { name: "", email, password: "" },
+    defaultValues: { name: "", email, password: "", avatar: null },
   });
 }

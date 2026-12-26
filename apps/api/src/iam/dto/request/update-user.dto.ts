@@ -27,12 +27,13 @@ export class UpdateUserDto {
 
   @ApiPropertyOptional({
     format: 'uuid',
+    nullable: true,
     description:
-      'A new avatar: an image you uploaded to the upload service, not used yet.',
+      'A new avatar: an image you uploaded to the upload service, not used yet. `null` removes it.',
   })
   @IsOptional()
   @IsUUID()
-  avatar_id?: string;
+  avatar_id?: string | null;
 
   @ApiPropertyOptional({ maxLength: 1000, nullable: true })
   @IsOptional()

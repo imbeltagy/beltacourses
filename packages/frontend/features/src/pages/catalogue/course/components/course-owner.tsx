@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { buttonVariants } from "@repo/frontend/ui";
+import { Avatar } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import type { LearnCourse } from "../../../../types/api/learn-course";
+import { initials } from "../../../../utils/initials";
 
 /** The teacher and the academy, each with a link to its public page. */
 export function CourseOwner({
@@ -14,16 +15,16 @@ export function CourseOwner({
   const t = useTranslations("catalogue");
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="mt-2 flex flex-wrap gap-x-8 gap-y-3">
       {author?.name && (
-        <OwnerRow
+        <Owner
           role={t("teacher")}
           name={author.name}
           href={`/teachers/${author.id}`}
         />
       )}
       {academy?.name && (
-        <OwnerRow
+        <Owner
           role={t("academy")}
           name={academy.name}
           href={`/academies/${academy.id}/public`}
@@ -33,7 +34,7 @@ export function CourseOwner({
   );
 }
 
-function OwnerRow({
+function Owner({
   role,
   name,
   href,
@@ -45,22 +46,22 @@ function OwnerRow({
   const t = useTranslations("catalogue");
 
   return (
-    <li className="flex items-center justify-between gap-3 rounded-2xl border p-4">
-      <div className="min-w-0">
-        <p className="text-muted text-xs">{role}</p>
-        <p className="font-medium wrap-anywhere">{name}</p>
+    <li className="flex min-w-0 items-center gap-3">
+      <Avatar className="size-11 shrink-0">
+        <Avatar.Fallback className="bg-highlight text-highlight-foreground text-sm">
+          {initials(name)}
+        </Avatar.Fallback>
+      </Avatar>
+      <div className="min-w-0 text-sm">
+        <Link
+          href={href}
+          aria-label={t("viewProfileNamed", { name })}
+          className="outline-focus rounded-sm font-semibold wrap-anywhere outline-offset-2 hover:underline"
+        >
+          {name}
+        </Link>
+        <p className="text-brand-muted">{role}</p>
       </div>
-      <Link
-        href={href}
-        aria-label={t("viewProfileNamed", { name })}
-        className={buttonVariants({
-          variant: "outline",
-          size: "sm",
-          className: "shrink-0",
-        })}
-      >
-        {t("viewProfile")}
-      </Link>
     </li>
   );
 }

@@ -20,7 +20,7 @@ export default async function AdminHomePage() {
       <div className="grid gap-4 sm:grid-cols-2">
         {SECTIONS.map(({ href, icon: Icon, id, body }) => (
           <Link key={href} href={href} className="group">
-            <Card className="h-full border border-transparent transition-colors hover:border-accent">
+            <Card className="h-full border shadow-none transition-colors group-focus-visible:border-accent hover:border-accent">
               <Card.Header className="flex flex-row items-center gap-3">
                 <Icon className="size-6 text-accent" aria-hidden="true" />
                 <h2 className="text-lg font-semibold">{tNav(id)}</h2>

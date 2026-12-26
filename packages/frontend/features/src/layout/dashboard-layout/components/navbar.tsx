@@ -2,10 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Logo } from "@repo/frontend/components/logo";
+import { Logo, LogoMark } from "@repo/frontend/components/logo";
 import { usePathname } from "@repo/frontend/i18n/navigation";
 import { cn } from "@repo/frontend/utils";
-import { imgUrl } from "@repo/frontend/utils/img-url";
 import { useCan } from "../../../hooks/use-can";
 import { isActive } from "../is-active";
 import { navigation, type NavItem } from "../nav-config";
@@ -40,24 +39,19 @@ export function Navbar({
     <nav
       aria-label={t("main")}
       className={cn(
-        "bg-background grid h-full grid-rows-[auto_1fr] overflow-hidden shadow-sm",
+        "bg-brand text-brand-foreground grid h-full grid-rows-[auto_1fr] overflow-hidden",
         className,
       )}
     >
-      <div className={cn("shrink-0", mini ? "p-2" : "ps-3 pe-4 pt-3 pb-4")}>
+      <div className={cn("shrink-0", mini ? "px-2 py-5" : "px-6 py-5")}>
         {mini ? (
-          <Logo
-            src={imgUrl("/assets/logo/logo-sm.png")}
-            width={37}
-            height={37}
-            className="mx-auto w-9"
-          />
+          <LogoMark tone="brand" className="flex justify-center" />
         ) : (
-          <Logo className="w-full" />
+          <Logo tone="brand" />
         )}
       </div>
 
-      <div className="overflow-y-auto pb-4 [scrollbar-gutter:stable]">
+      <div className="overflow-y-auto pb-4 [scrollbar-color:var(--brand-muted)_transparent] [scrollbar-width:thin]">
         {navigation
           // A heading without an item would be left over.
           .filter((section) => section.items.some(isShown))
@@ -66,13 +60,13 @@ export function Navbar({
               {section.heading &&
                 (mini ? (
                   <div
-                    className="text-muted-foreground py-2 text-center text-xs"
+                    className="text-brand-muted py-2 text-center text-xs"
                     aria-hidden="true"
                   >
                     •
                   </div>
                 ) : (
-                  <div className="text-muted-foreground px-4 pt-4 pb-1 text-xs font-medium tracking-wide uppercase">
+                  <div className="text-brand-muted px-6 pt-5 pb-2 text-xs font-medium">
                     {t(`headings.${section.heading}`)}
                   </div>
                 ))}
