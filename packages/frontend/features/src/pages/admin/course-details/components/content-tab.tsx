@@ -38,7 +38,7 @@ export function ContentTab({ course }: { course: CourseDetails }) {
             </h2>
             {module.description && (
               <p className="text-muted text-xs wrap-anywhere">
-                {module.description}
+                <bdi>{module.description}</bdi>
               </p>
             )}
           </div>

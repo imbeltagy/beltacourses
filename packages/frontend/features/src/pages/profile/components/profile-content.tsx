@@ -64,7 +64,9 @@ export function ProfileContent() {
     >
       <DetailsCard>
         {user.bio && (
-          <p className="mb-4 wrap-anywhere whitespace-pre-line">{user.bio}</p>
+          <p className="mb-4 wrap-anywhere whitespace-pre-line">
+            <bdi>{user.bio}</bdi>
+          </p>
         )}
         <dl className="flex flex-wrap gap-x-12 gap-y-4">
           <DetailField
