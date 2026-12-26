@@ -15,50 +15,103 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), var(--font-arabic);
-  --font-mono: var(--font-geist-mono);
-  --color-border: var(--border);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-tint-foreground: var(--primary-tint-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted: var(--brand-muted);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-soft: var(--highlight-soft);
+
+  --font-sans: var(--font-geist-sans), var(--font-arabic);
+  --font-heading: var(--font-alexandria);
+  --font-mono: var(--font-geist-mono);
+
+  /* `rounded-2xl` is a card and `rounded-3xl` a dialog. HeroUI's own scale is rounder. */
+  --radius-chip: var(--chip-radius);
+  --radius-control: var(--control-radius);
+  --radius-xl: calc(var(--card-radius) - 2px);
+  --radius-2xl: var(--card-radius);
+  --radius-3xl: calc(var(--card-radius) + 2px);
 }
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: #1c162c;
-  --card: oklch(1 0 0);
+  --control-radius: var(--radius);
+  --chip-radius: 0.375rem;
+  --card-radius: 0.875rem;
+
+  --background: #ffffff;
+  --foreground: #0e2a26;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
+  --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #653899;
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --primary: #0a6b5e;
+  --primary-foreground: #ffffff;
+  --primary-tint: #d8ede6;
+  --primary-tint-foreground: #07433b;
+  --secondary: #f2f7f5;
+  --secondary-foreground: var(--foreground);
+  --muted-foreground: #526964;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #dce6e2;
+  --input: var(--border);
+  --ring: var(--primary);
+  --brand: #07433b;
+  --brand-foreground: #ffffff;
+  --brand-muted: #d8ede6;
+  --highlight: #e3bc72;
+  --highlight-foreground: #0e2a26;
+  --highlight-soft: #f8f0df;
+
+  --logo-tile: var(--primary);
+  --logo-letter: #ffffff;
+  --logo-play: var(--highlight);
+  --logo-text: var(--foreground);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --background: #0d1715;
+  --foreground: #e6efec;
+  --card: #182724;
+  --primary: #56bba6;
+  --primary-foreground: #0b1f1b;
+  --primary-tint: #17362f;
+  --primary-tint-foreground: #bfe3d9;
+  --secondary: #14211e;
+  --muted-foreground: #9db0aa;
   --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: #263733;
+  --brand: #0c3a33;
+  --brand-foreground: #f2f7f5;
+  --brand-muted: #b5d1c9;
+  --highlight: #ddb76e;
+  --highlight-soft: #382e1a;
+
+  --logo-text: var(--foreground);
+}
+
+/* The honey tile, which `Logo` with `tone="brand"` also uses in light mode. */
+.dark,
+.logo--brand {
+  --logo-tile: var(--highlight);
+  --logo-letter: var(--brand);
+  --logo-play: var(--highlight);
+}
+
+.logo--brand {
+  --logo-text: var(--brand-foreground);
 }
 
 /* Mode-independent aliases: they point at the per-mode values above. */
@@ -71,12 +124,19 @@
   --surface-foreground: var(--card-foreground);
   --surface-secondary: var(--secondary);
   --surface-secondary-foreground: var(--secondary-foreground);
-  --surface-tertiary: var(--secondary);
-  --surface-tertiary-foreground: var(--secondary-foreground);
+  /* Skeletons, tracks and hover states, which must stay visible on `--secondary`. */
+  --surface-tertiary: var(--border);
+  --surface-tertiary-foreground: var(--foreground);
   --overlay: var(--popover);
   --overlay-foreground: var(--popover-foreground);
-  --default: var(--secondary);
-  --default-foreground: var(--secondary-foreground);
+  --default: var(--border);
+  --default-foreground: var(--foreground);
+  --accent-soft: var(--primary-tint);
+  --accent-soft-foreground: var(--primary-tint-foreground);
+  --success-soft: var(--primary-tint);
+  --success-soft-foreground: var(--primary-tint-foreground);
+  --warning-soft: var(--highlight-soft);
+  --warning-soft-foreground: var(--foreground);
   --danger: var(--destructive);
   --danger-foreground: var(--destructive-foreground);
   --separator: var(--border);
@@ -84,7 +144,7 @@
   --field-foreground: var(--foreground);
   --field-border: var(--input);
   --field-border-width: 1px;
-  --field-radius: calc(var(--radius) - 2px);
+  --field-radius: var(--control-radius);
 }
 
 :root {
@@ -95,8 +155,53 @@
   --field-background: color-mix(in oklab, var(--input) 30%, transparent);
 }
 
-/* HeroUI's radius scale rounds a 16px box into a circle, which reads as a radio button. */
+@layer base {
+  :is(h1, h2, h3) {
+    @apply font-heading;
+  }
+}
+
 @layer components {
+  /* HeroUI has no variable for these radiuses. */
+  .button,
+  .toggle-button,
+  .pagination__link,
+  .tabs__tab,
+  .tabs__indicator,
+  .list-box-item,
+  .menu-item {
+    border-radius: var(--control-radius);
+  }
+
+  .chip {
+    border-radius: var(--chip-radius);
+  }
+
+  .table-root--primary,
+  .tabs__list-container,
+  .select__popover,
+  .dropdown__popover,
+  .date-picker__popover,
+  .date-range-picker__popover {
+    border-radius: var(--card-radius);
+  }
+
+  .button--outline {
+    --button-bg: var(--card);
+  }
+
+  .button--highlight {
+    --button-bg: var(--highlight);
+    --button-bg-hover: color-mix(
+      in oklab,
+      var(--highlight) 90%,
+      var(--highlight-foreground)
+    );
+    --button-bg-pressed: var(--button-bg-hover);
+    --button-fg: var(--highlight-foreground);
+  }
+
+  /* HeroUI's radius scale rounds a 16px box into a circle, which reads as a radio button. */
   .checkbox__control,
   .checkbox__control::before {
     border-radius: 0.25rem;

@@ -16,8 +16,12 @@ const VARIANTS: Record<
     className?: string;
   }
 > = {
-  default: { color: "accent", variant: "primary" },
-  secondary: { color: "default", variant: "secondary" },
+  default: { color: "accent", variant: "soft" },
+  secondary: {
+    color: "default",
+    variant: "secondary",
+    className: "bg-secondary text-muted-foreground",
+  },
   destructive: { color: "danger", variant: "primary" },
   "soft-warning": { color: "warning", variant: "soft" },
   "soft-danger": { color: "danger", variant: "soft" },
