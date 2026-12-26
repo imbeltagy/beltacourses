@@ -8,11 +8,11 @@ import { Link } from "@repo/frontend/i18n/navigation";
 import { useListMyPurchases } from "../../../../api/hooks/purchases/list-my-purchases-hook";
 import { PageWrapper } from "../../../../components/page-wrapper";
 import { RequireConfirmedEmail } from "../../../../components/require-confirmed-email";
+import { TableCard } from "../../../../components/table-card";
 import { TableEmpty } from "../../../../components/table-empty";
 import { TableFilter } from "../../../../components/table-filter";
 import { TablePagination } from "../../../../components/table-pagination";
 import { TableSearch } from "../../../../components/table-search";
-import { NARROW_PAGE_WIDTH } from "../../../../configs/page-width";
 import { useQueryState } from "../../../../hooks/use-query-state";
 import { useRefetchAt } from "../../../../hooks/use-refetch-at";
 import {
@@ -32,7 +32,7 @@ export function PurchasesContent(props: Props) {
 
   return (
     <PageWrapper
-      className={NARROW_PAGE_WIDTH}
+      align="center"
       title={t("title")}
       description={t("description")}
     >
@@ -86,33 +86,38 @@ function Purchases({ query, openId }: Props) {
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap gap-3">
-        <TableSearch
-          label={t("searchLabel")}
-          placeholder={t("searchPlaceholder")}
+      <TableCard
+        filters={
+          <>
+            <TableSearch
+              label={t("searchLabel")}
+              placeholder={t("searchPlaceholder")}
+            />
+            <TableFilter
+              name="status"
+              label={t("filterStatus")}
+              allLabel={t("allStatuses")}
+              options={PURCHASE_STATUSES.map((status) => ({
+                id: status,
+                label: t(`status.${status}`),
+              }))}
+            />
+          </>
+        }
+      >
+        <div className={isPlaceholderData ? "opacity-60" : undefined}>
+          {data.data.length > 0 ? (
+            <PurchasesTable purchases={data.data} onOpen={open} />
+          ) : (
+            <TableEmpty message={t("noMatch")} />
+          )}
+        </div>
+        <TablePagination
+          page={data.meta.page}
+          limit={data.meta.limit}
+          total={data.meta.total}
         />
-        <TableFilter
-          name="status"
-          label={t("filterStatus")}
-          allLabel={t("allStatuses")}
-          options={PURCHASE_STATUSES.map((status) => ({
-            id: status,
-            label: t(`status.${status}`),
-          }))}
-        />
-      </div>
-      <div className={isPlaceholderData ? "opacity-60" : undefined}>
-        {data.data.length > 0 ? (
-          <PurchasesTable purchases={data.data} onOpen={open} />
-        ) : (
-          <TableEmpty message={t("noMatch")} />
-        )}
-      </div>
-      <TablePagination
-        page={data.meta.page}
-        limit={data.meta.limit}
-        total={data.meta.total}
-      />
+      </TableCard>
       {openId && <PurchaseDrawer id={openId} onClose={() => open(undefined)} />}
     </>
   );

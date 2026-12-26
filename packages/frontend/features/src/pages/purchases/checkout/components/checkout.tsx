@@ -62,7 +62,7 @@ function Review({
 
   return (
     <>
-      <h1 className="text-center text-2xl font-bold">{t("title")}</h1>
+      <h1 className="text-center text-3xl font-bold">{t("title")}</h1>
       {data && !data.success && (
         <Alert status="danger">
           <Alert.Indicator />
@@ -74,7 +74,7 @@ function Review({
           </Alert.Content>
         </Alert>
       )}
-      <section className="flex flex-col gap-3 rounded-2xl border p-4">
+      <section className="flex flex-col gap-3 bg-card rounded-2xl border p-5 sm:p-6">
         <h2 className="font-semibold">{t("order")}</h2>
         <div className="flex items-center gap-3">
           {purchase.thumbnail && (
