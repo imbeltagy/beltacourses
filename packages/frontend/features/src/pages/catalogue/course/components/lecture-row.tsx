@@ -48,13 +48,16 @@ export function LectureRow({
         <span className="sr-only">{t(state)}</span>
       )}
       {state === "current" && <StatusBadge>{t("upNext")}</StatusBadge>}
-      {!state && lecture.is_demo && <StatusBadge>{t("freeDemo")}</StatusBadge>}
-      <span className="text-muted text-xs">
+      {!state && lecture.is_demo && (
+        <StatusBadge variant="soft-warning">{t("freeDemo")}</StatusBadge>
+      )}
+      <span className="text-muted text-sm">
         {lecture.has_video ? t("video") : t("text")}
       </span>
     </>
   );
-  const row = "flex items-center gap-3 py-3 text-sm";
+  const row =
+    "text-foreground flex items-center gap-3 px-5 py-3.5 text-sm sm:ps-13";
 
   if (!canOpen) {
     return <li className={cn(row, state && "text-muted")}>{label}</li>;
@@ -64,7 +67,11 @@ export function LectureRow({
     <li>
       <Link
         href={lecturePath(courseId, lecture.id)}
-        className={cn(row, "text-foreground hover:bg-default rounded-md")}
+        className={cn(
+          row,
+          "hover:bg-secondary outline-focus -outline-offset-2",
+          !state && "text-accent",
+        )}
       >
         {label}
       </Link>

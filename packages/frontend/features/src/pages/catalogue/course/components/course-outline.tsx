@@ -28,8 +28,8 @@ export function CourseOutline({
 
   return (
     <section>
-      <h2 className="text-xl font-semibold">{t("content")}</h2>
-      <p className="text-muted mb-3 text-sm">
+      <h2 className="text-2xl font-semibold">{t("content")}</h2>
+      <p className="text-muted mt-1 mb-4 text-sm">
         {progress
           ? t("completedCounts", {
               done: done(lectures),
@@ -43,20 +43,20 @@ export function CourseOutline({
       <Accordion
         allowsMultipleExpanded
         defaultExpandedKeys={openModule ? [openModule.id] : []}
-        variant="surface"
-        className="border"
+        className="bg-card overflow-hidden rounded-2xl border"
       >
         {modules.map((module, index) => (
           <Accordion.Item key={module.id} id={module.id}>
             <Accordion.Heading>
-              <Accordion.Trigger className="gap-3 text-start">
-                <span className="min-w-0 flex-1 wrap-anywhere">
+              <Accordion.Trigger className="aria-expanded:bg-secondary gap-3 px-5 text-start">
+                <Accordion.Indicator className="ms-0 -rotate-90 data-[expanded=true]:rotate-0! rtl:rotate-90" />
+                <span className="font-heading min-w-0 flex-1 text-base font-semibold wrap-anywhere">
                   {t("moduleTitle", {
                     number: index + 1,
                     title: module.title,
                   })}
                 </span>
-                <span className="text-muted text-xs whitespace-nowrap">
+                <span className="text-muted text-sm font-normal whitespace-nowrap">
                   {progress
                     ? t("completedOf", {
                         done: done(module.lectures),
@@ -64,17 +64,16 @@ export function CourseOutline({
                       })
                     : t("lectures", { count: module.lectures.length })}
                 </span>
-                <Accordion.Indicator />
               </Accordion.Trigger>
             </Accordion.Heading>
             <Accordion.Panel>
-              <Accordion.Body>
+              <Accordion.Body className="p-0">
                 {module.description && (
-                  <p className="text-muted mb-2 text-sm wrap-anywhere">
+                  <p className="text-muted border-t px-5 py-3 text-sm wrap-anywhere">
                     {module.description}
                   </p>
                 )}
-                <ul className="divide-separator divide-y">
+                <ul className="divide-y border-t">
                   {module.lectures.map((lecture) => (
                     <LectureRow
                       key={lecture.id}
