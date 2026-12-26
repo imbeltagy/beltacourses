@@ -6,7 +6,7 @@ import {
   ACADEMY_DESCRIPTION_MAX_LENGTH,
   ACADEMY_NAME_MAX_LENGTH,
   ACADEMY_NAME_MIN_LENGTH,
-} from '../../../academies/constants/academies.constants';
+} from '../../constants/academies.constants';
 import { RegisterDto } from './register.dto';
 
 export class RegisterAcademyDto extends OmitType(RegisterDto, [

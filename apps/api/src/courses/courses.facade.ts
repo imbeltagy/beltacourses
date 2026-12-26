@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
-import { AcademiesFacade } from '../academies/academies.facade';
+import { AcademiesFacade } from '../iam/academies.facade';
 import type { CourseSummary } from '../iam/access/access.types';
 import { coursePolicy } from '../iam/access/course.policy';
 import { PERMISSIONS } from '../iam/constants/permissions.constants';

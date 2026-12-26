@@ -1,5 +1,5 @@
 import { ErrorCode } from '@repo/backend/errors';
-import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
+import type { AcademiesFacade } from '../../../../src/iam/academies.facade';
 import type { CatalogueRepository } from '../../../../src/courses/modules/catalogue/catalogue.repository';
 import { CatalogueService } from '../../../../src/courses/modules/catalogue/catalogue.service';
 import type { CourseNamesService } from '../../../../src/courses/modules/course/course-names.service';

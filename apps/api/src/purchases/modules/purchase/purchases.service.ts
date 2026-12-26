@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import type { Paginated } from '@repo/backend/pagination';
 import { CourseStatus, PurchaseStatus, type Purchase } from '@repo/db';
-import { AcademiesFacade } from '../../../academies/academies.facade';
+import { AcademiesFacade } from '../../../iam/academies.facade';
 import { CoursesFacade } from '../../../courses/courses.facade';
 import type { SaleFacts } from '../../../courses/types/learning.types';
 import { OutboxService } from '../../../events/outbox.service';

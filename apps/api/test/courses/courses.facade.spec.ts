@@ -1,6 +1,6 @@
 import { ErrorCode } from '@repo/backend/errors';
 import { AcademyRole, PurchaseStatus } from '@repo/db';
-import type { AcademiesFacade } from '../../src/academies/academies.facade';
+import type { AcademiesFacade } from '../../src/iam/academies.facade';
 import { CoursesFacade } from '../../src/courses/courses.facade';
 import type { CoursesRepository } from '../../src/courses/modules/course/courses.repository';
 import type { CourseNamesService } from '../../src/courses/modules/course/course-names.service';

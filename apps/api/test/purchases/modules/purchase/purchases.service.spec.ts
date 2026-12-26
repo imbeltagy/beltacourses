@@ -1,6 +1,6 @@
 import { AppException, ErrorCode } from '@repo/backend/errors';
 import { CourseStatus, PurchaseStatus, SellerType } from '@repo/db';
-import type { AcademiesFacade } from '../../../../src/academies/academies.facade';
+import type { AcademiesFacade } from '../../../../src/iam/academies.facade';
 import type { CoursesFacade } from '../../../../src/courses/courses.facade';
 import type { OutboxService } from '../../../../src/events/outbox.service';
 import type { IamFacade } from '../../../../src/iam/iam.facade';

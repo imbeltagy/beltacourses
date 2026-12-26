@@ -9,7 +9,7 @@ import type {
 } from '../../../iam/access/access.types';
 import { StorageFacade } from '../../../storage/storage.facade';
 import type { PlaybackUrl } from '@repo/backend/uploads-contract';
-import { AcademiesFacade } from '../../../academies/academies.facade';
+import { AcademiesFacade } from '../../../iam/academies.facade';
 import { heldCoursePermissions } from '../../../iam/access/course.policy';
 import { PurchasesFacade } from '../../../purchases/purchases.facade';
 import type { RequestUser } from '../../../iam/types/auth.types';

@@ -1,7 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { CreateAcademyDto } from '../../../../src/academies/dto/request/create-academy.dto';
-import { UpdateAcademyDto } from '../../../../src/academies/dto/request/update-academy.dto';
+import { CreateAcademyDto } from '../../../../src/iam/dto/request/create-academy.dto';
+import { UpdateAcademyDto } from '../../../../src/iam/dto/request/update-academy.dto';
 import { CreateUserDto } from '../../../../src/iam/dto/request/create-user.dto';
 import { RegisterAcademyDto } from '../../../../src/iam/dto/request/register-academy.dto';
 import { UpdateMyProfileDto } from '../../../../src/iam/dto/request/update-my-profile.dto';

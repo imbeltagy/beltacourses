@@ -10,7 +10,7 @@ import {
 import type {
   AcademyMemberWithUser,
   InvitationWithAcademy,
-} from '../../src/academies/types/academies.types';
+} from '../../src/iam/types/academies.types';
 import type { CourseSummary } from '../../src/iam/access/access.types';
 import type {
   GroupWithRelations,
