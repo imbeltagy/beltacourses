@@ -5,7 +5,8 @@ import { Avatar } from "@repo/frontend/ui";
 import { Link } from "@repo/frontend/i18n/navigation";
 import { initials } from "../../utils/initials";
 
-export const PROFILE_GRID = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3";
+export const PROFILE_GRID =
+  "grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
 /** A teacher or an academy in a list. */
 export function ProfileCard({
@@ -24,14 +25,14 @@ export function ProfileCard({
   return (
     <Link
       href={href}
-      className="hover:bg-default flex items-center gap-3 rounded-2xl border p-4"
+      className="bg-card hover:border-primary flex h-full items-center gap-3 rounded-2xl border p-4 transition-colors"
     >
-      <Avatar className="size-10 shrink-0">
+      <Avatar className="size-12 shrink-0">
         {imageUrl && <Avatar.Image src={imageUrl} alt="" />}
         <Avatar.Fallback className="text-xs">{initials(name)}</Avatar.Fallback>
       </Avatar>
       <span className="min-w-0">
-        <span className="block text-sm font-semibold wrap-anywhere">
+        <span className="block font-heading text-sm font-semibold wrap-anywhere">
           {name}
         </span>
         {coursesCount !== undefined && (

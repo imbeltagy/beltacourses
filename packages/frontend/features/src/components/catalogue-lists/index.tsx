@@ -43,20 +43,14 @@ export const academyCard = ({
   />
 );
 
-export function CourseResults({
-  query,
-  className = COURSE_GRID,
-}: {
-  query: CourseSearchQuery;
-  className?: string;
-}) {
+export function CourseResults({ query }: { query: CourseSearchQuery }) {
   const t = useTranslations("catalogue");
 
   return (
     <InfiniteList
       list={useListAllCatalogueCourses(query)}
       renderItem={(course) => <CourseCard course={course} />}
-      className={className}
+      className={COURSE_GRID}
       empty={<TableEmpty message={t("noCourses")} />}
     />
   );

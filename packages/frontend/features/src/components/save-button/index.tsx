@@ -26,7 +26,7 @@ export function SaveButton(props: Props) {
 
 const styles = (iconOnly: boolean | undefined) =>
   iconOnly
-    ? ({ variant: "outline", size: "sm", isIconOnly: true } as const)
+    ? ({ variant: "ghost", size: "sm", isIconOnly: true } as const)
     : ({ variant: "outline", fullWidth: true } as const);
 
 function LogInToSave({ course, iconOnly }: Props) {
