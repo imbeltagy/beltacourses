@@ -22,7 +22,7 @@ describe('DatabaseService', () => {
     new DatabaseService();
 
     expect(PrismaPg).toHaveBeenCalledWith(
-      { connectionString: url },
+      { connectionString: url, options: '-c search_path=uploads' },
       { schema: 'uploads' },
     );
   });
