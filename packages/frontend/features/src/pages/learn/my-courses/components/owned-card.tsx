@@ -30,9 +30,11 @@ export function OwnedCard({ course }: { course: OwnedCourse }) {
       href={`/courses/${course.id}`}
       subtitle={byline(course)}
     >
-      <div className="mt-auto flex flex-col gap-1 pt-3 pb-1">
+      <div className="mt-auto flex items-center gap-4 pt-3 pb-3">
         <CourseProgressBar percent={percent} label={t("progress")} />
-        <p className="text-muted text-xs">{t("percent", { percent })}</p>
+        <p className="text-muted text-xs whitespace-nowrap">
+          {t("percent", { percent })}
+        </p>
       </div>
       <Link
         href={href}

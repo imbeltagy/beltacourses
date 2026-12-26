@@ -26,7 +26,7 @@ export function SavedRow() {
           subtitle={byline(course)}
         >
           <div className="mt-auto pt-2 text-sm">
-            <span className="font-semibold">
+            <span className="font-heading text-xl font-bold">
               {priceLabel(course.price_cents)}
             </span>
           </div>

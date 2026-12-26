@@ -14,28 +14,39 @@ export function ContinueBanner({ course }: { course: OwnedCourse }) {
   if (!next) return null;
 
   return (
-    <div className="bg-accent-soft mb-4 flex flex-wrap items-center gap-4 rounded-2xl p-4">
+    <section className="bg-brand text-brand-foreground mb-8 flex flex-wrap items-center gap-x-9 gap-y-5 rounded-2xl p-5 [--focus:var(--highlight)] sm:p-7">
       <Image
         unoptimized
-        width={160}
-        height={90}
+        width={320}
+        height={180}
         src={course.thumbnail.url}
         alt=""
-        className="aspect-video w-40 rounded-xl object-cover max-sm:w-full"
+        className="aspect-video w-full rounded-xl object-cover md:w-64 lg:w-80"
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="font-semibold wrap-anywhere">
-          {t("continueNamed", { title: next.title })}
-        </p>
-        <p className="text-muted text-xs wrap-anywhere">{course.title}</p>
-        <CourseProgressBar
-          percent={course.progress_percent}
-          label={t("progress")}
-        />
+      <div className="flex min-w-60 flex-1 flex-col gap-2">
+        <h2 className="text-2xl font-semibold wrap-anywhere">{next.title}</h2>
+        <p className="text-brand-muted text-sm wrap-anywhere">{course.title}</p>
+        <div className="mt-3 flex max-w-md items-center gap-4">
+          <CourseProgressBar
+            percent={course.progress_percent}
+            label={t("progress")}
+            tone="brand"
+          />
+          <p className="text-brand-muted text-sm whitespace-nowrap">
+            {t("percent", { percent: course.progress_percent })}
+          </p>
+        </div>
       </div>
-      <Link href={lecturePath(course.id, next.id)} className={buttonVariants()}>
+      <Link
+        href={lecturePath(course.id, next.id)}
+        aria-label={t("actionNamed", {
+          action: t("continue"),
+          title: next.title,
+        })}
+        className={buttonVariants({ className: "button--highlight" })}
+      >
         {t("continue")}
       </Link>
-    </div>
+    </section>
   );
 }

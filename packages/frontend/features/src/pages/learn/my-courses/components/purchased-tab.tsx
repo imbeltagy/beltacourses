@@ -3,7 +3,6 @@
 import type { useListOwnedCourses } from "../../../../api/hooks/learning/list-owned-courses-hook";
 import { useTranslations } from "next-intl";
 import { InfiniteList } from "../../../../components/infinite-list";
-import { WIDE_COURSE_GRID } from "../../../../components/course-card";
 import { EmptyCourses } from "./empty-courses";
 import { ContinueBanner } from "./continue-banner";
 import { OwnedCard } from "./owned-card";
@@ -25,7 +24,7 @@ export function PurchasedTab({
       <InfiniteList
         list={{ ...list, data: courses }}
         renderItem={(course) => <OwnedCard course={course} />}
-        className={WIDE_COURSE_GRID}
+        className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
         empty={
           <EmptyCourses
             title={t("noPurchasedTitle")}

@@ -10,7 +10,6 @@ import { EditButton } from "../../../components/edit-button";
 import { PageWrapper } from "../../../components/page-wrapper";
 import { UserAvatar } from "../../../components/user-avatar";
 import { DATE_FORMAT } from "../../../configs/formats";
-import { NARROW_PAGE_WIDTH } from "../../../configs/page-width";
 import { canWriteCourses } from "../../../utils/can-write-courses";
 import { errorCode } from "../../../utils/action-error";
 import { localizeError } from "../../../utils/localize-error";
@@ -31,7 +30,7 @@ export function ProfileContent() {
     const code = errorCode(error);
 
     return (
-      <PageWrapper title={t("title")} className={NARROW_PAGE_WIDTH}>
+      <PageWrapper title={t("title")} align="center">
         {code ? (
           <ErrorAlert message={localizeError(tErrors, code, "getUser")} />
         ) : (
@@ -46,14 +45,14 @@ export function ProfileContent() {
 
   return (
     <PageWrapper
-      className={NARROW_PAGE_WIDTH}
+      align="center"
       title={user.name}
       badge={<StatusBadge variant="secondary">{tRoles(user.role)}</StatusBadge>}
       description={t("description", {
         email: user.email,
         joined: formatDate(user.created_at),
       })}
-      image={<UserAvatar user={user} className="size-16" />}
+      image={<UserAvatar user={user} className="size-24" />}
       action={
         <EditButton
           label={t("edit")}
