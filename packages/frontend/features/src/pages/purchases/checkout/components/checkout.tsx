@@ -99,11 +99,13 @@ function Review({
         <dl className="border-separator divide-separator divide-y border-t text-sm">
           <div className="flex justify-between gap-3 py-2">
             <dt className="text-muted">{t("price")}</dt>
-            <dd className="font-medium">{money(purchase.price_cents)}</dd>
+            <dd className="font-heading font-medium">
+              {money(purchase.price_cents)}
+            </dd>
           </div>
           <div className="flex justify-between gap-3 py-2 font-semibold">
             <dt>{t("total")}</dt>
-            <dd>{money(purchase.price_cents)}</dd>
+            <dd className="font-heading">{money(purchase.price_cents)}</dd>
           </div>
         </dl>
         <p className="text-center text-sm font-medium">

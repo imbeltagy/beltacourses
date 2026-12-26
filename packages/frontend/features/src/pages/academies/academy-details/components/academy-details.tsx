@@ -7,7 +7,7 @@ import { AcademyTabs } from "../../../../components/academy-tabs";
 import { CoursesTab } from "../../../../components/academy-tabs/courses/courses-tab";
 import type { AcademyTabsQuery } from "../../../../components/academy-tabs/types";
 import { EditAcademyButton } from "../../../../components/edit-academy-button";
-import { PageWrapper } from "../../../../components/page-wrapper";
+import { CenteredHeading } from "../../../../components/page-wrapper/page-heading";
 import { RequestFailed } from "../../../../components/request-failed";
 import { UserAvatar } from "../../../../components/user-avatar";
 import { errorCode } from "../../../../utils/action-error";
@@ -60,37 +60,40 @@ export function AcademyDetails({
   const access = ACADEMY_ACCESS[academy.role];
 
   return (
-    <PageWrapper
-      align="center"
-      className="p-0 sm:p-0 md:p-0"
-      title={academy.name}
-      description={t("yourRole", { role: t(`roles.${academy.role}`) })}
-      image={
-        <UserAvatar
-          user={{ name: academy.name, avatar: academy.logo }}
-          className="size-24"
-        />
-      }
-      action={
-        <div className="flex flex-wrap justify-center gap-2">
-          {academy.role !== "owner" && <LeaveAcademyButton academy={academy} />}
-          {access.canEdit && <EditAcademyButton academy={academy} />}
-        </div>
-      }
-    >
-      <AcademyTabs
-        academy={academy}
-        access={access}
-        query={query}
-        createdAt={academy.created_at}
-        renderCourses={(coursesQuery) => (
-          <CoursesTab
-            academy={academy}
-            query={coursesQuery}
-            canFilterByTeacher={access.canReadMemberDetails}
+    <main>
+      <CenteredHeading
+        title={academy.name}
+        description={t("yourRole", { role: t(`roles.${academy.role}`) })}
+        image={
+          <UserAvatar
+            user={{ name: academy.name, avatar: academy.logo }}
+            className="size-24"
           />
-        )}
+        }
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            {academy.role !== "owner" && (
+              <LeaveAcademyButton academy={academy} />
+            )}
+            {access.canEdit && <EditAcademyButton academy={academy} />}
+          </div>
+        }
       />
-    </PageWrapper>
+      <div className="mt-8">
+        <AcademyTabs
+          academy={academy}
+          access={access}
+          query={query}
+          createdAt={academy.created_at}
+          renderCourses={(coursesQuery) => (
+            <CoursesTab
+              academy={academy}
+              query={coursesQuery}
+              canFilterByTeacher={access.canReadMemberDetails}
+            />
+          )}
+        />
+      </div>
+    </main>
   );
 }

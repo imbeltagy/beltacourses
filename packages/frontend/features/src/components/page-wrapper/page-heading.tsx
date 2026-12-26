@@ -25,7 +25,9 @@ export function CenteredHeading({
       </h1>
       {badge}
       {description && (
-        <p className="text-muted max-w-2xl wrap-anywhere">{description}</p>
+        <p className="text-muted max-w-2xl wrap-anywhere">
+          <bdi>{description}</bdi>
+        </p>
       )}
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -53,7 +55,7 @@ export function StartHeading({
           </div>
           {description && (
             <p className="text-muted mt-1 text-sm wrap-anywhere">
-              {description}
+              <bdi>{description}</bdi>
             </p>
           )}
         </div>

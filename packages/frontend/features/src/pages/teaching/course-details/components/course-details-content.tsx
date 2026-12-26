@@ -15,19 +15,21 @@ export function CourseDetailsContent({
   query: CourseQuery;
 }) {
   return (
-    <div
-      className={cn(
-        "mx-auto w-full flex-1 px-4 pt-8 pb-16 sm:px-6",
-        NARROW_PAGE_WIDTH,
-      )}
-    >
-      <RequireConfirmedEmail area="teaching">
-        {id ? (
-          <CourseDetails id={id} query={query} />
-        ) : (
-          <CourseUnavailable reason="notFound" />
+    <div className="bg-secondary flex flex-1 flex-col">
+      <div
+        className={cn(
+          "mx-auto w-full flex-1 px-4 pt-8 pb-16 sm:px-6",
+          NARROW_PAGE_WIDTH,
         )}
-      </RequireConfirmedEmail>
+      >
+        <RequireConfirmedEmail area="teaching">
+          {id ? (
+            <CourseDetails id={id} query={query} />
+          ) : (
+            <CourseUnavailable reason="notFound" />
+          )}
+        </RequireConfirmedEmail>
+      </div>
     </div>
   );
 }

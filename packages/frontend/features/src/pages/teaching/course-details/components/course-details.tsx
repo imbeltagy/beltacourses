@@ -7,7 +7,7 @@ import { Link } from "@repo/frontend/i18n/navigation";
 import { guardLeave } from "@repo/frontend/utils/leave-guard";
 import { useGetCourse } from "../../../../api/hooks/courses/get-course-hook";
 import { CourseStatusBadge } from "../../../../components/course-status";
-import { PageWrapper } from "../../../../components/page-wrapper";
+import { CenteredHeading } from "../../../../components/page-wrapper/page-heading";
 import { RequestFailed } from "../../../../components/request-failed";
 import { useQueryState } from "../../../../hooks/use-query-state";
 import { errorCode } from "../../../../utils/action-error";
@@ -79,59 +79,60 @@ export function CourseDetails({
         <ChevronLeft aria-hidden className="size-4 rtl:rotate-180" />
         {t("teaching.title")}
       </Link>
-      <PageWrapper
-        align="center"
-        className="p-0 sm:p-0 md:p-0"
-        title={course.title}
-        badge={<CourseStatusBadge status={course.status} />}
-        action={
-          course.status === "published" && (
-            <Link
-              href={`/courses/${course.id}`}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              <Eye aria-hidden />
-              {t("publish.view")}
-            </Link>
-          )
-        }
-      >
-        {course.status === "published" &&
-          course.permissions.includes("courses:update") && (
-            <Alert status="accent" className="mb-4">
-              <Alert.Indicator />
-              <Alert.Content>
-                <Alert.Description>{t("publish.live")}</Alert.Description>
-              </Alert.Content>
-            </Alert>
-          )}
-        <Tabs
-          variant="secondary"
-          selectedKey={query.tab}
-          onSelectionChange={selectTab}
-        >
-          <Tabs.ListContainer className="mx-auto w-fit max-w-full">
-            <Tabs.List aria-label={t("details.sections")} className="w-fit">
-              {COURSE_TABS.map((tab) => (
-                <Tabs.Tab key={tab} id={tab} className="whitespace-nowrap">
-                  {t(`details.tabs.${tab}`)}
-                  <Tabs.Indicator />
-                </Tabs.Tab>
-              ))}
-            </Tabs.List>
-          </Tabs.ListContainer>
+      <main>
+        <CenteredHeading
+          title={course.title}
+          badge={<CourseStatusBadge status={course.status} />}
+          action={
+            course.status === "published" && (
+              <Link
+                href={`/courses/${course.id}`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                <Eye aria-hidden />
+                {t("publish.view")}
+              </Link>
+            )
+          }
+        />
+        <div className="mt-8">
+          {course.status === "published" &&
+            course.permissions.includes("courses:update") && (
+              <Alert status="accent" className="mb-4">
+                <Alert.Indicator />
+                <Alert.Content>
+                  <Alert.Description>{t("publish.live")}</Alert.Description>
+                </Alert.Content>
+              </Alert>
+            )}
+          <Tabs
+            variant="secondary"
+            selectedKey={query.tab}
+            onSelectionChange={selectTab}
+          >
+            <Tabs.ListContainer className="mx-auto w-fit max-w-full">
+              <Tabs.List aria-label={t("details.sections")} className="w-fit">
+                {COURSE_TABS.map((tab) => (
+                  <Tabs.Tab key={tab} id={tab} className="whitespace-nowrap">
+                    {t(`details.tabs.${tab}`)}
+                    <Tabs.Indicator />
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
+            </Tabs.ListContainer>
 
-          <Tabs.Panel id="details" className="px-0 pt-4">
-            <DetailsTab course={course} />
-          </Tabs.Panel>
-          <Tabs.Panel id="curriculum" className="px-0 pt-4">
-            <Curriculum course={course} query={query} />
-          </Tabs.Panel>
-          <Tabs.Panel id="publish" className="px-0 pt-4">
-            <PublishTab course={course} />
-          </Tabs.Panel>
-        </Tabs>
-      </PageWrapper>
+            <Tabs.Panel id="details" className="px-0 pt-4">
+              <DetailsTab course={course} />
+            </Tabs.Panel>
+            <Tabs.Panel id="curriculum" className="px-0 pt-4">
+              <Curriculum course={course} query={query} />
+            </Tabs.Panel>
+            <Tabs.Panel id="publish" className="px-0 pt-4">
+              <PublishTab course={course} />
+            </Tabs.Panel>
+          </Tabs>
+        </div>
+      </main>
     </div>
   );
 }
