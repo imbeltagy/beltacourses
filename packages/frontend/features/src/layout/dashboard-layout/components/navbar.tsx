@@ -2,10 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Logo } from "@repo/frontend/components/logo";
+import { Logo, LogoMark } from "@repo/frontend/components/logo";
 import { usePathname } from "@repo/frontend/i18n/navigation";
 import { cn } from "@repo/frontend/utils";
-import { imgUrl } from "@repo/frontend/utils/img-url";
 import { useCan } from "../../../hooks/use-can";
 import { isActive } from "../is-active";
 import { navigation, type NavItem } from "../nav-config";
@@ -45,16 +44,7 @@ export function Navbar({
       )}
     >
       <div className={cn("shrink-0", mini ? "p-2" : "ps-3 pe-4 pt-3 pb-4")}>
-        {mini ? (
-          <Logo
-            src={imgUrl("/assets/logo/logo-sm.png")}
-            width={37}
-            height={37}
-            className="mx-auto w-9"
-          />
-        ) : (
-          <Logo className="w-full" />
-        )}
+        {mini ? <LogoMark className="flex justify-center" /> : <Logo />}
       </div>
 
       <div className="overflow-y-auto pb-4 [scrollbar-gutter:stable]">
