@@ -65,7 +65,8 @@
     "tryAgain": "Try again",
     "back": "Back",
     "continue": "Continue",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "avatarOptional": "Avatar (optional)"
   },
   "validation": {
     "invalidEmail": "Invalid email",
@@ -332,7 +333,6 @@
       "name": "Academy name",
       "description": "Description (optional)",
       "logo": "Logo (optional)",
-      "logoReplaceHint": "Choosing a file replaces the current logo.",
       "create": "Create academy"
     },
     "roles": {
@@ -573,8 +573,9 @@
       "form": {
         "description": "Description",
         "permissions": "Permissions",
-        "permissionsHint": "Choosing a permission also chooses what it depends on. Removing one also removes what depends on it.",
-        "create": "Create group"
+        "permissionsHint": "Choosing a permission also chooses what it depends on. Full access (*) replaces the other permissions of a resource.",
+        "create": "Create group",
+        "toggleResource": "Show or hide the permissions of {resource}"
       },
       "edit": "Edit group"
     },
@@ -861,7 +862,6 @@
     "gender": "Gender",
     "dateOfBirth": "Date of birth",
     "avatar": "Avatar",
-    "avatarReplaceHint": "Choosing a file replaces the current avatar.",
     "title": "Profile",
     "description": "{email} · Joined {joined}",
     "edit": "Edit profile",
@@ -1038,10 +1038,7 @@
       "leaveBody": "What you entered for the new course will be lost."
     },
     "upload": {
-      "dropImage": "Drop an image here or choose a file",
-      "imageHint": "PNG, JPG, WebP or GIF, up to 5 MB",
       "dropVideo": "Drop a video here or choose a file",
-      "imageRules": "Choose a PNG, JPG, WebP or GIF image, up to 5 MB",
       "videoRules": "Choose an MP4 file, up to 5 GB",
       "uploading": "Uploading…",
       "uploaded": "{size}, uploaded",
@@ -1052,7 +1049,6 @@
       "progress": "{loaded} of {total}, {percent}",
       "keepWriting": "You can keep writing while the video uploads.",
       "notUploaded": "{name} was not uploaded",
-      "currentImage": "Current image",
       "currentVideo": "Current video",
       "startAgain": "Start again",
       "pause": "Pause",
@@ -1440,5 +1436,12 @@
   "footer": {
     "navigation": "Footer",
     "tagline": "Learn from independent teachers and academies"
+  },
+  "imageInput": {
+    "placeholder": "Drop an image here or click to browse",
+    "hint": "PNG, JPG, WebP or GIF, up to 5 MB",
+    "rules": "Choose a PNG, JPG, WebP or GIF image, up to 5 MB",
+    "uploading": "Uploading…",
+    "clear": "Remove the image: {label}"
   }
 }

@@ -19,7 +19,7 @@ export const buildAcademySchema = (t: T) =>
         t("descriptionMax", ACADEMY_DESCRIPTION_LENGTH),
       )
       .default(""),
-    academy_logo: yup.mixed<File>().optional(),
+    academy_logo: yup.mixed<File>().nullable().default(null),
   });
 
 export type AcademyInputs = yup.InferType<

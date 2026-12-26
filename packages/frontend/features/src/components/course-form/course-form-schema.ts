@@ -1,11 +1,11 @@
 import type { useTranslations } from "next-intl";
 import * as yup from "yup";
+import type { SavedImage } from "@repo/frontend/components/form/image-input";
 import {
   COURSE_DESCRIPTION_MAX_LENGTH,
   INTRODUCTION_MAX_LENGTH,
   TITLE_MAX_LENGTH,
 } from "../../configs/courses";
-import type { ImageValue } from "../image-field/types";
 import type { VideoValue } from "../video-field/types";
 
 type T = ReturnType<typeof useTranslations<"validation">>;
@@ -26,7 +26,7 @@ export const buildCourseFields = (t: T) => ({
     )
     .required(t("descriptionRequired")),
   thumbnail: yup
-    .mixed<ImageValue>()
+    .mixed<SavedImage>()
     .nullable()
     .default(null)
     .required(t("thumbnailRequired")),
@@ -43,7 +43,7 @@ export const buildCourseFields = (t: T) => ({
 export type CourseFieldsInputs = {
   title: string;
   description: string;
-  thumbnail: ImageValue | null;
+  thumbnail: SavedImage | null;
   introduction: string;
   intro_video: VideoValue | null;
 };

@@ -271,6 +271,13 @@
     color: var(--primary-tint-foreground);
   }
 
+  /* Some of a set: an outline with a dash. HeroUI fills the box as if it were checked. */
+  .checkbox[data-indeterminate="true"] .checkbox__control {
+    border-color: var(--accent);
+    background-color: var(--field-background);
+    color: var(--accent);
+  }
+
   /* HeroUI stretches a picture that is not square. */
   .avatar__image {
     object-fit: cover;

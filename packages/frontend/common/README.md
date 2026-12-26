@@ -43,6 +43,8 @@ Add a component HeroUI lacks as `src/ui/<name>.tsx`, with one line in
 A `password` field from `FormInput` or `RHFInput` always has its own show/hide button.
 `Form` shows the form's `root` error in an alert above the fields, and a new submit clears it. Every API error of
 a form goes there with `form.setError("root", { message })`; a toast is for errors outside a form.
+For an image use `RHFImageInput`: a square that takes a drop or a click, shows the image and clears it. Its value is a `File`, the
+saved image, or `null`. `ImageInput` is the same square without a form.
 For a date use `RHFDatePicker`, never `type="date"`: its form value is a `YYYY-MM-DD` string. Two days in one field, outside a form, are
 `components/date-range-picker`.
 
@@ -72,7 +74,7 @@ A honey button is `<Button className="button--highlight">`.
 ## Layout
 
 - `src/ui/` — `index.ts` re-exports HeroUI and the custom components
-  (`file-input`, `status-badge`, `toaster`), imported as `@repo/frontend/ui`.
+  (`status-badge`, `toaster`), imported as `@repo/frontend/ui`.
 - Everything else is a directory `<path>/<name>/index.tsx`, reachable through one
   export pattern (`"./*": "./src/*/index.tsx"`), so `@repo/frontend/<path>/<name>`
   resolves to `src/<path>/<name>/index.tsx`:

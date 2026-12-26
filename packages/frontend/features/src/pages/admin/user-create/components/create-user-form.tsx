@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFDatePicker } from "@repo/frontend/components/form/rhf-date-picker";
-import { RHFFileInput } from "@repo/frontend/components/form/rhf-file-input";
+import { RHFImageInput } from "@repo/frontend/components/form/rhf-image-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
 import { useGenderOptions } from "../../../../hooks/use-gender-options";
@@ -50,7 +50,7 @@ export function CreateUserForm() {
       </div>
 
       <RHFInput name="bio" label={tCommon("bio")} multiline rows={4} />
-      <RHFFileInput name="avatar" label={tProfile("avatar")} accept="image/*" />
+      <RHFImageInput name="avatar" label={tProfile("avatar")} />
 
       <div className="flex justify-end">
         <Button type="submit" isPending={isPending}>

@@ -45,7 +45,7 @@ src/
 ├── types/api/           request/response shapes for those actions
 ├── configs/             endpoints and other per-feature constants
 ├── components/<name>/   shared by several pages; `academy-tabs` is the academy page body of both apps,
-│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page,
+│                        `edit-button` and `edit-dialog` wrap every edit form of a read-only page, `form-drawer` holds a long one,
 │                        `data-table` is a table whose header stays for errors and empty lists,
 │                        `table-card` puts the filters, the table and the pagination in one card,
 │                        `details-drawer` shows one row beside its list, `more-menu` holds the actions without a button,

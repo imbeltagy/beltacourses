@@ -1,3 +1,4 @@
+import type { ImageChange } from "./storage";
 import type { UserAcademy } from "./academies";
 import type { RegisterableRole } from "./auth";
 import type { Paginated, PaginationQuery } from "./common";
@@ -75,7 +76,7 @@ export type CreateUserInput = {
   bio?: string;
   gender?: Gender;
   date_of_birth?: string;
-  avatar?: File;
+  avatar?: ImageChange;
 };
 
 export type UpdateUserInput = {
@@ -83,7 +84,7 @@ export type UpdateUserInput = {
   bio?: string | null;
   gender?: Gender | null;
   date_of_birth?: string | null;
-  avatar?: File;
+  avatar?: ImageChange;
 };
 
 export type UpdateCurrentUserInput = UpdateUserInput & {

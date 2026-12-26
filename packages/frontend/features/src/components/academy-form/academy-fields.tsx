@@ -1,10 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { RHFFileInput } from "@repo/frontend/components/form/rhf-file-input";
+import { RHFImageInput } from "@repo/frontend/components/form/rhf-image-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 
-export function AcademyFields({ logoHint }: { logoHint?: string }) {
+export function AcademyFields() {
   const t = useTranslations("academies.form");
 
   return (
@@ -16,12 +16,7 @@ export function AcademyFields({ logoHint }: { logoHint?: string }) {
         multiline
         rows={4}
       />
-      <RHFFileInput
-        name="logo"
-        label={t("logo")}
-        accept="image/*"
-        helperText={logoHint}
-      />
+      <RHFImageInput name="logo" label={t("logo")} />
     </>
   );
 }

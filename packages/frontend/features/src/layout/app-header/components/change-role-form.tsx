@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button, Modal } from "@repo/frontend/ui";
 import { Form } from "@repo/frontend/components/form/form-provider";
 import { RHFDatePicker } from "@repo/frontend/components/form/rhf-date-picker";
-import { RHFFileInput } from "@repo/frontend/components/form/rhf-file-input";
+import { RHFImageInput } from "@repo/frontend/components/form/rhf-image-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { RHFRadioGroup } from "@repo/frontend/components/form/rhf-radio-group";
 import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
@@ -50,11 +50,7 @@ export function ChangeRoleForm({
             }))}
           />
           <RHFInput name="name" label={tCommon("fullName")} type="text" />
-          <RHFFileInput
-            name="avatar"
-            label={tProfile("avatar")}
-            accept="image/*"
-          />
+          <RHFImageInput name="avatar" label={tProfile("avatar")} />
           <div className="grid gap-4 sm:grid-cols-2">
             <RHFSelect
               name="gender"

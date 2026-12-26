@@ -1,3 +1,4 @@
+import type { ImageChange } from "./storage";
 import type { Paginated, PaginationQuery } from "./common";
 
 /** The roles an academy can invite someone as. */
@@ -48,14 +49,14 @@ export type AcademyDetails = Academy & {
 export type CreateAcademyInput = {
   name: string;
   description?: string;
-  logo?: File;
+  logo?: ImageChange;
 };
 
 export type UpdateAcademyInput = {
   name?: string;
   /** `null` clears it. */
   description?: string | null;
-  logo?: File;
+  logo?: ImageChange;
 };
 
 export const MEMBER_STATUSES = ["active", "left"] as const;

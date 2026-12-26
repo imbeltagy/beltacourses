@@ -332,7 +332,7 @@ apps/admin/src/app/
     ├── layout.tsx             AuthGuard + EmailConfirmationGate + DashboardLayout
     ├── page.tsx               → pages/admin/home
     ├── users/page.tsx         → pages/admin/users (also users/new and users/[id])
-    ├── groups/page.tsx        → pages/admin/groups (also groups/new and groups/[id])
+    ├── groups/page.tsx        → pages/admin/groups (also groups/[id])
     ├── academies/page.tsx     → pages/admin/academies
     ├── academies/[id]/page.tsx  → pages/admin/academy-details
     ├── courses/page.tsx       → pages/admin/courses
@@ -360,7 +360,7 @@ The test is: **would a second app reuse this unchanged?** A `Button`, yes. The l
 
 ```
 packages/frontend/common/src/           @repo/frontend
-├── ui/                  re-exports HeroUI + custom components (file-input, select — shadows HeroUI's, status-badge, toaster) and React Aria's tree → @repo/frontend/ui
+├── ui/                  re-exports HeroUI + custom components (select — shadows HeroUI's, status-badge, toaster) and React Aria's tree → @repo/frontend/ui
 ├── components/          composite components (form/, logo, container, query-provider)
 ├── theme/app-theme/     theme provider + toaster (HeroUI)
 ├── fonts/
@@ -381,7 +381,7 @@ entry.
 packages/frontend/features/src/         @repo/frontend-features
 ├── pages/<area>/<page>/  the page triad — see below (`profile` belongs to no area: `pages/profile/`)
 ├── layout/<name>/        auth-layout, main-layout, app-header, app-footer, dashboard-layout, auth-provider, auth-guard, email-confirmation-gate
-├── components/<name>/    shared across pages (page-wrapper, auth-card, account-menu, table-search, academy-tabs, edit-dialog, ...)
+├── components/<name>/    shared across pages (page-wrapper, auth-card, account-menu, table-search, academy-tabs, edit-dialog, form-drawer, ...)
 ├── api/actions/<area>/   plain browser functions over ApiClient, one file per function (login-action.ts)
 ├── api/actions/utils/    steps that several actions share (register-and-login)
 ├── api/hooks/<area>/     react-query hook per action, one file per hook (login-hook.ts); private — no export key
@@ -391,7 +391,7 @@ packages/frontend/features/src/         @repo/frontend-features
 │   ├── action.ts         ActionResult / DataResult
 │   └── api/              wire shapes mirroring the API's DTOs
 ├── configs/endpoints.ts  every API URL, and the only place the base URL is interpolated
-├── utils/                can-write-courses, file-size, is-accepted-image, price, localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
+├── utils/                can-write-courses, file-size, price, localize-error, action-error, decode-jwt-payload, decode-reset-token, email-confirmation, has-permission, has-session-cookie, is-same-email, list-query, profile-form, safe-redirect-path, to-form-data, with-query
 └── hooks/                use-busy-uploads, use-is-mounted, use-submit-once, use-price-label, use-byline, use-guest-paths, use-owner-label, use-author-label, use-student-label, use-status-actions, use-upload-content-image, use-query-state, use-can, use-is-super-admin, use-debounced-value, use-gender-options, use-hydrated, use-send-reset-link, use-send-confirmation-email (internal — no barrel)
 ```
 

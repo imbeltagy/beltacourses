@@ -1,6 +1,6 @@
 "use client";
 
-import type { SubmitHandler } from "react-hook-form";
+import { useFormState, type SubmitHandler } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { toast } from "@repo/frontend/ui";
 import { useAssignUserToGroup } from "../../../../api/hooks/groups/assign-user-to-group-hook";
@@ -23,23 +23,18 @@ export function useUpdateUserSubmit({
   const { mutateAsync: assignGroup } = useAssignUserToGroup();
   const { mutateAsync: updateUser } = useUpdateUser();
   const form = useEditUserForm(user);
+  const { dirtyFields } = useFormState({ control: form.control });
 
   const submit: SubmitHandler<EditUserInputs> = async (data) => {
-    const { group_id, ...profile } = data;
+    const { group_id: isGroupChanged, ...changedProfile } = dirtyFields;
 
-    if (hasChanges({ group_id }) && !(await saveGroup(group_id))) return;
-    if (hasChanges(profile) && !(await saveProfile(data))) return;
+    if (isGroupChanged && !(await saveGroup(data.group_id))) return;
+    if (Object.keys(changedProfile).length > 0 && !(await saveProfile(data))) {
+      return;
+    }
 
     onSaved();
   };
-
-  function hasChanges(fields: Partial<EditUserInputs>): boolean {
-    const saved = form.formState.defaultValues;
-
-    return Object.entries(fields).some(
-      ([field, value]) => value !== saved?.[field as keyof EditUserInputs],
-    );
-  }
 
   async function saveGroup(groupId: string): Promise<boolean> {
     const result = await assignGroup({ groupId, userId: user.id });

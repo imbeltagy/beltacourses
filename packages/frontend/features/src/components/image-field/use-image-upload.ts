@@ -2,21 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import type { SavedImage } from "@repo/frontend/components/form/image-input";
 import { useUploadImage } from "../../api/hooks/storage/upload-image-hook";
-import { isAcceptedImage } from "../../utils/is-accepted-image";
 import { localizeError } from "../../utils/localize-error";
-import type { ImageValue } from "./types";
 
 /** Uploads the picked image at once. A newer pick makes an older answer worthless. */
 export function useImageUpload(
-  onUploaded: (image: ImageValue) => void,
+  onUploaded: (image: SavedImage) => void,
   onUploadingChange: (isUploading: boolean) => void,
 ) {
-  const t = useTranslations("courses.upload");
   const tErrors = useTranslations("errors");
   const { mutateAsync } = useUploadImage();
   const [pending, setPending] = useState<{ file: File; error?: string }>();
-  const [refusal, setRefusal] = useState<string>();
   const latestRef = useRef(0);
   const isUploading = !!pending && !pending.error;
 
@@ -26,13 +23,7 @@ export function useImageUpload(
   }, [isUploading, onUploadingChange]);
 
   async function upload(file: File) {
-    if (!isAcceptedImage(file)) {
-      setRefusal(t("imageRules"));
-      return;
-    }
-
     const id = ++latestRef.current;
-    setRefusal(undefined);
     setPending({ file });
     const result = await mutateAsync(file);
     if (id !== latestRef.current) return;
@@ -46,14 +37,13 @@ export function useImageUpload(
     }
 
     setPending(undefined);
-    onUploaded({ ...result.data, name: file.name, size: file.size });
+    onUploaded(result.data);
   }
 
   function discard() {
     latestRef.current += 1;
     setPending(undefined);
-    setRefusal(undefined);
   }
 
-  return { pending, refusal, upload, discard };
+  return { pending, isUploading, upload, discard };
 }

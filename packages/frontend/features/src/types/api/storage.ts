@@ -1,5 +1,8 @@
 export type UploadedImage = { id: string; url: string };
 
+/** What a form does with an image: a new file, the saved one kept, or `null` to remove it. */
+export type ImageChange = File | UploadedImage | null;
+
 export type UploadedVideo = { id: string; name: string; size: number };
 
 export type StartUploadInput = { name: string; size: number };

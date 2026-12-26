@@ -1,5 +1,6 @@
 import type { useTranslations } from "next-intl";
 import * as yup from "yup";
+import type { SavedImage } from "@repo/frontend/components/form/image-input";
 import { ACADEMY_DESCRIPTION_LENGTH } from "../../configs/academy-description";
 import { NAME_LENGTH } from "../../configs/name";
 
@@ -19,7 +20,7 @@ export const buildAcademyFormSchema = (t: T) =>
         t("descriptionMax", ACADEMY_DESCRIPTION_LENGTH),
       )
       .default(""),
-    logo: yup.mixed<File>().optional(),
+    logo: yup.mixed<File | SavedImage>().nullable().default(null),
   });
 
 export type AcademyFormInputs = yup.InferType<

@@ -17,7 +17,7 @@ export function useAcademyForm(academy?: Academy) {
     defaultValues: {
       name: academy?.name ?? "",
       description: academy?.description ?? "",
-      logo: undefined,
+      logo: academy?.logo ?? null,
     },
   });
 }

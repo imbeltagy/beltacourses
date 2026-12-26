@@ -22,6 +22,7 @@ At sign-up a person chooses one of three options: **student**, **teacher** or **
 - **Academy** has two steps: the account, then the academy with all its fields (022). An email that is
   already used is reported at the end of the first step, and the person is told to log in instead. Nothing
   is saved until the last step. The new account's main role is academy moderator.
+- Every sign-up form has an optional image for the person, next to the name, email and password.
 - A person can also register from an academy invitation (035). The email and role are then fixed by the
   invitation.
 

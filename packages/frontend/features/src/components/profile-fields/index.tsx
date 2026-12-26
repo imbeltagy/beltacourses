@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { RHFDatePicker } from "@repo/frontend/components/form/rhf-date-picker";
-import { RHFFileInput } from "@repo/frontend/components/form/rhf-file-input";
+import { RHFImageInput } from "@repo/frontend/components/form/rhf-image-input";
 import { FormInput } from "@repo/frontend/components/form/form-input";
 import { RHFInput } from "@repo/frontend/components/form/rhf-input";
 import { RHFSelect } from "@repo/frontend/components/form/rhf-select";
@@ -33,12 +33,7 @@ export function ProfileFields({ email }: { email: string }) {
         />
       </div>
       <RHFInput name="bio" label={tCommon("bio")} multiline rows={4} />
-      <RHFFileInput
-        name="avatar"
-        label={t("avatar")}
-        accept="image/*"
-        helperText={t("avatarReplaceHint")}
-      />
+      <RHFImageInput name="avatar" label={t("avatar")} />
     </>
   );
 }
