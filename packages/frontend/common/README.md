@@ -18,7 +18,6 @@ page or app does, so a library swap stays a one-package change.
 
 Custom components, in `src/ui/`:
 
-- `FileInput` — native file input styled with HeroUI field tokens.
 - `StatusBadge` — small label over `Chip`: `default` (good, green tint), `soft-warning` (waiting, honey),
   `secondary` (neutral), `soft-danger`, `destructive`, `outline`.
   Not HeroUI's `Badge`, which is an anchored dot or count.

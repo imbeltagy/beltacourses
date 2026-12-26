@@ -41,7 +41,8 @@ Everyone logs in the same way, whatever their role.
 
 - Everyone in the client app has a profile page with their name, email, role, joining date, bio, gender and date of
   birth. It is read-only, and "Edit profile" opens the form in a dialog. The email cannot be changed.
-- Staff see a user and a permission group the same way: read-only, with an edit dialog. The dialog of an admin's
+- Staff see a user and a permission group the same way: read-only, with an edit dialog for a user and a side
+  panel for a group. The dialog of an admin's
   account also holds the permission group.
 
 ### First password
