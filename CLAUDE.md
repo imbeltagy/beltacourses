@@ -301,7 +301,8 @@ of the `ErrorCode` enum (`@repo/backend/errors`), `message` optional English for
 - Field names are **snake_case in the Prisma client too** (`mime_type`, `created_at`) — only tables
   are remapped via `@@map`.
 - Inject the module's own service, such as `IamPrismaService`; the handle is `this.prisma.client`. Never
-  import another module's `prisma/`, except `generated/enums`. ESLint fails it.
+  import another module's `prisma/`, except `generated/enums`. ESLint fails it. Only the health check
+  may, to ping each database.
 - A raw query names no schema: `createPgAdapter` (`@repo/backend/prisma`) sets the search path.
 - Soft delete convention: a nullable `deleted_at`. Read paths filter `deleted_at: null`, and a
   soft-deleted row reads as **not found**. Guard re-deletes with `deleted_at: null` in the `where` so

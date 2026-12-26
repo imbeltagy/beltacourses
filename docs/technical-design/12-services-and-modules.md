@@ -18,7 +18,8 @@ load or isolation. Two are split: uploads (heavy traffic) and finance ([09](./09
 The cost: the database does not guard links between modules, and a list that filters on another module's data takes
 two steps.
 
-Another module may import only the enums of a schema (`<module>/prisma/generated/enums`). ESLint fails the rest.
+Another module may import only the enums of a schema (`<module>/prisma/generated/enums`). ESLint fails the rest,
+except in the health check, which only pings each database.
 
 `iam` holds users, groups and academies: an academy is its members, and they share relations.
 

@@ -152,8 +152,8 @@ apps/api/src/
 
 In `iam/`: `controllers → IamFacade → sub-services`. Sub-services never inject each other; the
 facade owns every rule that crosses them (loading permissions, revoking sessions, sending the
-account emails). Other features import `@Auth`, `@AccessResource` and `IamFacade`
-from `../iam`, never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
+account emails). Other features import `@Auth`, `@AccessResource`, `IamFacade`, `AcademiesFacade`
+and `ResourceAccessService` from `../iam`, never a sub-service. See [`technical-design/02-auth.md`](./technical-design/02-auth.md).
 
 ### Layering
 

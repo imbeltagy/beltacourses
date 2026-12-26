@@ -1,7 +1,6 @@
 # redis
 
-`@repo/backend/redis` ships the one shared Redis handle for the app, modelled on
-`@repo/backend/prisma` — a single connection must be shared app-wide, so this is the one package
+`@repo/backend/redis` ships the one shared Redis handle for the app. A single connection must be shared app-wide, so this is the one package
 here that does ship a module.
 
 ## Wiring

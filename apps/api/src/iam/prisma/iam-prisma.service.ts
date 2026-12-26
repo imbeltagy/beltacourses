@@ -3,7 +3,7 @@ import { createPgAdapter } from '@repo/backend/prisma';
 import { PrismaClient } from './generated/client';
 import { IAM_DATABASE_URL } from './iam-prisma.constants';
 
-/** The database of this module. No other module uses it. */
+/** The database of this module. No other module reads it; the health check only pings it. */
 @Injectable()
 export class IamPrismaService implements OnModuleDestroy {
   readonly client = new PrismaClient({

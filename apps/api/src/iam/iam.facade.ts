@@ -407,12 +407,12 @@ export class IamFacade {
       : { ...user, academy_memberships: null };
   }
 
-  /** For lists of another module. Unknown and deleted users are left out. */
   /** For an email from another module. `null` when the account was deleted. */
   findContact(id: string): Promise<UserContact | null> {
     return this.userService.findContact(id);
   }
 
+  /** For lists of another module. Unknown and deleted users are left out. */
   findUserNames(ids: string[]): Promise<UserName[]> {
     return this.userService.findNames(ids);
   }

@@ -95,27 +95,23 @@ outside local development — BullBoard can trigger and remove jobs.
 
 ## Database commands
 
-Migrate the database after updating the Prisma schema:
+Make a migration after changing the schema of a module (`iam`, `courses` or `purchases`):
 
 ```sh
-pnpm dlx turbo run db:migrate
+pnpm --filter api run db:migrate iam --name add_something
 ```
 
-Deploy migrations to the database:
+The same for the upload service:
+
+```sh
+pnpm --filter uploads run db:migrate --name add_something
+```
+
+Apply the migrations of every database, generate the clients, and add the demo data:
 
 ```sh
 pnpm dlx turbo run db:deploy
-```
-
-Generate after updating Prisma models:
-
-```sh
 pnpm dlx turbo run db:generate
-```
-
-Reset the database and seed data:
-
-```sh
 pnpm dlx turbo run db:seed
 ```
 
