@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ErrorCode } from '@repo/backend/errors';
-import { PrismaService } from '@repo/backend/prisma';
 import { RedisService } from '@repo/backend/redis';
-import { Role } from '@repo/db';
+import { IamPrismaService } from '../../src/iam/prisma/iam-prisma.service';
+import { Role } from '../../src/iam/prisma/generated/enums';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../src/app.module';
@@ -40,7 +40,7 @@ const move = (
 
 describe('Ledger (integration)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: IamPrismaService;
   let redis: RedisService;
   let ledger: LedgerFacade;
 
@@ -87,7 +87,7 @@ describe('Ledger (integration)', () => {
     );
     await app.init();
 
-    prisma = moduleFixture.get(PrismaService);
+    prisma = moduleFixture.get(IamPrismaService);
     redis = moduleFixture.get(RedisService);
     ledger = moduleFixture.get(LedgerFacade);
     await redis.client.select(TEST_REDIS_DB);
