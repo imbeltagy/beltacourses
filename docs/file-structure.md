@@ -360,7 +360,7 @@ The test is: **would a second app reuse this unchanged?** A `Button`, yes. The l
 
 ```
 packages/frontend/common/src/           @repo/frontend
-├── ui/                  re-exports HeroUI + custom components (select — shadows HeroUI's, status-badge, toaster) and React Aria's tree → @repo/frontend/ui
+├── ui/                  re-exports HeroUI + custom components (button and select — shadow HeroUI's, status-badge, toaster) and React Aria's tree → @repo/frontend/ui
 ├── components/          composite components (form/, logo, container, query-provider)
 ├── theme/app-theme/     theme provider + toaster (HeroUI)
 ├── fonts/

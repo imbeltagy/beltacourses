@@ -207,6 +207,11 @@
     border-radius: var(--card-radius);
   }
 
+  /* The spinner takes the place of the button's own icon. */
+  .button[data-pending="true"] > svg {
+    display: none;
+  }
+
   .button--outline {
     --button-bg: var(--card);
   }

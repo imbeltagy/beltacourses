@@ -21,6 +21,8 @@ Custom components, in `src/ui/`:
 - `StatusBadge` — small label over `Chip`: `default` (good, green tint), `soft-warning` (waiting, honey),
   `secondary` (neutral), `soft-danger`, `destructive`, `outline`.
   Not HeroUI's `Badge`, which is an anchored dot or count.
+- `Button` — HeroUI's `Button` with a spinner while `isPending`, in place of its own icon. It shadows
+  HeroUI's `Button`, like `Select` below.
 - `Select` — custom, generic over options: `options`, `identifier`, `onSelect`,
   `renderListItem`, `renderLabel`, `multiple`, `keepListShown`. It shadows HeroUI's own
   `Select` (the explicit export in `src/ui/index.ts` wins over `export *`), so
@@ -73,7 +75,7 @@ A honey button is `<Button className="button--highlight">`.
 ## Layout
 
 - `src/ui/` — `index.ts` re-exports HeroUI and the custom components
-  (`status-badge`, `toaster`), imported as `@repo/frontend/ui`.
+  (`button`, `status-badge`, `toaster`), imported as `@repo/frontend/ui`.
 - Everything else is a directory `<path>/<name>/index.tsx`, reachable through one
   export pattern (`"./*": "./src/*/index.tsx"`), so `@repo/frontend/<path>/<name>`
   resolves to `src/<path>/<name>/index.tsx`:
