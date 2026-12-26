@@ -58,6 +58,7 @@ export function RegisterAcademy({
           onBack={backToAccount}
         >
           <AuthForm {...academy} submitLabel={t("academy.submit")}>
+            <RHFImageInput name="academy_logo" label={tForm("logo")} />
             <RHFInput name="academy_name" label={tForm("name")} type="text" />
             <RHFInput
               name="academy_description"
@@ -65,7 +66,6 @@ export function RegisterAcademy({
               multiline
               rows={4}
             />
-            <RHFImageInput name="academy_logo" label={tForm("logo")} />
           </AuthForm>
         </RegisterCard>
       </div>

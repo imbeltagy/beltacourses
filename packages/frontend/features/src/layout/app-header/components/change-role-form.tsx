@@ -49,8 +49,8 @@ export function ChangeRoleForm({
               label: tRoles(value),
             }))}
           />
-          <RHFInput name="name" label={tCommon("fullName")} type="text" />
           <RHFImageInput name="avatar" label={tProfile("avatar")} />
+          <RHFInput name="name" label={tCommon("fullName")} type="text" />
           <div className="grid gap-4 sm:grid-cols-2">
             <RHFSelect
               name="gender"

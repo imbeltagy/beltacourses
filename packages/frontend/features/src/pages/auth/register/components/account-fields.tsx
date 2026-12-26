@@ -17,6 +17,7 @@ export function AccountFields({
 
   return (
     <>
+      <RHFImageInput name="avatar" label={t("avatarOptional")} />
       <RHFInput
         name="name"
         label={t("fullName")}
@@ -40,7 +41,6 @@ export function AccountFields({
         type="password"
         autoComplete="new-password"
       />
-      <RHFImageInput name="avatar" label={t("avatarOptional")} />
     </>
   );
 }

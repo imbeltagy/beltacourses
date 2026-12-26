@@ -9,6 +9,7 @@ export function AcademyFields() {
 
   return (
     <>
+      <RHFImageInput name="logo" label={t("logo")} />
       <RHFInput name="name" label={t("name")} type="text" />
       <RHFInput
         name="description"
@@ -16,7 +17,6 @@ export function AcademyFields() {
         multiline
         rows={4}
       />
-      <RHFImageInput name="logo" label={t("logo")} />
     </>
   );
 }

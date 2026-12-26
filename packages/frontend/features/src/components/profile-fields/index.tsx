@@ -16,6 +16,7 @@ export function ProfileFields({ email }: { email: string }) {
 
   return (
     <>
+      <RHFImageInput name="avatar" label={t("avatar")} />
       <RHFInput name="name" label={tCommon("fullName")} type="text" />
       <FormInput
         label={tCommon("email")}
@@ -33,7 +34,6 @@ export function ProfileFields({ email }: { email: string }) {
         />
       </div>
       <RHFInput name="bio" label={tCommon("bio")} multiline rows={4} />
-      <RHFImageInput name="avatar" label={t("avatar")} />
     </>
   );
 }

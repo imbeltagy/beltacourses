@@ -25,6 +25,7 @@ export function CreateUserForm() {
       methods={form}
       className="bg-card flex max-w-2xl flex-col gap-4 rounded-2xl border p-4 sm:p-6"
     >
+      <RHFImageInput name="avatar" label={tProfile("avatar")} />
       <RHFInput name="name" label={tCommon("fullName")} type="text" />
       <RHFInput name="email" label={tCommon("email")} type="email" />
       <RHFSelect
@@ -50,7 +51,6 @@ export function CreateUserForm() {
       </div>
 
       <RHFInput name="bio" label={tCommon("bio")} multiline rows={4} />
-      <RHFImageInput name="avatar" label={tProfile("avatar")} />
 
       <div className="flex justify-end">
         <Button type="submit" isPending={isPending}>
