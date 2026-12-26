@@ -1,18 +1,28 @@
 import { PurchaseStatus } from "../../apps/api/src/purchases/prisma/generated/enums";
-import { courses, purchases } from "../clients";
+import { purchases } from "../clients";
 import { DEMO_PURCHASE_ID, PAID_COURSE } from "../demo-data";
 
 const PLATFORM_FEE_PERCENT = 20;
 
-/** The student bought the paid course. Both databases say so, as after `purchase.completed`. */
+/** Answers the id, or `null` when the student has bought the course in the app already. */
 export async function seedDemoPurchase({
   studentId,
   teacherId,
 }: {
   studentId: string;
   teacherId: string;
-}): Promise<void> {
+}): Promise<string | null> {
   const { id: course_id, title, price_cents } = PAID_COURSE;
+  const other = await purchases.purchase.findFirst({
+    where: {
+      id: { not: DEMO_PURCHASE_ID },
+      student_id: studentId,
+      course_id,
+      status: { in: [PurchaseStatus.pending, PurchaseStatus.completed] },
+    },
+  });
+  if (other) return null;
+
   const platform_cents = (price_cents * PLATFORM_FEE_PERCENT) / 100;
   const now = new Date();
 
@@ -35,10 +45,6 @@ export async function seedDemoPurchase({
       completed_at: now,
     },
   });
-  await courses.ownedCourse.upsert({
-    where: { purchase_id: DEMO_PURCHASE_ID },
-    update: {},
-    create: { purchase_id: DEMO_PURCHASE_ID, user_id: studentId, course_id },
-  });
   console.log("Seeded the demo purchase");
+  return DEMO_PURCHASE_ID;
 }

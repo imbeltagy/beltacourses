@@ -1,6 +1,7 @@
 import "./env";
 import { disconnectAll } from "./clients";
 import { seedDemoCourses } from "./courses/demo-courses.seed";
+import { seedDemoOwnedCourse } from "./courses/demo-owned-course.seed";
 import { seedDemoAcademy } from "./iam/demo-academy.seed";
 import { seedDemoUsers } from "./iam/demo-users.seed";
 import { seedSuperAdmin } from "./iam/super-admin.seed";
@@ -19,7 +20,8 @@ async function main(): Promise<void> {
   await seedDemoAcademy(teacherId);
   await seedDemoFiles();
   await seedDemoCourses(teacherId);
-  await seedDemoPurchase({ studentId, teacherId });
+  const purchaseId = await seedDemoPurchase({ studentId, teacherId });
+  if (purchaseId) await seedDemoOwnedCourse(purchaseId, studentId);
 }
 
 main()
