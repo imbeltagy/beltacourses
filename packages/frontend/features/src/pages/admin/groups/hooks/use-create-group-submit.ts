@@ -31,7 +31,7 @@ export function useCreateGroupSubmit() {
     }
 
     toast.success(tActions("groupCreated"));
-    router.replace(`/groups/${result.data.id}`);
+    router.push(`/groups/${result.data.id}`);
   };
 
   return {
