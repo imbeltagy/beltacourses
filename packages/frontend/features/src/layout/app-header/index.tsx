@@ -19,7 +19,7 @@ export function AppHeader({
         className={`mx-auto flex h-19 items-center gap-2 px-3 sm:px-6 lg:grid lg:grid-cols-[1fr_minmax(0,25rem)_1fr] lg:gap-6 ${NARROW_PAGE_WIDTH}`}
       >
         <div className="flex items-center gap-7 max-lg:gap-5 max-sm:gap-2">
-          <Link href="/" className="shrink-0">
+          <Link href="/" className="flex shrink-0">
             <Logo className="max-md:hidden" />
             <LogoMark className="md:hidden" />
           </Link>

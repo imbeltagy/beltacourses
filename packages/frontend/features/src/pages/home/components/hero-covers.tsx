@@ -21,7 +21,7 @@ export function HeroCovers() {
           fill="none"
           strokeWidth="32"
           strokeLinecap="round"
-          className="stroke-highlight-soft"
+          className="stroke-highlight-soft dark:stroke-brand-foreground"
         />
         <circle cx="104" cy="101" r="8" className="fill-highlight" />
       </svg>
@@ -42,7 +42,7 @@ export function HeroCovers() {
         <rect width="208" height="118" className="fill-primary-tint" />
         <path
           d="M32 82V50a28 28 0 0 1 56 0v32z"
-          className="fill-highlight-soft"
+          className="fill-highlight-soft dark:fill-brand-foreground"
         />
         <circle cx="60" cy="56" r="13" className="fill-highlight" />
         <rect y="96" width="208" height="22" className="fill-brand" />

@@ -102,7 +102,7 @@ export function SearchBox({
   return (
     <>
       <div
-        className={cn("relative z-40", className)}
+        className={cn("relative", isPanelOpen && "z-40", className)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) close();
         }}

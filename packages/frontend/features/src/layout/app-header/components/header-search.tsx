@@ -64,7 +64,7 @@ function CollapsibleSearch(props: {
         {...props}
         onClose={close}
         className={cn(
-          "bg-background max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:border-b max-lg:p-3",
+          "bg-background max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:z-40 max-lg:border-b max-lg:p-3",
           !isShown && "max-lg:hidden",
         )}
         inputClassName="bg-secondary h-11"
